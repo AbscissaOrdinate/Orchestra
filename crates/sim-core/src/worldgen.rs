@@ -4,11 +4,13 @@ use crate::belief::{BeliefBlock, SubjectRange};
 use crate::content::{Content, ContentError};
 use crate::graph::Graph;
 use crate::ids::{BodyId, PolityId, Tick};
+use crate::rng::worldgen_stream;
 use crate::state::{
     Aggregates, Body, OrbitRegime, Polity, Region, RegionEdge, Sol, SolNode, Tier, Transfer, Truth,
     World, WorldHeader,
 };
 use crate::subsystems::{econ, resources, rnd};
+use rand::RngExt;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -47,7 +49,7 @@ pub fn worldgen(content: &Content, seed: u64) -> Result<World, ContentError> {
         subject_ranges: ranges,
     };
     let truth = Truth {
-        tech: vec![[1.0; 3]; content.tech_ids.len()],
+        tech: tech_truth(content, seed),
     };
     Ok(World::new(
         header,
@@ -57,6 +59,17 @@ pub fn worldgen(content: &Content, seed: u64) -> Result<World, ContentError> {
         polities,
         beliefs,
     ))
+}
+
+/// Per tech (sorted by ID, so index = `TechIdx`): viability, perf, cost, each one uniform draw
+/// from `worldgen_stream(seed, tech ID, k)`. A [D] placeholder until WS-05 defines the priors;
+/// keying by ID keeps every tech's truth independent of the rest of the content (ARC-034).
+fn tech_truth(content: &Content, seed: u64) -> Vec<[f64; 3]> {
+    let mut ids: Vec<&str> = content.tech_ids.iter().map(String::as_str).collect();
+    ids.sort();
+    ids.into_iter()
+        .map(|id| std::array::from_fn(|k| worldgen_stream(seed, id, k as u32).random::<f64>()))
+        .collect()
 }
 
 /// Fixed order: WS-03 structural, WS-05 tech, WS-08b deposits (§3.2). Contiguous from 0.

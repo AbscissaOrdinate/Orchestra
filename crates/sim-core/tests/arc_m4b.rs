@@ -684,28 +684,43 @@ fn arc_023_nan_panics_naming_stage_and_block() {
 
 // ── ARC-024 ─────────────────────────────────────────────────────────────────
 
-/// ARC-024: a stub combat loss in R6 reaches `force` and `agg.military_power` in the same tick.
-/// M4b checks the change with the pure `Breakdown::change` on the world before and after the
-/// tick; M4c reroutes this check through `explain_change` (ARC-045). The grader half: combat
+/// ARC-024: a stub combat loss in R6 reaches `force` and `agg.military_power` in the same tick,
+/// checked through `explain_change` (ARC-045). The grader half: combat
 /// (`subsystems::combat::engage`) returns only `Vec<EngagementRecord>`, never a `ForceBlock`.
 #[test]
 fn arc_024_combat_loss_same_tick() {
     let mut world = test_world();
     let alder = polity(&world, "polity.alder");
-    let strengths = [(1, 0.5), (2, 0.75), (3, 1.0)];
-    world.force[alder.index()].units = strengths
+    world.force[alder.index()].units = [(1, 0.5), (2, 0.75), (3, 1.0)]
         .iter()
-        .map(|&(id, strength)| StubUnit {
+        .map(|&(id, s)| StubUnit {
             id: UnitId(id),
-            strength,
+            strength: Lazy::init(Breakdown::sum(vec![Term {
+                label: "start".into(),
+                value: s,
+                link: None,
+            }])),
         })
         .collect();
-    step(&mut world, &[]);
-    assert_eq!(world.polities[alder.index()].agg.military_power.get(), 2.25);
-
-    let before = world.clone();
     knobs(&mut world).kill = Some((Tick(1), alder, UnitId(2)));
-    step(&mut world, &[]);
+    let mut hist = History::new(world, HistoryConfig::default()).unwrap();
+    hist.step(&[]);
+    let before = hist.current().clone();
+    let strength = |w: &World, id: u32| {
+        w.force[alder.index()]
+            .units
+            .iter()
+            .find(|u| u.id == UnitId(id))
+            .map(|u| u.strength.get())
+    };
+    let prev = before.polities[alder.index()].agg.military_power.get();
+    let sum: f64 = [1, 2, 3]
+        .map(|id| strength(&before, id).unwrap())
+        .iter()
+        .sum();
+    assert_eq!(prev, sum);
+    hist.step(&[]);
+    let world = hist.current();
 
     // The engagement record, then the unit gone from `force` after R7 of the same tick.
     assert_eq!(
@@ -731,28 +746,36 @@ fn arc_024_combat_loss_same_tick() {
                 engagement: 0
             }));
 
-    let prev = &before.polities[alder.index()].agg.military_power;
-    let cur = &world.polities[alder.index()].agg.military_power;
-    let change = Breakdown::change(prev.why(), cur.why());
-    assert_eq!(change.total, cur.get() - prev.get());
-    let unit_key = VarKey {
-        owner: Owner::Unit(UnitId(2)),
+    let key = VarKey {
+        owner: Owner::Polity(alder),
+        block: "agg".into(),
+        field: "military_power".into(),
+    };
+    let change = explain_change(&hist, &key, Tick(1)).unwrap();
+    let cur = world.polities[alder.index()].agg.military_power.get();
+    assert_eq!(change.total, cur - prev);
+    let unit_key = |id| VarKey {
+        owner: Owner::Unit(UnitId(id)),
         block: "force".into(),
         field: "strength".into(),
     };
-    let term = change
-        .terms
-        .iter()
-        .find(|t| t.link.as_ref() == Some(&unit_key))
-        .unwrap();
-    assert!((term.value + 0.75).abs() <= 1e-9 * 0.75, "{term:?}");
-    let sum: f64 = change.terms.iter().map(|t| t.value).sum();
-    assert!((sum - change.total).abs() <= 1e-9 * change.total.abs().max(1.0));
-    assert!(
+    let term = |id| {
         change
             .terms
             .iter()
-            .filter(|t| t.link != Some(unit_key.clone()))
-            .all(|t| t.value == 0.0)
-    );
+            .find(|t| t.link == Some(unit_key(id)))
+            .unwrap()
+            .value
+    };
+    // The destroyed unit's term is minus its strength before the tick.
+    let s2 = strength(&before, 2).unwrap();
+    assert!((term(2) + s2).abs() <= 1e-9 * s2, "{change:?}");
+    // The survivors' terms are their own strength changes in R5b.
+    for id in [1, 3] {
+        let d = strength(world, id).unwrap() - strength(&before, id).unwrap();
+        assert!((term(id) - d).abs() <= 1e-12, "{change:?}");
+    }
+    assert_eq!(change.terms.len(), 3);
+    let total: f64 = change.terms.iter().map(|t| t.value).sum();
+    assert!((total - change.total).abs() <= 1e-9 * change.total.abs().max(1.0));
 }
