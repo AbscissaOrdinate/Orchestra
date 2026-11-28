@@ -50,6 +50,14 @@ def main():
         print(f"layer reach {reach} km covers {np.median(cover):.3f} of a median land region")
     print("land/strait edges <= 1200 km: %.2f, <= 2500 km: %.2f" % ((edge_km <= 1200).mean(), (edge_km <= 2500).mean()))
 
+    # §4.2.9 operational subgrid: n per region at L_sub = 400 km, and the radar horizon
+    side = np.sqrt(np.pi) * radius
+    n = np.clip(np.round(side / 400.0), 1, 3).astype(int)
+    for k in (1, 2, 3):
+        cell = side[n == k] / k
+        print(f"n = {k}: {np.sum(n == k)} regions, sub-cell side {cell.min():.0f}-{cell.max():.0f} km")
+    print(f"radar horizon, 25 m antenna vs 5 m target: {4.12 * (np.sqrt(25) + np.sqrt(5)):.1f} km")
+
 
 # ---- helpers ----
 
