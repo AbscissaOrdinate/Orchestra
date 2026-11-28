@@ -1,6 +1,6 @@
 # M2(a) Economy prototype plan (WS-03)
 
-Status: Plan v0.5 · P1 done (2026-11-28, `FINDINGS.md`) · Spec: `docs/specs/WS-03-economy.md` (Draft v0.6) · Last updated: 2026-11-27
+Status: Plan v0.6 · P1 and P2 done (2026-11-28, `FINDINGS.md`) · Spec: `docs/specs/WS-03-economy.md` (Draft v0.7) · Last updated: 2026-11-27
 
 Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo (spec §6.1), that every failure mode is reachable by policy on a plausible timescale (§6.2), and that it *feels* like TNO's slow pressure. The parameters this produces become the M4 content defaults.
 
@@ -19,15 +19,15 @@ Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo 
 | File | Contents |
 |---|---|
 | `params.py` | **Exists.** All §3 defaults, archetypes A–C, calibration targets |
-| `model.py` | State containers and stage functions (§3.1–3.13) |
+| `model.py` | **Exists (P2).** Single-polity closed economy, stage functions R2–R4 plus the fiscal-year rollover (§3.1–3.8) |
 | `calib_wealth.py` | **Exists (v0.6, exact).** Fits the wealth marginals to Fed DFA / WIR shares and the joint panel to SCF 2022 (§3.5); reproduces the spec's calibration table |
 | `panel_size.py` | **Exists.** Panel-size study behind the 32,768 choice (F-4) |
 | `panel.py` | **Exists.** Household panel (oversampled lattice, weighted rank-cell marginals, roles, keys, shrinkage), tax engine, incidence (§3.5); runnable standalone for the Laffer, bracket-creep and ECO-048/049 checks |
 | `wealth_groups.py` | **Exists.** Five-group wealth stock-flow, homeownership, q_H/q_E, pensions, offshore, generalized Pareto rebuild (§3.5 wealth dynamics); ECO-140–143, 147 |
 | `demography.py` | **Exists.** Single-year two-sex cohort component, Preston/Brass mortality, TFR (§3.9) |
-| `scenarios.py` | Scenario definitions (§3 below) as dicts of overrides plus stub input series |
-| `batch.py` | `python batch.py --scenario S04 --runs 500 --seed 1` → `results/S04.npz` + summary CSV |
-| `criteria.py` | Evaluates spec §6.1/§6.2 and selected ECO tests on the results; prints a pass/fail table and writes `results/criteria.md` |
+| `scenarios.py` | **Exists (P2: S00, S01, S05–S07).** Scenario definitions as archetype + overrides + a monthly `ctrl` function |
+| `batch.py` | **Exists (P2).** Runs the P2 set at spec size and writes `results/criteria_p2.md` |
+| `test_model.py` | **Exists (P2).** ECO tests for §3.1–3.8 and the S00/S05–S07 criteria (criteria live in the tests and `batch.py`; no separate `criteria.py`) |
 | `feel.py` | Fan charts for the review (debt/GDP, spread, inflation, real growth, interest/revenue; median and 5–95% bands) |
 
 ## 3. Scenarios (all 1955-01 to 2060-12, monthly)
@@ -68,8 +68,8 @@ Sensitivity: rerun S01, S05 and S06 with σ_CES ∈ {0.4, 0.6, 1.0}, ETI ∈ {0.
 | Phase | Work | Exit | Est. h [D] |
 |---|---|---|---|
 | P1 ☑ | `panel.py`, `wealth_groups.py`, `demography.py` standalone | ECO-040, 042–045, 048, 049, 080–083, 140–143, 147 pass (21 tests); ECO-041 moves to P2 | 11 (actual ≈ 10) |
-| P2 | Single-polity closed economy: production, IS gap, Phillips/Taylor/Cagan, budget, bonds | S00, S05–S07 pass | 8 |
-| P3 | Distribution dynamics, corruption, shadow economy, planned settings, beliefs + projection | S02, S10, S17 pass | 6 |
+| P2 ☑ | Single-polity closed economy: production, IS gap, Phillips/Taylor/Cagan, budget, bonds | S00, S05–S07 pass (61 tests with P1) | 8 (actual ≈ 9) |
+| P3 | Distribution dynamics and **panel coupling** (incidence, MPC by bin, ECO-041; rerun WS-04 S5, G-24), corruption, shadow economy, planned settings (ECO-034), beliefs + projection | S02, S10, S17 pass | 7 |
 | P4 | Multi-polity: trade, FX, diffusion, macro tier | S04, S09, S11, S16 pass | 6 |
 | P5 | Batch criteria, calibration (incl. S19–S21), sensitivity, `feel.py` | All §6.1/§6.2 rows and ECO-144–146 pass; criteria.md committed | 7 |
 | — | **Total** | | **≈ 38 h** (≈ 4 weeks at 10 h/week) |

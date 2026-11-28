@@ -1,13 +1,14 @@
 # M2(a) findings (WS-03 economy prototype)
 
-Status: P1 done (2026-11-28). 21 acceptance tests pass (`python -m pytest -q`). Spec write-backs were applied in WS-03 v0.6 (same PR).
+Status: P1 and P2 done (2026-11-28). 61 acceptance tests pass (`python -m pytest -q`, ≈ 10 s). P1 write-backs are in WS-03 v0.6 and P2 write-backs in v0.7. Batch numbers: `results/criteria_p2.md` (`python batch.py`).
 
 | Phase | Scope | Result |
 |---|---|---|
 | P1 | `panel.py` (household panel, marginals, group rebuild, tax engine), `wealth_groups.py` (five-group stock-flow), `demography.py` (cohort component, Brass/Preston, TFR) | ECO-040, 042, 043, 044, 045, 048, 049, 080, 081, 082, 083, 140, 141, 142, 143 (6 channels), 147 pass |
-| P2–P5 | Closed economy, distribution/planning/beliefs, multi-polity, batch criteria | Not started |
+| P2 | `model.py` (single-polity closed economy: normalized CES, IS gap, Phillips/Taylor/Cagan, budget, financing waterfall, bonds, credibility, bands), `scenarios.py`, `batch.py`, `test_model.py` | ECO-010–017, 020, 021, 023, 030–033, 035, 050–056, 060–067, 133 pass; S00 (A/B/C), S05, S06, S07 meet the revised §6.2 rows |
+| P3–P5 | Distribution/panel coupling, planning, beliefs; multi-polity, trade/FX, macro tier; batch calibration | Not started |
 
-Deferred from P1 by design: ECO-041 (labor-marginal laws of motion need the P2 economy), ECO-143's pension *augmented* criterion and the social-housing → homeownership dynamic (P3), ECO-144–146 (P5 calibration runs).
+Deferred from P2 by design: ECO-022 (needs several polities sharing one world factor, P4), ECO-034 (price controls, P3), ECO-041 (labor-marginal laws of motion need the panel coupling, P3). Deferred from P1 by design: ECO-041 (labor-marginal laws of motion need the P2 economy), ECO-143's pension *augmented* criterion and the social-housing → homeownership dynamic (P3), ECO-144–146 (P5 calibration runs).
 
 ## Findings and spec write-backs
 
@@ -31,3 +32,24 @@ Deferred from P1 by design: ECO-041 (labor-marginal laws of motion need the P2 e
 | 28% (1980s) | 0.057 | 0.373 | 0.427 | 0.119 | 0.025 |
 
 Both are too compressed at the top against data (US top 0.1% ≈ 15%, 2026 DFA). The stub has a flat labor profile and no estate tax or offshore channel. P5 calibrates `s0`, the top returns and μ jointly against ECO-144 (US/UK paths) and ECO-145 (NL/BE).
+
+## P2 findings and spec write-backs (WS-03 v0.7)
+
+| ID | Finding | Change |
+|---|---|---|
+| F-10 | §3.4's Cagan semi-elasticity a = 4 is in the wrong units. With adaptive expectations, a × (expectation speed ≈ 1/yr) > 1 makes *any* money financing explosive. Cagan's estimates are ~3–8 months [R]. | a = 0.5 years, m0 = 0.08 of GDP → maximum seigniorage `m0/(a·e)` ≈ 5.9% of GDP. |
+| F-11 | Purely adaptive expectations never forget, so hyperinflation could not end. | Credible stabilization (mf = 0, CBI ≥ 0.8, primary balance ≥ 0) resets expectation memory toward π* (λ 0.5/month) and raises C_m with a 0.5-yr half-life. S06: ends within 24 months in 100% of runs. |
+| F-12 | `β_d·d + tp0` charged 1.8 pp for 60% debt on top of the term premium, giving 8% yields in the 1950s. Laubach's slope is a marginal effect. | Linear term `β_d·(d − d_ref)`, d_ref 0.6. Baseline yields ≈ 6%. |
+| F-13 | With d_lim 1.6 and k 0.06/pp, 120% debt already carried a 4% spread (13% yields), so a 4% primary surplus could not stop debt rising. | d_lim 2.2 / 0.9 / 0.6 (advanced/emerging/planned), k 0.04/pp. |
+| F-14 | The unbounded inflation drag on technology sends the tech level to 0 under hyperinflation. | Drag at most 10%/yr. |
+| F-15 | Nothing bounded the output gap (it reached 1,000× potential). Budgets sized to an inflation-inflated forecast *and* indexed monthly doubled real spending under high inflation. | tanh soft saturation (+12% / −35%); appropriations sized to the year-average price, indexed monthly above 50%/yr. ECO-030's tolerance is 1%. |
+| F-16 | Policy-rate smoothing kept rates at hyperinflation levels for months after stabilization (5-year −15% slump). | No smoothing when the target moves > 50 pp. |
+| F-17 | S06 onset is set by the financing level, not the memory parameters: 10% of GDP with base money at 8% of GDP means 125% money growth at once (quantity theory) and hyperinflation in ~1.5 years. "2–8 years" implicitly assumed gradual financing. | §6.2: within 1–4 years of the start of financing. |
+| F-18 | A zero-CBI government pegging the nominal rate is unstable with adaptive expectations (planned archetype drifted to 24–35% inflation without shocks). | Default `i_gov_pref = r* + π`. |
+| F-19 | §3.2's fiscal impulse against last year's *level* counted ordinary spending growth as stimulus. A December base counted the nominal-appropriation sawtooth. Both gave a persistent +1.5% gap in archetype B. | Impulses in GDP shares against last fiscal year's average share. Shocks-off inflation now stays within 0.14 pp of target for A, B and C over 105 years. |
+| F-20 | ECO-033's 0.8× max-seigniorage case sits on the seigniorage hump: its stable steady state is already 100–170% inflation. | Criterion at 0.5× (peak 58%); 1.5× reaches hyperinflation in 20 months. |
+| F-21 | S05: with the AI's 20% maximum acceptable yield, arrears bind near 150–170% debt (median peak 1.73), so "debt > 150%" was the wrong test of the failure mode. Arithmetic puts the crisis at ~6 years for 8% primary deficits from 60% debt. | §6.2: fiscal crisis (arrears) with spread > 500 bp in 4–15 years (99% of runs); none within 3 years. |
+| F-22 | S07: 4% primary surpluses take 120% debt to 90% in ~7 years (arithmetic; Belgium 1993–2007 [R] is similar). | §6.2: 6–20 years (91%). |
+| F-23 | A zero-output sector breaks normalized CES. | Every sector exists at ≥ 0.01% of output. |
+| F-24 | S01 preview: recessions in 8.7% of years, against the §6.1 band of 10–25%. | P5: retune the regime matrix and demand-shock σ jointly with the other §6.1 rows. |
+| F-25 | P2 taxes use aggregate effective rates. WS-04 M2(c) finding G-24 needs income incidence from the panel to give inequality its political bite. | P3: couple `panel.py` into `model.py` (incidence, MPC by bin, ECO-041) and rerun WS-04 S5 against it. |
