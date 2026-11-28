@@ -1,9 +1,16 @@
 # WS-11 — Force Design, Manpower, Basing, Munitions & Strategic Forces
-Status: Draft v0.2 · Parent: ConOps §3 (force design, manpower & readiness, basing, munitions, strategic forces rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R5b/R6b, §3.5 `Lazy`, §3.8, ARC-024, ARC-044, ARC-081, ARC-090), WS-03 Draft v0.4 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 Draft v0.4 (§3.1, §3.3, §4.2, §6.3), WS-05 Draft v0.4 (§3.6, §4.6–4.8, §4.10; P-11a/b), WS-08a Draft v0.3 (§3.2, §3.5), WS-08b Draft v0.4 (§3.2–3.5, §4.9–4.10; P-11a–d), salvo note v0.3 (`docs/research/salvo-model.md` §7–§8, §11–§12), Lanchester note v0.1 (`docs/research/lanchester-ground.md`, PR #36) · Last updated: 2026-11-28
+Status: Draft v0.3 · Parent: ConOps §3 (force design, manpower & readiness, basing, munitions, strategic forces rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R5b/R6b, §3.5 `Lazy`, §3.8, ARC-024, ARC-044, ARC-081, ARC-090), WS-03 Draft v0.4 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 Draft v0.4 (§3.1, §3.3, §4.2, §6.3), WS-05 Draft v0.4 (§3.6, §4.6–4.8, §4.10; P-11a/b), WS-08a Draft v0.3 (§3.2, §3.5), WS-08b Draft v0.4 (§3.2–3.5, §4.9–4.10; P-11a–d), salvo note v0.3 (`docs/research/salvo-model.md` §7–§8, §11–§12), Lanchester note v0.1 (`docs/research/lanchester-ground.md`, PR #36) · Last updated: 2026-11-28
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(e) prototype, §7).
 
 Requirement prefix: `FRC`. Real-world orders of battle are inspiration for presets only; every template in the setting is fictional (ADR-0003).
+
+**v0.3 changes (Sean, 2026-11-28).**
+- **Training programs per class.** Accelerated, standard and rigorous programs trade pipeline length against yield, cost and graduates' starting experience x₀ (§4.5.10). Doctrines can also change lags and training ceilings (§4.2.4).
+- **Schools.** A new base kind, `School`, caps how many trainees each class can have in the pipeline. War Footing gates its SOF companies behind their own training facility [V: [War Footing Dev Blog #5](https://sdg-website.pages.dev/dev-blog/05-unit-templates.html)]; Orchestra generalizes that to every class (§4.10.1).
+- **Deployed units don't train or recover.** War Footing's deployed units can dig in but can't train or recover [V: [Dev Blog #2](https://sdg-website.pages.dev/dev-blog/02-how-war-footing-plays.html)]. Here, units away from home in active postures get no training gain and no readiness recovery (§4.5.9).
+- **Accession is national policy.** Enlistment, conscription and commissioning are set by policy: age bands, sex eligibility (WS-04 law), the education minimum per channel (from a WS-03 attainment input, P-03o), an aptitude share, and the officer channel mix (academy, OCS or field commission). See §4.5.2 and the `SetAccessionPolicy` order.
+- **New requirements:** FRC-024–028.
 
 **v0.2 changes (Sean's review, 2026-11-28).**
 - **OQ-F1 revised:** `military_power` is now a bounded, opponent-independent **potential index**, I = V·s·r·σ(y)·q(x). Its gates lie in [0, 1], and q is bounded to [0.8, 1.5]. It is published per domain. Combat resolution never uses it: readiness, supply and experience enter the salvo and Lanchester kernels at parameter level (§4.13, P-07-F1). An offline-calibrated logistic `matchup_odds` replaces any Elo idea. Source: Project proposal `claude/P-xx_ws11_force_potential_index.md`.
@@ -128,8 +135,10 @@ pub struct Fill { pub role: RoleIdx, pub item: Item /* Design(DesignId) | Kit(Ki
                   pub auth: f32, pub on_hand: f32 }   // on_hand ≤ auth; ships and spacecraft: condition in [0, 1]
 pub struct CrewFill { pub class: ClassIdx, pub auth: f32, pub on_hand: f32, pub critical: bool }
 pub struct ClassStock {                   // polity-level, per class
-    pub pipeline: Vec<Vec<f64>>,          // one delay buffer per intake channel (length = channel lag)
+    pub pipeline: Vec<Cohort>,            // one entry per (channel, program, intake tick): count, months left, x₀
     pub unassigned: f64,                  // qualified, not yet in a unit
+    pub unassigned_x: f64,                // count-weighted mean experience of `unassigned` (graduates arrive at their program's x₀)
+    pub program: ProgramIdx,              // program for new intake (§4.5.10)
     pub conscripts: [f64; 24],            // in units, by months of service remaining (conscript_ok classes only)
     pub reserve_pool: f64,                // qualified ex-service personnel, not in a unit
     pub wounded: [f64; 4],                // returning to unassigned, by months remaining
@@ -161,6 +170,8 @@ pub struct Strategic { pub warheads: Tracked, pub production: Option<WarheadLine
 | `SetUnitStatus { unit, status }` | Active ↔ Reserve ↔ Cadre ↔ Mothballed (§4.5.5) | Illegal transition (table §4.5.5), incl. irreversible reactivation |
 | `Decommission { unit }` / `SellUnit { unit }` / `SellEquipment { design, count }` | §4.4.3 | Unit in combat this tick; SellEquipment above depot count |
 | `Mobilize { scope: Unit(u) \| Service(s) \| General }` / `Demobilize { scope }` | §4.5.6 | `General` is gated by WS-04 (PC cost, P-04f) |
+| `SetTrainingProgram { class, program }` | Program for **new** intake of that class (§4.5.10); cohorts already in the pipeline keep theirs | Program locked (its `requires`) |
+| `SetAccessionPolicy { enlist_age, officer_mix, education_min }` | National accession policy within content bounds (§4.5.2) | Outside the bounds; a channel with share > 0 that is locked |
 | `SetClassPriority { weights }` / `SetServicePriority { weights }` | Allocation of scarce class stock (§4.5.3) and of underfunded lines (§4.6.3) | Any weight < 0 |
 | `FormGroup { kind, members, area }` / `EditGroup` / `DisbandGroup` | §4.7 | Members of another polity; a member in two groups of the same kind |
 | `Deploy { target: Unit(u) \| Group(g), region, posture }` | Sets destination and posture (§4.7) | No path through passable regions (§4.7.2); posture illegal for domain; air destination beyond ferry range of any usable base |
@@ -175,7 +186,7 @@ AI polities emit the same orders (WS-06); macro polities emit none (§4.12). Inv
 
 ### 3.4 WS-03 contract
 
-**From WS-03 (R4, same tick):** recruitment pool by sex and 5-year band, ages 15–49 (ECO-084); average wage (for pay); funded fraction φ per line: `defense_personnel`, `defense_os`, `defense_procurement` (WS-11 share, P-03l), `internal_security` (P-03m); unemployment rate.
+**From WS-03 (R4, same tick):** recruitment pool by sex and 5-year band, ages 15–49 (ECO-084); educational attainment shares (secondary, tertiary) by sex and band (P-03o); average wage (for pay); funded fraction φ per line: `defense_personnel`, `defense_os`, `defense_procurement` (WS-11 share, P-03l), `internal_security` (P-03m); unemployment rate.
 
 **To WS-03 (R5b, read next tick):**
 
@@ -241,7 +252,7 @@ Each factor enters exactly once, at the parameter it physically affects. In the 
 
 ### 3.7 WS-04 contract
 
-- **From WS-04 (R5, same tick):** conscription law (none / selective / universal) and term; women's status (per-class sex eligibility, §4.5.2); nuclear-posture law (§4.11.2); `coercion_loyalty[faction]` (read and reported; no unit effect in the MVP, OQ-F6); gate results for `Mobilize { General }`, `NuclearTest`, `NuclearRelease` (P-04f). WS-04 must expose the term and the women's-status option in a form readable per class (P-04h).
+- **From WS-04 (R5, same tick):** conscription law (none / selective / universal) with its term and draft age band; women's status (per-class sex eligibility, §4.5.2); nuclear-posture law (§4.11.2); `coercion_loyalty[faction]` (read and reported; no unit effect in the MVP, OQ-F6); gate results for `Mobilize { General }`, `NuclearTest`, `NuclearRelease` (P-04f). WS-04 must expose the term and the women's-status option in a form readable per class (P-04h).
 - **To WS-04 (previous tick):** per service (army, navy, air, space, internal security): personnel, personnel-weighted readiness, spend (§4.6.3), and the strategic share of defense spending (closes WS-04 OQ-G9, §4.11.4). Services are content (`services.ron`); every template names one.
 - **Budget competition:** services compete through WS-04's service factions (WS-04 §4.2, line interest `lin_f`) over the per-service spend WS-11 publishes (P-04g), and inside WS-11 through `SetServicePriority` when a line is underfunded (§4.6.3).
 
@@ -301,6 +312,7 @@ ShipTemplate(id: "tmpl.navy.ssbn", hull_classes: ["hull.sub.ssbn"], crews: 2, fl
 
 - A `Child` names an element (`e`) or a non-root template (`t`) with a count. Depth ≤ 4, acyclic (FRC-002).
 - `requires` lists tech IDs (`Proven` for the polity), capability flags (WS-05 §3.7) or doctrine IDs. A version is unlocked when all its requires hold. `from_year` only steers the **AI's default choice**; the year never locks anything for the player [D].
+- A version may set `readiness_cap` (default 1.0) for deliberately cheap formations, such as garrison brigades (0.6) [D].
 - `rules` are template-level multipliers on one aggregate field (`Mul` > 0) or additions (`Add`), each a breakdown term with its rule ID as label. At most 4 per version [D].
 - Roles are WS-05 hull-class IDs or kit classes (`kit.infantry`, `kit.crew`, `kit.sof`; §4.3.4). Ground roles carry Lanchester tags: `weapon` (weapon-class split of the design's firepower, shares summing to 1) and `target` (target class). Ship and spacecraft templates have one hull role whose `count` is 1 (ship) or `n` (constellation, chosen at raise within bounds).
 - `personnel` entries name content classes (§4.5.1) and may set `critical: true|false` to override the class default.
@@ -310,7 +322,7 @@ ShipTemplate(id: "tmpl.navy.ssbn", hull_classes: ["hull.sub.ssbn"], crews: 2, fl
 
 **4.2.3 Custom templates (player and AI; OQ-F3 accepted).** A custom template is a `TemplateDef` with the same schema, built only from unlocked elements and unlocked sub-templates, within the §4.1 size bounds. Elements themselves are content and not player-editable. `validate_template` returns every error (locked child, bound, cycle, depth, unknown role or class). Custom templates live in `ForceBlock.templates` (state), presets in content. Up to 32 custom templates per polity [D].
 
-**4.2.4 Doctrines (content options, not authored).** Each service has 2–4 doctrines (§6.4) with `requires`, a salvo doctrine preset (Saturation / Measured / Conserve, salvo §7.3, including `break_loss`, which the Lanchester step also uses, §4.5 there), and ≤ 4 field multipliers (e.g., maneuver: mobility ×1.1, supply need ×1.1). `SetDoctrine` applies from the next tick; every unit of that service takes x × 0.9 [D], which recovers through the normal experience rule (§4.5.9). One doctrine per service at a time.
+**4.2.4 Doctrines (content options, not authored).** Each service has 2–4 doctrines (§6.4) with `requires`, a salvo doctrine preset (Saturation / Measured / Conserve, salvo §7.3, including `break_loss`, which the Lanchester step also uses, §4.5 there), ≤ 4 field multipliers (e.g., maneuver: mobility ×1.1, supply need ×1.1), and optional **personnel modifiers**: per-class lag multipliers on every program, a change to the training ceiling (x_train max, §4.5.9), and a default program per class. Two examples [D]. A mass-army doctrine sets general lag ×0.75 and x_train max 0.3, and makes `accelerated` the default for general. A professional doctrine sets general and technical lag ×1.25 and x_train max 0.5. A doctrine's lag multiplier applies to new intake only. `SetDoctrine` applies from the next tick; every unit of that service takes x × 0.9 [D], which recovers through the normal experience rule (§4.5.9). One doctrine per service at a time.
 
 ### 4.3 Rollup (P-10, SYS-009)
 
@@ -407,7 +419,7 @@ MVP rows (7; presets keep the count ≤ 10, R-6):
 | `aircrew` | 24 [R] | 0.5 [R] | 0.08 [R] | civilian | no | yes | yes | Seasoning continues in units through x. One estimate puts a combat-ready pilot at five years of training [V: [Air & Space Forces Magazine](https://www.airandspaceforces.com/new-report-combat-pilot-crisis/)], so 24 months here means "qualified", not "flight lead" |
 | `nuclear` (reactor operators; SSBN and strategic-missile crews) | 24 [V] | 0.65 [R] | 0.10 [R] | civilian | no | yes | **no** | The U.S. Navy describes a nominal 24-month nuclear training pipeline [V: [navy.mil](https://www.navy.mil/Press-Office/News-Stories/display-news/Article/2923038/sea-shore-flow-modified-for-nuclear-propulsion-ratings-here-are-the-details/)]: 13–26 weeks of Nuclear Field "A" School, then 26 weeks of Nuclear Power School [V: [MyNavyHR](https://www.mynavyhr.navy.mil/Career-Management/Community-Management/Enlisted/Nuclear/Nuclear-Ratings)], then a 26-week prototype course [V: [MILPERSMAN 1306-500](https://www.mynavyhr.navy.mil/Portals/55/Reference/MILPERSMAN/1000/1300Assignment/1306-500.pdf)] |
 | `sof` | 24 [R] | 0.25 [V] | 0.10 [R] | transfer from general 0.7 / technical 0.3, tenure ≥ 24 | no | yes | yes | Yield: a FY10 Navy figure was 19.7% from shipping to BUD/S graduation (15% in FY06) [V: [Defense Media Network](https://defensemedianetwork.com/stories/navspecwarcom-concentrates-on-nsws-human-element/2)], and the combined SEAL pipeline is reported at 73% attrition [V: [SOFREP](https://sofrep.com/amp/news/naval-study-reveals-attributes-that-make-it-more-likely-to-pass-seal-selection)] |
-| `officer_junior` | channels (48, 0.3) academy [R]; (3, 0.7) OCS [V] | 0.9 [R] | 0.10 [R] | civilian | no | yes | yes | Navy OCS is 12 weeks [V: [recruiting brochure](https://gold.sdsmt.edu/pipermail/hardrockerstudentathletes/attachments/20250424/b7403089/attachment-0001.pdf)] |
+| `officer_junior` | channels: academy 48 [R], OCS 3 [V], field commission 3 [D] (mix by policy, §4.5.2) | 0.9 [R] | 0.10 [R] | civilian | no | yes | yes | Navy OCS is 12 weeks [V: [recruiting brochure](https://gold.sdsmt.edu/pipermail/hardrockerstudentathletes/attachments/20250424/b7403089/attachment-0001.pdf)] |
 | `officer_senior` (field grade and up) | 12 [R] | 0.8 [R] | 0.06 [R] | transfer from officer_junior, tenure ≥ 96 | no | yes | yes | Seasoning |
 
 **Deviation from the Project proposal.** The proposal gives officer_senior a lag of about 120 months. A 120-month pipeline would take juniors out of their units for a decade. Here the decade is the donor tenure requirement (8 years in the junior stock, in units), followed by a 12-month staff-course pipeline [D]. Officer share as a check: a Columbia-class SSBN crew is 15 officers and 144 enlisted (9.4%) [V: [navy.mil Columbia fact file](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2169580/columbia-class-ssbn/)].
@@ -420,6 +432,19 @@ elig_c(F)   = 1 if WS-04 women's status ≥ class.female_min_status, else 0  (pe
 ```
 
 Total military personnel never exceeds the pool (FRC-030). Every stock and flow maps to sex × band through its class's profile, so WS-03 receives exact counts (ECO-084).
+
+**Accession policy (national, `SetAccessionPolicy`; defaults from content `accession.ron`, overridable per polity in `forces_start.ron`).** Every intake is decided by national policy and doctrine. None of it is hard-coded:
+
+| Lever | Owner | Default [D] | Bounds |
+|---|---|---|---|
+| Conscription regime, term, draft age band | WS-04 law (P-04h) | none / 24 months / 18–20 | term 6–36; band within 17–27 |
+| Sex eligibility per class | WS-04 women's-status law vs. class `female_min_status` | §4.5.2 | — |
+| Enlistment age band (volunteers) | WS-11 policy | 17–35 | min 16–18, max 25–45 |
+| Education minimum per channel | class content; WS-11 policy may raise, never lower below content `floor` | enlisted: none; technical, nuclear: secondary; OCS: tertiary; academy: secondary | {none, secondary, tertiary} |
+| Aptitude share per class | content | general 1.0, technical 0.6, aircrew 0.15, nuclear 0.2, officer 0.5 [D] | — |
+| Officer channel mix | WS-11 policy | academy 0.3, OCS 0.7, field commission 0 | shares sum to 1; field commission needs `doctrine.*.field_commission` or `Mobilize { General }` |
+
+Eligible pool for class c and channel k = Σ_bands(policy age band) pop(sex, band) × elig_c(sex) × fit × attain(education_min_k; sex, band) × aptitude_c, where `attain` comes from WS-03 (P-03o; secondary ⊇ tertiary). Volunteer supply (§4.5.4) is computed per class over that class's eligible pool, so a polity with few university graduates can't commission many officers through OCS. It must run an academy (48-month lag) or commission from the ranks. Field commission is a transfer channel from general/technical with tenure ≥ 36 months, lag 3 and x₀ 0.25 [D], so a wartime army can grow officers from its NCO-age soldiers.
 
 **4.5.3 Demand, allocation and replacement.** Demand D_c = Σ_units auth_c. Each tick, `unassigned` stock of class c goes to unit shortfalls by `SetClassPriority` order (default: posture priority Attack/Defend first, then by UnitId), capped by the absorption rate of 25% of auth per tick [D]. When stock is short overall, units get f_c = min(1, S_c / D_c) pro rata within a priority level. Equipment replacement from the depot follows the same rule per role.
 
@@ -452,14 +477,30 @@ Total military personnel never exceeds the pool (FRC-030). Every stock and flow 
 **4.5.9 Readiness and experience.**
 
 ```
-target_u = cap(status) × min(φ_os,u, φ_pers) × crowd_u × min(1, y_u / 0.5),     crowd_u = min(1, capacity(home) / use(home))
+target_u = cap(status) × cap_template × min(φ_os,u, φ_pers) × crowd_u × min(1, y_u / 0.5),     crowd_u = min(1, capacity(home) / use(home))
 r'       = r + (target − r)/τ,   τ = 6 months if target > r, 4 months if target < r     [D: readiness is slow to build, quick to lose]
 x'       = x + (x_train − x)/24 + 0.05·(1 − x)·1[engaged this tick],    x ∈ [0, 1]
-x_train  = 0.4 · r · (1 − 0.25·conscript_share)                          [D: training alone reaches 0.4; combat pushes toward 1]
+x_train  = x_max · r · (1 − 0.25·conscript_share),  x_max = 0.4 + doctrine adj.   [D: training alone reaches x_max; combat pushes toward 1]
+deployed = posture ∈ {Attack, Patrol, Blockade, Strike, Recon, Transit} or location ≠ home base region
+if deployed:  target_u ← min(target_u, r)  (no recovery)  and  the (x_train − x)/24 term is dropped when x_train > x  (no training gain; decay still applies)
 q(x)     = 0.8 + 0.7·x ∈ [0.8, 1.5]                                       [D]
 ```
 
-New personnel joining a unit (fresh graduates or recalled reservists at x = 0) dilute x by count-weighted average, so high turnover lowers experience. Fixtures [V: computed]: r = 0.8, target 0.4 → 0.7 after one month; r = 0.2, target 1.0 → 0.33333; x = 0, r = 1, conscript share 0 → x = 0.016667 after one month; adding 50% new personnel to x = 0.6 → 0.4. Each update is a `Lazy` set with terms (previous, funding, crowding, supply, status cap, combat, turnover).
+New personnel joining a unit (graduates at their program's x₀, recalled reservists at 0.1 [D]) dilute x by count-weighted average, so high turnover lowers experience. Fixtures [V: computed]: r = 0.8, target 0.4 → 0.7 after one month; r = 0.2, target 1.0 → 0.33333; x = 0, r = 1, conscript share 0 → x = 0.016667 after one month; adding 50% new personnel to x = 0.6 → 0.4. Each update is a `Lazy` set with terms (previous, funding, crowding, supply, status cap, combat, turnover).
+
+**4.5.10 Training programs.** Each class has programs (content, in `classes.ron`); the player or AI picks one per class with `SetTrainingProgram`. A program applies multipliers to the class's base channel values [D]:
+
+| Program | Lag | Yield | Cost per trainee | Graduate x₀ | Notes |
+|---|---|---|---|---|---|
+| `accelerated` | × 0.5 (round up, ≥ 1 month) | × 1.0 | × 0.7 | 0.0 | Wartime surge; graduates join less qualified |
+| `standard` | × 1.0 | × 1.0 | × 1.0 | 0.15 | Default |
+| `rigorous` | × 1.5 | × 0.8 | × 1.6 | 0.35 | Longer, more selective; starts units more experienced |
+
+- Graduates enter `unassigned` at x₀ and join units by count-weighted dilution (§4.5.9), so the program shows up directly in unit q(x). Because units then converge toward x_train over about 24 months, a program's advantage is largest in the first years of a unit and in a fast-expanding force.
+- Programs interact with school capacity (§4.10.1): seats are occupied for the whole lag, so throughput per seat ∝ 1/lag. Accelerated training doubles throughput; rigorous training cuts it by a third and lowers yield on top.
+- Programs can carry `requires` (e.g., `rigorous` for aircrew needs a simulator tech [D]). Doctrine lag multipliers (§4.2.4) compose multiplicatively with the program's.
+- Fixtures [V: computed]: `nuclear` rigorous → lag 36, yield 0.52, x₀ 0.35; `aircrew` accelerated → lag 12, yield 0.5, x₀ 0; `general` accelerated under a mass-army doctrine (×0.75) → lag ceil(4 × 0.5 × 0.75) = 2.
+- The surge lesson this is meant to teach: in a long war, the army is limited by how fast officers and NCOs can be trained, not soldiers [V: RUSI argues that soldiers can be trained quickly in war, but without officers and NCOs their usefulness is limited ([RUSI commentary](https://rusi.org/explore-our-research/publications/commentary/cgs-right-uk-must-urgently-rebuild-its-capacity-expand))].
 
 ### 4.6 Upkeep
 
@@ -540,6 +581,7 @@ Each tick, one multi-source Dijkstra per polity over passable regions (by km) gi
 | `MissileField` | silos: 10, 50, 150, 400, 1,000 | silo ICBM brigades (σ_silo, §4.11.2) |
 | `NuclearComplex` | warheads per month: 1, 5, 20, 60, 150 | warhead production |
 | `Plant` | none (location and target only) | WS-05 non-ship line sites; WS-07 strikes |
+| `School` (subtypes in content: recruit depot, technical school, flight school, nuclear school, SOF school, academy, staff college) | trainee seats for its classes: depot 2k, 6k, 15k, 40k, 100k; specialist schools 0.1× those [D] | intake cap per class: Σ pipeline_c ≤ Σ seats of schools serving c; a class with no school can't train |
 
 Mobile bases: a ship with `air_capacity` > 0 is a base for its embarked squadrons; one with `troop_capacity` carries marine units; a replenishment ship carries munitions as cargo and reloads ships of its group at sea (salvo `unrep`).
 
@@ -647,6 +689,11 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | FRC-021 | Each delivered ship hull or spacecraft becomes one tracked unit the same tick; vehicles and aircraft go to the depot. | A stub R3 delivery of 2 frigates, 1 spacecraft and 30 MBT: after R5b there are 3 new units (2 ships at the site base, 1 spacecraft at the launch site) and depot(MBT) += 30. | RND-093, WS-08b P-11b |
 | FRC-022 | Refit swaps designs, returns old equipment and partially resets experience. | Fixture with x = 0.6 and changed value share χ = 0.4: after refit, x = 0.48 exactly; depot(old design) += old on_hand; readiness ≤ 0.3 during refit; a ship refit at a base without `yard` is rejected. | §4.4.2 |
 | FRC-023 | Decommission and sale remove the unit and route personnel and equipment. | Decommission: volunteers to their class `reserve_pool`, conscripts released, ground equipment to depot, ship scrapped; `SellUnit` creates a WS-05 listing and, on sale, removes the unit with `UnitRemoved`; headcount per class conserved within 1e-9. | §4.4.3, WS-05 §4.8.4 |
+| FRC-024 | Training programs change lag, yield, cost and graduate experience for new intake only. | Nuclear `rigorous`: a 1,000 step qualifies 520 at t + 36 at x₀ 0.35, and none before; switching the program at t + 1 leaves that cohort unchanged; aircrew `accelerated`: 500 at t + 12 at x₀ 0; cost billed = 1,000 × cost_trainee × multiplier. | §4.5.10 |
+| FRC-025 | Schools cap pipeline seats per class. | Nuclear school capacity 600 seats, standard lag 24: steady intake ≤ 25/month (600/24 within 1e-9); with `accelerated`, ≤ 50/month (lag 12); a class with no school takes 0 intake and the order is reported as an event. | §4.10.1 |
+| FRC-026 | Deployed units neither train nor recover. | A unit in Patrol away from home with r = 0.5 and target 1.0 keeps r ≤ 0.5 and x non-increasing (no combat); the same unit in Garrison at home rises per §4.5.9. | §4.5.9, War Footing |
+| FRC-027 | Accession follows national policy: age band, sex, education and aptitude per channel. | Fixture with tertiary attainment 10%: the OCS-eligible pool = pool × 0.10 × 0.5 within 1e-12; raising the enlistment minimum age from 17 to 18 drops the 17-year-olds' share of the 15–19 band from intake; a policy outside the bounds is rejected; the field-commission share is rejected unless doctrine or general mobilization allows it. | §4.5.2, P-03o, P-04h |
+| FRC-028 | Doctrine personnel modifiers compose with programs. | Mass-army doctrine with general `accelerated`: lag 2 and x_train max 0.3; changing doctrine affects only cohorts that start afterward. | §4.2.4, §4.5.10 |
 | FRC-030 | The pool, per-class eligibility and ceiling follow §4.5.2. | Fixture cohorts: pool equals the formula within 1e-12; with women's status `partial`, women are eligible for general but not for nuclear; total personnel never exceeds the pool across a 240-tick forced-intake run. | §4.5.2, ECO-084 |
 | FRC-031 | Volunteer intake follows the elasticity formula and is allocated by need. | Fixture (10M eligible, pay ratio 1.2, u = 0.06, war 1, z = 0) → 10,139.71 per month within 1e-6 rel; doubling the pay ratio doubles intake (η_p = 1); with needs (3:1) in two civilian classes, intake splits 3:1. | §4.5.4 |
 | FRC-032 | Conscription follows the law and term and never fills a non-conscript class. | Universal law, 1M fit eligible turning 18 per year: monthly intake = 0.9 × 1M/12 within 1e-9; conscripts leave after exactly 24 ticks into `reserve_pool`; across a 240-tick run, conscript intake to `aircrew`, `nuclear`, `sof` and both officer classes is exactly 0; with law `none`, intake = 0 unless `Mobilize { General }`. | §4.5.4, WS-04 §6.3 |
@@ -702,7 +749,8 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | File | Owner | Contents |
 |---|---|---|
 | `content/core/force/services.ron` | WS-11 | services (army, navy, air, space, internal_security, plus `sof` mapped to army for WS-04), hull class → service map |
-| `content/core/force/classes.ron` | WS-11 | personnel classes (§4.5.1): 7 MVP rows |
+| `content/core/force/classes.ron` | WS-11 | personnel classes (§4.5.1): 7 MVP rows, their channels and programs (§4.5.10) |
+| `content/core/force/accession.ron` | WS-11 | default accession policy and bounds (§4.5.2) |
 | `content/core/force/elements.ron` | WS-11 | ≈ 40 element types (§6.4), with Lanchester role tags |
 | `content/core/force/templates/<service>.ron` | WS-11 | preset templates and versions |
 | `content/core/force/ship_templates.ron` | WS-11 | default template per surface/subsurface hull class: crew class shares, crews per hull, flight |
@@ -752,6 +800,7 @@ Eras: **E1** 1955–69 · **E2** 1970–89 · **E3** 1990–2014 · **E4** 2015�
 | Army | Airborne / air-assault brigade | v1 (para) | v2 (air assault, helicopters) | v3 | v4 | — | rotorcraft g2 | aircrew (v2+) |
 | Army | Medium (wheeled) brigade | — | — | v1 | v2 | — | wheeled vehicle line | — |
 | Army | Mountain / light brigade | v1 | — | v2 | — | — | | — |
+| Army | Garrison brigade (light equipment, readiness cap 0.6, cheap upkeep; War Footing's garrison battalion as inspiration [V: Dev Blog #5]) | v1 | v2 | — | — | — | | — |
 | Army | Artillery brigade | v1 (tube) | v2 (SP, MLRS) | v3 (guided rockets) | v4 | — | SPA hull, guidance | — |
 | Army | Air-defense brigade (battery brigade, T-4) | v1 (guns, SAM) | v2 | v3 (ABM-capable) | v4 (DEW point layer) | — | SAM, phased array, DEW | — |
 | Army | Missile brigade (SRBM/GLCM, TEL) | v1 | v2 | v3 (HGV) | v4 | — | rocketry, HGV | — |
@@ -776,7 +825,7 @@ Eras: **E1** 1955–69 · **E2** 1970–89 · **E3** 1990–2014 · **E4** 2015�
 | Space | Space combat group (ASAT, co-orbital) | — | v1 | v2 | v3 | v4 | ASAT, docking | — |
 | Internal security | Gendarmerie / border guard / militia brigade | v1 ×3 | v2 ×3 | — | — | — | | — |
 
-Count: 30 template lines and 78 versions. Content also includes ≈ 40 elements: tank, mech infantry, motorized infantry, light infantry, para, air-assault, mountain, recon, engineer, SP artillery, towed artillery, MLRS, gun AD, SAM, ABM, TEL, silo group, HQ, support, signals, EW, aviation flights ×3, UAV, SOF ×2, gendarmerie, border guard, militia, marine, naval flights ×2, aircrew and maintenance blocks, a constellation block and an ASAT block. Plus 7 classes and 12 doctrines [D]: army attrition, combined arms, networked maneuver and distributed; navy sea control, sea denial and distributed lethality; air "air superiority first", strike-centric and integrated; space support and contested. Authoring is ≈ 170 entries, sized for one content session.
+Count: 31 template lines and 80 versions. Content also includes ≈ 40 elements: tank, mech infantry, motorized infantry, light infantry, para, air-assault, mountain, recon, engineer, SP artillery, towed artillery, MLRS, gun AD, SAM, ABM, TEL, silo group, HQ, support, signals, EW, aviation flights ×3, UAV, SOF ×2, gendarmerie, border guard, militia, marine, naval flights ×2, aircrew and maintenance blocks, a constellation block and an ASAT block. Plus 7 classes and 12 doctrines [D]: army attrition, combined arms, networked maneuver and distributed; navy sea control, sea denial and distributed lethality; air "air superiority first", strike-centric and integrated; space support and contested. Authoring is ≈ 170 entries, sized for one content session.
 
 ## 7. Verification
 
@@ -789,6 +838,7 @@ Count: 30 template lines and 78 versions. Content also includes ≈ 40 elements:
   5. Calibration of `matchup_k` per domain pair against WS-07's mean-field forecast (§4.13.3), with residual diagnostics.
   6. A Falklands-scale salvo check of k = 0.1 with WS-07's prototype (salvo G-11).
   7. Softmin sharpness: sensitivity of unit manning to p ∈ {−8, −20, −∞}.
+  8. Training programs and schools: a mobilization surge under accelerated vs. standard vs. rigorous programs, with fixed school seats (officer and NCO-class bottleneck; unit q(x) over time).
 - Batch stability (WS-10): no unit count above 400 per high-fidelity polity (R-6) in 1,000 AI runs; zero non-finite values (WS-02 §3.7).
 
 ## 8. Edits to other documents (proposed, not made)
@@ -804,7 +854,8 @@ Count: 30 template lines and 78 versions. Content also includes ≈ 40 elements:
 | P-03n | WS-03 §3.3 | `NuclearUse { kind: Countervalue }` destroys capital and population per warhead by content (WS-03 owns the magnitudes) | §4.11.3 | Proposed |
 | P-04f | WS-04 §3.4 | `gate_orders` covers `Mobilize { General }` (PC cost, Military +), `NuclearTest` and `NuclearRelease` (posture law ≠ no program; ethics box; PC); WS-04 reacts to `NuclearTest` (Disarmament activation, already in its §6.2) and `NuclearUse` (legitimacy) | §3.7, §4.11.3 | Proposed |
 | P-04g | WS-04 §4.4 | Service factions' line interest reads WS-11's per-service spend (`service_spend[s]`), not raw procurement lines | §3.7, §4.6.3 | Proposed |
-| P-04h | WS-04 §3.2, §6.3 | Expose the conscription term (months, default 24) beside the conscription law, and the women's-status option as an ordered enum WS-11 can compare against each class's `female_min_status` | §4.5.2, §4.5.4 | Proposed |
+| P-04h | WS-04 §3.2, §6.3 | Expose the conscription term (months, default 24) and draft age band (default 18–20) beside the conscription law, and the women's-status option as an ordered enum WS-11 can compare against each class's `female_min_status` | §4.5.2, §4.5.4 | Proposed |
+| P-03o | WS-03 §3.9 | Publish educational attainment by sex and 5-year band (shares with ≥ secondary and with tertiary), derived from the cohort-embodied h (WS-03 §3.6 education) by a content mapping, so WS-11 can apply per-channel education minimums | §4.5.2 | Proposed |
 | P-05c | WS-05 §4.8.4 | On a `SellUnit` sale, the buyer receives a delivery of that design with the unit's age; WS-05 removes the listing and WS-11 removes the unit | §4.4.3 | Proposed |
 | P-05d | WS-05 §3.2, §4.7 | `ProductionLine.site: Option<BaseId>` (WS-11 bases, not WS-08b `FacilityId`); a ship line's rate is limited by its Shipyard's tonnage capacity (WS-11 pure fn `site_capacity`) | §4.10.1 | Proposed |
 | P-05e | WS-05 §3.6, §4.6.3 | `DesignStats` gains `air_capacity`, `troop_capacity`, and the flags `flight_deck` and `yard` (refit needs a yard); surface and subsurface hull staying-power bases match k = 0.1 TPBE per t^(1/3) before add-ons; a `kit` slot kind for personal-equipment components; refit lots delivered to `Unit(u)` priced at the changed-component share; crew split by class per hull class | §4.3, §4.4.2 | Proposed |
@@ -837,5 +888,7 @@ Count: 30 template lines and 78 versions. Content also includes ≈ 40 elements:
 - War Footing: [store page](https://store.steampowered.com/app/4727860/); [Dev Blog #2](https://sdg-website.pages.dev/dev-blog/02-how-war-footing-plays.html) [V]; [Dev Blog #4](https://sdg-website.pages.dev/dev-blog/04-the-economy.html) (via m1-findings §3.4).
 - Hughes cube-root rule: [CIMSEC salvo-equation analysis](https://cimsec.org/distributed-maritime-operations-a-salvo-equation-analysis/); Hughes 1995, [Naval Research Logistics 42(2)](https://ideas.repec.org/a/wly/navres/v42y1995i2p267-289.html); critique: [IMA paper on historical warship damage data](https://cdn.ima.org.uk/wp/wp-content/uploads/2011/10/Historical-Data-in-Modelling-Warships-Battle-Damage-Survival-Probability.pdf).
 - Personnel classes: nuclear pipeline [navy.mil](https://www.navy.mil/Press-Office/News-Stories/display-news/Article/2923038/sea-shore-flow-modified-for-nuclear-propulsion-ratings-here-are-the-details/), [MyNavyHR nuclear ratings](https://www.mynavyhr.navy.mil/Career-Management/Community-Management/Enlisted/Nuclear/Nuclear-Ratings), [MILPERSMAN 1306-500](https://www.mynavyhr.navy.mil/Portals/55/Reference/MILPERSMAN/1000/1300Assignment/1306-500.pdf); SOF yield [Defense Media Network](https://defensemedianetwork.com/stories/navspecwarcom-concentrates-on-nsws-human-element/2), [SOFREP](https://sofrep.com/amp/news/naval-study-reveals-attributes-that-make-it-more-likely-to-pass-seal-selection); pilots [Air & Space Forces Magazine](https://www.airandspaceforces.com/new-report-combat-pilot-crisis/); OCS [recruiting brochure](https://gold.sdsmt.edu/pipermail/hardrockerstudentathletes/attachments/20250424/b7403089/attachment-0001.pdf); SSBN crews [navy.mil SSBN fact file](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2169580/ballistic-missile-submarines-ssbn/), [Columbia fact file](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2169580/columbia-class-ssbn/).
+- War Footing templates and training: [Dev Blog #5](https://sdg-website.pages.dev/dev-blog/05-unit-templates.html) (garrison battalions, SOF training facility), [Dev Blog #2](https://sdg-website.pages.dev/dev-blog/02-how-war-footing-plays.html) (deployed units can't train or recover). Its dev blog has no post on doctrine or personnel as of 2026-11-28 [V: [index](https://sdg-website.pages.dev/dev-blog.html)].
+- Mobilization and training capacity: [RUSI commentary](https://rusi.org/explore-our-research/publications/commentary/cgs-right-uk-must-urgently-rebuild-its-capacity-expand); [RUSI, Mobilisation and Training for War (2026)](https://static.rusi.org/mobilisation-training-for-war-april-2026_1.pdf).
 - Combat kernels: `docs/research/salvo-model.md`; `docs/research/lanchester-ground.md` (PR #36).
 - Project proposals: `claude/P-xx_ws11_manpower_specialty_classes.md`, `claude/P-xx_ws11_force_potential_index.md`.

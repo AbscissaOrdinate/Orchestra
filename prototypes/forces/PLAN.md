@@ -1,0 +1,64 @@
+# M2(e) — Forces prototype plan
+
+Workstream WS-11 · Spec: `docs/specs/WS-11-force-design.md` (Draft v0.3) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/governance/PLAN.md`: one function per stage, a leading `runs` axis, PCG64 generators per (scenario, run, purpose), every [D] constant in one params file.
+
+## 1. Goal
+
+Show that the WS-11 model is **legible, conserved and stable over 1955–2060**, and tune its [D] constants before the Rust port (P-9). This is a model sketch, not a port: no breakdown plumbing and no save format, but the same equations and the same stub interfaces.
+
+Exit criteria:
+1. The FRC acceptance fixtures marked (P) below pass in the prototype.
+2. Scenarios F1–F8 meet their pass criteria at full batch size.
+3. Every changed default is written back to spec §4 with its new value and tag before WS-11 is approved.
+
+## 2. Layout
+
+```
+prototypes/forces/
+  PLAN.md        this file
+  params.py      every [D] constant in spec §4 (classes, programs, accession bounds, readiness, supply, index, deterrence)
+  content.py     fixture designs (hand-made DesignStats per hull class), ≈ 12 elements, 8 preset templates, 7 classes, 3 programs, 4 doctrines
+  stubs.py       WS-03 cohorts/attainment/funded fractions; WS-04 laws; WS-05 deliveries; WS-06 hostility; a toy region graph
+  rollup.py      flatten, operators, GroundStats, s = min(e, m), headline scalars, potential index
+  manpower.py    pool, accession policy, intake, programs, pipelines, schools, transfers, separation, conscripts, mobilization
+  readiness.py   O&S, rationing, readiness, experience, deployment rule
+  supply.py      edge capacities, multi-source Dijkstra, y
+  strategic.py   S2, deterrence, believed deterrence
+  meanfield.py   stand-in deterministic Lanchester-square and Hughes-salvo forecasts (until WS-07 provides P-07-F2)
+  scenarios.py   F1–F8
+  run_batch.py   CLI: python run_batch.py F2 --runs 200 --seed 1 --out out/F2.npz
+  report.py      plots plus a pass/fail table
+```
+
+## 3. Stubs
+
+| Stub | Provides | Model |
+|---|---|---|
+| WS-03 | pool by sex and band, attainment shares (P-03o), wage, unemployment, φ per line | Fixed 1955 pyramid aged by a 1%/yr growth stub; tertiary share 5% → 40% logistic over 1955–2060; φ scripted per scenario |
+| WS-04 | conscription regime, term, draft band, women's status, posture law | Scripted per scenario |
+| WS-05 | deliveries by design per month; O&S per design; fixture DesignStats | Constant rates per scenario; designs hand-made per §3.6 fields |
+| WS-06/07 | hostility, engagements (Δs per unit) | Scripted war months with Δs draws |
+
+## 4. Scenarios
+
+| ID | Scenario | Pass criterion (spec ID) |
+|---|---|---|
+| F1 | **Rollup fixtures.** Every preset version × fixture designs | FRC-003, 010–012, 016, 018, 019 (P): hand tables to 1e-12; ≤ 12 terms per brigade |
+| F2 | **Peacetime baseline 1955–2060** (volunteer, standard programs, φ = 1) | Personnel within the pool; per-class conservation (FRC-037, P); O&S 30–50% of defense spend [R band]; readiness in (0.6, 1]; no negative stock |
+| F3 | **Specialist shock.** Cut nuclear and aircrew intake to 0 for 3 years, then restore | Nuclear-critical units' m falls toward 0 (FRC-039); recovery starts exactly at lag after restoration (FRC-033) |
+| F4 | **Mobilization surge.** General mobilization in 1970 with accelerated / standard / rigorous programs and fixed school seats | Accelerated fields more brigades by +12 months, at lower mean q(x); rigorous highest q(x) by +36 months; officer classes bind first (report); FRC-024, 025, 036 |
+| F5 | **Conscription vs. volunteer.** Same budget share, three regimes | Conscription: larger force and reserve pool, lower x, more labor withdrawn (to the WS-03 stub); conscripts never in non-`conscript_ok` classes (FRC-032) |
+| F6 | **Underfunding and deployment.** φ_os = 0.6 for 5 years; half the force in Patrol | Readiness follows FRC-041 time constants; deployed units don't recover (FRC-026); index falls with no substitution from supply (FRC-123) |
+| F7 | **Supply and blockade** on the toy graph | FRC-080, 081 fixtures; y saturates at 2 without adding to the index |
+| F8 | **Index calibration.** Latin hypercube over preset compositions, mean-field stand-in | Fit k per domain pair (FRC-124); report residuals by pair; tier round trip conserves I_d (FRC-122) |
+
+The deterrence fixture (FRC-101, 102) and softmin sharpness p ∈ {−8, −20, −∞} run once, not batched.
+
+## 5. Not covered yet (needs WS-07)
+
+- F8's k values are provisional until WS-07 supplies the real mean-field `forecast` (P-07-F2) and the shared lethality matrix K.
+- The Falklands-scale check of the cube-root staying-power anchor (spec §7 item 6) waits for the WS-07 salvo prototype.
+
+## 6. Effort
+
+≈ 20–24 h: F1 4 h, manpower 6 h, readiness and supply 4 h, strategic 2 h, scenarios and report 6 h.
