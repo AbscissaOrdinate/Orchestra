@@ -1,4 +1,5 @@
 """M2(b) acceptance tests, named after the WS-05 requirement they check (spec v0.3 §5)."""
+from types import SimpleNamespace
 import numpy as np
 import pytest
 import belief as B
@@ -27,11 +28,36 @@ def b3():
 
 
 def rnd_004_truth_follows_priors(b1):
-    assert np.abs(b1["share"] - b1["exp_share"]).max() < 0.015
+    assert np.nanmax(np.abs(b1["share"] - b1["exp_share"])) < 0.015
+    assert abs(b1["own_hard"][2] - (1 - b1["pbar"][2])) < 0.015              # basis members' own outcome vs class
     assert abs(b1["requires_share"] - P["p_requires"]) < 0.015
     assert abs(b1["two_share"] - P["p_two_enablers"]) < 0.015
     assert np.abs(b1["perf_modes"] - P["perf_w"]).max() < 0.015
     assert abs(b1["ln_kappa_mean"]) < 0.01 and abs(b1["ln_kappa_sd"] - P["sigma_kappa"]) < 0.01
+
+
+def rnd_004_longshot_kinds_within_3se(b1):
+    """Longshot: Requires 0.7, three enablers 0.5. Few gated Longshots exist, so tolerance is 3 SE (v0.4.1)."""
+    n = b1["n_worlds"] * 2 * (1 / 15) * 0.9 * 0.8                          # ~ gated Longshots (rough lower bound)
+    assert abs(b1["requires_share_long"] - 0.7) < 3 * np.sqrt(0.21 / n)
+    assert abs(b1["three_share_long"] - 0.5) < 3 * np.sqrt(0.25 / n)
+
+
+def rnd_009_bases_and_gating_schedules(b1):
+    assert np.abs(b1["basis_freq"] - b1["content"].basis_p).max() < 0.015
+    assert b1["false_basis_works"] == 0
+    assert np.abs(b1["sched_rate"] - b1["sched_target"]).max() < 0.015
+
+
+def rnd_009_adding_a_basis_changes_no_other_truth():
+    c = make_content(1)
+    c2 = SimpleNamespace(**vars(c))
+    c2.basis_id = np.append(c.basis_id, "basis.new")
+    c2.basis_p = np.append(c.basis_p, 0.5)
+    a, b = T.sample_truth(c, 4, np.arange(50)), T.sample_truth(c2, 4, np.arange(50))
+    for k in ("works", "own", "gated", "enabler", "ln_perf", "ln_kappa"):
+        assert (getattr(a, k) == getattr(b, k)).all(), k
+    assert (a.basis_true == b.basis_true[:, :2]).all()
 
 
 def rnd_005_boost_edges():
@@ -54,7 +80,7 @@ def rnd_006_dead_end_frequency(b1):
     for key, exp in (("hard", b1["exp_hard"]), ("soft", b1["exp_soft"])):
         x = b1[key]
         assert abs(x.mean() - exp) < 3 * x.std() / np.sqrt(len(x))
-    assert b1["soft"].mean() / b1["hard"].mean() >= 2
+    assert 2 <= b1["soft"].mean() / b1["hard"].mean() <= 3                   # OQ-R6 band
 
 
 def rnd_007_gates_from_candidates_only():
@@ -114,6 +140,31 @@ def rnd_016_counts_prior_and_late_update():
     odds = lambda p: p / (1 - p)
     bv = B.observe_binary(B.prior_viability(np.array(p_old)), np.log(odds(p_full) / odds(p_old)))
     assert abs(B.p_works(bv) - 24 / 27) < 1e-12 and abs(odds(p_full) / odds(p_old) - 24 / 23) < 1e-12
+
+
+def rnd_028_basis_update_fixture():
+    lr_pass, lr_fail = 13.6, 0.1 / (1 - 0.9 / 13.6)
+    bv = B.prior_viability(np.array([[0.8, 0.6]]))
+    bb = B.prior_viability(np.array([[0.2]]))
+    tb = np.array([0, 0])
+    for lr in (lr_pass, lr_fail, lr_pass):
+        ln = np.log(np.array([[lr, 1.0]])) + 1e-12
+        bb = S.basis_push(bb, bv, ln, tb)
+        bv = B.observe_binary(bv, ln)
+    p = B.p_works(bv) * B.p_works(bb)[:, 0]
+    assert np.abs(p - [0.7905, 0.4803]).max() < 1e-4
+    ln = np.log(np.array([[1e4, 1.0]])) + 1e-12
+    assert B.p_works(S.basis_push(bb, bv, ln, tb))[0, 0] > 0.999
+
+
+def rnd_028_basis_members_calibrated(b2):
+    excess = S.member_calibration(b2[0])
+    assert max(excess.values()) <= 0, excess
+
+
+def rnd_029_maturity_label():
+    assert list(B.label([0.99, 0.92, 0.80, 0.60, 0.067])) == ["Established", "Promising", "Speculative", "Fringe", "Longshot"]
+    assert list(B.label([0.9549, 0.9551, 0.3332, 0.3334])) == ["Promising", "Established", "Longshot", "Fringe"]
 
 
 def rnd_023_gate_event_proves_viability():

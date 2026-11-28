@@ -18,6 +18,19 @@ Every finding has a computed row in the table above (seeds 101/202/303) except S
 | S-7 | §4.5.4 | Variance shares 0.6/0.25/0.15 leave 66% of projects with a final CPI more than 10% from CPI at 20% (the [R] stability rule). 0.5/0.30/0.20 leaves 39%, with growth still front-loaded (phase cost rates 1.37, 1.30, 1.20). `params.py` already uses it. | Change the shares to (0.5, 0.30, 0.20), tagged **[D] tuned M2(b)**. |
 | S-8 | §4.5.3, §7 | The spec cites `calib_growth.py` for the fit, but that script still uses the v0.1 targets and clamps u at 1. `b3_growth` now is the reference: with the spec constants and the belief σ the simulation produces, no refit was needed (cost growth 1.03 / 1.34–1.35 / 1.29–1.30, CV 0.75–0.78, schedule 1.19). | Cite `scenarios.b3_growth`; keep `calib_growth.py` only for the RND-011 check (or retire it). |
 
+## v0.4 tranche-1 results (POAM #42, 2026-11-28)
+
+Synthetic content now carries the 39 tranche-1 lines, both bases (5 and 4 Speculative members) and the VTOL schedule (339 techs, 46 historical; non-historical class mix 128/90/53/20/2, against the spec's 131/87/54/20/2 because the generator's class quotas are approximate).
+
+- **RND-006 / OQ-R6:** hard 31.0, soft 64.8 per world (spec arithmetic 31.0 / 64.1), ratio **2.09**, inside the [2, 3] band but near its floor. p5–p95: hard 22–40, soft 54–76.
+- **RND-009:** basis frequencies on target, no working member of a false basis, VTOL gated at 0.85 / 0.50 / 0.15, and adding a basis leaves all other truth bit-identical.
+- **RND-028:** the fixture reproduces (0.7905, 0.4803), and the shared-basis update stays calibrated at 2,000 worlds (worst margin −0.1 pp at seed 202; the other seeds have 1.0–1.4 pp to spare).
+- **RND-013:** dead-end recognition rose with the new mix: 92% after 4 failed tests (was 89%), Fringe 82% after 2.
+- **S-9 (applied in v0.4.1):** RND-004's ±0.015 on Longshot shares is about 1 SE at 10,000 worlds (≈ 1,200 gated Longshots), so it failed by chance (0.481 vs 0.5); now 3 SE.
+- **S-10 (applied in v0.4.1):** basis members are correlated within a world, so RND-012's fixed 5 pp at 200 worlds is noise for them; now world-clustered SE, max(3 SE, 2 pp), ≥ 2,000 worlds.
+- **Gate reports** (`out/gate_report_s*.txt`) show implausible enablers (e.g. VTOL gated by a collider). That is expected for untagged synthetic lines; real content must pass RND-061's tag rule.
+- Not covered here: RND-027 (`SciBoost`; needs the science loop), RND-060–062 (content checks on authored content), and the RND-009 validator clauses (historical member, wrong `gating` length): no validator exists yet.
+
 ## Test coverage gaps (NOT covered by `test_rnd.py`)
 
 - RND-005: "adding a line changes no edge" is tested only on the pair hash, not by calling `sample_edges` on content with an added line.

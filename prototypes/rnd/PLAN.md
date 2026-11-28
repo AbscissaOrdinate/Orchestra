@@ -1,6 +1,6 @@
 # M2(b) — R&D latent-truth / belief prototype plan
 
-Workstream WS-05 · Spec: `docs/specs/WS-05-rnd.md` (v0.3) · Language: Python 3 + NumPy (+ matplotlib for plots) · Same conventions as M2(a) and M2(c): one function per stage, a leading `worlds` axis, PCG64 generators per (scenario, world, purpose), all parameters in one file.
+Workstream WS-05 · Spec: `docs/specs/WS-05-rnd.md` (v0.4.1) · Language: Python 3 + NumPy (+ matplotlib for plots) · Same conventions as M2(a) and M2(c): one function per stage, a leading `worlds` axis, PCG64 generators per (scenario, world, purpose), all parameters in one file.
 
 ## 1. Goal
 
@@ -41,7 +41,7 @@ prototypes/rnd/
   out/               results (only summary tables and plots are committed)
 ```
 
-**Status (2026-11-27):** built and passing: `params.py`, `content_gen.py`, `truth.py`, `belief.py`, `projects.py` (growth, `estimate`, phase split), `scenarios.py` (B1, B2-lite, B3), `run_batch.py`, `report.py`, `test_rnd.py` (named after RND IDs), `RESULTS.md`. Not built: `science.py`, `production.py`, `market.py`, `contractors.py`, `stubs.py`, B2 full and B4–B9. B2-lite runs every non-historical tech through four science steps and a test loop in generation order (cross-generation rule active), without the time loop, publication, espionage or observing others. Findings S-1–S-8 are in `RESULTS.md`.
+**Status (2026-11-27):** built and passing: `params.py`, `content_gen.py`, `truth.py`, `belief.py`, `projects.py` (growth, `estimate`, phase split), `scenarios.py` (B1, B2-lite, B3), `run_batch.py`, `report.py`, `test_rnd.py` (named after RND IDs), `RESULTS.md`. Not built: `science.py`, `production.py`, `market.py`, `contractors.py`, `stubs.py`, B2 full and B4–B9. B2-lite runs every non-historical tech through four science steps and a test loop in generation order (cross-generation rule active), without the time loop, publication, espionage or observing others. Findings S-1–S-10 are in `RESULTS.md`; since 2026-11-28 the synthetic content is tranche 1 of v0.4 (339 techs, 2 bases, Longshot class, VTOL gating schedule) and B2-lite runs the §4.2.8 basis update.
 
 **Deviation from this plan:** worldgen draws are a pure function of (seed, world, content ID, slot) using a splitmix64 hash (`truth.keyed_u`), not PCG64 per (scenario, world, purpose). That is the ARC-034 keyed-stream semantics, so RND-007's "adding content changes no other gate" is testable. Time-loop stages will use PCG64 per (scenario, world, purpose) as planned.
 

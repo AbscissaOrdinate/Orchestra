@@ -1,4 +1,6 @@
 """Synthetic default content with the spec §6.3 counts and class mix (stands in for content/core/rnd/).
+make_content(tranche=1) adds the v0.4 tranche-1 lines (339 techs), the two physics bases and the VTOL gating schedule;
+tranche=0 is the v0.2 300-node baseline.
 
 Lines and singletons (1-generation lines) are ranked by first date; gate candidates come only from
 lower-ranked lines, so the prerequisite + candidate graph is acyclic by construction (RND-007).
@@ -8,17 +10,43 @@ import numpy as np
 from params import P
 
 GEN_WEIGHTS = {2: 0.20, 3: 0.30, 4: 0.25, 5: 0.15, 6: 0.10}
+E, PR_, S_, F_, L_ = range(5)
+BASES = (("basis.quantum_coherence", 0.8), ("basis.high_tc", 0.6))          # spec §6.3 tranche 1
+# (name, domain, generations, class, first, step, basis index or -1); domains in the §6.3 table order
+TRANCHE1 = (
+    ("nuclear_ramjet", 0, 2, F_, 1960, 15, -1), ("tiltrotor", 2, 3, PR_, 1975, 15, -1), ("tailsitter", 2, 2, S_, 1957, 20, -1),
+    ("sst", 2, 3, PR_, 1965, 20, -1), ("ground_effect", 2, 3, S_, 1966, 15, -1), ("parasite_fighter", 2, 2, F_, 1958, 20, -1),
+    ("hydrofoil", 3, 3, PR_, 1960, 15, -1), ("air_cushion", 3, 2, PR_, 1965, 20, -1), ("quantum_sensing", 5, 2, S_, 2005, 15, 0),
+    ("organic_semis", 6, 2, S_, 1995, 15, -1), ("quantum_computing", 6, 3, S_, 2000, 15, 0), ("sc_logic", 6, 2, S_, 1990, 20, 1),
+    ("railgun", 7, 2, S_, 2005, 15, -1), ("cold_fusion", 8, 1, L_, 1989, 10, -1), ("skyhook", 9, 1, F_, 2030, 10, -1),
+    ("warm_sc", 10, 2, S_, 1990, 20, 1), ("ambient_sc", 10, 1, L_, 2025, 10, -1), ("collider", 11, 3, E, 1960, 25, -1),
+)
 
 
-def make_content(seed=1):
+def make_content(seed=1, tranche=1):
     rng = np.random.default_rng(seed)
     dom, ngen = split_domains(rng)
     first, step = draw_dates(rng, ngen)
     first, step = add_legacy(rng, ngen, first, step)
+    cls = assign_class(rng, ngen, first, step)
+    n_base = len(ngen)
+    names = [f"line{i:02d}" for i in range(n_base)]
+    basis = -np.ones(n_base, int)
+    if tranche:
+        t1 = np.array([row[1:] for row in TRANCHE1], float)
+        dom, ngen, cls = (np.concatenate([x, t1[:, j].astype(int)]) for j, x in ((0, dom), (1, ngen), (2, cls)))
+        first, step = np.concatenate([first, t1[:, 3]]), np.concatenate([step, t1[:, 4]])
+        basis = np.concatenate([basis, t1[:, 5].astype(int)])
+        names += [f"line.t1.{row[0]}" for row in TRANCHE1]
     L = len(ngen)
     rank = np.argsort(np.argsort(first + rng.random(L)))            # 0 = earliest line
-    cls = assign_class(rng, ngen, first, step)
     maxgen = ngen.max()
+    gating = np.full((L, maxgen), np.nan)                          # per-generation gate probability; nan = class s_c
+    if tranche:
+        vtol = np.flatnonzero((dom[:n_base] == 2) & (ngen[:n_base] == 3) & (cls[:n_base] == PR_) & (first[:n_base] > P["start_year"]))
+        vtol = vtol if len(vtol) else np.flatnonzero((ngen[:n_base] == 3) & (cls[:n_base] == PR_) & (first[:n_base] > P["start_year"]))
+        gating[vtol[0], :3] = P["vtol_gating"]
+        names[vtol[0]] = "line.aero.vtol"
     line_tech = -np.ones((L, maxgen), int)
     line_D = np.full((L, maxgen), np.inf)
     tech_line, tech_gen = [], []
@@ -31,15 +59,17 @@ def make_content(seed=1):
     tech_line, tech_gen = np.array(tech_line), np.array(tech_gen)
     base_dev = rng.uniform(80, 400, L) * np.where(ngen == 1, 1.0, 1.0)
     step_dev = rng.uniform(1.3, 1.7, L)
-    cands = pick_candidates(rng, rank)
+    cands = pick_candidates(rng, rank, min_n=np.where(cls == L_, 4, 2))
     return SimpleNamespace(
         n_lines=L, n_techs=len(tech_line), domain=dom, ngen=ngen, first=first, step=step, cls=cls, rank=rank,
         line_tech=line_tech, line_D=line_D, tech_line=tech_line, tech_gen=tech_gen,
         tech_D=line_D[tech_line, tech_gen - 1], tech_cls=cls[tech_line], tech_domain=dom[tech_line],
         tech_hist=line_D[tech_line, tech_gen - 1] <= P["start_year"],
-        base_dev=base_dev, step_dev=step_dev, cands=cands,
-        line_id=np.array([f"line{i:02d}" for i in range(L)]),
-        tech_id=np.array([f"tech.line{tech_line[t]:02d}.g{tech_gen[t]}" for t in range(len(tech_line))]),
+        base_dev=base_dev, step_dev=step_dev, cands=cands, basis=basis, gating=gating,
+        basis_id=np.array([b[0] for b in BASES]), basis_p=np.array([b[1] for b in BASES]),
+        tech_basis=basis[tech_line], tech_gating=gating[tech_line, tech_gen - 1],
+        line_id=np.array(names),
+        tech_id=np.array([f"tech.{names[tech_line[t]]}.g{tech_gen[t]}" for t in range(len(tech_line))]),
     )
 
 
@@ -96,15 +126,15 @@ def assign_class(rng, ngen, first, step):
     return cls
 
 
-def pick_candidates(rng, rank, width=5):
-    """2-5 gate candidates per line from lower-ranked lines (padded with -1)."""
+def pick_candidates(rng, rank, min_n, width=5):
+    """min_n..5 gate candidates per line (Longshot: >= 4, §6.4) from lower-ranked lines (padded with -1)."""
     L = len(rank)
     by_rank = np.argsort(rank)
     out = -np.ones((L, width), int)
     for i in range(L):
         earlier = by_rank[:rank[i]]
         if len(earlier):
-            n = min(rng.integers(2, width + 1), len(earlier))
+            n = min(rng.integers(min_n[i], width + 1), len(earlier))
             out[i, :n] = rng.choice(earlier, n, replace=False)
     return out
 
@@ -112,4 +142,5 @@ def pick_candidates(rng, rank, width=5):
 if __name__ == "__main__":
     c = make_content()
     print("lines", c.n_lines, "techs", c.n_techs, "historical", int(c.tech_hist.sum()))
-    print("class mix (non-historical techs):", [int(((c.tech_cls == k) & ~c.tech_hist).sum()) for k in range(4)])
+    print("class mix (non-historical techs):", [int(((c.tech_cls == k) & ~c.tech_hist).sum()) for k in range(5)])
+    print("basis members:", [int((c.tech_basis == b).sum()) for b in range(len(c.basis_id))], "gated schedule:", c.line_id[np.isfinite(c.gating[:, 0])])
