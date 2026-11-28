@@ -1,19 +1,24 @@
 //! Test-only stub subsystems (WS-02 §7; compiled under `cfg(test)` or feature `stubs`).
-//! Each stage, the trace stub writes one `Tracked` per polity and logs the stage as an event.
-//! Deterministic in M4b; M4c turns the step into a random walk via `RngFactory`.
-//! The knobs drive the ARC-014/020–024 tests.
+//! Each stage, the trace stub writes one `Tracked` per polity with a random-walk step drawn from
+//! `RngFactory`, and logs the stage as an event. In R5b the WS-11 stub walks every unit's `Lazy`
+//! strength. The knobs drive the ARC-014/020–024 and ARC-032 tests.
 use crate::belief::{Belief, Observation, Scale, SubjectRange};
-use crate::explain::{Breakdown, Term, Tracked};
+use crate::explain::{Breakdown, Owner, Term, Tracked, VarKey};
 use crate::ids::{PolityId, Tick, UnitId};
-use crate::pipeline::{PolityView, Stage, TickCtx};
+use crate::pipeline::{PolityView, STAGES, Stage, TickCtx};
+use crate::rng::StreamKey;
 use crate::state::{EngagementRecord, Event, EventKind, Order, OrderKind, World};
+use crate::subsystems::ForceBlock;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct StubBlock {
-    /// Trace stub: one tracked variable per polity, +1 per stage.
+    /// Trace stub: one tracked variable per polity, a random-walk step per stage.
     pub x: Vec<Tracked>,
+    /// ARC-032: sum of the extra R2 stub's 1,000 draws (0 when off).
+    pub burned: f64,
     /// ARC-021 pair, both written in R3 from each other's stage-start value.
     pub a: Vec<f64>,
     pub b: Vec<f64>,
@@ -38,6 +43,8 @@ pub struct Knobs {
     pub observe: Option<Observation>,
     /// The stub AI of this polity emits `StubSet { value }` every tick (ARC-022).
     pub ai_order: Option<(PolityId, f64)>,
+    /// An extra R2 stub draws 1,000 values each tick (ARC-032).
+    pub burn: bool,
 }
 
 impl StubBlock {
@@ -74,16 +81,23 @@ pub(crate) fn trace(world: &World, ctx: &mut TickCtx, stage: Stage) -> Traced {
     if let (Stage::R3Production, Some(o)) = (stage, &k.observe) {
         ctx.observations.push(o.clone());
     }
-    let step = if k.nan_stage == Some(stage) {
-        f64::NAN
-    } else {
-        1.0
-    };
+    let purpose = STAGES.iter().position(|&s| s == stage).unwrap() as u32;
     let x = world
         .stub
         .x
         .iter()
-        .map(|prev| {
+        .enumerate()
+        .map(|(i, prev)| {
+            let step = if k.nan_stage == Some(stage) {
+                f64::NAN
+            } else {
+                let key = StreamKey {
+                    tag: "stub.trace",
+                    entity: i as u64,
+                    purpose,
+                };
+                ctx.rng(key).random::<f64>() - 0.5
+            };
             let mut next = prev.clone();
             next.set(Breakdown::stock(
                 prev.get(),
@@ -150,4 +164,57 @@ pub(crate) fn validate(value: f64) -> Option<Cow<'static, str>> {
 
 pub(crate) fn apply(world: &mut World, polity: PolityId, value: f64) {
     world.stub.set[polity.index()] = value;
+}
+
+/// Key of the trace stub's variable for polity `id`.
+pub(crate) fn trace_key(id: PolityId) -> VarKey {
+    VarKey {
+        owner: Owner::Polity(id),
+        block: Cow::Borrowed("stub"),
+        field: Cow::Borrowed("x"),
+    }
+}
+
+/// ARC-032: an extra R2 subsystem that draws 1,000 values from its own stream.
+pub(crate) fn burn(world: &World, ctx: &mut TickCtx) -> f64 {
+    if !world.stub.knobs.burn {
+        return world.stub.burned;
+    }
+    let key = StreamKey {
+        tag: "stub.burn",
+        entity: 0,
+        purpose: 0,
+    };
+    let mut rng = ctx.rng(key);
+    (0..1000).map(|_| rng.random::<f64>()).sum()
+}
+
+/// WS-11 stub dynamics in R5b: each unit's strength reverts toward 0.75 with uniform noise, so it
+/// stays inside (0, 1]. One stream per unit per tick.
+pub(crate) fn unit_walk(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
+    let mut force = world.force.clone();
+    for unit in force.iter_mut().flat_map(|b| &mut b.units) {
+        let key = StreamKey {
+            tag: "stub.unit",
+            entity: u64::from(unit.id.0),
+            purpose: 0,
+        };
+        let noise = 0.02 * (ctx.rng(key).random::<f64>() - 0.5);
+        let s = unit.strength.get();
+        let flows = vec![
+            Term {
+                label: Cow::Borrowed("reversion"),
+                value: 0.1 * (0.75 - s),
+                link: None,
+            },
+            Term {
+                label: Cow::Borrowed("noise"),
+                value: noise,
+                link: None,
+            },
+        ];
+        let var = unit.strength_key();
+        unit.strength.set(&var, Breakdown::stock(s, flows), ctx);
+    }
+    force
 }

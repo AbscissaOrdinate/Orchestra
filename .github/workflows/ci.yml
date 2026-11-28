@@ -29,6 +29,12 @@ jobs:
         run: ci/arc_004_lint_probe.sh
       - name: ARC-010 no content IDs hard-coded in crates/*/src
         run: ci/arc_010_no_hardcoded_ids.sh
+      - name: ARC-030 no SeedableRng constructor in sim-core outside rng.rs
+        run: ci/arc_030_seedable_rng.sh
+      - name: ARC-044 Lazy replay equals inline storage (test-only feature lazy-inline)
+        run: |
+          cargo clippy --locked -p sim-core --all-targets --features lazy-inline -- -D warnings
+          cargo test --locked -p sim-core --features lazy-inline --test arc_044
 
   app:
     name: Tauri stub builds (ARC-100)
