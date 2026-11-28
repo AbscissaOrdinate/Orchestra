@@ -7,7 +7,7 @@ from scipy.special import betaincinv, ndtri
 from params import P
 
 SLOT = dict(works=0, gated=1, n_en=2, en1=3, en2=4, d1=5, d2=6, kind=7, cmult=8, pmult=9, pmode=10,
-            pnoise=11, kappa=12, edge=13, etarget=14, eb=15, pline=16, rep=17)
+            pnoise=11, kappa=12, edge=13, etarget=14, eb=15, pline=16, rep=17, basis=18, n_en3=19, en3=20, d3=21)
 
 
 def sample_truth(c, seed, worlds):
@@ -19,24 +19,27 @@ def sample_truth(c, seed, worlds):
 
     a, b = P["beta_ab"][c.cls].T
     p_line = betaincinv(a, b, keyed_u(seed, w, key_hashes(c.line_id)[None, :], SLOT["pline"]))     # (W, L)
-    works = hist | (u("works") < p_line[:, line])
+    basis_true = keyed_u(seed, w, key_hashes([f"basis:{b}" for b in c.basis_id])[None, :], SLOT["basis"]) < c.basis_p   # (W, nB)
+    own = hist | (u("works") < p_line[:, line])                    # a member's own outcome given its premise (§4.1.5)
+    member = c.tech_basis >= 0
+    works = own & np.where(member, basis_true[:, np.maximum(c.tech_basis, 0)], True)
     n_cand = (c.cands[line] >= 0).sum(1)                                                          # (T,)
-    gated = works & ~hist & (u("gated") < P["s_gate"][cls]) & (n_cand > 0)
+    s_gate = np.where(np.isfinite(c.tech_gating), c.tech_gating, P["s_gate"][cls])
+    gated = works & ~hist & (u("gated") < s_gate) & (n_cand > 0)
 
-    two = (u("n_en") < P["p_two_enablers"]) & (n_cand >= 2)
-    pick1 = np.minimum((u("en1") * n_cand).astype(int), np.maximum(n_cand - 1, 0))
-    pick2 = (u("en2") * np.maximum(n_cand - 1, 1)).astype(int)
-    pick2 = pick2 + (pick2 >= pick1)
-    rows = np.arange(c.n_techs)
-    enab = -np.ones(works.shape + (2,), int)
-    for j, (pick, d_slot) in enumerate(((pick1, "d1"), (pick2, "d2"))):
-        el = c.cands[line[None, :], np.minimum(pick, c.cands.shape[1] - 1)]                       # enabler lines
+    long = cls == 4
+    n_en = np.where(long, 2 + (u("n_en3") < P["p_three_long"]), 1 + (u("n_en") < P["p_two_enablers"]))
+    n_en = np.minimum(n_en, n_cand)
+    picks = distinct_picks([u("en1"), u("en2"), u("en3")], n_cand)
+    enab = -np.ones(works.shape + (3,), int)
+    for j, d_slot in enumerate(("d1", "d2", "d3")):
+        el = c.cands[line[None, :], np.minimum(picks[j], c.cands.shape[1] - 1)]                   # enabler lines
         target = c.tech_D + P["enabler_offset"][0] + u(d_slot) * np.ptp(P["enabler_offset"])
         gen = np.abs(c.line_D[np.maximum(el, 0)] - target[..., None]).argmin(-1)
         tech = c.line_tech[np.maximum(el, 0), gen]
-        enab[..., j] = np.where(gated & ((j == 0) | two), tech, -1)
+        enab[..., j] = np.where(gated & (j < n_en), tech, -1)
 
-    requires = gated & (u("kind") < P["p_requires"])
+    requires = gated & (u("kind") < np.where(long, P["p_requires_long"], P["p_requires"]))
     lo, hi = np.log(P["penalty_cost_range"])
     cost_mult = np.where(gated & ~requires, np.exp(lo + u("cmult") * (hi - lo)), 1.0)
     p0, p1 = P["penalty_perf_range"]
@@ -51,7 +54,7 @@ def sample_truth(c, seed, worlds):
         t = c.line_tech[:, k]
         t, prev = t[t >= 0], c.line_tech[:, k - 1][c.line_tech[:, k] >= 0]
         reach[:, t] = reach[:, prev] & works[:, prev]
-    return SimpleNamespace(works=works, gated=gated, requires=requires, enabler=enab, n_enablers=(enab >= 0).sum(-1),
+    return SimpleNamespace(works=works, own=own, basis_true=basis_true, gated=gated, s_gate=s_gate, requires=requires, enabler=enab, n_enablers=(enab >= 0).sum(-1),
                            cost_mult=cost_mult, perf_mult=perf_mult, perf_mode=mode, ln_perf=ln_perf,
                            ln_kappa=ln_kappa, reachable=reach, p_line=p_line)
 
@@ -85,7 +88,29 @@ def sample_repeatable(seed, worlds, n_lines=P["n_repeatable"], levels=P["rep_lev
     return P["rep_g0"] * P["rep_d"] ** np.arange(levels) * np.minimum(m, P["rep_clip"])
 
 
+def gate_report(c, seed, world=0, n=20):
+    """Pure sim-side debug listing of sampled gates and bases for one world (spec §6.4 rule 6)."""
+    t = sample_truth(c, seed, [world])
+    lines = [f"world {world}: bases " + ", ".join(f"{b}={'true' if v else 'false'}" for b, v in zip(c.basis_id, t.basis_true[0]))]
+    for k in np.flatnonzero(t.gated[0])[:n]:
+        en = ", ".join(c.tech_id[e] for e in t.enabler[0, k] if e >= 0)
+        kind = "Requires" if t.requires[0, k] else f"Penalty x{t.cost_mult[0, k]:.1f} cost, x{t.perf_mult[0, k]:.2f} perf"
+        lines.append(f"  {c.tech_id[k]} (D {c.tech_D[k]:.0f}) gated by [{en}] ({kind})")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- helpers
+
+def distinct_picks(us, n):
+    """Distinct indices in [0, n) from uniforms, one per uniform (keyed draw without replacement)."""
+    out = []
+    for j, u in enumerate(us):
+        k = (u * np.maximum(n - j, 1)).astype(int)
+        for prev in (np.sort(np.stack(out), axis=0) if out else []):    # shift past earlier picks, smallest first
+            k = k + (k >= prev)
+        out.append(k)
+    return out
+
 
 def key_hashes(ids):
     return np.array([int.from_bytes(blake2b(s.encode(), digest_size=8).digest(), "little") for s in ids], np.uint64)

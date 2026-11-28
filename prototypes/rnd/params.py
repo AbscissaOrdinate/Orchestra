@@ -1,12 +1,13 @@
 """Every [D] constant from WS-05 spec §4 in one place. Scenarios copy and override keys."""
 import numpy as np
 
-CLASSES = ("Established", "Promising", "Speculative", "Fringe")
+CLASSES = ("Established", "Promising", "Speculative", "Fringe", "Longshot")
 
 P = dict(
     # §4.1.2 class table: Beta(alpha, beta) for "not hard-dead", gate probability s_c
-    beta_ab=np.array([[99, 1], [23, 2], [8, 2], [3, 2]], float),
-    s_gate=np.array([0.06, 0.29, 0.56, 0.83]),
+    beta_ab=np.array([[99, 1], [23, 2], [8, 2], [3, 2], [1, 14]], float),
+    s_gate=np.array([0.06, 0.29, 0.56, 0.83, 0.90]),
+    p_requires_long=0.7, p_three_long=0.5,                 # Longshot: Requires share; 3 (vs 2) enablers
     # performance mixture (disappointing, nominal, breakthrough): weights, medians, log-sd
     perf_w=np.array([0.15, 0.75, 0.10]),
     perf_median=np.array([0.75, 1.0, 1.3]),
@@ -40,7 +41,8 @@ P = dict(
     # synthetic content (§6.3)
     start_year=1955, end_year=2055,
     domain_nodes=(20, 28, 24, 26, 20, 30, 28, 32, 18, 26, 24, 24),
-    class_mix=(128, 76, 36, 15), n_historical=45, n_singletons=20, n_repeatable=12,
+    class_mix=(128, 76, 36, 15), n_historical=45, n_singletons=20, n_repeatable=12,   # v0.2 300-node baseline
+    vtol_gating=(0.85, 0.5, 0.15),
 )
 
 

@@ -52,6 +52,15 @@ def p_works(b):
     return (w * (mu > 0)).sum(-1)
 
 
+LABELS = ("Longshot", "Fringe", "Speculative", "Promising", "Established")
+LABEL_CUTS = (0.3333, 0.70, 0.86, 0.955)                     # midpoints of the class prior means (§4.2.9)
+
+
+def label(p):
+    """Maturity label a player sees for a known tech (§4.2.9)."""
+    return np.array(LABELS)[np.searchsorted(LABEL_CUTS, np.asarray(p), side="right")]
+
+
 def mean(b, log=False):
     """Mixture mean in natural units (log=True: E[exp(x)])."""
     w, mu, sd = b
