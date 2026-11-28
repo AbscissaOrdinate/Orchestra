@@ -3,3 +3,9 @@
 prototypes/rnd/out/*.pkl
 prototypes/rnd/__pycache__/
 prototypes/rnd/.pytest_cache/
+prototypes/governance/out/*.pkl
+prototypes/governance/out/*.log
+prototypes/governance/__pycache__/
+prototypes/governance/.pytest_cache/
+prototypes/governance/_*.py
+prototypes/governance/_*.sh
