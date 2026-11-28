@@ -35,8 +35,8 @@ pub struct WorldHeader {
 /// ```
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Truth {
-    /// Per tech: viability, perf, cost. Placeholder 1.0 [D] until M4c/M5 sample them with
-    /// `worldgen_stream` (ARC-034, WS-05).
+    /// Per tech (`TechIdx`): viability, perf, cost, drawn by `worldgen_stream` keyed by tech ID
+    /// (ARC-034). Placeholder uniform draws [D] until WS-05.
     pub tech: Vec<[f64; 3]>,
 }
 

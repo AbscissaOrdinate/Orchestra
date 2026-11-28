@@ -10,8 +10,10 @@ pub mod explain;
 #[cfg(any(debug_assertions, test, feature = "stubs"))]
 mod finite;
 pub mod graph;
+pub mod history;
 pub mod ids;
 pub mod pipeline;
+pub mod rng;
 pub mod state;
 #[cfg(any(test, feature = "stubs"))]
 pub mod stubs;
@@ -20,10 +22,15 @@ pub mod worldgen;
 
 pub use belief::{Belief, BeliefBlock, BeliefError, Component, Observation, Scale, SubjectRange};
 pub use content::{Content, ContentError};
-pub use explain::{Breakdown, Owner, Term, Tracked, VarKey};
+pub use explain::{
+    Breakdown, BreakdownError, Explain, ExplainError, Lazy, Owner, Term, Tracked, VarKey, explain,
+    explain_at, explain_change, explain_many, list_vars,
+};
 pub use graph::Graph;
+pub use history::{HISTORY_STEPS, History, HistoryConfig, HistoryError, Source};
 pub use ids::*;
-pub use pipeline::{PolityView, STAGES, Stage, TickCtx, TickReport, step};
+pub use pipeline::{PolityView, STAGES, Stage, TickCtx, TickReport, step, step_capture};
+pub use rng::{RngFactory, StreamKey, worldgen_stream};
 pub use state::*;
 pub use worldgen::worldgen;
 

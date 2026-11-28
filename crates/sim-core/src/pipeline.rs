@@ -1,14 +1,18 @@
 //! Tick pipeline (WS-02 §3.3, ADR-0005): fixed ordered stages; within a stage every subsystem
 //! reads the stage-start `&World` and returns new blocks, which are committed at stage end.
 use crate::belief::{BeliefBlock, Observation};
+use crate::explain::{Breakdown, VarKey};
 use crate::ids::{PolityId, Tick};
+use crate::rng::{RngFactory, StreamKey};
 use crate::state::{Event, EventKind, Order, OrderKind, Polity, World};
 use crate::subsystems::{
     EconBlock, ForceBlock, GovBlock, RndBlock, ai, combat, econ, force, gov, resources, rnd, space,
     tier,
 };
+use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Stage {
@@ -44,12 +48,29 @@ pub const STAGES: [Stage; 13] = [
     Stage::I2Report,
 ];
 
-/// Per-tick context passed to subsystems. Sinks are appended in call order. M4c adds the RNG
-/// factory and explain capture (§3.3–3.5).
+/// Per-tick context passed to subsystems. Sinks are appended in call order.
 pub struct TickCtx<'a> {
     pub tick: Tick,
+    rng: RngFactory,
     pub events: &'a mut Vec<Event>,
     pub observations: &'a mut Vec<Observation>,
+    /// `Some` only during an explain replay (§3.5).
+    capture: Option<&'a BTreeSet<VarKey>>,
+    captured: Vec<(VarKey, Breakdown)>,
+}
+
+impl TickCtx<'_> {
+    /// This tick's stream for `key` (§3.4). Panics on a repeated key in debug/test builds.
+    pub fn rng(&mut self, key: StreamKey) -> ChaCha8Rng {
+        self.rng.stream(key)
+    }
+
+    /// Keeps `b` if this replay is capturing `key` (called by `Lazy::set`).
+    pub(crate) fn capture(&mut self, key: &VarKey, b: Breakdown) {
+        if self.capture.is_some_and(|c| c.contains(key)) {
+            self.captured.push((key.clone(), b));
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -127,14 +148,35 @@ impl<'a> PolityView<'a> {
 
 /// Runs D1..I2 on `world` with this tick's player `orders`, then increments the tick.
 pub fn step(world: &mut World, orders: &[Order]) -> TickReport {
+    run_tick(world, orders, None).0
+}
+
+/// `step`, also returning the breakdown of every `Lazy` variable in `keys` set this tick (the
+/// explain replay, §3.5). The resulting world is identical to `step`'s.
+pub fn step_capture(
+    world: &mut World,
+    orders: &[Order],
+    keys: &BTreeSet<VarKey>,
+) -> Vec<(VarKey, Breakdown)> {
+    run_tick(world, orders, Some(keys)).1
+}
+
+fn run_tick(
+    world: &mut World,
+    orders: &[Order],
+    capture: Option<&BTreeSet<VarKey>>,
+) -> (TickReport, Vec<(VarKey, Breakdown)>) {
     let tick = world.header.tick;
     let mut events = Vec::new();
     let mut observations = Vec::new();
     let mut queue = Vec::new();
     let mut ctx = TickCtx {
         tick,
+        rng: RngFactory::new(world.header.seed, tick),
         events: &mut events,
         observations: &mut observations,
+        capture,
+        captured: Vec::new(),
     };
     for stage in STAGES {
         #[cfg(any(test, feature = "stubs"))]
@@ -155,7 +197,16 @@ pub fn step(world: &mut World, orders: &[Order]) -> TickReport {
                     apply_order(world, order);
                 }
             }
-            Stage::R2Exogenous => world.resources = resources::exogenous(world, &mut ctx),
+            Stage::R2Exogenous => {
+                let resources = resources::exogenous(world, &mut ctx);
+                #[cfg(any(test, feature = "stubs"))]
+                let burned = crate::stubs::burn(world, &mut ctx);
+                world.resources = resources;
+                #[cfg(any(test, feature = "stubs"))]
+                {
+                    world.stub.burned = burned;
+                }
+            }
             Stage::R3Production => stage_r3(world, &mut ctx),
             Stage::R4Finance => world.econ = econ::finance(world, &mut ctx),
             Stage::R5Politics => world.gov = gov::politics(world, &mut ctx),
@@ -182,7 +233,8 @@ pub fn step(world: &mut World, orders: &[Order]) -> TickReport {
         crate::finite::check_world(world, stage);
     }
     world.header.tick = Tick(tick.0 + 1);
-    TickReport { tick }
+    let captured = std::mem::take(&mut ctx.captured);
+    (TickReport { tick }, captured)
 }
 
 /// R3: every function sees the same `&World`; commits happen after all have run.

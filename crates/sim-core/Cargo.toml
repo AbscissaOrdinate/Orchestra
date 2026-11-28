@@ -29,6 +29,8 @@ unused_dependencies = "allow"
 # self dev-dependency below; normal builds never compile it.
 [features]
 stubs = []
+# Test-only (ARC-044): `Lazy` also stores every breakdown inline, to compare with the replay.
+lazy-inline = []
 
 [dev-dependencies]
 sim-core = { path = ".", features = ["stubs"] }

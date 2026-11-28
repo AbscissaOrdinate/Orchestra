@@ -2,7 +2,7 @@
 //! unchanged; WS-03/04/05/06/07/08b/11 replace the bodies, not the signatures (§3.3).
 //! Each subsystem that owns belief subjects declares its range length (§3.2, ARC-016).
 use crate::content::Content;
-use crate::explain::{Breakdown, Owner, Term, VarKey};
+use crate::explain::{Breakdown, Lazy, Owner, Term, VarKey};
 use crate::ids::UnitId;
 use crate::pipeline::{PolityView, TickCtx};
 use crate::state::{EngagementRecord, Event, EventKind, Order, Polity, Tier, World};
@@ -20,7 +20,7 @@ pub struct ResourceState {}
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SpaceState {}
 
-/// WS-11 stub: tracked units with a plain strength (per-unit `Lazy` state arrives in M4c).
+/// WS-11 stub: tracked units, each with a `Lazy` strength (§3.5: per-unit state is `Lazy`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ForceBlock {
     pub units: Vec<StubUnit>,
@@ -30,7 +30,17 @@ pub struct ForceBlock {
 pub struct StubUnit {
     pub id: UnitId,
     /// 0 < s ≤ 1 (§3.8).
-    pub strength: f64,
+    pub strength: Lazy,
+}
+
+impl StubUnit {
+    pub fn strength_key(&self) -> VarKey {
+        VarKey {
+            owner: Owner::Unit(self.id),
+            block: Cow::Borrowed("force"),
+            field: Cow::Borrowed("strength"),
+        }
+    }
 }
 
 /// WS-03 (stub). R3 production, R4 finance.
@@ -103,8 +113,14 @@ pub mod combat {
 /// WS-11 (stub). Sole writer of `force`: R5b dynamics, R6b losses (§3.3).
 pub mod force {
     use super::*;
-    pub fn forces(world: &World, _ctx: &mut TickCtx) -> Vec<ForceBlock> {
-        world.force.clone()
+    pub fn forces(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
+        #[cfg(any(test, feature = "stubs"))]
+        return crate::stubs::unit_walk(world, ctx);
+        #[cfg(not(any(test, feature = "stubs")))]
+        {
+            let _ = ctx;
+            world.force.clone()
+        }
     }
     /// Removes every unit an engagement destroyed, with an event citing the record.
     pub fn losses(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
@@ -176,12 +192,8 @@ pub mod tier {
     fn unit_term(u: &StubUnit) -> Term {
         Term {
             label: Cow::Owned(format!("unit {}", u.id.0)),
-            value: u.strength,
-            link: Some(VarKey {
-                owner: Owner::Unit(u.id),
-                block: Cow::Borrowed("force"),
-                field: Cow::Borrowed("strength"),
-            }),
+            value: u.strength.get(),
+            link: Some(u.strength_key()),
         }
     }
 }
