@@ -74,14 +74,17 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 49 | M5: when the first real `OrderKind` lands, each subsystem's `apply_order` takes only its own `&mut` block (R1 currently gets `&mut World`, so ARC-021's single-writer isn't compile-enforced in R1) | M5 session | ☐ |
 | 50 | Review WS-11 Draft v0.1 (templates, rollup, manpower, readiness, basing, munitions, supply, ISR, strategic forces, macro tier, §6.4 preset list); answer OQ-F1–F7; approve or request changes | Sean | ◐ (OQ-F1–F7 answered 2026-11-28; v0.2 applies them; approval pending) |
 | 51 | After WS-11 approval: owners apply its §8 proposals: ConOps P-CON-F1/F2 (salvo T-1/T-2); WS-02 P-02h (`force.intel` subject range), P-02i (`BaseId`, `GroupId`, `Owner::Base`, WS-11 events); WS-03 P-03l–n; WS-04 P-04f/g; WS-05 P-05c–e; WS-08b P-08d | ConOps, WS-02, 03, 04, 05, 08b owners | ☐ |
-| 52 | Write `prompts/WS-07.md`: the WS-07 kickoff must agree the `UnitCombatView`/`base_view`/`isr_coverage` contract, posture semantics (WS-11 §4.7.3), the `EngagementRecord` fields (P-07b), the parameter-level hooks for s, r, y and q(x) (P-07-F1), a mean-field `forecast` mode (P-07-F2) and OQ-F7 (region control) | Project → repo | ☐ |
+| 52 | Write `prompts/WS-07.md`: the WS-07 kickoff must agree the `UnitCombatView`/`base_view`/`isr_coverage` contract, posture semantics (WS-11 §4.7.3), the `EngagementRecord` fields (P-07b), the parameter-level hooks for s, r, y and q(x) (P-07-F1), a mean-field `forecast` mode (P-07-F2) and OQ-F7 (region control) | Project → repo | ☑ (`prompts/WS-07.md`) |
 | 53 | Build the M2(e) forces prototype per WS-11 §7 (≈ 20 h): preset rollups incl. `GroundStats`, 1955–2060 per-class manpower/readiness batch, supply/ISR fixtures, deterrence sensitivity, `matchup_k` calibration, cube-root staying-power check with WS-07, softmin sharpness | `prototypes/forces/` | ☐ |
 | 54 | Author `content/core/force/` (≈ 170 entries: 30 template lines / 78 versions, ≈ 40 elements, 7 personnel classes, 12 doctrines, base kinds, kit, profiles, start mix, `matchup_k`) after WS-11 approval and WS-05 hull IDs are frozen | Content session | ☐ |
-| 55 | WS-06 kickoff inputs from WS-11: P-06b (`Basing`/`Transit`/`Access` clauses, hostility set, `controller(region)`, espionage on `force.intel`, `believed_deterrence`) and P-06c (`NuclearUse`, `MobilizationDeclared`) | WS-06 prompt | ☐ |
-| 58 | ConOps owner: apply P-CON-F1 (P-10 wording incl. the potential index) and P-CON-F2 (munitions held per unit or base), both accepted by Sean (WS-11 OQ-F5) | ConOps (WS-01) | ☐ |
+| 55 | WS-06 kickoff inputs from WS-11: P-06b (`Basing`/`Transit`/`Access` clauses, hostility set, `controller(region)`, espionage on `force.intel`, `believed_deterrence`) and P-06c (`NuclearUse`, `MobilizationDeclared`) | WS-06 prompt | ☑ (folded into `prompts/WS-06.md`) |
+| 58 | ConOps owner: apply P-CON-F1 (P-10 wording incl. the potential index) and P-CON-F2 (munitions held per unit or base), both accepted by Sean (WS-11 OQ-F5) | ConOps (WS-01) | ☑ (ConOps v0.5) |
 | 59 | After WS-11 approval: WS-04 applies P-04h (conscription term, ordered women's-status enum); WS-05 applies P-05f (ground firepower per weapon class); WS-08a considers P-08e (region `frontage`) | WS-04, WS-05, WS-08a owners | ☐ |
 | 60 | M2(e) uses `prototypes/forces/PLAN.md` (F1–F8); WS-03 owner considers P-03o (educational attainment by sex and band) and WS-04 the extended P-04h (draft age band) — the prototype stubs both until then | Code session; WS-03, WS-04 owners | ☐ |
 
+| 61 | Commit the Lanchester note to `docs/research/lanchester-model.md` (WS-11 cites it; it isn't in the repo) before the WS-07 kickoff | Sean / note's chat | ☐ |
+| 62 | Gate before M4d: WS-02 v1.4 applies P-02b, P-02c, P-02h, P-02i and the #48 text alignment (after WS-05/WS-11 approval or a freeze of those items); see `prompts/M4.md` | WS-02 owner | ☐ |
+| 63 | Write the M5 Phase B prompt after WS-03/04/05 are approved and M2(a)–(c) parameters are frozen | Project (WS-01) | ☐ |
 ## Change log
 
 | Date | Change |
@@ -127,3 +130,4 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 56 | WS-04: close OQ-G11 (WS-03 v0.5 publishes `extraction_share` and `{ leakage, resource_diversion }`, ECO-155) | WS-04 chat | ☐ |
 | 57 | WS-04 note: M2(a) P1 retuned the panel to 32,768 households (no interface change) and the wealth defaults (σ_w 1.891, p0 0.332, r_E 9%). WS-04's M2(c) econ stub should use these values (`prototypes/economy/params.py`) | WS-04 M2(c) session | ☐ |
 | 2026-11-28 | WS-03 v0.5 (WS-05 P-03a–d; `extraction_share`/rents split for OQ-G11; 6 structural subjects confirmed) and v0.6 (M2(a) P1 write-back F-1–F-9). M2(a) P1 built: `panel.py`, `wealth_groups.py`, `demography.py`, `params.py`, 21 passing tests, `FINDINGS.md` |
+| 2026-11-28 | ConOps v0.5: P-CON-F1 (P-10 summaries vs. structured combat view, potential index) and P-CON-F2 (munitions per unit or base, ≤ 2 lots); WS-06/07/09 kickoff prompts; WS-10 spec-readiness mode; M4 prompt carry-forward notes and M4d gate |
