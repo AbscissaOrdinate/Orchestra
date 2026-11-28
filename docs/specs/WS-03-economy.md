@@ -1,5 +1,13 @@
 # WS-03 — Macroeconomy, Fiscal & Monetary Policy, Demographics
-Status: Draft v0.6 · Parent: ConOps §3, §5 (P-1, P-2, P-3, P-7, P-8), §6 economy rows, §8 R-1/R-2, SYS-002, SYS-004, SYS-006, SYS-008 · Depends on: WS-02 v1.1, WS-04 Draft v0.2, WS-08a Draft v0.1 · Last updated: 2026-11-27
+Status: Draft v0.7 · Parent: ConOps §3, §5 (P-1, P-2, P-3, P-7, P-8), §6 economy rows, §8 R-1/R-2, SYS-002, SYS-004, SYS-006, SYS-008 · Depends on: WS-02 v1.1, WS-04 Draft v0.2, WS-08a Draft v0.1 · Last updated: 2026-11-27
+
+**v0.7 changes (2026-11-28, M2(a) P2 write-back; `prototypes/economy/FINDINGS.md` F-10–F-25):**
+- **Demand (§3.2):** the fiscal and disposable-income impulses are measured in GDP shares against last fiscal year's *average* share, and the gap is soft-saturated.
+- **Prices and money (§3.4):** inflation expectations use an adaptive memory that shortens under high inflation; a credible-stabilization rule resets it; the Cagan parameter is a = 0.5 *years* (not 4); a dovish government's default rate is r* + π.
+- **Budget (§3.6):** sized to the year-average price, with monthly indexation above 50% inflation.
+- **Bonds (§3.7):** the linear debt term acts on d − d_ref; d_lim 2.2/0.9/0.6 and k = 0.04/pp.
+- **Production (§3.1):** the inflation drag on technology is bounded.
+- **Criteria:** ECO-030 and ECO-033 and the §6.2 S05/S06/S07 rows are revised.
 
 **v0.6 changes (2026-11-28, M2(a) P1 write-back; `prototypes/economy/FINDINGS.md` F-1–F-9):** the panel is now 32,768 households, oversampled by wealth group and by labor tail, with exact cell integrals. The calibration is refit with exact integrals and the joint fit uses group returns (r_E 9% including retained earnings). The marginal rebuild uses one lognormal body for B50+M40. Mobility is now an exchange (diffusion) flux. `s_g` drops `s_y` and adds the leverage term `β_lev`. The Preston curve is bounded. ECO-040, 048 and 143 criteria are revised. OQ-E7 is closed.
 
@@ -156,7 +164,7 @@ Notation: `t` is in months; annual rates are converted as `x_m = (1+x)^(1/12) �
 Y*_s = Z_s · [ α_s K_s^ρ + (1−α_s) (A_s h L_s)^ρ ]^(1/ρ) · G_pub^φ,    ρ = (σ_s − 1)/σ_s
 Z_s  = M_s (WS-05 tech multiplier) · (1 − x_ineff · state_own_s) · exp(z_s)   (z_s: TFP shock, §3.3)
 A_s  : labor-augmenting tech; ln A_s grows by
-       g_A = g_front + θ · q_abs · ln(A_frontier / A_s) − β_inf · max(0, π − π_thr)
+       g_A = g_front + θ · q_abs · ln(A_frontier / A_s) − β_inf · clamp(π − π_thr, 0, 1)      (drag at most β_inf = 10%/yr, v0.7 F-14)
 ```
 
 - `A_frontier` = max over polities of `A_s` (public information, 12-month lag). Catch-up speed `q_abs ∈ [0,1]` = f(h, openness, 1 − corruption) [D].
@@ -175,14 +183,14 @@ A_s  : labor-augmenting tech; ln A_s grows by
 A reduced-form IS curve sets the output gap; output equals potential × (1 + gap). This is deliberately not a full demand accounting model: it is cheap, stable and calibratable.
 
 ```
-gap*     = m_G(regime) · (G_disc − G_base)/Y + Σ_b MPC_b · (Disp_b − Disp_base_b)/Y − ψ (r_real − r*)
+gap*     = m_G(regime) · (G_disc/Y − g_base) + MPC · (Disp/Y − disp_base) − ψ (r_real − r*)
            + NX_dev/Y − strike_loss + μ_d(regime)
-gap(t+1) = ρ_g · gap + (1 − ρ_g) · gap* + ε_d
+gap(t+1) = sat(ρ_g · gap + (1 − ρ_g) · sat(gap*) + ε_d),   sat(x) = 0.12·tanh(x/0.12) for x ≥ 0, 0.35·tanh(x/0.35) below   (v0.7, F-15)
 Y = Σ_s Y*_s · (1 + gap)            (defense and space sectors use their own utilization)
 u = u* − gap / β_okun               (Okun's law)
 ```
 
-`G_base` and `Disp_base` are the previous fiscal year's values (piecewise constant within a year), so a permanent fiscal change stimulates for a while and then fades as the base catches up. A sustained +1% of GDP impulse moves the gap toward `m_G × 1%`; it does not accumulate.
+`g_base` and `disp_base` are last fiscal year's **average** shares of GDP (v0.7, F-19). A level-based base counted ordinary spending growth as stimulus every year, and a December base counted the nominal-appropriation sawtooth. A permanent +1% of GDP impulse moves the gap toward `m_G × 1%` and fades after one fiscal year as the base catches up. MPC is aggregate (0.6 [D]) until the P3 panel coupling supplies `Σ_b MPC_b` weights.
 
 - MPC by bin falls from 0.9 at the bottom to 0.3 at the top [R], so transfers to poor bins stimulate more than top-rate cuts. This is the distribution-to-demand coupling.
 - `m_G` is 0.8 in expansion and 1.5 in recession [R: Auerbach–Gorodnichenko range]. It is also a belief subject (§3.11).
@@ -210,16 +218,16 @@ Regimes: monthly transition matrix in content (default: E→R 1.2%, R→E 8%, R�
 ### 3.4 Prices, money and monetary policy
 
 ```
-π (12-month)   = π^e + κ·gap + β_mf·(monetary financing / Y) + β_imp·Δ(import price, tariffs, FX) + ε_π + wage_push
-π^e            = A·π* + (1 − A)·π(t−1),     anchoring A = CBI · C_m   (monetary credibility, §3.7)
+π (12-month)   = π^e + κ·gap + c + max(0, μ − g_Y − π^e) + β_imp·Δ(import price, tariffs, FX) + wage_push     c: cost-push AR(1), ρ_c = 0.85/month
+π^e            = A·π* + (1 − A)·π̄,   π̄ ← π̄ + λ_e·(π − π̄),   λ_e = min(0.5, 1/12 + 0.5·π_monthly),   A = CBI · C_m     (v0.7: ≈ 1-year memory that shortens under high inflation, indexation)
 i_rule         = r* + π + 0.5(π − π*) + 0.5·gap          [R: Taylor 1993]
-i_target       = CBI · i_rule + (1 − CBI) · i_gov_pref
+i_target       = CBI · i_rule + (1 − CBI) · i_gov_pref,   default i_gov_pref = r* + π (dovish but Fisher-neutral; a fixed nominal peg with adaptive expectations is unstable, F-18); no smoothing across target jumps > 50 pp (F-16)
 i(t+1)         = ρ_i i + (1 − ρ_i) i_target,  floored at i_zlb
 ```
 
 - Import price (P-03e): `Δ(import price) = (1 − c_m) · Δ(non-commodity import prices, tariffs, FX) + c_m · Σ_k w_k Δln p_k`, where c_m is the commodity share of imports and w_k the kind weights from net imports.
 - κ = 0.15 [R]; ρ_i = 0.93/month [R]; r* = 2%, π* = 2% are content parameters per era (1955 settings may target price stability, not 2%).
-- **Cagan block (hyperinflation):** real money balances `m = m0 · exp(−a·π^e)`, a = 4 (annual) [R]. Seigniorage revenue = μ·m, where μ is money growth. Monetary financing above the maximum seigniorage `m0/(a·e)` cannot be funded at stable inflation, so π^e and π run away. Hyperinflation is a band at monthly π ≥ 50% [V: Cagan's definition, [Banque de France](https://banque-france.fr/en/publications-and-statistics/publications/fiscal-roots-hyperinflation-historical-perspective)]. It is emergent; no hard switch.
+- **Cagan block (hyperinflation, v0.7):** real money balances `m = m0 · exp(−a·π^e)` with **a = 0.5 years** [R: Cagan's semi-elasticities are ~3–8 months; the v0.1 value 4 was in the wrong units and would make any money financing explosive, F-10] and m0 = 0.08 of GDP [R] (base money). The money growth needed to finance a share `mf` of GDP is `μ = mf / m(π^e)`; the inflation term `max(0, μ − g_Y − π^e)` has a stable low-inflation fixed point only when mf ≤ max seigniorage `m0/(a·e)` ≈ 5.9% of GDP. Beyond that, π^e and π run away. Hyperinflation is a band at monthly π ≥ 50% [V: Cagan's definition, [Banque de France](https://banque-france.fr/en/publications-and-statistics/publications/fiscal-roots-hyperinflation-historical-perspective)], emergent, not a switch. **Ending it (F-11):** a credible stabilization (mf = 0, CBI ≥ 0.8, primary balance ≥ 0) resets π̄ toward π* at λ = 0.5/month and raises C_m with a 0.5-year half-life. That gives abrupt, Sargent-style ends [R]; without stabilization, adaptive expectations never forget.
 - Price controls (§3.12) suppress measured π and accumulate a monetary overhang.
 
 ### 3.5 Income and wealth distribution and taxes
@@ -320,7 +328,7 @@ Spending lines (content, extensible): defense personnel, defense O&S, defense pr
 
 - **Mandatory (formula-driven):** pensions = retirees(age ≥ retirement age, a WS-04 policy) × replacement rate × average wage × coverage; health scales with the old-age share; unemployment benefits = u × LF × benefit rate (automatic stabilizer); interest = i_eff × debt. Demographic aging builds pressure here without any script.
 - **Resource lines (v0.4, P-03c/d):** revenue lines `resource_royalty` and `soe_resource_take`; spending lines `resource_development` (state capex) and `exploration` (surveys). Diverted rents (WS-08b) are **added to the corruption-rents amount** exported to WS-04 (labeled separately, P-04b) and never to key income. In planned and mixed economies most rent arrives as SOE take, so revenue becomes procyclical with `f_g`.
-- **Execution:** appropriations are spent at 1/12 per month. Corruption leakage `leak = c_leak · corruption` (default c_leak = 0.4 [D]) removes part of each discretionary line's real effect. The leaked amount goes to `EconOutcomes` rents (WS-04 allocates it to the coalition as private goods).
+- **Execution:** appropriations are spent at 1/12 per month. Corruption leakage `leak = c_leak · corruption` (default c_leak = 0.4 [D]) removes part of each discretionary line's real effect. The leaked amount goes to `EconOutcomes` rents (WS-04 allocates it to the coalition as private goods). Appropriations are sized at enactment to the year-average price level, `(1 + π)^½`, and indexed monthly when annual inflation exceeds 50% (v0.7, F-15: sizing to end-of-year prices *and* indexing doubled real spending under hyperinflation).
 - **Enforcement spending** raises tax compliance and statistical capacity, and lowers leakage (diminishing returns).
 - **WS-11 coupling:** defense personnel and O&S lines pay min(appropriation, WS-11 demand). WS-11 sees the funded fraction and decays readiness accordingly.
 - **WS-05/WS-08b coupling (v0.5, P-03b):** `civil_rnd[field]`, `defense_rnd`, `space_program` and `defense_procurement` also pay min(appropriation, demand) and export a funded fraction. `space_program` is prorated between WS-05 demand (projects, hardware) and WS-08b demand (operations) in proportion to each demand.
@@ -342,7 +350,7 @@ Spending lines (content, extensible): defense personnel, defense O&S, defense pr
 Shape from the Millennium Dawn precedent (linear in debt/GDP, coupled to the policy rate; m1-findings §1.2 [V]), with an inflation term and a nonlinear tail added. MD's slope (debt/GDP × 10, roughly 10 bp per pp) is about 3× the empirical level effect, so Orchestra uses the empirical linear slope and gets its drama from the tail.
 
 ```
-y = max(y_floor,  ī_pol  + tp0  + β_d·d  + β_def·def_struct  + S_nl(d)  + β_v·σ_π  + ε_rp)
+y = max(y_floor,  ī_pol  + tp0  + β_d·(d − d_ref)  + β_def·def_struct  + S_nl(d)  + β_v·σ_π  + ε_rp)      (v0.7, F-12: Laubach's slope is a marginal effect around d_ref = 0.6; β_d·d gave 8% yields at 60% debt)
 ī_pol   = ω·i + (1 − ω)(r* + π^e)                       ω = 0.3 [D]
 S_nl(d) = S_max · [L(k(d − d_eff)) − L(−k·d_eff)],      L = logistic
 d_eff   = d_lim · (0.6 + 0.4·C) · (1 − γ_f · share_FX)
@@ -356,8 +364,8 @@ y_FX    = y_world + β_d·d + S_nl(d) + ε_rp            (no domestic inflation 
 | Cross-check | IMF rule of thumb: about 4 bp per pp of debt above 60% | [V] [WEF summary](https://www.weforum.org/stories/global-risks/public-debt-and-the-risk-premium-a-dangerous-doom-loop/) |
 | tp0 | 100 bp | [R] |
 | S_max | 2,500 bp | [R] (euro-crisis peak spreads were of this order) |
-| k | 0.06 per pp | [D] (marginal slope at d_eff is S_max·k/4 ≈ 37 bp per pp, about 12× β_d) |
-| d_lim | advanced 1.6, emerging 0.7, planned/closed 0.5 | [D], informed by fiscal-fatigue debt-limit literature (Ghosh et al. 2013) [R] |
+| k | 0.04 per pp (v0.7, F-13) | [D, tuned M2(a)] (marginal slope at d_eff is S_max·k/4 = 25 bp per pp, about 8× β_d) |
+| d_lim | advanced 2.2, emerging 0.9, planned/closed 0.6 (v0.7, F-13) | [D, tuned M2(a)], informed by fiscal-fatigue debt limits of roughly 190–260% for advanced economies (Ghosh et al. 2013) [R]. At 1.6, a 4% primary surplus could not stabilize 120% debt (13% yields) |
 | γ_f | 0.4 | [D] (original sin) |
 | β_v | 0.5 × σ_π (12-month) | [D] |
 
@@ -491,10 +499,10 @@ Tolerances: "rel" = relative. All tests run with fixed seeds. "Shocks off" means
 | ECO-022 | Polity shocks share the non-commodity world factor with loading λ_w (v0.4). | 20 polities × 10⁴ months: mean pairwise correlation of ε_π within λ_w² ± 0.03; the correlation of f_g and f_w innovations within ρ_gw ± 0.03. | §3.3 |
 | ECO-023 | `f_g` reaches economies only through WS-08b channels. | With WS-08b disabled (no deposits, n_k = 0), every WS-03 output is bit-identical when f_g is replaced by any other series. | §3.3, WS-08b OQ-S2 |
 | **Demand, prices, monetary** ||||
-| ECO-030 | The IS gap responds to discretionary spending with multiplier m_G. | Shocks off, Expansion, r_real = r*, gap 0, base fixed: +1% of GDP discretionary spending sustained for 12 months → gap(12) = m_G · 0.01 · (1 − ρ_g^12) within 1e-9 rel. | §3.2 |
+| ECO-030 | The IS gap responds to discretionary spending with multiplier m_G. | Shocks off, Expansion, r_real = r*, gap 0, base fixed: +1% of GDP discretionary spending sustained for 12 months → gap(12) = m_G · 0.01 · (1 − ρ_g^12) within 1% rel (soft capacity saturation, v0.7). | §3.2 |
 | ECO-031 | Expectations anchoring depends on CBI and monetary credibility. | One-off +5 pp cost shock, shocks otherwise off: CBI = 1, C_m = 1 → |π − π*| < 0.5 pp within 24 months; CBI = 0 → > 0.5 pp after 36 months. | §3.4 |
 | ECO-032 | The policy rate follows the blended Taylor rule with smoothing and the floor. | Unit: given inputs, i(t+1) equals the formula within 1e-12; i never below i_zlb. | §3.4 |
-| ECO-033 | Hyperinflation emerges from monetary financing beyond the seigniorage maximum. | Shocks off, CBI = 0: financing at 0.8 × max seigniorage → π stays < 100% annual for 20 years; at 1.5 × → monthly π ≥ 50% within 8 years. | §3.4, R-2 |
+| ECO-033 | Hyperinflation emerges from monetary financing beyond the seigniorage maximum. | Shocks off, CBI = 0: financing at 0.5 × max seigniorage → π stays < 100% annual for 20 years (v0.7, F-20: at 0.8–1.0× the stable steady state is already 100–180%, on the seigniorage hump); at 1.5 × → monthly π ≥ 50% within 8 years. | §3.4, R-2 |
 | ECO-034 | Price controls suppress measured inflation, accumulate overhang and release it. | Planned archetype, pc = 0.8 for 20 years: measured π ≤ 0.2 × true π; overhang/GDP ≥ 10%; set pc = 0 → annual π ≥ 50% within 12 months. | §3.12 |
 | ECO-035 | Unemployment follows Okun's law. | Unit: gap = −2% → u = u* + 1 pp (β_okun = 2) within 1e-12. | §3.2 |
 | **Distribution & tax** ||||
@@ -630,9 +638,9 @@ Unit and integration tests are named `eco_NNN_*`. M2(a) runs the batch criteria 
 
 | Scenario | Criterion |
 |---|---|
-| Profligate: primary deficit 8% of GDP sustained, CBI 0.5 | Debt > 150% and spread > 500 bp within 10–30 years in ≥ 80% of runs; in < 5% of runs within 3 years (slow build) |
-| Printing press: monetary financing 10% of GDP/yr, CBI 0 | Cagan hyperinflation within 2–8 years in ≥ 80%; ends within 24 months of stopping financing in ≥ 70% |
-| Consolidation: primary surplus 4% from d = 120% | d < 90% within 10–25 years in ≥ 70%; gap negative in years 1–2 (median) |
+| Profligate: primary deficit 8% of GDP sustained, CBI 0.5 (v0.7, F-21) | Fiscal crisis (arrears) with spread > 500 bp within 4–15 years in ≥ 80% of runs; in < 5% within 3 years. The AI's 20% maximum acceptable yield makes the soft limiter bind near 150–170% debt, so the debt level itself is not the criterion |
+| Printing press: monetary financing 10% of GDP/yr (≈ 1.7× max seigniorage), CBI 0 (v0.7, F-17) | Hyperinflation within 1–4 years of the start of financing in ≥ 80%; with stabilization (stop financing, CBI 0.9, emergency budget pb +1%), it ends within 24 months in ≥ 70% |
+| Consolidation: primary surplus 4% from d = 120% (v0.7, F-22) | d < 90% within 6–20 years in ≥ 70%; gap negative in years 1–2 (median) |
 | Laffer sweep: top MTR 0–95% | Top-bracket revenue peaks within ±3 pp of the analytic τ* |
 | Price-control release | ECO-034 criteria in ≥ 90% of runs with shocks on |
 | Embargo | ECO-070 criteria |
