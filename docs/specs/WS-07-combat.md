@@ -1,9 +1,21 @@
 # WS-07 — Combat
-Status: Draft v0.1 · Parent: ConOps §3 (Combat, Munitions rows), §5 (P-2, P-3, P-4, P-6, P-7, P-9, P-10), §6 Combat row, SYS-002, SYS-004, SYS-006, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R6/R6b, §3.4, §3.5, ARC-024, §5), WS-11 Draft v0.3 (§3.5, §4.3, §4.7.3, §4.8, §4.10, §4.12–4.14, §8 P-07b/F1/F2, OQ-F7), WS-05 Draft v0.4 (§3.6, §4.6.4, §4.6.6, §8 P-07a, P-SAL), WS-08a Draft v0.3 (§3.2, §4 rules 4–5), WS-08b Draft v0.4 (§3.2, §4.9.6–4.9.8, §8 P-07a), salvo note v0.3 (`docs/research/salvo-model.md`), Lanchester note v0.1 (`docs/research/lanchester-ground.md`) · Last updated: 2026-11-28
+Status: Draft v0.2 · Parent: ConOps §3 (Combat, Munitions rows), §5 (P-2, P-3, P-4, P-6, P-7, P-9, P-10), §6 Combat row, SYS-002, SYS-004, SYS-006, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R6/R6b, §3.4, §3.5, ARC-024, §5), WS-11 Draft v0.3 (§3.5, §4.3, §4.7.3, §4.8, §4.10, §4.12–4.14, §8 P-07b/F1/F2, OQ-F7), WS-05 Draft v0.4 (§3.6, §4.6.4, §4.6.6, §8 P-07a, P-SAL), WS-08a Draft v0.3 (§3.2, §4 rules 4–5), WS-08b Draft v0.4 (§3.2, §4.9.6–4.9.8, §8 P-07a), salvo note v0.3 (`docs/research/salvo-model.md`), Lanchester note v0.1 (`docs/research/lanchester-ground.md`) · Last updated: 2026-11-28
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (tuned in the M2(f) combat prototype, `prototypes/combat/PLAN.md`).
 
-Requirement prefix: `CBT`. This spec turns the two research notes into one contract. Where it says "salvo §n" or "Lanchester §n" it adopts that section as written, except for the changes listed here; the notes stay the derivation record.
+Requirement prefix: `CBT`.
+
+**v0.2 changes (Sean's review, 2026-11-28).** Decisions D1–D5 concurred.
+- **Several engagements per cell and tick.** A cell's hostile units split into **contact groups** (connected components of who detected whom, by formation), each resolved as its own engagement. Area layers pool within a formation, not across the whole cell (§4.2.7).
+- **OQ-C1 closed:** WS-07's `control` is temporary military occupation. WS-06 owns peace terms and actual ownership, through an explicit contract (§3.5).
+- **OQ-C2 revised:** macro-vs-macro wars keep the reduced form; a macro polity in contact with a high-fidelity enemy gets its **force block promoted** and fights with the real kernels, up to a cap (§4.10, P-02-C2, P-11-C5).
+- **OQ-C3 closed:** wars declared by order take effect in R1 and fight the same tick; only wars WS-06 starts in R6 lag a tick. A `surprise` flag on a war's first tick degrades the defender's units that weren't on alert (§4.2.8).
+- **OQ-C4 closed:** fallback accepted.
+- **OQ-C5 closed** by the coverage analysis in §4.4 item 5: real area-defense ranges cover a few percent of a median region, so layers defend their formation and sites, and theater-band layers also defend their side's sites in their cell.
+- **Validation against open-source wargames** (CSIS, RAND) added to the prototype plan (C11) and to §7.
+- New CBT-019, 029, 064, 082, 083; CBT-020, 080 and 092 revised.
+
+This spec turns the two research notes into one contract. Where it says "salvo §n" or "Lanchester §n" it adopts that section as written, except for the changes listed here; the notes stay the derivation record.
 
 ---
 
@@ -27,7 +39,7 @@ WS-07 resolves engagements between hostile forces once per monthly tick, in stag
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Round structure inside a monthly tick | **Fixed phases per tick: space → sea → land salvo → land ground → control. Salvo engagements run `R_max = 3` rounds (salvo F-3); ground engagements run `n_sub = 4` sub-rounds (≈ weekly, Lanchester OQ-L5). One engagement per (war, cell) per tick; each unit fires in at most one cell per tick.** |
+| D1 | Round structure inside a monthly tick | **Fixed phases per tick: space → sea → land salvo → land ground → control. Salvo engagements run `R_max = 3` rounds (salvo F-3); ground engagements run `n_sub = 4` sub-rounds (≈ weekly, Lanchester OQ-L5). A cell can hold several salvo engagements per tick, one per contact group (§4.2.7); ground fighting is one engagement per (war, land region), because frontage is shared. Each unit fires in at most one cell and one engagement per tick.** |
 | D2 | Engagement generator | **Cells are land regions, sea zones and Sol nodes. Units are hostile only across sides of an active WS-06 war. A cell's engagement is joined when an initiator (by posture, §4.2.3) detects a legal target (search draw, §4.2.4). Non-initiating fast units may evade on their own side's forecast. Ground units always meet in a contested region.** |
 | D3 | Cross-domain pairing and kernel selection | **Anything fired from a mount, and anything intercepted by a layer, is salvo. Only ground maneuver fire (`GroundStats.o[w]`) is Lanchester. Salvo hits on ground units convert through the shared lethality matrix K and staying power before the ground phase (G-6). Target classes become content rows with a fixed `medium`; legality is content (§4.3).** |
 | D4 | Region control (OQ-F7) | **WS-07 decides and owns it: a new world-level `control` block written in R6b. A land region flips when attacking ground units remain at the end of the ground phase and no defending ground units do. Sea zones are never controlled. WS-06 owns ownership transfer at peace.** |
@@ -40,6 +52,7 @@ WS-07 resolves engagements between hostile forces once per monthly tick, in stag
 (b) Sub-ticks for the whole theater (e.g., weekly phases, each re-running the generator and movement). More faithful to tempo; 4× generator cost and it re-opens movement, which WS-11 owns in R5b.
 (c) Event-driven continuous time. Out of scope for a thin system.
 → (a), with a fixed domain order. Sea control before strikes ashore, and air and missile strikes before the ground fight, reproduce the dependence of ground attrition on air sorties that Fricker found in the Ardennes data [V: Lanchester §2]. Aircraft re-strike within a tick through `sortie_rate`, which is already per engagement (salvo §8.2). Ground pacing is n_sub = 4 sub-rounds; sustained campaigns emerge from consecutive ticks, with the break rule ending a lost battle inside the month.
+Several separate fights in one cell are normal: sea zones have a median equivalent radius of ≈ 700 km and the largest ≈ 3,000 km (§4.4 item 5), so a carrier group and a convoy far apart in the same zone shouldn't share air defenses or one battle. Contact groups give that without positions inside a cell. Repeated pulses of the whole generator within one tick are deferred (OQ-C6).
 The "fires in at most one cell" rule removes a per-unit round budget across engagements: a unit's **active cell** (where its mounts fire) is its Strike target or air operating region if set, else its location (§4.2.2).
 
 **D2 — Who meets whom.**
@@ -77,7 +90,7 @@ The "fires in at most one cell" rule removes a per-unit round budget across enga
 | R6b Losses | `cbt::apply_control` (new, P-02-C1) | `control` | `engagements` (R6), WS-06 `settlements` (stage start) |
 | D1/D2 | `cbt::forecast` (pure, no RNG, no `World`) | nothing | caller-supplied views |
 
-WS-06 also runs in R6. Because every R6 function sees the same stage-start `World`, a war that WS-06 declares in tick t produces its first engagements in tick t + 1 [D]. WS-11 (`force`) and WS-08 (`space`) apply the records in R6b; WS-07 runs its R6b function after theirs (P-02-C1), so captured bases and withdrawals are already applied when control changes are written.
+War declarations are orders (D1 player, D2 AI), applied by WS-06 in R1, so a declared war fights in the same tick's R6. WS-06 also runs in R6; a war it starts there (an alliance cascade, a treaty trigger) is invisible to WS-07 until tick t + 1, because every R6 function sees the same stage-start `World` [D]. Surprise is a property of a war's first tick (§4.2.8). WS-11 (`force`) and WS-08 (`space`) apply the records in R6b; WS-07 runs its R6b function after theirs (P-02-C1), so captured bases and withdrawals are already applied when control changes are written.
 
 ### 3.2 Input contract (P-07b, accepted)
 
@@ -91,7 +104,7 @@ WS-07 reads `force` only through these WS-11 pure functions, `space` only throug
 | `isr_coverage(world, p, r)` | detection effort (§4.2.4), Lanchester `j_side` | As WS-11 §4.14.1; for Sol nodes, WS-07 uses the observer's spacecraft sensor sum at that node [D] |
 | `space.positions` | node per spacecraft, `dv_stock` | WS-08b §3.2; `node: None` (Transit) is never engaged |
 | `facility_view(world, f)` (new, P-08-C1) | space facilities as targets | `target_class` facility, `orbit_regime`, staying power from mass, no layers in MVP |
-| WS-06 `wars(world) -> Vec<War { id, sides: [Vec<PolityId>; 2] }>` | hostility | Stub until WS-06 exists: scenario content `wars.ron` [D] |
+| WS-06 `wars(world) -> Vec<War { id, sides: [Vec<PolityId>; 2], started: Tick, surprise: bool }>` | hostility, surprise | Updated in R1 from declaration orders; stub until WS-06 exists: scenario content `wars.ron` [D] |
 | WS-08a map | region terrain, edges (kind, km), centroids, owner; `frontage` when P-08e lands | |
 
 Salvo fields are salvo §8.1–8.5 with WS-05 `DesignStats` names (P-SAL accepted). Ground fields are `GroundStats { o[w], c[t], mobility, frontage }` (Lanchester P-11-L1, accepted in WS-11 v0.2).
@@ -119,7 +132,7 @@ pub enum EndReason { Rounds, Break { side: u8 }, NoOffense, Unopposed, Evaded }
 
 pub struct EngagementRecord {
     pub id: EngagementId, pub kind: EngKind, pub war: WarId, pub cell: Cell,
-    pub sides: [Vec<PolityId>; 2], pub first_strike: Option<u8>, pub rounds: u8, pub end: EndReason,
+    pub sides: [Vec<PolityId>; 2], pub first_strike: Option<u8>, pub surprise: bool, pub rounds: u8, pub end: EndReason,
     pub units: Vec<UnitResult>,          // sorted by UnitId
     pub bases: Vec<BaseResult>,          // WS-11 bases
     pub facilities: Vec<FacilityResult>, // WS-08b space facilities
@@ -150,12 +163,21 @@ Rules the appliers rely on:
 - **Withdrawal and capture** are WS-07 decisions that WS-11 applies: `withdraw_to` sets `location` and clears `path`; `captured_by` follows FRC-053/§4.8.1 there.
 - **Explainability.** For each `UnitResult`, Σ_hits `Hit.ds` − overkill = ds exactly (within 1e-12). WS-11's `Lazy` s breakdown gets one term per record, labeled with the engagement and linked to it; the per-hit split is rebuilt by capture replay (WS-02 §3.5).
 
-### 3.5 `control` block (OQ-F7, decided here; P-02-C1)
+### 3.5 `control` block: temporary occupation (OQ-F7, OQ-C1; P-02-C1, P-06-C1)
 
 ```rust
 pub struct ControlState { pub controller: Vec<Option<PolityId>> }   // per region; None = the owner controls. Sea zones always None.
 pub fn controller(world: &World, r: RegionId) -> PolityId;          // control[r].unwrap_or(owner(r)) for land; panics for sea zones
 ```
+
+`control` records **military occupation only**. It is temporary by definition: it never changes ownership, and it ends when the owner's side retakes the region, when WS-06 settles it, or when WS-06 transfers ownership.
+
+| Who | Owns | Interface |
+|---|---|---|
+| WS-07 | Occupation: who holds a land region militarily now, and the rule that changes it (§4.7) | Writes `control` in R6b; emits `RegionControlChanged`; publishes `controller(world, r)` |
+| WS-06 | War and peace: `wars`, surprise, war termination, peace terms, settlements, and **runtime ownership** (the start-state `ownership.ron` is WS-08a's tick-0 value) | Reads `control` and the events to assess war progress; publishes `settlements` (region → controller to restore or install) and ownership transfers, both read by WS-07 at R6b stage start |
+| Rule at transfer | When WS-06 transfers a region's ownership to polity p, WS-07 clears `control[r]` if it equals p (occupier annexes) or leaves it set otherwise (still occupied by someone else) | CBT-064 |
+| Rule at peace | With no settlement for a region, occupation persists after the war ends (status quo post bellum) until WS-06 settles or transfers it [D] | CBT-064 |
 
 Readers: WS-11 passability and supply sources (P-11-C3: "owned region" becomes "controlled region"), WS-06 war assessment and settlements, WS-09 map. Every change emits `RegionControlChanged { region, from, to, engagement }`, which is the breakdown of this discrete variable (SYS-004).
 
@@ -201,10 +223,10 @@ Callers choose the inputs: WS-11's `matchup_k` calibration passes true views of 
 | Phase | Work | Order |
 |---|---|---|
 | P0 Build | Views for every alive unit of high-fidelity polities with a cell; bases; space positions. A working copy holds s, stock lots, CM, Δv and sorties left, and is updated after each engagement | units by `UnitId` |
-| P1 Contacts | Hostile pairs per (war, cell); initiators; detection draws (§4.2.4); evasion (§4.2.5) | wars by id, cells by code |
-| P2 Space | Salvo engagements at Sol nodes (§4.8) | node id |
-| P3 Sea | Salvo engagements in sea zones | region id |
-| P4 Land salvo | Salvo engagements in land regions: air-to-air, air and missile defense, strikes on bases and units, CAS and attack helicopters, naval fire support | region id |
+| P1 Contacts | Hostile pairs per (war, cell); initiators; detection draws (§4.2.4); contact groups (§4.2.7); surprise (§4.2.8); evasion (§4.2.5) | wars by id, cells by code, groups by lowest `UnitId` |
+| P2 Space | Salvo engagements at Sol nodes (§4.8), one per contact group | node id, then group |
+| P3 Sea | Salvo engagements in sea zones, one per contact group | region id, then group |
+| P4 Land salvo | Salvo engagements in land regions, one per contact group: air-to-air, air and missile defense, strikes on bases and units, CAS and attack helicopters, naval fire support | region id |
 | P5 Land ground | Lanchester engagements in contested land regions, starting from P4's working s (§4.5–4.6) | region id |
 | P6 Control | Control decisions (§4.7); written to `ControlChange` on the region's Ground record | region id |
 | P7 Macro | Reduced form for fronts with macro participants (§4.10) | war id, then polity pair |
@@ -213,7 +235,7 @@ Engagement ids are assigned in this order. Cell code: Region r → r; Node n →
 
 ### 4.2 Engagement generator
 
-**4.2.1 Hostility.** Units of polities i and j are hostile iff i and j are on opposite sides of an active war in WS-06 `wars` (stage start). One engagement per (war, cell); a unit whose owner is in two wars that both reach the cell fights in the lower war id only [D].
+**4.2.1 Hostility.** Units of polities i and j are hostile iff i and j are on opposite sides of an active war in WS-06 `wars` (stage start). A unit whose owner is in two wars that both reach the cell fights in the lower war id only [D].
 
 **4.2.2 Cells.**
 
@@ -266,6 +288,18 @@ p_det = 1 − exp( −λ[medium(v)] · S_A / max(signature_v, sig_floor) )
 
 Band-to-km values live in `combat/reach_bands.ron`. A Strike order out of reach fires nothing and emits `StrikeOutOfReach`. Space reach follows WS-08b `reach.ron` (§4.8).
 
+**4.2.7 Contact groups (several engagements per cell).** Within a (war, cell), salvo fighting is split into separate engagements:
+1. **Formations.** Each unit belongs to one formation: its lowest tactical WS-11 group (`UnitCombatView.group`: squadron, wing, orbital group; else its JTF; P-11-C1), or itself if it has none. Bases and space facilities are their own nodes.
+2. **Links.** Formation X (side A) links to formation or site Y (side B) if a unit of X detected a unit of Y (or Y is a fixed site in X's active cell) and X or Y holds an initiator with a legal target there. A remote shooter links into the cell like any formation. **Site defense:** land formations whose units have area or theater layers, in Defend posture, link to every friendly base in their presence cell; theater-band layers link to every friendly base in the cell whatever the posture (§4.4 item 5).
+3. **Engagements.** Each connected component of this graph (union-find, deterministic order) is one salvo engagement. A unit therefore appears in at most one salvo engagement per cell per tick, and two fights far apart in one sea zone stay separate unless one side's search draws put them in contact.
+4. **Ground** is unchanged: one Lanchester engagement per (war, land region), with every ground unit of both sides present, because they share the region's frontage.
+
+**4.2.8 Surprise (OQ-C3).** A war's first tick may carry `surprise` (WS-06 sets it when the declarer chose a surprise attack and the defender had no warning by WS-06's rule, P-06-C1). For that tick only, in every engagement of that war [D]:
+- the attacking side wins round 1 of every salvo engagement (one-sided first strike, salvo M-8), without the detection contest;
+- defender units that were **not on alert** (posture Garrison, Transit, Recon or Deter) have r × f_surprise for mounts and layers, f_surprise = 0.3, and defender ground units in Garrison get no Defend π;
+- defender units already in Defend, Patrol, Blockade, Attack or Strike are on alert and are unaffected, so a defender that read the warning signs and changed posture blunts the surprise. That is the intended lesson: warning is worth little unless it changes posture.
+Historical shape: an opening bombardment that destroys most of a defender's navy and air force in the first hours, as the CSIS Taiwan game reports for Taiwan [V: CSIS 2023 via NZ Herald summary] (§7, C11).
+
 ### 4.3 Pairing and kernel selection
 
 `TargetClass` becomes a content row with a code-level `medium` ∈ {surface, subsurface, air, ground, space, facility} (P-05-C1). Code uses the medium for detection and cells; content `legal[munition_class, target_class]` decides what can hit what; `pk[interceptor_class, threat_class]` decides what can stop what.
@@ -297,7 +331,7 @@ Salvo §5 steps 1–9, §6 and §7 are adopted with these changes [D unless note
 2. **Integer counts.** `n_int(z) = floor(z) + Bernoulli(z − floor(z))` (stream purpose FRAC), so small units still fire in expectation. The forecast uses z directly.
 3. **Pooling.** Shooters of one side with identical (munition class, lot, p_hit) fire as one binomial. This is exact (sums of independent binomials with the same p) and is the main performance lever (§4.12).
 4. **Lots.** Firing draws lots per the doctrine's `best_first` (default) or `oldest_first` (Conserve). Spent counts are recorded per (holder, class, lot). Lot stats are read, never written (FRC-063).
-5. **Area layers** pool over the side's units present in the cell, including AD brigades and ships; they defend every friendly target in the cell, bases included. Theater-band layers defend only their own cell in MVP (OQ-C5).
+5. **Area layers pool within a formation** (a task group's escorts, a SAM brigade's batteries) and defend that formation's units plus the sites linked to it by §4.2.7 item 2. Point layers defend their own unit. **Theater-band layers** (ABM, very long-range SAM) defend their formation and every friendly base in their presence cell, but not neighboring cells in MVP. Why (OQ-C5): region sizes from the WS-08a map (spherical Voronoi on the 132 centroids [V: computed]) give an equivalent radius of 128–2,925 km for inhabited land regions (median 671; Antarctica 3,635) and 258–3,084 km for sea zones (median 706). Voronoi cells hand open ocean to coastal and island regions (Hawaii comes out at 2,719 km), so those are overstated; interior regions are about right. Real defensive ranges are 40 km and up for PAC-3, 150–200 km for THAAD, 80–250 km for the S-400's 48N6DM, an official 240 km for SM-6, and about 1,200 km for SM-3 Block IIA [V: secondary sources in §10]. One 40–250 km battery therefore covers about 0.4–14% of a median land region's area [V: computed], and only the smallest regions (the Caucasus ones, 128–223 km) come close to full coverage. The v0.1 rule (area layers protect everything in the cell) overstated area defense roughly tenfold in a median region, which is why area defense is now tied to the formation and the sites it defends. A theater interceptor with 1,200 km reach covers a whole median region, and 63% of land/strait edges are ≤ 1,200 km long (93% ≤ 2,500) [V: computed], so "own cell only" understates theater defense of neighbors. That is the remaining, accepted error, flagged for C8/C11.
 6. **Damage vs ground units.** `leth_eff = leth_lot[ground] × (Σ_t K[w,t]·c_v[t]) / (Σ_t K[w,t]·c_ref[t])`. The reference mix gets the lot's design lethality exactly; composition shifts it by the K row. Δs = hits·leth_eff / S_v, as for any target.
 7. **Detection margin** per salvo §6 plus the scouting term: margin_A = sensor_best_A + ln q(x of that unit) + w_isr·ln(1 + isr_A) − signature_mean_B − ew_mean_B. Round 1 is one-sided when |margin_A − margin_B| > `first_strike_margin`.
 8. **Space maneuver.** For spacecraft, the soft layer is maneuver: it consumes `dv_per_threat` from `dv_stock` instead of CM while Δv lasts (WS-08b §4.9.8 item 3); spent Δv goes to `dv_spent`.
@@ -325,7 +359,7 @@ Evaluated in P6 for every land region with a Ground record this tick, and for ev
 2. **Flip.** If attacking ground units with s > s_min remain in r and no defending ground units do (destroyed, broken or absent), control passes to the attacking polity with the largest Σ s·staying power in r. If the region's owner is on the attacking side, control returns to the owner (liberation, `control[r] = None`).
 3. **Captured on flip.** Bases in r owned by a polity of the losing side get `captured_by` the new controller (WS-11 FRC-053). Units homed at such a base with status Mothballed or Refit are WS-11's to capture with it (P-11-C3).
 4. **Otherwise** the region is contested and control stays as it is.
-5. **Settlements.** In R6b, `apply_control` first writes this tick's `ControlChange`s, then applies WS-06 `settlements` (stage start): each `(region, to)` sets the controller (`None` if `to` is the owner). Ownership itself is WS-06's (P-06-C1). With no settlement, occupation persists after a war ends [D].
+5. **Settlements and transfers.** In R6b, `apply_control` first writes this tick's `ControlChange`s, then applies WS-06 `settlements` and ownership transfers (stage start) per the §3.5 contract: a settlement `(region, to)` sets the controller (`None` if `to` is the owner); a transfer to p clears the entry if it equals p. With neither, occupation persists after a war ends [D].
 6. Sea zones are never controlled. Air and missile units never take control.
 
 ### 4.8 Space engagements (WS-08b P-07a)
@@ -356,9 +390,18 @@ Outputs per §3.6; p_win[0] = Φ(μ_M/σ_M) with M = loss_share[1] − loss_shar
 
 **Validation (prototype C7).** Over a Latin hypercube of ≥ 2,000 engagements drawn from WS-11 §6.4 presets (per domain pair, κ finite, layers and lots on), against 2,000-trial Monte Carlo each: |mean loss share error| ≤ 0.05 in ≥ 90% of cases and |p_win error| ≤ 0.10 in ≥ 90% [D]. If either fails for a domain pair, that pair's forecast switches to fixed-seed 16-trial Monte Carlo (OQ-C4) and the cost is re-measured.
 
-### 4.10 Macro tier reduced form (P-7, SYS-006)
+### 4.10 Macro tier (P-7, SYS-006)
 
-Macro polities hold no units (WS-11 §4.12), so no tracked engagement can include them. For each war with a macro participant, per tick and per domain d [D]:
+Macro polities hold no units (WS-11 §4.12), so no tracked engagement can include them. Two cases [D]:
+
+| Case | Resolution |
+|---|---|
+| Macro vs macro (no high-fidelity polity in contact) | Reduced form (§4.10.2) |
+| Macro in **contact** with a high-fidelity enemy: they share a Land or Strait edge, or the enemy's units are present in, or strike into, a region the macro polity controls or a sea zone adjacent to one | **Force promotion** (§4.10.1), up to a cap; above the cap, reduced form |
+
+**4.10.1 Force promotion.** The macro polity's `force` block is promoted to detail while its economy, governance and R&D stay macro (P-02-C2). WS-11 builds its units with the §4.12 promotion recipe (era preset mix scaled so Σ V·s = P_d per domain, conserving I_d; P-11-C5), at its owned bases. From the next tick its units fight with the real kernels like any others. Their postures come from WS-06's macro force rule; until WS-06 exists, a stub [D]: land units split across front regions (owned regions adjacent to enemy-controlled ones) in proportion to adjacent enemy ground strength, in Defend, switching to Attack where the as-seen forecast gives p_win > 0.6; ships Patrol the adjacent sea zones; air squadrons Defend over front regions; strategic units Deter. When the polity's last war with a high-fidelity enemy ends, the force block is demoted, conserving I_d (WS-11 FRC-122). Cap: at most `n_force_promo` = 4 macro force blocks promoted at once [D], chosen by largest I in contact, ties by `PolityId`, because each adds up to ≈ 300 units to the SYS-008 load. Over the cap, the reduced form applies to that polity. Whole-polity promotion (WS-02 §3.8) remains available to WS-06 when a macro polity becomes strategically central; force promotion is the cheap default.
+
+**4.10.2 Reduced form.** For each war with an unpromoted macro participant, per tick and per domain d [D]:
 
 ```
 I_X,d   = Σ macro participants' I_d (WS-11 MacroForce)  +  Σ committed high-fidelity units' I_u in d     (X = side A or B)
@@ -370,7 +413,7 @@ w_X     = I_X,d ^ k_dd                                      (k from WS-11 matchu
 
 Losses: a macro participant loses `MacroLoss { dp = ℓ }` of P_d; each committed high-fidelity unit gets ds = ℓ·s. **Fronts:** for each pair of opposing belligerents sharing a Land or Strait edge where at least one is macro, with p = w_A/(w_A + w_B) for Land, the leading side takes one region per tick with probability ν·max(0, 2p − 1), ν = 0.25: the lowest-id region controlled by the trailing side that is adjacent to the leader's controlled regions (stream purpose MACRO). Fixture: I_A = 200, I_B = 100, k = 2, λ = 0.02 → ℓ_A = 0.004, ℓ_B = 0.016; Land p = 0.8 → advance probability 0.15 [V: computed].
 
-This is the one place combat uses the potential index. WS-11 §4.13 says resolution never uses it; that holds for tracked engagements, and the macro tier has nothing else to use (OQ-C2).
+This is the one place combat uses the potential index. WS-11 §4.13 says resolution never uses it; that holds for tracked engagements, and an unpromoted macro polity has nothing else to use. Force promotion keeps every fight that involves a high-fidelity polity's forces on the real kernels unless the cap binds (OQ-C2).
 
 ### 4.11 RNG and explainability
 
@@ -390,7 +433,7 @@ This is the one place combat uses the potential index. WS-11 §4.13 says resolut
 | P6 control, P7 macro, records | 0.5 |
 | Margin | 1.0 |
 
-Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagements × 4 sub-rounds, ~30 units per engagement (salvo §10 estimate: ≈ 10⁵ draws, 5–10 ms before pooling). Levers, in order: skip empty (unit, class) cells; pool identical shooters (§4.4 item 3); R_max = 2 for engagements with < 4 units per side. RNG streams: ≈ 50·3·6 + 20·4 + detection ≈ 1,300 streams × 288 ns ≈ 0.4 ms [V: WS-02 §3.4 measured cost × count]. `forecast` ≤ 50 µs for 2 × 15 units, 3 rounds (charged to its caller's budget).
+Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagements × 4 sub-rounds, ~30 units per engagement (salvo §10 estimate: ≈ 10⁵ draws, 5–10 ms before pooling). Contact groups reduce cost: an engagement's draws scale with its own units, not the cell's. Force promotion adds up to 4 × 300 units, which the CBT-092 bench must include. Levers, in order: skip empty (unit, class) cells; pool identical shooters (§4.4 item 3); R_max = 2 for engagements with < 4 units per side. RNG streams: ≈ 50·3·6 + 20·4 + detection ≈ 1,300 streams × 288 ns ≈ 0.4 ms [V: WS-02 §3.4 measured cost × count]. `forecast` ≤ 50 µs for 2 × 15 units, 3 rounds (charged to its caller's budget).
 
 ## 5. Requirements
 
@@ -402,7 +445,8 @@ Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagemen
 | CBT-010 | s, r, y and q(x) each enter the salvo kernel once, at the §3.3 parameter. | Forecast fixtures (deterministic): halving r halves expected fire and channels and leaves staying power, signature and stock unchanged; halving s halves fire and channels; y 1 → 0.5 halves an air squadron's sorties and leaves a ship's fire unchanged; y 1 → 2 changes nothing; x 0.3 → 1.0 multiplies p_hit by q(1)/q(0.3) = 1.5/1.01 below the cap. | P-07-F1, WS-11 §3.5 |
 | CBT-011 | Lanchester fire uses ρ = r·g(y) and ε = q(x). | g(0.25) = 0.25, g(1.5) = 1.031606, g(2) = 1.043233 within 1e-6; a unit's expected hits scale by r·g(y)·q(x) exactly in the forecast; FRC-013's halved-readiness unit halves its expected ground fire. | P-07-F1 |
 | CBT-012 | Hit and intercept probabilities are capped. | σ·p_rel·q = 1.2 and pk·q = 1.1 both yield 0.98; no probability outside [0, 1] in a 120-tick wartime run (property test). | §3.3 |
-| CBT-020 | Only units on opposite sides of an active war fight, starting the tick after the war appears. | Fixture: allies and neutrals in one cell never get records; a war added by the WS-06 stub in tick t gives its first record in tick t + 1; a polity in two wars fights in the lower war id only. | §4.2.1 |
+| CBT-019 | Surprise applies only on a war's first tick and only to defender units not on alert. | Fixture war with `surprise` declared by order at tick t: at t, the attacker fires round 1 alone in every salvo engagement; a defender Garrison destroyer has channels × 0.3 × r; a defender Patrol destroyer is unaffected; a Garrison brigade gets π = 1 on Plains instead of 0.8. At t + 1 none of this applies. | §4.2.8, OQ-C3 |
+| CBT-020 | Only units on opposite sides of an active war fight; declared wars fight the same tick, R6-started wars the next. | Fixture: allies and neutrals in one cell never get records; a war declared by order in tick t gives records in tick t; a war the WS-06 stub adds in R6 of tick t gives its first record in t + 1; a polity in two wars fights in the lower war id only. | §3.1, §4.2.1 |
 | CBT-021 | Presence and active cells follow §4.2.2. | An air squadron with `op_cell` r is hit only in r; a missile brigade in Strike on r fires into r and is hit only at its location; a spacecraft in Transit appears in no record; a Garrison air squadron appears in none. | §4.2.2 |
 | CBT-022 | Postures initiate and fire per §4.2.3. | One fixture per table row: Defend vs Defend ships → no record; Patrol vs a detected Transit ship → record; Patrol never targets a ground unit; Garrison units fire layers only; Recon units never fire mounts. | WS-11 §4.7.3 |
 | CBT-023 | Detection follows §4.2.4. | S = 2, signature 1, λ = 0.5: detection frequency over 10⁴ draws = 0.63212 ± 0.01; ground units in one region are always detected; bases and `ground_fixed` units always detected; a unit detected once is detected in all its engagements that tick. | §4.2.4, P-2 |
@@ -411,6 +455,7 @@ Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagemen
 | CBT-026 | Space engagements follow WS-08b §4.9.8. | WLD-098(a) fixtures produce records accordingly; an `Adjacent` shooter with `dv_stock` below the edge Δv fires nothing; one that fires records `dv_spent` = edge Δv; a destroyed spacecraft adds (node, mass_t) to `debris`. | WS-08b P-07a |
 | CBT-027 | Evasion follows §4.2.5. | A faster Patrol ship that saw the initiator and has p_win < 0.4 evades (`evaded = true`, ds = 0); the same ship 1 kn slower, or with p_win 0.45, fights; a ground unit and a Defend ship never evade. | §4.2.5 |
 | CBT-028 | Engagements resolve in phase order on one working copy. | Fixture: AShM stock spent in P3 is unavailable to the same ship in P4; record ids increase in P0–P7 order; for every unit, Σ ds ≤ its R6-start s within 1e-12 and each `s_before` equals s after its earlier records. | §4.1, §3.4 |
+| CBT-029 | A cell splits into one salvo engagement per contact group, and area layers pool only within a formation. | Sea-zone fixture: hostile task groups A1–B1 in contact and A2–B2 in contact, with no cross-detections → 2 records; A1's escorts' area layer engages only threats aimed at A1; adding one B1 detection of A2 merges them into 1 record. A SAM brigade in Defend links to both friendly bases in its region, so strikes on either base join its engagement. Each unit appears in ≤ 1 salvo record per cell. | §4.2.7, §4.4 |
 | CBT-030 | The salvo kernel reproduces the Armstrong degenerate case. | The §4.9 config, 200k trials: B survivors mean 0.512 ± 0.01, SD 0.723 ± 0.01, P(wipe) 0.556 ± 0.01. | salvo §10 |
 | CBT-031 | First strike orders outcomes. | Equal forces, 10⁴ trials each: mean loss of side A when A strikes first ≤ simultaneous ≤ A strikes second. | Armstrong 2014 |
 | CBT-032 | Layers saturate. | One area layer with 8 channels: mean leakers vs inbound salvo size is flat (≤ 0.5) for salvo ≤ 8 and rises with slope ≥ 0.9 per extra threat above 8 (stock unlimited, pk = 0.9). | Armstrong 2014 BMD |
@@ -437,16 +482,19 @@ Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagemen
 | CBT-061 | Broken sides withdraw or are captured. | Broken defender with a friendly neighbor at 200 km and one at 300 km → `withdraw_to` the 200 km one; with no friendly neighbor → `captured_by` the strongest attacker; broken attacker → its `entered_from` region; an immobile unit → captured. | §4.7 |
 | CBT-062 | A flip captures the losing side's bases in the region. | Two bases of the defender in a flipped region both get `captured_by` the new controller; a base of a third, non-belligerent polity is untouched. | §4.7, FRC-053 |
 | CBT-063 | `apply_control` writes changes, then settlements, in R6b. | A tick with a flip and a WS-06 settlement returning the same region to its owner ends with `control[r] = None` and two events in that order; `controller(r)` equals the owner for any region never flipped. | §3.5, P-02-C1 |
+| CBT-064 | Occupation is temporary and ownership is WS-06's. | No WS-07 function writes ownership (grader grep); a WS-06 transfer of an occupied region to its occupier clears `control[r]`; a transfer to a third polity leaves it set; ending a war with no settlement leaves occupations in place; the owner's side retaking the region sets `control[r] = None`. | §3.5, OQ-C1 |
 | CBT-070 | `forecast` is pure and deterministic. | Same input twice → bit-identical output; it compiles without access to `World` or `RngFactory` (grader check); it doesn't change the state hash when called in D2 (ARC-060). | P-4, P-07-F2 |
 | CBT-071 | `forecast` matches the Armstrong degenerate case. | §4.9 fixture: expected B survivors = 0.5178 ± 0.001 and within 0.01 of the CBT-030 Monte Carlo mean. | §4.9 |
 | CBT-072 | The ground `forecast` matches the Lanchester ODE. | One aimed class, κ = ∞, large forces, no frontage or suppression: forecast trajectory equals the square-law closed form within 1% at each sub-round. | Lanchester §8 |
 | CBT-073 | `forecast` meets its accuracy targets against Monte Carlo. | Prototype C7 and its Rust port: over ≥ 2,000 LHS engagements per domain pair, |loss-share error| ≤ 0.05 in ≥ 90% and |p_win error| ≤ 0.10 in ≥ 90%. | §4.9, WS-11 §4.13.3 |
 | CBT-074 | `p_win` is symmetric. | For any input, p_win[0] + p_win[1] = 1 within 1e-12; swapping sides swaps p_win exactly. | §3.6 |
-| CBT-080 | The macro reduced form follows §4.10. | Fixture I_A = 200, I_B = 100, k = 2, λ = 0.02: ℓ_A = 0.004 and ℓ_B = 0.016 within 1e-12; a high-fidelity unit already in a tracked engagement that tick contributes nothing to I and takes no macro loss. | §4.10, P-7 |
+| CBT-080 | The macro reduced form follows §4.10.2. | Fixture I_A = 200, I_B = 100, k = 2, λ = 0.02: ℓ_A = 0.004 and ℓ_B = 0.016 within 1e-12; a high-fidelity unit already in a tracked engagement that tick contributes nothing to I and takes no macro loss. | §4.10, P-7 |
 | CBT-081 | Macro fronts advance at the §4.10 rate. | Land p = 0.8, ν = 0.25: region-transfer frequency over 10⁴ ticks = 0.15 ± 0.01; at p = 0.5, none. | §4.10 |
+| CBT-082 | A macro polity in contact with a high-fidelity enemy fights with promoted forces. | Fixture: macro polity M shares a Land edge with high-fidelity H at war: next tick, M's force block is detailed, its Σ V·s per domain equals P_d within 1e-6, and its units appear in tracked records; its economy stays macro; at peace it is demoted with I_d conserved within 1e-6 (FRC-122). | §4.10.1, P-7 |
+| CBT-083 | The force-promotion cap holds, and the overflow uses the reduced form. | Six macro polities in contact with high-fidelity enemies: exactly 4 are promoted (the largest I in contact); the other 2 get `Macro` records; no unit appears in both a tracked and a macro record in a tick. | §4.10.1, SYS-008 |
 | CBT-090 | Combat is deterministic. | ARC-060 double run of a 120-tick wartime scenario is hash-identical; reordering polities in content leaves every record identical. | SYS-002, P-4 |
 | CBT-091 | RNG streams follow §4.11. | WS-07 uses only tag `"cbt"` with the listed purposes; no key repeats in a tick (WS-02 §3.4 check passes in the wartime scenario). | WS-02 §3.4 |
-| CBT-092 | WS-07 meets its tick budget. | ARC-090 bench with the §4.12 reference wartime load: R6 combat ≤ 10 ms median on the reference machine; `forecast` ≤ 50 µs median for 2 × 15 units, 3 rounds. | SYS-008, WS-02 §5 |
+| CBT-092 | WS-07 meets its tick budget. | ARC-090 bench with the §4.12 reference wartime load plus 4 promoted macro force blocks: R6 combat ≤ 10 ms median on the reference machine; `forecast` ≤ 50 µs median for 2 × 15 units, 3 rounds. | SYS-008, WS-02 §5 |
 | CBT-093 | `engagements` stays small. | In the wartime scenario, the postcard size of `engagements` ≤ 0.3 MB [D] and `control` ≤ 0.5 kB. | WS-02 §5 |
 
 ## 6. Content/data
@@ -462,10 +510,10 @@ Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagemen
 | `content/core/combat/lethality_k.ron` | `K[row, composition_class]`: ground weapon rows (direct_at, direct_ap, indirect) and ground-attack munition rows; `c_ref` reference mix |
 | `content/core/combat/ground.ron` | λ_w, q_w, f_acq[w], κ_ground = 20, α, η, n_sub = 4, π_cross = 1.5 |
 | `content/core/combat/terrain.ron` | π_terrain[terrain, posture], frontage_km[terrain] |
-| `content/core/combat/salvo_era.ron` | per era: κ, sk_max, σ_min, first_strike_margin, R_max = 3, p_cap = 0.98, dv_per_threat |
+| `content/core/combat/salvo_era.ron` | per era: κ, sk_max, σ_min, first_strike_margin, R_max = 3, p_cap = 0.98, dv_per_threat, f_surprise = 0.3 |
 | `content/core/combat/detection.ron` | λ per medium, λ_sub = 0.02, sig_floor = 0.01, w_isr, f_post |
 | `content/core/combat/reach_bands.ron` | extended_km = 600, theater_km = 3,000 |
-| `content/core/combat/macro.ron` | λ_d per domain, ν = 0.25 |
+| `content/core/combat/macro.ron` | λ_d per domain, ν = 0.25, n_force_promo = 4, stub posture thresholds |
 | `content/scenarios/<s>/wars.ron` | stub hostility until WS-06 (M6) |
 
 Doctrine parameters (`want`, `reserve_frac`, `spt`, `engage_threshold`, `break_loss`, lot order, `evade_below`, priorities, weapon preference lists) stay in WS-11 `doctrines.ron` (WS-11 §6.1); WS-07 defines their meaning (salvo §7.3, §4.2.5 here).
@@ -484,7 +532,8 @@ All are prototype starting points; M2(f) C8 tunes them against the historical-st
 ## 7. Verification
 
 - Unit and integration tests are named `cbt_NNN_*`, one or more per requirement, with fixtures in `crates/sim-core/tests/content/combat/`.
-- **M2(f) combat prototype** (P-9, before M6; `prototypes/combat/PLAN.md`, ≈ 24 h [D]): C1–C3 salvo oracles and properties; C4–C5 ground oracles; C6 generator statistics; C7 forecast vs Monte Carlo; C8 historical-style sanity cases; C9 macro form; C10 performance estimate. It also supplies the mean-field forecast that WS-11's M2(e) F8 needs for `matchup_k`.
+- **M2(f) combat prototype** (P-9, before M6; `prototypes/combat/PLAN.md`, ≈ 24 h [D]): C1–C3 salvo oracles and properties; C4–C5 ground oracles; C6 generator statistics; C7 forecast vs Monte Carlo; C8 historical-style sanity cases; C9 macro form; C10 performance estimate. C11 compares campaign- and engagement-scale outcomes with open-source wargames from CSIS and RAND (below). It also supplies the forecast that WS-11's M2(e) F8 needs for `matchup_k`.
+- **Open-source wargame comparisons (C11).** These are outcome bands from published games, not ground truth: the games are themselves models, and their assumptions are contested (Kofman's critique of the RAND Baltics game is the standard example; RAND's authors replied in War on the Rocks, 2016 [V]). Sources [V]: CSIS *The First Battle of the Next War* (Jan 2023; 24 iterations); CSIS *Lights Out?* blockade games (Jul 2025; 26 iterations); CSIS–MIT *Confronting Armageddon* (Dec 2024; 15 iterations; nuclear, so out of scope beyond use as an event); RAND *Reinforcing Deterrence on NATO's Eastern Flank* (RR-1253, 2016); RAND *U.S.-China Military Scorecard* (RR-392, 2015; ten scorecards, including air base attack, anti-surface warfare and counterspace, at four snapshot years). Bands are in `prototypes/combat/PLAN.md` §4.2.
 - Batch stability (WS-10): over 200 1955–2060 runs with scripted wars, no negative stock, Σ ds ≤ s for every unit and tick, no non-finite record field, and control changes only in land regions.
 
 ## 8. Edits to other documents (proposed, not made)
@@ -492,13 +541,15 @@ All are prototype starting points; M2(f) C8 tunes them against the historical-st
 | ID | Document | Edit | Why |
 |---|---|---|---|
 | P-02-C1 | WS-02 §3.2, §3.3, §3.4 | (a) New world-level block `control: ControlState` (§3.5 here), owner WS-07, written in R6b by `cbt::apply_control`, which runs after WS-11's and WS-08's R6b functions; add it to the R6b row. (b) `EngagementRecord` takes the §3.4 schema, and `EngagementId`, `WarId`, `Cell`, `FacilityId` join `ids.rs`. (c) RNG tag `"cbt"` with the §4.11 purposes. (d) `EventKind` gains `RegionControlChanged` and `StrikeOutOfReach` | D4, §3.4 |
-| P-11-C1 | WS-11 §3.2, §3.5 | `Posture::Strike { target: Cell }`; `UnitCombatView` adds `op_cell: Option<Cell>` (air operating region from `Deploy`, validated within range/2), `entered_from: Option<(RegionId, EdgeKind)>` (this tick's last movement edge), `mass_t` (spacecraft debris); new pure `combat_view_as_seen(world, viewer, u)` (§3.2); `base_view.layers` = intrinsic base defenses only (none in MVP) | §3.2, §4.2.2, §4.5, §4.8 |
+| P-11-C1 | WS-11 §3.2, §3.5 | `Posture::Strike { target: Cell }`; `UnitCombatView.group` is the unit's lowest tactical group (squadron, wing, orbital group; else JTF) for formations (§4.2.7); `UnitCombatView` adds `op_cell: Option<Cell>` (air operating region from `Deploy`, validated within range/2), `entered_from: Option<(RegionId, EdgeKind)>` (this tick's last movement edge), `mass_t` (spacecraft debris); new pure `combat_view_as_seen(world, viewer, u)` (§3.2); `base_view.layers` = intrinsic base defenses only (none in MVP) | §3.2, §4.2.2, §4.5, §4.8 |
 | P-11-C2 | WS-11 §4.8.1 | Apply records in record order with s ← s − ds; assert `s_before` equals the current s within 1e-12; apply `withdraw_to` (set `location`, clear `path`) and `dv_spent` is WS-08's | §3.4 |
 | P-11-C3 | WS-11 §3.8, §4.9, §4.10.3 | Read `controller(region)` from WS-07's `control` block (not WS-06); passability, supply sources ("every owned region") and base access use controlled regions; units homed at a captured base with status Mothballed or Refit are captured with it; others rehome per §4.10.3 | §3.5, §4.7 |
 | P-11-C4 | WS-11 §4.13.3 | Fit k to logit(p_win) from `forecast` against ln(I_A/I_B) by least squares; note the macro reduced form's use of I_d and k (§4.10, OQ-C2) | §3.6, §4.10 |
 | P-05-C1 | WS-05 §3.6 | `TargetClass` becomes a content index (`TargetClassIdx`, WS-07 `target_classes.ron`) with a code-level `medium`; rotary hulls → `rotary`, the ground-effect hull → `ground_effect` | §4.3, P-07a |
 | P-08-C1 | WS-08b §4.9.8, §3.5 | New pure `facility_view(world, f)` (target class facility, `orbit_regime`, staying power from mass, no layers in MVP); `FacilityResult` and `debris` in records are the R6b inputs for facility damage and debris | §3.2, §4.8 |
-| P-06-C1 | WS-06 (kickoff, `prompts/WS-06.md`) | Provide `wars(world)` with two sides per war; read `control` for war assessment; publish `settlements: Vec<(RegionId, PolityId)>` that WS-07 applies in R6b; call `forecast` with `combat_view_as_seen` inputs for war decisions | §3.2, §4.7 |
+| P-06-C1 | WS-06 (kickoff, `prompts/WS-06.md`) | Provide `wars(world)` with two sides, `started` and `surprise` per war, updated in R1 from declaration orders; own the surprise rule (warning from beliefs of mobilization and posture) and runtime ownership; read `control` for war assessment; publish `settlements` and ownership transfers per the §3.5 contract; provide the macro force posture rule (§4.10.1) and decide whole-polity promotions; call `forecast` with `combat_view_as_seen` inputs for war decisions | §3.1, §3.5, §4.2.8, §4.10 |
+| P-02-C2 | WS-02 §3.8 | Allow a macro polity's `force` block to be promoted to detail independently of its other blocks (force promotion), with the same conservation rule (ARC-081) per domain; R7 executes it on WS-07's contact list | §4.10.1 |
+| P-11-C5 | WS-11 §4.12 | Expose the §4.12 promotion and demotion as a force-only operation for force promotion; promoted units are created at the polity's owned bases; macro posture comes from WS-06 (stub per WS-07 §4.10.1) | §4.10.1 |
 | P-SAL-C1 | salvo note §5, §8.1 | Mark ρ = readiness × supply and ε superseded by WS-07 §3.3; note §4.4's changes (integer counts, pooling, K-based ground lethality, maneuver soft layer) | §3.3, §4.4 |
 | P-LAN-C1 | Lanchester note §10 | Mark OQ-L1–L5 closed per WS-07 §3.7 | §3.7 |
 
@@ -506,14 +557,18 @@ All are prototype starting points; M2(f) C8 tunes them against the historical-st
 
 | ID | Question | Recommendation |
 |---|---|---|
-| OQ-C1 | Should WS-07 own `control` (D4), rather than WS-06? | Yes: same-tick effect, one writer, and the rule is a combat outcome. WS-06 keeps war, peace and ownership |
-| OQ-C2 | The macro reduced form uses the potential index and `matchup_k`, which WS-11 §4.13 reserves for ranking. Accept the exception, or promote macro polities to high fidelity when they go to war? | Accept the exception. Promotion on war could push a large war past the SYS-008 polity budget; the reduced form is consistent with the calibration by construction |
-| OQ-C3 | One-tick lag between a WS-06 war declaration and the first engagement | Accept: it falls out of R6's shared stage-start view and reads as mobilization time |
-| OQ-C4 | If moment propagation misses the C7 accuracy targets for a domain pair, use fixed-seed 16-trial Monte Carlo for that pair | Yes, decided per pair from C7; re-measure CBT-092 |
-| OQ-C5 | Theater-band layers (ABM, long-range SAM) defend only their own cell in MVP | Yes; extending area defense to neighboring cells is a later refinement once C8 shows whether it matters |
+| OQ-C1 | Should WS-07 own `control`? | **Closed (Sean, 2026-11-28):** yes, as temporary occupation, with the §3.5 contract giving WS-06 peace terms and ownership |
+| OQ-C2 | How do macro polities fight high-fidelity ones? | **Revised, open for confirmation:** force promotion in contact, capped at 4, with the reduced form for macro-vs-macro and for overflow (§4.10). Alternative: whole-polity promotion, at ≈ the full high-fidelity cost per polity |
+| OQ-C3 | War-start lag | **Closed (Sean):** declared wars fight the same tick (orders apply in R1); R6-started wars lag one tick; surprise per §4.2.8 |
+| OQ-C4 | Forecast fallback | **Closed (Sean):** fixed-seed 16-trial Monte Carlo for any domain pair that misses the C7 targets |
+| OQ-C5 | Layer coverage vs. region size | **Closed:** area layers defend their formation and linked sites; theater layers add their side's sites in their own cell. The remaining error (no cross-cell theater defense) is accepted and checked in C8/C11 (§4.4 item 5) |
+| OQ-C6 | Should a tick run several generator pulses (re-detect with survivors, fight again)? | Not in MVP: `R_max` rounds and sorties already give re-strikes inside a tick. Revisit if C11 shows monthly outcomes too lumpy |
 
 ## 10. Sources
 
+- Open-source wargames (§7, C11): [CSIS, The First Battle of the Next War](https://www.csis.org/analysis/first-battle-next-war-wargaming-chinese-invasion-taiwan) (2023); [CSIS, Lights Out? Wargaming a Chinese Blockade of Taiwan](https://www.csis.org/analysis/lights-out-wargaming-chinese-blockade-taiwan) (2025); [CSIS munitions-usage slides to the House Select Committee](https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/CSIS%20Simulation%20Results.pdf); [CSIS–MIT, Confronting Armageddon](https://www.csis.org/events/confronting-armageddon-wargaming-nuclear-deterrence-and-its-failures-us-china-conflict-over) (2024); [RAND RR-1253, Reinforcing Deterrence on NATO's Eastern Flank](https://www.rand.org/pubs/research_reports/RR1253.html) (2016); [War on the Rocks, In Defense of a Wargame](https://warontherocks.com/2016/06/in-defense-of-a-wargame-bolstering-deterrence-on-natos-eastern-flank/) (2016); [RAND RR-392, The U.S.-China Military Scorecard](https://apps.dtic.mil/sti/pdfs/ADA621618.pdf) (2015).
+- Defensive ranges (§4.4 item 5): [Comparison of anti-ballistic missile systems](https://en.wikipedia.org/wiki/Comparison_of_anti-ballistic_missile_systems); [RIM-174 SM-6](https://en.wikipedia.org/wiki/SM-6_Standard_ERAM); [RIM-161 SM-3](https://en.wikipedia.org/wiki/RIM-161_Standard_Missile_3); [aerocorner air-defense table](https://aerocorner.com/blog/best-air-defense-systems/) (THAAD). Secondary sources: the [V] tag covers the cited figure, not the systems' true performance.
+
 - Salvo kernel: `docs/research/salvo-model.md` (Hughes 1995; Armstrong 2005, 2007, 2011, 2013, 2014a, 2014b; Armstrong & Powell 2005; Atkinson & Kress 2025), all [V] there.
 - Ground kernel: `docs/research/lanchester-ground.md` (Taylor 1980; Bonder 1967; Taylor & Neta 2001; Kress 2020; Atkinson, Kress & MacKay 2020; Bracken 1995; Fricker 1998; Hung et al. 2005; Kursk heterogeneous fit; Kearney & Martin 2019), all [V] there.
-- Fixtures marked [V: computed] are reproduced by `python prototypes/combat/fixtures.py` (2026-11-28); C1, C6, C7 and C9 re-check them at batch size.
+- Fixtures marked [V: computed] are reproduced by `python prototypes/combat/fixtures.py` (2026-11-28), including the region-size and coverage figures (read from `content/maps/earth/`); C1, C6, C7 and C9 re-check them at batch size.
