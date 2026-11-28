@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Baseline v0.4 |
+| Status | Baseline v0.5 |
 | Owner | Sean |
 | Workstream | WS-01 |
-| Last updated | 2026-11-27 |
+| Last updated | 2026-11-28 |
 
 This is the top-level design document. Workstream specs (`docs/specs/`) derive from it and trace back to the `SYS-` requirements in §9. If a spec conflicts with this document, this document wins until it is formally revised (see `CLAUDE.md`).
 
@@ -54,9 +54,9 @@ There are no win conditions. The game is a sandbox with optional retrospective s
 | Force design | Data-driven formation templates (sub-unit slots + equipment slots + personnel), era presets, research-unlocked slots and doctrine choices. Design from company level; **track** BCT/brigade, ship, squadron, SOF company, spacecraft/constellation (§6.1). Groupings: squadron/fleet, wing, joint task force. | Division/corps HQs as tracked echelons; generals and leaders; player-authored doctrine |
 | Manpower & readiness | Recruitment pool from demographics; conscription vs. volunteer policy; active/reserve/cadre tiers; training lag; funded readiness with decay; one experience scalar | Detailed personnel management |
 | Basing & infrastructure | Naval, air, army, space (launch sites, ground stations) and production (shipyards, plants) facilities with capacity; overseas access by treaty | Base defense layouts; detailed logistics network (MVP: abstract supply capacity along region edges) |
-| Munitions | Stockpiles in a few aggregate classes, consumed by combat and refilled by production | Per-munition-type tracking |
+| Munitions | Stockpiles in a few aggregate classes **held per unit or base, ≤ 2 lots per class**, consumed by combat and refilled by production (WS-11 P-CON-F2, salvo T-1) | Per-munition-type tracking |
 | Strategic forces | Abstract: warhead stockpile, delivery systems, survivability and posture produce a deterrence-credibility value used by diplomacy and AI; nuclear use is a catastrophic escalation event | Nuclear exchange modeling |
-| Combat | Auto-resolved operational engagements: salvo (naval, air, space) and Lanchester (ground), consuming unit aggregates only | Any tactical layer; cyber/EW beyond a modifier |
+| Combat | Auto-resolved operational engagements: salvo (naval, air, space) and Lanchester (ground), consuming only the structured unit combat view behind the P-10 summaries (WS-11 `UnitCombatView`) | Any tactical layer; cyber/EW beyond a modifier |
 | UI | Text-first, SVG vector, MIL-STD-2525 symbols, ASCII fallback | 3D |
 
 ## 4. Setting
@@ -79,7 +79,7 @@ There are no win conditions. The game is a sandbox with optional retrospective s
 | P-7 | **Fidelity tiers.** | High-fidelity polities run the full models. Macro polities run reduced-form equations on a few aggregates. Polities can move between tiers. |
 | P-8 | **Coupling through shared objects.** | Economic interest groups *are* political factions. R&D projects *are* how designs come to exist. Avoid duplicate parallel models. |
 | P-9 | **Prototype before porting.** | Models are first sketched in Python, MATLAB, or a spreadsheet (`prototypes/`) and tuned there, then implemented in Rust against a spec. |
-| P-10 | **Compose upward with one slot pattern.** | Components → craft designs → formation templates all use the same slot/derived-stat mechanism. Each tracked unit exposes a few aggregates (offense, defense, staying power, detection, mobility, upkeep), and higher systems consume only those. |
+| P-10 | **Compose upward with one slot pattern.** | Components → craft designs → formation templates all use the same slot/derived-stat mechanism. Each tracked unit exposes a few aggregates (offense, defense, staying power, detection, mobility, upkeep) as summaries; combat consumes the structured view behind them (per-munition-class mounts and layers; ground offense by weapon class and composition by target class), with strength, readiness, supply and experience as separate parameter-level inputs. Unit potential rolls up to a bounded, opponent-independent index used for ranking and budgeting, not resolution (WS-11 P-CON-F1). |
 
 ## 6. System overview
 
@@ -105,7 +105,7 @@ Every model choice below is provisional until its workstream spec is approved.
 | Strategic forces | Thin | Stockpile + delivery + survivability → deterrence credibility (an input to WS-06 bargaining) | WS-11, WS-06 |
 | ISR assets | Thin | Satellites, patrol aircraft and SOF reconnaissance feed P-2 belief updates | WS-11, WS-06 |
 | Services | Thin | Army, navy, air and space services are WS-04 interest groups competing for budget share | WS-04, WS-11 |
-| Combat | Thin | One stochastic attrition kernel: Armstrong stochastic salvo (naval, air, space; sequential-fire variant for first strikes), Lanchester square/linear (ground); consumes unit aggregates × readiness × supply × experience | WS-07 |
+| Combat | Thin | One stochastic attrition kernel: Armstrong stochastic salvo (naval, air, space; sequential-fire variant for first strikes), Lanchester square/linear (ground); consumes the WS-11 `UnitCombatView` (salvo mounts and layers, Lanchester `GroundStats`), with strength, readiness, supply and experience applied at parameter level (P-07-F1) | WS-07 |
 | Space | Thin | Hohmann delta-v graph, synodic windows, prospecting (P-2), outposts | WS-08 |
 | UI | Thin | Tauri webview, SVG, MIL-STD-2525 symbology, text-first | WS-09 |
 

@@ -1,6 +1,6 @@
 # M2(a) Economy prototype plan (WS-03)
 
-Status: Plan v0.4 · Spec: `docs/specs/WS-03-economy.md` (Draft v0.4) · Last updated: 2026-11-27
+Status: Plan v0.5 · P1 done (2026-11-28, `FINDINGS.md`) · Spec: `docs/specs/WS-03-economy.md` (Draft v0.6) · Last updated: 2026-11-27
 
 Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo (spec §6.1), that every failure mode is reachable by policy on a plausible timescale (§6.2), and that it *feels* like TNO's slow pressure. The parameters this produces become the M4 content defaults.
 
@@ -9,7 +9,8 @@ Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo 
 - **Python 3 + NumPy only** (P-9). No pandas or SciPy unless a step needs them (Student-t and logistic are one-liners in NumPy).
 - **Vectorize across runs.** Every state array has a leading `runs` axis (e.g. `K[runs, sectors]`, `pop[runs, sex, age]`). One batch of 1,000 runs costs about as much as one Python loop over 1,260 months. Helper functions go at the bottom of each script (repo convention).
 - **Same structure as the Rust target.** One function per stage (`exogenous`, `production`, `finance`, `tier`) reading the stage-start state and returning new sub-blocks. Porting is then translation, not redesign.
-- **Parameters in one file** (`params.toml`, tagged [V]/[R]/[D] in comments). M4 converts it to RON.
+- **Parameters in one file** (`params.py`, tagged [V]/[R]/[D] in comments; same convention as M2(b)). M4 converts it to RON.
+- **Tests** in `test_economy.py`, named after requirements (`eco_NNN_*`); run `python -m pytest -q`.
 - **Deterministic seeds:** `numpy.random.Generator(PCG64(seed + run))`. Bit-compatibility with ChaCha8 is not a goal; statistical equivalence is.
 - **WS-04/05/06/11 are exogenous scenario inputs** (stub time series for CBI, corruption, faction behavior, TFP multipliers, access matrix, upkeep demand). This keeps M2(a) independent of M2(b)/(c).
 
@@ -17,13 +18,13 @@ Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo 
 
 | File | Contents |
 |---|---|
-| `params.toml` | All §3 defaults, per archetype |
+| `params.py` | **Exists.** All §3 defaults, archetypes A–C, calibration targets |
 | `model.py` | State containers and stage functions (§3.1–3.13) |
-| `calib_wealth.py` | **Exists.** Fits the wealth marginals to Fed DFA / WIR shares and the joint panel to SCF 2022 (§3.5); reproduces the spec's calibration table |
-| `panel_size.py` | **Exists.** Panel-size study (equal vs. oversampled) behind the 8,192 choice |
-| `panel.py` | Household panel (oversampled lattice, weighted rank-cell marginals, roles, keys, shrinkage), tax engine, incidence (§3.5); runnable standalone for the Laffer, bracket-creep and ECO-048/049 checks |
-| `wealth_groups.py` | Five-group wealth stock-flow, homeownership, q_H/q_E, pensions, offshore, generalized Pareto rebuild (§3.5 wealth dynamics); ECO-140–143, 147 |
-| `demography.py` | Single-year two-sex cohort component, Preston/Brass mortality, TFR (§3.9) |
+| `calib_wealth.py` | **Exists (v0.6, exact).** Fits the wealth marginals to Fed DFA / WIR shares and the joint panel to SCF 2022 (§3.5); reproduces the spec's calibration table |
+| `panel_size.py` | **Exists.** Panel-size study behind the 32,768 choice (F-4) |
+| `panel.py` | **Exists.** Household panel (oversampled lattice, weighted rank-cell marginals, roles, keys, shrinkage), tax engine, incidence (§3.5); runnable standalone for the Laffer, bracket-creep and ECO-048/049 checks |
+| `wealth_groups.py` | **Exists.** Five-group wealth stock-flow, homeownership, q_H/q_E, pensions, offshore, generalized Pareto rebuild (§3.5 wealth dynamics); ECO-140–143, 147 |
+| `demography.py` | **Exists.** Single-year two-sex cohort component, Preston/Brass mortality, TFR (§3.9) |
 | `scenarios.py` | Scenario definitions (§3 below) as dicts of overrides plus stub input series |
 | `batch.py` | `python batch.py --scenario S04 --runs 500 --seed 1` → `results/S04.npz` + summary CSV |
 | `criteria.py` | Evaluates spec §6.1/§6.2 and selected ECO tests on the results; prints a pass/fail table and writes `results/criteria.md` |
@@ -66,7 +67,7 @@ Sensitivity: rerun S01, S05 and S06 with σ_CES ∈ {0.4, 0.6, 1.0}, ETI ∈ {0.
 
 | Phase | Work | Exit | Est. h [D] |
 |---|---|---|---|
-| P1 | `panel.py`, `wealth_groups.py`, `demography.py` standalone | ECO-040–044, 048, 049, 080–083, 140–143, 147 pass | 11 |
+| P1 ☑ | `panel.py`, `wealth_groups.py`, `demography.py` standalone | ECO-040, 042–045, 048, 049, 080–083, 140–143, 147 pass (21 tests); ECO-041 moves to P2 | 11 (actual ≈ 10) |
 | P2 | Single-polity closed economy: production, IS gap, Phillips/Taylor/Cagan, budget, bonds | S00, S05–S07 pass | 8 |
 | P3 | Distribution dynamics, corruption, shadow economy, planned settings, beliefs + projection | S02, S10, S17 pass | 6 |
 | P4 | Multi-polity: trade, FX, diffusion, macro tier | S04, S09, S11, S16 pass | 6 |
