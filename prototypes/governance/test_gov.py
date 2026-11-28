@@ -142,10 +142,11 @@ def gov_057_coup_and_revolution_bands(s1):
     assert not coup_fail, coup_fail
 
 
-@pytest.mark.xfail(reason="G-13: §7.2 duration bands are inconsistent with the coup bands under a neutral policy", strict=False)
 def gov_057_duration_bands(s1):
+    """v0.5: Kaplan–Meier median spell of the start regime (G-13)."""
     ck = S.check_bands(s1["stats"])
-    assert all(c["dur"] for c in ck.values())
+    bad = [nm for nm, c in ck.items() if not c["dur"]]
+    assert not bad, [(nm, s1["stats"][nm]["median"]) for nm in bad]
 
 
 def gov_057_coup_success_share(s1):
@@ -209,3 +210,54 @@ def s2_oligarchy_has_more_irregular_exits_under_squeeze():
     o = S.s2_squeeze(n=200, arm="a_cut_spending")
     olig, demo = o["oligarchic_republic"], o["parliamentary_republic"]
     assert olig["irregular"] - demo["irregular"] > 3 * np.hypot(olig["irregular_se"], demo["irregular_se"])
+
+
+# ---------- v0.5 additions
+def gov_009_federal_overlay():
+    for p in Pr.PRESETS:
+        f = Pr.federal(p)
+        assert abs(f["W"].sum() - 1) < 1e-12 and abs(f["W"][Pr.REG] - 0.15) < 1e-12
+        assert f["veto"][Pr.REG] & Pr.VR and p["W"][Pr.REG] == 0
+        take = p["W"][[Pr.EXE, Pr.LEG]] - f["W"][[Pr.EXE, Pr.LEG]]
+        assert abs(take.sum() - 0.15) < 1e-12 and np.allclose(take * p["W"][[Pr.EXE, Pr.LEG]].sum(), 0.15 * p["W"][[Pr.EXE, Pr.LEG]])
+    presets = list(Pr.PRESETS) + [Pr.federal(Pr.PRESETS[Pr.PIDX["parliamentary_republic"]])]
+    g = G.Gov([len(Pr.PRESETS)] * 4, seed=9, presets=presets).run(12)
+    mp = g.m * g.e["pop"][None, None]
+    b = (mp * (1 + Pr.RURAL_OVERWEIGHT * (Pr.KS == 0))[None, None]).sum(2)
+    assert np.abs(g.q[:, :, Pr.REG] - b / b.sum(1, keepdims=True)).max() < 1e-12     # φ = 1: pure Territorial
+    assert np.abs(g.c.sum(1) - 1).max() < 1e-9
+
+
+def gov_046_extrication():
+    P = G.P_DEFAULT
+    g = G.Gov([Pr.PIDX["military_junta"]] * 200, seed=46, P=dict(ext_0=20.0)).run(1)    # certain exit (test override)
+    assert (g.pid == Pr.PIDX["presidential_republic"])[g.ext_ok].all() and g.ext_ok.sum() > 150
+    assert not (g.ext_ok & (g.rec["coup_ok"][:, 0] | g.rec["rev_ok"][:, 0])).any()
+    assert (g.trans[g.ext_ok] > 0).all() and (g.prev_pid[g.ext_ok] == Pr.PIDX["military_junta"]).all()
+    h = G.Gov([Pr.PIDX["single_party"]] * 50, seed=46, P=dict(ext_0=20.0)).run(12)
+    assert h.rec["ext_ok"].sum() == 0
+
+
+def gov_073_convex_transition_and_consolidation():
+    P = G.P_DEFAULT
+    g = G.Gov([Pr.PIDX["parliamentary_republic"]] * 2, seed=73)
+    g.consD[:] = [0.3, 0.9]; g.trans[:] = 5; g.cons_t[:] = np.inf
+    g.step()
+    lc0 = G.coup_logit(P, g.Lam, g.kappa, g.R, g.L, g.H, g.chi, np.log(1 + (g.consD / P["D_g"]) ** 2) + g.fat, g.C)
+    assert np.abs(np.where(g.p_coup > 0, g.lc - lc0, 0)).max() < 1e-9
+    assert np.log(1 + (0.9 / P["D_g"]) ** 2) > 3 * np.log(1 + (0.3 / P["D_g"]) ** 2)   # one step of 3D costs more than 3 steps
+
+
+def gov_077_strength_raises_reform_support():
+    hi = S.s10_concession(n=120, band="High", horizon=24)["support"]
+    md = S.s10_concession(n=120, band="Medium", horizon=24)["support"]
+    nod = S.s10_concession(n=120, band="High", horizon=24, P=dict(expected_exec=False, k_surv=0.0))["support"]
+    assert hi > md
+    assert hi != nod
+
+
+def gov_078_gradual_safer_than_rapid():
+    one = S.s10_concession(n=200, force=True)
+    three = S.s10_concession(n=200, force=True, steps=3)
+    se = np.hypot(np.sqrt(one["restored"] * (1 - one["restored"]) / 200), np.sqrt(three["restored"] * (1 - three["restored"]) / 200))
+    assert one["restored"] - three["restored"] > 3 * se

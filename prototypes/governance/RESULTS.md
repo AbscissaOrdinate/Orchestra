@@ -1,8 +1,63 @@
 # M2(c) results — governance & factions prototype
 
-Spec: WS-04 Draft v0.4 with the prototype changes in `FINDINGS.md` (G-0–G-25). Constants: `params.py` (tuned values are marked). Stub economy: `stubs.py` (not the M2(a) economy). 1,260 monthly ticks (1955–2060) unless stated.
+Spec: WS-04 Draft v0.4 (v0.5 rerun below) with the prototype changes in `FINDINGS.md` (G-0–G-25). Constants: `params.py` (tuned values are marked). Stub economy: `stubs.py` (not the M2(a) economy). 1,260 monthly ticks (1955–2060) unless stated.
 
 Reproduce: `python run_batch.py S1 --seed 1` (and S2…S9 with seeds 2…9), `python macro_cal.py`, then `python report.py > out/tables.md` and `pytest -q`. A full S1 batch (2,000 runs × 1,260 ticks) takes about 12 CPU-minutes.
+
+## v0.5 rerun (2026-11-28; spec WS-04 v0.5, findings G-26–G-29)
+
+Supersedes the S1, S1-robustness and S4 tables below, which are the v0.4 runs. The other sections are unchanged: G-13 and G-16 don't touch them. `macro_offsets.json` is refit.
+
+### S1 baseline (seed 1, v0.5)
+
+Democracy rates are for runs that start in the preset (G-29). All rates exclude transition and consolidation months (4580 polity-years, coup attempts 27.9%/yr, 1099 counterswing restorations).
+
+| Preset | Coup attempts / yr | Success | Revolutions / yr | Extrications | Median spell (yr) | Still in start preset 2060 |
+|---|---|---|---|---|---|---|
+| `parliamentary_republic` | 0.17% ✓ | 0.38 | 0.06% ✓ | 0 | > 105 ✓ | 0.93 |
+| `presidential_republic` | 0.23% ✓ | 0.52 | 0.08% ✓ | 0 | > 105 ✓ | 0.92 |
+| `constitutional_monarchy` | 0.14% ✓ | 0.50 | 0.06% ✓ | 0 | > 105 ✓ | 0.93 |
+| `absolute_monarchy` | 1.56% ✓ | 0.62 | 0.26% ✓ | 0 | 64.4 ✓ | 0.29 |
+| `single_party` | 1.23% ✓ | 0.67 | 0.90% ✗ | 0 | 82.2 ✓ | 0.57 |
+| `personalist` | 3.30% ✓ | 0.54 | 0.32% ✓ | 0 | 38.2 ✓ | 0.12 |
+| `military_junta` | 9.28% ✓ | 0.47 | 0.17% ✗ | 1452 | 9.5 ✓ | 0.49 |
+| `hegemonic_party` | 1.16% ✓ | 0.64 | 0.28% ✓ | 0 | 84.1 ✓ | 0.38 |
+| `oligarchic_republic` | 1.74% ✓ | 0.74 | 0.54% ✓ | 0 | 52.3 ✓ | 0.16 |
+| `theocracy` | 2.78% ✓ | 0.76 | 0.50% ✓ | 0 | 84.2 ✓ | 0.41 |
+| `semi_presidential` | 0.22% ✓ | 0.30 | 0.10% ✓ | 0 | > 105 ✓ | 0.93 |
+
+Boundedness: finite = True; run-months with R > 0.9 = 0.000; K pinned = 0.000; runs with |A| > 0.99 for > 120 ticks = 0.002.
+
+| Seed | Coup band | Revolution band | Duration band | Pooled success | Junta median (yr) |
+|---|---|---|---|---|---|
+| 1 | 11/11 | 9/11 | 11/11 | 0.533 | 9.5 |
+| 101 | 11/11 | 8/11 | 11/11 | 0.528 | 10.4 |
+| 202 | 11/11 | 8/11 | 11/11 | 0.541 | 9.4 |
+
+Duration bands pass for every preset at every seed. The coup bands pass everywhere. Revolution misses: `single_party` (0.84–0.90%/yr) and `military_junta` (0.15–0.22%/yr), both open since v0.4, and `presidential_republic` at 0.105% and 0.14% on two seeds (band < 0.1%).
+
+### S10 concession and gradualism (hegemonic party → parliamentary republic, seed 10)
+
+| Arm | Runs | D per step | Mean deliberation support | Reached steps (0/1/…) | Ended democratic | Reversed (counterswing) | Any irregular exit |
+|---|---|---|---|---|---|---|---|
+| medium | 200 | 0.88 | 0.379 | 1.00 / 0.00 | 0.00 | 0.02 | 0.14 |
+| high | 200 | 0.88 | 0.470 | 1.00 / 0.00 | 0.00 | 0.00 | 0.02 |
+| high_3 | 200 | 0.29 | 0.627 | 0.81 / 0.19 / 0.00 / 0.00 | 0.00 | 0.00 | 0.01 |
+| shock | 200 | 0.88 | 0.387 | 1.00 / 0.00 | 0.00 | 0.07 | 0.31 |
+| forced_1 | 400 | 0.88 | 0.361 | 0.03 / 0.97 | 0.39 | 0.54 | 0.59 |
+| forced_3 | 400 | 0.29 | 0.471 | 0.03 / 0.15 / 0.07 / 0.75 | 0.67 | 0.29 | 0.32 |
+| forced_1_linear | 400 | 0.88 | 0.361 | 0.03 / 0.97 | 0.63 | 0.30 | 0.34 |
+
+`forced_*` arms ratify by test override (GOV-078). `forced_1_linear` sets D_g → ∞, which removes the transition shift. The S4 natural oligarchy arms still stall in ≥ 99% of runs. Mean support is the mean over ticks of the active runs' support, so it rises as low-support runs stall; read it comparatively.
+
+### S11 federal overlay (seed 11)
+
+| | Coup attempts / yr | Revolutions / yr | Still in preset 2060 |
+|---|---|---|---|
+| `parliamentary_republic_federal` | 0.21% | 0.03% | 0.92 |
+| `presidential_republic_federal` | 0.23% | 0.09% | 0.90 |
+
+Oligarchic republic, one extra reform veto, θ_r 0.35: weight shift from the oligarchs ratified 0.60 unitary vs. 0.62 federal; universal franchise 0.58 vs. 0.73 (G-28).
 
 ## Exit criteria (PLAN §1)
 
@@ -159,10 +214,16 @@ Cells: survival-support gain from +0.1% of GDP as rents ÷ gain from +0.1% of GD
 
 The stub changes wealth only, so inequality barely moves power (G-24); the income channel waits for the coupled run with M2(a).
 
-## Requirement coverage (`test_gov.py`, 21 passed, 1 xfail)
+## Requirement coverage (`test_gov.py`, 27 passed in v0.5; v0.4 was 21 passed, 1 xfail)
 
 | Requirement | Test | Result |
 |---|---|---|
+| GOV-009 (v0.5) | `gov_009_federal_overlay` (weights, veto, Territorial control to 1e-12) | pass |
+| GOV-046 (v0.5) | `gov_046_extrication` (target, no same-tick coup or revolution, transition set, presets without the field never exit) | pass |
+| GOV-057 durations (v0.5) | `gov_057_duration_bands` (Kaplan–Meier median, no longer xfail) | pass |
+| GOV-073 (v0.5) | `gov_073_convex_transition_and_consolidation` | pass |
+| GOV-077 (v0.5) | `gov_077_strength_raises_reform_support` | pass |
+| GOV-078 (v0.5) | `gov_078_gradual_safer_than_rapid` (> 3 SE) | pass |
 | GOV-003 | `gov_003_random_constitutions_playable` (300 random constitutions) | pass |
 | GOV-007 | `gov_007_clout_two_pass` (c = (1 − W_exec)·c⁻ + W_exec·q_exec to 1e-12) | pass |
 | GOV-011 | `gov_011_membership_conserves_headcount` | pass |

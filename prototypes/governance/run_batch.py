@@ -1,4 +1,4 @@
-"""Run one scenario and save its summary: python run_batch.py S1|S2|S3|S4|S5|S6|S7|S8|S9 [--runs N] [--seed S]"""
+"""Run one scenario and save its summary: python run_batch.py S1|...|S11 [--runs N] [--seed S]"""
 import argparse
 import pathlib
 import pickle
@@ -20,6 +20,14 @@ RUN = dict(
     S9=lambda a: dict(blocks=S.s9_budget_blocks(n=a.runs or 200, seed=a.seed), gov063=S.gov063(n=a.runs or 100, seed=a.seed),
                       security=S.s9_security_weight(n=a.runs or 200, seed=a.seed), spoils=S.s9_spoils_ramp(n=a.runs or 100, seed=a.seed),
                       unity=S.s9_unity(n=a.runs or 100, seed=a.seed)),
+    S10=lambda a: dict(  # v0.5 G-16: concession and gradualism (hegemonic party -> parliamentary republic)
+        medium=S.s10_concession(n=a.runs or 200, seed=a.seed), high=S.s10_concession(n=a.runs or 200, seed=a.seed, band="High"),
+        high_3=S.s10_concession(n=a.runs or 200, seed=a.seed, band="High", steps=3),
+        shock=S.s10_concession(n=a.runs or 200, seed=a.seed, L_shock=0.2),
+        forced_1=S.s10_concession(n=a.runs or 400, seed=a.seed, force=True),
+        forced_3=S.s10_concession(n=a.runs or 400, seed=a.seed, force=True, steps=3),
+        forced_1_linear=S.s10_concession(n=a.runs or 400, seed=a.seed, force=True, P=dict(D_g=1e9))),
+    S11=lambda a: S.s11_federal(n=a.runs or 200, seed=a.seed),
 )
 
 if __name__ == "__main__":

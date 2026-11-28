@@ -4,16 +4,16 @@ import gov as G
 import presets as Pr
 import stubs as St
 
-BANDS = {  # spec §7.2 [D]: coup attempts / polity-year, revolutions / polity-year, mean regime duration (years)
-    "democracy": ((0, 0.003), (0, 0.001), (60, np.inf)),
-    "party": ((0.005, 0.03), (0.001, 0.005), (20, 50)),
-    "elite": ((0.01, 0.05), (0.002, 0.01), (10, 40)),
+BANDS = {  # spec v0.5 §7.2 [D]: coup attempts / yr, revolutions / yr, median start-regime spell (years, Kaplan–Meier)
+    "democracy": ((0, 0.003), (0, 0.001), (100, np.inf)),
+    "party": ((0.005, 0.03), (0.001, 0.005), (35, 230)),
+    "elite": ((0.01, 0.05), (0.002, 0.01), (25, 120)),
     "junta": ((0.04, 0.12), (0.003, 0.015), (5, 15)),
 }
 BAND_OF = dict(parliamentary_republic="democracy", presidential_republic="democracy",
                constitutional_monarchy="democracy", single_party="party", hegemonic_party="party",
                absolute_monarchy="elite", oligarchic_republic="elite", theocracy="elite", personalist="elite",
-               military_junta="junta")
+               military_junta="junta", semi_presidential="democracy")
 
 
 def exposure_stats(rec, names=Pr.HIGH_FI):
@@ -21,14 +21,15 @@ def exposure_stats(rec, names=Pr.HIGH_FI):
     pid, out = rec["pid"], {}
     for nm in names:
         i = Pr.PIDX[nm]
-        inp = pid == i
+        inp = (pid == i) & ~rec.get("in_cons", np.zeros_like(pid, bool))   # v0.5: transition/consolidation months reported apart
         yrs = inp.sum() / 12
         att, ok = (rec["coup_att"] & inp).sum(), (rec["coup_ok"] & inp).sum()
         rev, rok = (rec["rev_att"] & inp).sum(), (rec["rev_ok"] & inp).sum()
-        exits = ok + rok
+        ext = (rec["ext_ok"] & inp).sum() if "ext_ok" in rec else 0
+        exits = ok + rok + ext
         out[nm] = dict(years=yrs, coup_rate=att / max(yrs, 1e-9), coup_ok=ok, coup_att=att,
                        success=ok / max(att, 1), rev_rate=rev / max(yrs, 1e-9), rev_ok=rok,
-                       duration=yrs / max(exits, 1e-9) if exits else np.inf, exits=exits,
+                       duration=yrs / max(exits, 1e-9) if exits else np.inf, exits=exits, ext_ok=ext,
                        elections=(rec["elec"] & inp).sum(), lost=(rec["elec_lost"] & inp).sum())
     return out
 
@@ -44,7 +45,23 @@ def s1_baseline(n=200, seed=1, P=None, T=St.T_TOTAL, names=Pr.HIGH_FI):
     # start-preset view: share of runs still in their start preset at the end
     start = np.repeat(np.arange(len(names)), n)
     stay = {nm: (r["pid"][start == i, -1] == Pr.PIDX[nm]).mean() for i, nm in enumerate(names)}
-    return dict(stats=st, bounded=bounded, stay=stay, n=n, seed=seed)
+    ic = r["in_cons"]
+    cons = dict(years=ic.sum() / 12, coup_rate=(r["coup_att"] & ic).sum() / max(ic.sum() / 12, 1e-9),
+                restored=r["restored"].sum(), ext=r["ext_ok"].sum())
+    for i, nm in enumerate(names):
+        st[nm]["median"] = km_median(r["pid"][start == i], Pr.PIDX[nm])
+        sub = {k: v[start == i] for k, v in r.items() if v.ndim == 2}
+        st[nm]["start"] = exposure_stats(sub, [nm])[nm]          # exposure only in runs that started in this preset
+    return dict(stats=st, bounded=bounded, stay=stay, cons=cons, n=n, seed=seed)
+
+
+def km_median(pid, p0):
+    """Median spell of the start regime in years (no censoring before T except at the horizon); inf if > half survive."""
+    out = pid != p0
+    first = np.where(out.any(1), out.argmax(1), np.inf) / 12
+    t = np.sort(first)
+    k = len(t) // 2
+    return float(t[k]) if np.isfinite(t[k]) else np.inf
 
 
 def check_bands(stats):
@@ -52,8 +69,10 @@ def check_bands(stats):
     rows = {}
     for nm, s in stats.items():
         (c_lo, c_hi), (r_lo, r_hi), (d_lo, d_hi) = BANDS[BAND_OF[nm]]
+        if BAND_OF[nm] == "democracy" and "start" in s:     # v0.5 (G-29): consolidated democracies = runs that start in them
+            s = s | {k: s["start"][k] for k in ("coup_rate", "rev_rate")}
         rows[nm] = dict(coup=c_lo <= s["coup_rate"] <= c_hi, rev=r_lo <= s["rev_rate"] <= r_hi,
-                        dur=d_lo <= s["duration"] <= d_hi, success=0.35 <= s["success"] <= 0.65 or s["coup_att"] < 10)
+                        dur=d_lo <= s.get("median", s["duration"]) <= d_hi, success=0.35 <= s["success"] <= 0.65 or s["coup_att"] < 10)
     return rows
 
 
@@ -198,14 +217,17 @@ def gov035(n=40, seed=35, P=None, K_level=None):
 
 # ---------- S4 democratization under vetoes (GOV-076)
 def s4_reform(n=200, seed=4, P=None, n_vetoes=(0, 1, 2, 3), steps=("bins14", "power", "universal", "both"), t0=60, horizon=180,
-              fallback_decree=False, theta_r=None):
+              fallback_decree=False, theta_r=None, federal=False):
     out = {}
     base = Pr.PRESETS[Pr.PIDX["oligarchic_republic"]]
+    if federal:                                   # v0.5 S11: the federal overlay adds the regions' reform veto
+        base = Pr.federal(base)
     for k in n_vetoes:
         for step in steps:
             src = dict(base); veto = np.zeros(Pr.NI, int); lam = base["lam"].copy()
             for i in [Pr.LEG, Pr.OLI, Pr.JUD][:k]:
                 veto[i] = base["veto"][i] | Pr.VR
+            veto[Pr.REG] |= base["veto"][Pr.REG]
             src["veto"] = veto; src["name"] = f"olig_v{k}"
             if theta_r is not None:
                 src["theta_r"] = theta_r
@@ -391,3 +413,80 @@ def s5_inequality(n=200, seed=5, P=None, regimes=("oligarchic_republic", "parlia
                                     rev_rate=g.rec["rev_att"][sl].sum() / (n * T / 12),
                                     A_labor=g.A[sl, Pr.LABOR].mean(), A_rural=g.A[sl, Pr.RURAL].mean())
     return res
+
+
+# ---------- S10 concession and gradualism (v0.5 G-16; Taiwan check)
+def blend(a, b, w, name):
+    """Preset a fraction w of the way from a to b (weights, ρ, fairness, cbi, laws; b's franchise and vetoes at w ≥ 0.5)."""
+    p = dict(a if w < 0.5 else b); p["name"] = name
+    p["W"] = (1 - w) * a["W"] + w * b["W"]
+    p["rho"] = (1 - w) * a["rho"] + w * b["rho"]
+    p["x"] = (1 - w) * a["x"] + w * b["x"]
+    p["cbi"] = (1 - w) * a["cbi"] + w * b["cbi"]
+    phi = lambda q: q["succ"][2] if q["succ"][0] == "elected" else 0.0
+    if a["succ"][0] == "elected" and b["succ"][0] == "elected":
+        p["succ"] = ("elected", b["succ"][1], (1 - w) * phi(a) + w * phi(b))
+    p["legit"] = (1 - w) * a["legit"] + w * b["legit"]
+    return p
+
+
+def s10_concession(n=300, seed=10, P=None, src="hegemonic_party", dst="parliamentary_republic", t0=60, horizon=240,
+                   steps=1, band="Medium", L_shock=None, theta_r=None, gap=36, force=False):
+    """Reform src → dst in `steps` equal stages proposed `gap` months apart (each after the previous ratifies).
+    L_shock: legitimacy set to this value 12 months before t0 (external derecognition, Taiwan 1971/1979)."""
+    a, b = Pr.PRESETS[Pr.PIDX[src]], Pr.PRESETS[Pr.PIDX[dst]]
+    stages = [blend(a, b, (k + 1) / steps, f"stage{k + 1}") for k in range(steps - 1)] + [dict(b)]
+    if theta_r is not None:
+        a = dict(a, theta_r=theta_r); stages = [dict(s, theta_r=theta_r) for s in stages]
+    presets = list(Pr.PRESETS) + [dict(a, name=src + "_src")] + [dict(s, name=f"{dst}_s{k}") for k, s in enumerate(stages)]
+    base = len(Pr.PRESETS)
+    ids = [base + k for k in range(steps + 1)]
+    Ds = [G.preset_distance(presets[ids[k]], presets[ids[k + 1]]) for k in range(steps)]
+    state = dict(k=np.zeros(n, int), t_next=np.full(n, t0), done=np.full(n, -1), sup=[], ref=[])
+
+    def policy(t, g):
+        if L_shock is not None and t >= t0 - 12:                 # persistent: lost recognition does not decay
+            g.L[:] = np.minimum(g.L, L_shock)
+        if g.reform is not None and g.reform.active.any():
+            return
+        if g.reform is not None:                       # collect the finished reform
+            r = g.reform
+            ok = (r.result == "ratified") & r.active_runs
+            state["k"][ok] += 1; state["t_next"][ok] = t + gap
+            state["done"][ok & (state["k"] == steps)] = t
+            state["sup"].append(r.sup_log); g.reform = None
+        k = state["k"]
+        go = (k < steps) & (t >= state["t_next"]) & (g.pid == np.array(ids)[np.minimum(k, steps)]) & (state["done"] < 0)
+        go &= np.array([t - state["t_next"][r] < 1 for r in range(n)])        # one attempt per stage
+        if go.any():
+            kk = int(np.bincount(k[go]).argmax()); runs = np.where(go & (k == kk))[0]
+            g.reform = G.Reform(g, runs, ids[kk + 1], Ds[kk], force=force); g.reform.active_runs = g.reform.active.copy()
+
+    g = G.Gov([ids[0]] * n, seed=seed, P=P, presets=presets, band=band, policy=policy).run(t0 + horizon)
+    if g.reform is not None:                            # a reform still open at the horizon
+        state["sup"].append(g.reform.sup_log)
+    r = g.rec
+    win = slice(t0, t0 + horizon)
+    final = ids[-1]
+    res = [np.unique(rr, return_counts=True) for rr in state.get("results", [])]
+    return dict(D=Ds, stages=np.bincount(state["k"], minlength=steps + 1) / n, completed=(state["done"] >= 0).mean(), in_dst_end=(r["pid"][:, -1] == final).mean(),
+                restored=r["restored"][:, win].any(1).mean(), irregular=(r["coup_ok"][:, win] | r["rev_ok"][:, win]).any(1).mean(),
+                support=float(np.mean([np.mean(s) for s in state["sup"] if len(s)])) if state["sup"] else np.nan, n=n)
+
+
+# ---------- S11 federal overlay (v0.5)
+def s11_federal(n=200, seed=11, P=None):
+    """Baseline rates of the federal democracies, and reform success with vs. without the regions' veto."""
+    fed = [Pr.federal(Pr.PRESETS[Pr.PIDX[nm]]) for nm in ("parliamentary_republic", "presidential_republic")]
+    presets = list(Pr.PRESETS) + fed
+    ids = [len(Pr.PRESETS) + k for k in range(len(fed)) for _ in range(n)]
+    g = G.Gov(ids, seed=seed, P=P, presets=presets).run(St.T_TOTAL)
+    r = g.rec
+    base = {}
+    for k, p in enumerate(fed):
+        rows = slice(k * n, (k + 1) * n); inp = r["pid"][rows] == len(Pr.PRESETS) + k; yrs = inp.sum() / 12
+        base[p["name"]] = dict(coup_rate=(r["coup_att"][rows] & inp).sum() / yrs, rev_rate=(r["rev_att"][rows] & inp).sum() / yrs,
+                               stay=(r["pid"][rows, -1] == len(Pr.PRESETS) + k).mean())
+    unit = s4_reform(n=n, seed=seed, P=P, n_vetoes=(1,), steps=("power", "universal"), theta_r=0.35)
+    fedr = s4_reform(n=n, seed=seed, P=P, n_vetoes=(1,), steps=("power", "universal"), theta_r=0.35, federal=True)
+    return dict(base=base, unitary=unit, federal=fedr)
