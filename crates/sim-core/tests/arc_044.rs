@@ -50,6 +50,11 @@ fn arc_044_lazy_replay_equals_inline() {
         let keys: BTreeSet<VarKey> = units.iter().map(StubUnit::strength_key).collect();
         let rebuilt = explain_many(&hist, &keys, Tick(*t)).unwrap();
         assert_eq!(rebuilt.len(), 300);
+        // The single-key API named by the criterion agrees with the batched replay.
+        assert_eq!(
+            explain_at(&hist, &rebuilt[0].0, Tick(*t)).unwrap(),
+            rebuilt[0].1
+        );
         for ((key, b), unit) in rebuilt.iter().zip(units) {
             assert_eq!(*key, unit.strength_key());
             let inline = unit.strength.why().unwrap();
