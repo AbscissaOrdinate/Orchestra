@@ -1,12 +1,15 @@
 //! Run history for explain queries (WS-02 §3.5, ADR-0007): the current world, a ring of recent
 //! snapshots, rolling autosaves, user saves, the scenario-start world and the input log.
-//! Autosaves and user saves are in-memory snapshots in M4c; M4e writes them to disk (ARC-062).
+//! Autosaves and user saves are in-memory snapshots; with a save directory (M4e) each is also
+//! written to disk in the ARC-062 save format.
 //! History settings are run settings, not world state: nothing here feeds back into `step`.
 use crate::explain::{Breakdown, ExplainError, VarKey};
 use crate::ids::Tick;
 use crate::pipeline::{TickReport, step, step_capture};
+use crate::save::{Hash, InputLog, SaveHeader, save_bytes, state_hash};
 use crate::state::{Order, World};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The values `ring` and `autosave_every` may take.
@@ -35,7 +38,7 @@ pub enum HistoryError {
     Ring(u8),
     /// `autosave_every` not in `HISTORY_STEPS`.
     AutosaveEvery(u8),
-    /// `autosaves_kept` must be ≥ 1.
+    /// `autosaves_kept` must be 3 (§3.5).
     AutosavesKept(u8),
 }
 
@@ -47,8 +50,8 @@ impl HistoryConfig {
         if !HISTORY_STEPS.contains(&self.autosave_every) {
             return Err(HistoryError::AutosaveEvery(self.autosave_every));
         }
-        if self.autosaves_kept == 0 {
-            return Err(HistoryError::AutosavesKept(0));
+        if self.autosaves_kept != 3 {
+            return Err(HistoryError::AutosavesKept(self.autosaves_kept));
         }
         Ok(())
     }
@@ -78,6 +81,12 @@ pub struct History {
     user_saves: Vec<Arc<World>>,
     /// Player orders of each tick that ran (the input log).
     inputs: BTreeMap<Tick, Vec<Order>>,
+    /// Record `state_hash` after every tick that is a positive multiple of this (0 = off).
+    checkpoint_every: u32,
+    checkpoints: Vec<(Tick, Hash)>,
+    /// Where autosaves and user saves are written, if anywhere.
+    save_dir: Option<PathBuf>,
+    io_errors: Vec<String>,
 }
 
 impl History {
@@ -92,7 +101,54 @@ impl History {
             autosaves: VecDeque::new(),
             user_saves: Vec::new(),
             inputs: BTreeMap::new(),
+            checkpoint_every: 0,
+            checkpoints: Vec::new(),
+            save_dir: None,
+            io_errors: Vec::new(),
         })
+    }
+
+    /// Records a state-hash checkpoint every `every` ticks into the input log (0 = never).
+    pub fn with_checkpoints(mut self, every: u32) -> Self {
+        self.checkpoint_every = every;
+        self
+    }
+
+    /// Also writes every autosave (`autosave_<tick>.orch`, newest `autosaves_kept` kept) and user
+    /// save (`user_<tick>.orch`, never pruned) into `dir`, in the ARC-062 format.
+    pub fn with_save_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.save_dir = Some(dir.into());
+        self
+    }
+
+    /// Disk write failures so far. A failed write never stops the simulation.
+    pub fn io_errors(&self) -> &[String] {
+        &self.io_errors
+    }
+
+    /// Player orders of every tick run so far, in tick order, with the checkpoints.
+    pub fn input_log(&self) -> InputLog {
+        InputLog {
+            orders: self.inputs.values().flatten().cloned().collect(),
+            checkpoints: self.checkpoints.clone(),
+        }
+    }
+
+    fn write_save(&mut self, name: &str, world: &World) {
+        let Some(dir) = &self.save_dir else { return };
+        let bytes = save_bytes(&SaveHeader::new(world), world, &self.input_log());
+        let result =
+            std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(name), bytes));
+        if let Err(e) = result {
+            self.io_errors.push(format!("{name}: {e}"));
+        }
+    }
+
+    fn remove_save(&mut self, name: &str) {
+        let Some(dir) = &self.save_dir else { return };
+        if let Err(e) = std::fs::remove_file(dir.join(name)) {
+            self.io_errors.push(format!("{name}: {e}"));
+        }
     }
 
     pub fn config(&self) -> HistoryConfig {
@@ -113,13 +169,21 @@ impl History {
     pub fn step(&mut self, orders: &[Order]) -> TickReport {
         let n = self.current.header.tick;
         if n.0 > 0 && n.0.is_multiple_of(u32::from(self.config.autosave_every)) {
-            self.autosaves.push_back(Arc::clone(&self.current));
+            let current = Arc::clone(&self.current);
+            self.write_save(&format!("autosave_{:08}.orch", n.0), &current);
+            self.autosaves.push_back(current);
             while self.autosaves.len() > usize::from(self.config.autosaves_kept) {
-                self.autosaves.pop_front();
+                if let Some(old) = self.autosaves.pop_front() {
+                    self.remove_save(&format!("autosave_{:08}.orch", old.header.tick.0));
+                }
             }
         }
         let mut next = World::clone(&self.current);
         let report = step(&mut next, orders);
+        let after = next.header.tick;
+        if self.checkpoint_every > 0 && after.0.is_multiple_of(self.checkpoint_every) {
+            self.checkpoints.push((after, state_hash(&next)));
+        }
         self.ring
             .push_back(std::mem::replace(&mut self.current, Arc::new(next)));
         while self.ring.len() > usize::from(self.config.ring) {
@@ -131,7 +195,9 @@ impl History {
 
     /// Saves the current world. User saves are never pruned.
     pub fn user_save(&mut self) {
-        self.user_saves.push(Arc::clone(&self.current));
+        let current = Arc::clone(&self.current);
+        self.write_save(&format!("user_{:08}.orch", current.header.tick.0), &current);
+        self.user_saves.push(current);
     }
 
     /// `header.tick` of each autosave, oldest first.

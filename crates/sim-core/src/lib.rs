@@ -14,6 +14,7 @@ pub mod history;
 pub mod ids;
 pub mod pipeline;
 pub mod rng;
+pub mod save;
 pub mod state;
 #[cfg(any(test, feature = "stubs"))]
 pub mod stubs;
@@ -31,6 +32,10 @@ pub use history::{HISTORY_STEPS, History, HistoryConfig, HistoryError, Source};
 pub use ids::*;
 pub use pipeline::{PolityView, STAGES, Stage, TickCtx, TickReport, step, step_capture};
 pub use rng::{RngFactory, StreamKey, worldgen_stream};
+pub use save::{
+    Hash, InputLog, Replay, SAVE_FORMAT_VERSION, SAVE_MAGIC, Save, SaveError, SaveHeader,
+    current_platform, hash_hex, replay, save_bytes, state_hash,
+};
 pub use state::*;
 pub use worldgen::worldgen;
 

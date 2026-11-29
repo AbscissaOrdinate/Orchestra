@@ -31,6 +31,11 @@ jobs:
         run: ci/arc_010_no_hardcoded_ids.sh
       - name: ARC-030 no SeedableRng constructor in sim-core outside rng.rs
         run: ci/arc_030_seedable_rng.sh
+      - name: ARC-060 two `orchestra run` invocations print the same state hash
+        run: |
+          run() { cargo run --locked -q -p orchestra-cli -- run --content crates/sim-core/tests/content --scenario test --seed 42 --ticks 120 --hash-every 12 --save "$1"; }
+          a=$(run "$RUNNER_TEMP/a.orch"); b=$(run "$RUNNER_TEMP/b.orch")
+          echo "$a" "$b"; test -n "$a" && test "$a" = "$b" && cmp "$RUNNER_TEMP/a.orch" "$RUNNER_TEMP/b.orch"
       - name: ARC-044 Lazy replay equals inline storage (test-only feature lazy-inline)
         run: |
           cargo clippy --locked -p sim-core --all-targets --features lazy-inline -- -D warnings
