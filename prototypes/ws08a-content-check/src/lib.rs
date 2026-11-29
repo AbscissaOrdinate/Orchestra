@@ -62,8 +62,12 @@ pub struct Region {
     pub terrain: Terrain,
     #[serde(default)]
     pub island: bool,
-    // Reserved attributes (WLD-047): semantics owned by WS-03 / WS-11, unset in the MVP draft.
+    /// Land area for land regions, water area for sea zones; written once by the content tool (WLD-039).
+    pub area_km2: u32,
+    // Reserved attributes (WLD-047): semantics owned by WS-03 / WS-07 / WS-11, unset in the MVP draft.
     // Resource tags are not here: they live in maps/<map>/resources.ron (WS-08b §4.4).
+    #[serde(default)]
+    pub frontage: Option<f64>, // km; absent = WS-07 frontage_km[terrain]
     #[serde(default)]
     pub pop_weight: Option<f64>,
     #[serde(default)]
@@ -407,6 +411,35 @@ fn check_text(
     }
 }
 
+/// Earth's surface for R = 6371 km (the radius behind edge costs).
+const EARTH_SURFACE_KM2: f64 = 4.0 * std::f64::consts::PI * 6371.0 * 6371.0;
+/// The regions tile the sphere; 1% catches a dropped zero, a doubled region or a unit slip.
+const AREA_TOLERANCE: f64 = 0.01;
+
+/// WLD-039: every area is positive and below Earth's surface; together they tile it. The sum is only
+/// checked when every region passes, so one bad value reports one error.
+fn check_areas(regions: &[Region], errs: &mut Vec<String>) {
+    let before = errs.len();
+    for r in regions {
+        if r.area_km2 == 0 || f64::from(r.area_km2) > EARTH_SURFACE_KM2 {
+            errs.push(format!(
+                "regions.ron: {}: area_km2 {} outside (0, Earth surface]",
+                r.id, r.area_km2
+            ));
+        }
+    }
+    let total: f64 = regions.iter().map(|r| f64::from(r.area_km2)).sum();
+    if !regions.is_empty()
+        && errs.len() == before
+        && (total / EARTH_SURFACE_KM2 - 1.0).abs() > AREA_TOLERANCE
+    {
+        errs.push(format!(
+            "regions.ron: area_km2 sums to {total:.0} km², Earth is {EARTH_SURFACE_KM2:.0} km² ±{:.0}%",
+            AREA_TOLERANCE * 100.0
+        ));
+    }
+}
+
 /// Structural and referential rules across map and setting.
 pub fn validate(c: &Content, errs: &mut Vec<String>) {
     let s = &c.setting;
@@ -436,7 +469,16 @@ pub fn validate(c: &Content, errs: &mut Vec<String>) {
         if r.terrain.is_sea() && r.island {
             errs.push(format!("regions.ron: {}: sea zone flagged as island", r.id));
         }
+        if r.frontage
+            .is_some_and(|f| !(f.is_finite() && f > 0.0) || r.terrain.is_sea())
+        {
+            errs.push(format!(
+                "regions.ron: {}: frontage must be finite, > 0 km and on a land region",
+                r.id
+            ));
+        }
     }
+    check_areas(&c.regions, errs);
     let is_land = |id: &str| region.get(id).is_some_and(|r| !r.terrain.is_sea());
 
     // edges
