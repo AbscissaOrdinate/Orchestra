@@ -234,7 +234,7 @@ def full_rows(seed, full):
         r("v0.2 cmp", f"same with gate events ignored (n = {int(ng['gate'][:, 2].sum()):,})", gdev(ng["gate"]), "< 5", None),
         r("RND-012", f"gate-evidence row at the event: |observed working share - mean p_works| (pp) of techs right after their Blocked / FeasibilityFinding (n = {f['gate_now'][1]:,})",
           f["gate_now"][0], "< 5", f["gate_now"][0] < 5),
-        r("v0.2 cmp", f"same with gate events ignored (n = {ng['gate_now'][1]:,})", ng["gate_now"][0], "< 5 (expected to fail)", None),
+        r("v0.2 cmp", f"same with gate events ignored (n = {ng['gate_now'][1]:,})", ng["gate_now"][0], "report (S-14: small in the full loop)", None),
         r("S-11", f"samples with a science-revealed hint and no gate event: max |dev| (pp) (n = {int(f['hint'][:, 2].sum()):,})", gdev(f["hint"]), "report", None),
         r("RND-013", f"B2 full: median perf sigma ratio after one science phase (n = {f['n_sci1']:,}) / at proof (n = {f['n_proof']:,})",
           f"{f['sig_sci1']:.3f} / {f['sig_proof']:.3f}", "<= 0.80 / <= 0.45", f["sig_sci1"] <= .8 and f["sig_proof"] <= .45),
