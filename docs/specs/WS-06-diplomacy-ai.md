@@ -1,7 +1,13 @@
 # WS-06 — Diplomacy, Intelligence & AI
-Status: Draft v0.1 · Parent: ConOps §3 (AI polities, diplomacy rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8), §6 (diplomacy & AI, intelligence, strategic forces, ISR rows), SYS-002, SYS-004, SYS-006, SYS-007, SYS-008 · Depends on: WS-02 v1.4, WS-03 Draft v0.7, WS-04 Draft v0.5, WS-05 Draft v0.4.2, WS-07 Approved v1.0.1, WS-08a Draft v0.4, WS-08b Draft v0.5, WS-11 Draft v0.4 · Last updated: 2026-11-29
+Status: Draft v0.2 · Parent: ConOps §3 (AI polities, diplomacy rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8), §6 (diplomacy & AI, intelligence, strategic forces, ISR rows), SYS-002, SYS-004, SYS-006, SYS-007, SYS-008 · Depends on: WS-02 v1.4, WS-03 Draft v0.7, WS-04 Draft v0.5, WS-05 Draft v0.4.2, WS-07 Approved v1.0.1, WS-08a Draft v0.4, WS-08b Draft v0.5, WS-11 Draft v0.4 · Last updated: 2026-11-29
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(g) prototype, `prototypes/ai/PLAN.md`).
+**v0.2 changes (Sean's decisions on OQ-D2 and OQ-D3, 2026-11-29):**
+- **War aims are typed (§4.6.1).** Besides regions they can be resources (extraction rights over deposits), alignment (neutralize, join a bloc, puppet), regime change (impose a regime, or liberate a client by restoring its prior one) and annexation. Divisible aims can be partly conceded; regime change and annexation can't, so Fearon's indivisibility now matters.
+- **Regime change and puppets (§4.7.8).** There's a contract with WS-04: WS-06 publishes `regime_changes` and WS-04 applies them as forced reforms with a collaborator coalition and a counterswing window (P-04-D4). A puppet keeps its constitution but signs a locked `Suzerainty` bundle. A forced bloc entry is a locked bloc treaty.
+- **Annexation is possible but very hard (§4.7.9).** You need full occupation for 12 months (24 months to impose it without acceptance), and it costs heavily in reputation, relations and unrest. There's an easier **unification** path when the annexer claims the target's capital region. In DATE that covers Olvana ↔ Republic of Olvana, North ↔ South Torbia and Westmark ↔ Bothnia, plus Sunda Baru → Patani Baru once WS-08a adds the claim (P-08a-D2). Absorbed polities die (P-02-D3, P-03-D4, P-11-D1).
+- New DIP-063–069, DIP-105; DIP-052 and DIP-057 revised; OQ-D2 and OQ-D3 closed; OQ-D7 and OQ-D8 added. Snapshot: the budget can be raised if needed (Sean); v0.2 adds ≈ 2 KB.
+
 Note on inputs: `docs/research/m1-findings.md` has no bargaining-model or reputation notes; its only WS-06 material is the Victoria 3 lobby precedent (§2.1). The anchors here were sourced for this spec (§10).
 
 ---
@@ -18,7 +24,7 @@ WS-06 is the layer that makes the world move. It is thin on purpose: few state v
 
 **In scope (MVP):** pairwise relations (affinity, alignment, threat), spheres and the trade access matrix; treaties as clause objects, including overlapping alliances of three kinds; compliance monitoring with probabilistic detection and a repeated-game reputation; intelligence (public baseline, collection effort, espionage, counterintelligence) as `Observation` generators on other subsystems' subjects; crises, war declaration, alliance joining, surprise, war assessment, war termination, peace terms and runtime ownership; escalation to nuclear use; the AI framework (archetype × strength tier strategy, delegated subsystem policies) producing every D2 order; the macro-tier reduced form; whole-polity tier promotion.
 
-**Out of scope:** covert operations beyond espionage (subversion, sabotage, coups abroad); leaders and personalities; detailed trade negotiation (tariff schedules are WS-03's); international organizations beyond a lender-of-last-resort stub; non-territorial war aims other than alliance defense and independence (OQ-D2); conquest of whole polities (OQ-D3); civil war.
+**Out of scope:** covert operations beyond espionage (subversion, sabotage, coups abroad; regime change happens only through war or crisis, §4.7.8); leaders and personalities; detailed trade negotiation (tariff schedules are WS-03's); international organizations beyond a lender-of-last-resort stub; restoring an absorbed polity (OQ-D7); civil war.
 
 ## 2. Decisions
 
@@ -68,6 +74,8 @@ pub struct DipState {
     pub treaties: Vec<Treaty>, pub proposals: Vec<TreatyProposal>,
     pub crises: Vec<Crisis>, pub wars: Vec<War>, pub peace_offers: Vec<PeaceOffer>,
     pub settlements: Vec<(RegionId, PolityId)>, pub transfers: Vec<(RegionId, PolityId)>,   // this tick
+    pub regime_changes: Vec<RegimeChange>,          // this tick; read by WS-04 in R5 (P-04-D4)
+    pub absorbed: Vec<(PolityId, PolityId)>,        // this tick: (absorbed, by); R7 sets alive = false (P-02-D3)
     pub rep: Vec<Reputation>,             // per polity: kept, broken, ρ (Tracked)
     pub intel: Vec<IntelState>,           // per polity: priority weights, espionage ops, Q row (Tracked, HF)
     pub strategy: Vec<Option<Strategy>>,  // per AI polity (§3.7)
@@ -77,12 +85,22 @@ pub struct DipState {
     pub taboo: f64,                       // nuclear taboo T ∈ [0, 1] (§4.8)
 }
 pub struct War { pub id: WarId, pub sides: [Vec<PolityId>; 2], pub started: Tick, pub surprise: bool,
-                 pub aims: [Vec<RegionId>; 2], pub leader: [PolityId; 2], pub cause: WarCause,
+                 pub aims: [Vec<WarAim>; 2], pub leader: [PolityId; 2], pub cause: WarCause,
                  pub months: u16, pub loss12: [f64; 2], pub quiet_months: u16, pub escalation: u8 }
 pub enum WarCause { Demand(CrisisId), Surprise, Independence, CasusBelli(TreatyId) }
+pub enum WarAim {                                        // §4.6.1
+    Regions(Vec<RegionId>),                              // never the target's capital (that is Annex)
+    Resources(Vec<DepositId>),                           // ExtractionRights to the aimer (Earth or off-Earth)
+    Align(AlignLevel),                                   // Neutralize < Bloc < Puppet (a ladder)
+    Regime(RegimeAim),                                   // Impose { preset } | Liberate { client }
+    Annex,                                               // the whole target polity (§4.7.9)
+    Defend,                                              // status quo (defenders, casus foederis joiners)
+}
 pub struct Treaty { pub id: TreatyId, pub name: String, pub kind: TreatyKind, pub parties: Vec<PolityId>,
                     pub clauses: Vec<Clause>, pub signed: Tick, pub expires: Option<Tick>,
-                    pub notice_months: u16, pub status: TreatyStatus /* Active | Notice { ends } | Lapsed */ }
+                    pub notice_months: u16, pub locked_until: Option<Tick>,   // imposed treaties (§4.7.8)
+                    pub status: TreatyStatus /* Active | Notice { ends } | Lapsed */ }
+pub struct RegimeChange { pub polity: PolityId, pub kind: RegimeChangeKind /* Impose { preset } | Restore */, pub by: PolityId }
 pub enum TreatyKind { Alliance(AllianceKind /* WS-08a: Defense | Bloc | Association */), Bilateral, Peace, Arms, Space }
 ```
 
@@ -92,12 +110,12 @@ pub enum TreatyKind { Alliance(AllianceKind /* WS-08a: Defense | Bloc | Associat
 
 | Order | Effect (R1) | Rejected (event) when |
 |---|---|---|
-| `IssueDemand { target, regions, deadline }` | Opens a crisis; public `CrisisOpened` | A region not owned by target or not in the issuer's claims; open crisis between the pair; at war with target |
-| `RespondDemand { crisis, concede: Vec<RegionId> }` | Target's answer: all = accept, subset = counter-offer, empty = reject | Not the target; region not demanded; crisis closed |
-| `ResolveCrisis { crisis, action: Accept \| BackDown }` | Challenger closes the crisis: `Accept` signs a `Peace`-kind treaty with `Cession` of the conceded regions; `BackDown` closes it | Not the challenger. Deadline passed with no order: automatic `BackDown` |
-| `DeclareWar { target, aims, surprise }` | Creates a `War`; fights this tick (CBT-020); §4.7.3 surprise rule; WS-04 gate (P-04-D3) | Already at war with target; gate blocked; aims not owned by target's side |
+| `IssueDemand { target, aims: Vec<WarAim>, deadline }` | Opens a crisis; public `CrisisOpened` | A `Regions` region not owned by target or not claimed by the issuer; a `Resources` deposit not held by target; `Annex` (never demanded, §4.7.9); `Liberate` of a client the target doesn't patronize; open crisis between the pair; at war with target |
+| `RespondDemand { crisis, concede: Vec<WarAim> }` | Target's answer: everything = accept; a subset of regions or deposits, or a lower `Align` rung, = counter-offer; empty = reject | Not the target; an aim not demanded (or above the demanded rung); crisis closed |
+| `ResolveCrisis { crisis, action: Accept \| BackDown }` | Challenger closes the crisis: `Accept` signs a `Peace`-kind treaty carrying the conceded aims' terms (§4.7.5); `BackDown` closes it | Not the challenger. Deadline passed with no order: automatic `BackDown` |
+| `DeclareWar { target, aims, surprise }` | Creates a `War`; fights this tick (CBT-020); §4.7.3 surprise rule; WS-04 gate (P-04-D3) | Already at war with target; gate blocked; an aim invalid as for `IssueDemand` (`Annex` is allowed as an aim) |
 | `JoinWar { war, side }` / `LeaveWar { war }` | Adds the polity to a side (fights this tick) / separate white peace for a joiner | Joining both sides; a principal leaving |
-| `OfferPeace { war, terms: PeaceTerms }` / `RespondPeace { offer, accept }` | Offer by a side leader (lapses after 3 ticks); acceptance applies §4.7.5 | Not a side leader; terms cede the loser's capital (OQ-D3) |
+| `OfferPeace { war, terms: PeaceTerms }` / `RespondPeace { offer, accept }` | Offer by a side leader (lapses after 3 ticks); acceptance applies §4.7.5 | Not a side leader; terms cede a capital outside `Annex`; `Annex` before its §4.7.9 condition holds |
 | `ProposeTreaty { draft }` / `RespondTreaty { proposal, accept }` | Treaty enters force when every party has accepted; proposals lapse after 6 ticks | Clause references unknown entity; party not alive; permission clause granted by a non-host |
 | `WithdrawTreaty { treaty }` | Status `Notice`; lapses after `notice_months` (content per kind) | Not a party |
 | `SetTradePolicy { target, level }` | Sets `trade_policy` | — |
@@ -114,7 +132,7 @@ Other subsystems' orders that WS-06's own policy emits: WS-05 `SetExportPolicy`,
 | WS-07, WS-11, WS-08b, WS-09 | `owner(world, r) -> Option<PolityId>` (runtime ownership); `settlements`, `transfers` | pure; §4.7.5 |
 | WS-11, WS-08b | `has_clause(world, host, guest, ClauseKind) -> Option<&Clause>` for `Basing`, `Transit`, `Access`, `SurveyAccess`; `extraction_rights(world, deposit) -> Option<PolityId>` | pure |
 | WS-03 | `access(world, i, j) -> f64` (a_ij); `bailout_offer(world, i) -> Option<BailoutOffer>`; `sphere_anchor(world, i) -> Option<PolityId>`; `macro_posture(world, i)` for macro `def_share`; reparations flows (P-03-D1) | pure; previous tick |
-| WS-04 | `alignment(world, i, j)`, `threat(world, i, j)`, `war_burden(world, i)`, `war_started_tick(world, i)`, `patron_support(world, i)` (P-04-D1) | pure; previous tick (WS-04 R5 reads stage start) |
+| WS-04 | `alignment(world, i, j)`, `threat(world, i, j)`, `war_burden(world, i)`, `war_started_tick(world, i)`, `patron_support(world, i)` (P-04-D1); `regime_changes` and `absorbed` (this tick, P-04-D4, P-04-D5) | pure; previous tick (WS-04 R5 reads stage start), except this-tick lists |
 | WS-05 | export tiers via `SetExportPolicy`; `intel_q(world, i, j) = Q_ij` (§4.5.2); espionage calls to `rnd::espionage_yield` | §4.5 |
 | All AI policies | `Strategy` (§3.7) | in memory in D2; stored via `SetStrategy` |
 | UI | treaties, crises, wars, reputation, access, relations with breakdowns; `AiDecision` events (§4.12) | — |
@@ -154,7 +172,7 @@ pub struct Strategy {
     pub domain_weights: [f64; 5],             // Land, Sea, Air, Space, Strategic (WS-11, WS-05)
     pub rnd_split: [f64; 3],                  // civil, defense, space (WS-05)
     pub fronts: Vec<RegionId>,                // own controlled regions adjacent to rivals or enemies
-    pub war_aims: Vec<(WarId, Vec<RegionId>)>,
+    pub war_aims: Vec<(WarId, Vec<WarAim>)>,
     pub constraints: Vec<ClauseRef>,          // obligations to honor (§4.4.4)
     pub lifted: Vec<ClauseRef>,               // obligations deliberately breached
     pub warhead_target: f64,                  // 0 = no program wanted
@@ -249,6 +267,7 @@ reach_ij  = 1 if they share a Land or Strait edge, or j is a Superpower, or j ha
 | `MutualDefense { scope: Option<Vec<RegionId>> }` | O-Commitment | casus foederis when a party is attacked (it is the target of a `DeclareWar`, in scope) | ConOps §3 |
 | `Consultation` | O-Commitment | no war on a party; parties' AI share threat lists (Bloc) | WS-08a `Bloc` |
 | `NonAggression` | O-Commitment | no `DeclareWar` on a party | — |
+| `Suzerainty { patron }` | O-Commitment | client declares no war, makes treaties only with the patron's side, joins the patron's wars (§4.7.8) | Sean (OQ-D2) |
 | `Neutrality { party }` | O-Commitment | party joins no `MutualDefense` and declares no war; others don't attack it | — |
 | `JointSanction { target, level }` | O-Commitment | each party's trade policy toward target ≤ level | WS-03 |
 | `ArmsLimit { metric: Warheads \| Launchers \| Potential(d), cap }` | O-Strategic | quantity ≤ cap | WS-11 |
@@ -323,13 +342,28 @@ Truth comes from WS-04 (`GovSummary`), WS-11 `force_intel_truth(world, j)` (P-11
 
 ### 4.6 Crises and bargaining (decision 3)
 
-**4.6.1 Stakes.** A dispute is over claimed regions (dynamic `claims`, §4.7.6). The value of region r to polity x, in RC (20-year annuity at 5%, ≈ 12.5 × annual) [D]:
+**4.6.1 Stakes and war aims.** A dispute is over a set of `WarAim`s. Regions must be claimed (dynamic `claims`, §4.7.6); resource aims count as territorial (divisible, valued in money), as Sean decided. The value of region r to polity x, in RC (20-year annuity at 5%, ≈ 12.5 × annual) [D]:
 
 ```
 v_x(r) = 12.5 · gdp_owner(r) / n_land(owner(r)) · (1 + 0.5·1[x claims r] + 1·1[x is r's 1955 owner])
 ```
 
 Territory moves economic weight: a transfer moves the region's share of population and capital to the gainer (P-03-D4), and its deposits and bases (WS-08b, WS-11). V_x(Z) = Σ_{r∈Z} v_x(r).
+
+Every aim has a value to the aimer x and a (usually larger) value to the target y of resisting, with A_y = 12.5·gdp_y [D]:
+
+| Aim | V_x (aimer) | V_y (target) | Goal (§4.9.3) | Divisible |
+|---|---|---|---|---|
+| `Regions(Z)` | Σ v_x(r) | Σ v_y(r) | Territory | yes, by region |
+| `Resources(D)` | Σ believed NPV of the deposits (WS-08b pure function, aimer's beliefs) | Σ holder's believed NPV | Wealth | yes, by deposit |
+| `Align(Neutralize)` | 0.05·A_y·(1 + threat_xy) | 0.05·A_y | Security | ladder: a lower rung is a counter-offer |
+| `Align(Bloc)` | 0.10·A_y | 0.15·A_y | Influence | ladder |
+| `Align(Puppet)` | 0.20·A_y | 0.40·A_y | Influence | ladder |
+| `Regime(Impose { preset })` | 0.20·A_y·(1 + d_xy) | 1.0·A_y; 0.6·A_y with `elected_executive` | Ideology | no |
+| `Regime(Liberate { client c })` | 0.10·A_c·(1 + d_x,patron) | the patron's `Puppet` value of c | Ideology | no |
+| `Annex` | Σ v_x(r) over all y's land regions | 2.0·A_y | Territory | no |
+
+Targets value their regime above any partial loss because the winning coalition loses everything (selectorate logic, WS-04). Indivisible aims can only be accepted or refused, so they leave no partial bargain. That is Fearon's third mechanism, and it makes regime-change and annexation demands end in war more often than regional ones. A side's aims combine additively; V_x(aims) is their sum.
 
 **4.6.2 Win probability (beliefs).** x's believed probability that its side prevails against y's side:
 
@@ -354,8 +388,8 @@ The terms are military spending and losses, lost trade with y, believed nuclear 
 
 **4.6.4 Protocol.** EV_war_x(Z) = p_x·V_x(Z) − c_x + prev_x, with the preventive term prev_x = 0.5·max(0, p_x − p_x^(10y))·V_x(Z), where p_x^(10y) extrapolates both sides' believed potential growth over the last 4 strategy evaluations (commitment problem).
 
-1. **Demand.** On its strategy cadence, challenger x with claims on y computes d_x = clamp(p_x − c_x/V_x(Z), 0, 1) and the status-quo share q_x (value share of Z it controls). If d_x − q_x ≥ 0.2 and EV_war_x > 0, it may `IssueDemand` for the highest-value regions of Z up to share d_x (utility choice, §4.9.2).
-2. **Response.** Target y concedes the largest value-ordered subset D′ ⊆ D with (1 − p̂_x^(y))·V_y(D′) + a_y ≤ c_y, where p̂_x^(y) is y's own belief and a_y = α_aud·V_y(D′) is the domestic cost of conceding (α_aud 0.2 with `elected_executive`, 0.1 otherwise [D]; audience costs: [V: Fearon 1994, cited in [Gibler & Miller 2024](https://ideas.repec.org/a/sae/compsc/v41y2024i4p463-481.html)]). D′ = D accepts, D′ = ∅ rejects, otherwise a counter-offer.
+1. **Demand.** On its strategy cadence, challenger x enumerates candidate aim sets toward each evaluated y: its claims on y, y's deposits it values, the `Align` rungs, and `Regime` aims where d_xy ≥ 0.5 or y is a rival's client (`Liberate`). For each, it computes d_x = clamp(p_x − c_x/V_x(Z), 0, 1) and the status-quo share q_x (the value share of Z it already holds). If d_x − q_x ≥ 0.2 and EV_war_x > 0, it may `IssueDemand` for the highest-value divisible items up to share d_x; an indivisible aim needs d_x ≥ 0.8 (utility choice, §4.9.2). `Annex` is never demanded: it is only a war aim (§4.7.9).
+2. **Response.** Target y concedes the largest value-ordered subset D′ ⊆ D (for `Align`, the highest rung) with (1 − p̂_x^(y))·V_y(D′) + a_y ≤ c_y, where p̂_x^(y) is y's own belief and a_y = α_aud·V_y(D′) is the domestic cost of conceding (α_aud 0.2 with `elected_executive`, 0.1 otherwise [D]; audience costs: [V: Fearon 1994, cited in [Gibler & Miller 2024](https://ideas.repec.org/a/sae/compsc/v41y2024i4p463-481.html)]). D′ = D accepts, D′ = ∅ rejects, otherwise a counter-offer.
 3. **Resolution.** x compares U_war = EV_war_x(D) with U_settle = V_x(D′) − a_x·1[D′ = ∅]: it declares war for D \ D′ if U_war > U_settle, otherwise it accepts D′ (`ResolveCrisis { Accept }`), or backs down when D′ = ∅. Backing down costs a_x through WS-04 legitimacy (P-04-D3).
 
 While a crisis is open, both sides receive crisis-signaling observations (§4.5.2) and switch strategy stance to Tension (alert), so beliefs converge before the war decision. That is the private-information mechanism; the prototype's ablation must show it is load-bearing (DIP-104).
@@ -392,15 +426,47 @@ The flag is set on the war's first tick only; WS-07 §4.2.8 applies it. Joiners 
 
 **4.7.5 Termination and peace terms.** Each D2, each side leader re-evaluates with updated beliefs:
 
-- **Offer** (every 3 ticks at most): leader x offers terms τ when its continuation value over 12 months, p_x·V_x(aims) − c_x(1 yr), is below the value of τ. Default terms [D]: x keeps the claimed regions it occupies (`Cession`), every other occupied region returns (`Withdrawal`), `Repatriation`, a 120-month `NonAggression`; plus `Reparations` (1% of GDP for 60 months) from the loser if p_x ≥ 0.8. A losing leader offers white peace (cessions = what the enemy occupies of its claims, or nothing).
-- **Accept**: the other leader accepts iff −V_y(cessions) − a_y ≥ −p̂·V_y(aims) − c_y(1 yr), or `war_burden_y` ≥ 0.8, or its capital is occupied (capitulation).
+- **Offer** (every 3 ticks at most): leader x offers terms τ when its continuation value over 12 months, p_x·V_x(aims) − c_x(1 yr), is below the value of τ. Default terms [D]: x keeps the claimed regions it occupies (`Cession`), every other occupied region returns (`Withdrawal`), `Repatriation`, a 120-month `NonAggression`; plus `Reparations` (1% of GDP for 60 months) from the loser if p_x ≥ 0.8. Non-regional aims are added when x's p ≥ 0.7 (`Resources`, `Align`) or ≥ 0.85 with the target's capital occupied (`Regime`), mapped to terms as: `Resources` → `ExtractionRights` for x; `Align` → §4.7.8 bundles; `Regime` → a `regime_changes` entry plus the §4.7.8 Puppet bundle; `Annex` → §4.7.9. A losing leader offers white peace (cessions = what the enemy occupies of its claims, or nothing).
+- **Accept**: the other leader accepts iff −V_y(terms) − a_y ≥ −p̂·V_y(aims) − c_y(1 yr), or `war_burden_y` ≥ 0.8, or its capital is occupied (capitulation). V_y(terms) uses the §4.6.1 table.
 - **Frozen conflict**: after 60 months with no control change in the last 24, an armistice applies automatically: status quo post bellum, no cessions, `Demilitarized` along the line for 24 months (Korea-style) [D].
 
 On acceptance (R1): the war ends (so WS-07 resolves no engagements for it this tick), `transfers` get the `Cession` regions and `owner` changes, `settlements` get `(r, owner)` for every `Withdrawal` region, WS-03 gets the reparations schedule, WS-11 releases captured personnel (OQ-F9). Every member of the side is bound by its leader's peace; joiners may `LeaveWar` earlier with a white peace for themselves. With no settlement for a region, occupation persists after the war (WS-07 §3.5).
 
-**4.7.6 Claims.** A region lost by cession becomes an `Irredentist` claim of the loser; claims fade after 600 months of no dispute [D].
+**4.7.6 Claims.** A region lost by cession becomes an `Irredentist` claim of the loser; claims fade after 600 months of no dispute [D]. An absorbed polity's claims lapse with it.
 
 **4.7.7 Independence.** On `IndependenceDeclared { subject }` (WS-04), R6 ends the Patronage treaty. The former patron's AI treats the subject's regions as a demand already rejected: war iff EV_war > a_x (colonial war), else it accepts and the relation ends. Aff between them gets M −0.3 either way.
+
+**4.7.8 Regime change, puppets and forced alignment (OQ-D2; contract with WS-04).** Four peace outcomes, from lightest to heaviest. Each is a treaty bundle with `locked_until`: withdrawing before the lock is allowed (obligations are never enforced by rejection) but is a public Commitment violation, B += 1, and gives the patron `WarCause::CasusBelli` (the Brezhnev-doctrine reflex).
+
+| Outcome | Bundle (imposer x, target y) | Lock | WS-04 effect |
+|---|---|---|---|
+| `Align(Neutralize)` | `Neutrality { party: y }` (Finlandization) | 120 months | none |
+| `Align(Bloc)` | y joins x's Bloc treaty (or a new bilateral Bloc-kind treaty) | 120 months | none |
+| `Align(Puppet)` | `Suzerainty { patron: x }` + `Patronage { cap: 1 }` + `Basing` for x (all kinds, level 3) + `TradePreference` + `ExportPreference { License }` | 240 months | `patron_support` (P-04-D1) props y's regime; y's archetype is `client` while it holds |
+| `Regime(Impose { preset })` | Puppet bundle, plus `RegimeChange { y, Impose { preset }, by: x }` | 240 months | forced reform (below) |
+| `Regime(Liberate { c })` | ends every `Suzerainty` and `Patronage` of c with the enemy patron; `RegimeChange { c, Restore, by: x }` if WS-04 holds a snapshot of c's pre-imposition institutions; c gets `Align(Bloc)` toward x only if c's AI accepts it (U > 0) | — | restore (below) |
+
+New obligation clause: `Suzerainty { patron }` (Commitment family). While it holds, the client declares no war and joins or proposes no treaty except with the patron's side, and it joins the patron's wars as a `MutualDefense` partner would. A breach is a public action, so it needs no detection.
+
+**WS-04 contract (P-04-D4).** WS-06 writes `regime_changes` in R1 (at peace or crisis acceptance), and WS-04 applies them in R5 of the same tick as a **forced reform**, like a coup or revolution (WS-04 §4.6, §4.9):
+- `Impose { preset }`: WS-04 saves the current institutions and laws as `prior` (one snapshot, overwritten by later impositions). Then institutions := the preset, and the coalition := a minimal winning set of factions ordered by distance from the imposer's public ethics center (the collaborators). L := 0.2, with no honeymoon. The consolidation window and its counterswing apply: a successful coup inside the window restores `prior`. Macro tier: institutions := the preset, Σ := −0.3, L := 0.2, and the macro coup hazard carries the counterswing.
+- `Restore`: institutions and laws := `prior`; L := 0.5; the coalition nearest `prior`'s ideal gets the honeymoon (+0.3, as for revolutions); `prior` is cleared. WS-06 rejects a `Restore` term when no snapshot exists. Liberation then only ends the patron's bundle.
+- Both are WS-04 regime-change events: WS-06 re-derives the archetype (§4.9.2), and the imposer's `Patronage` gives `patron_support` against the counterswing (P-04-D1).
+
+**4.7.9 Annexation (OQ-D3): possible, very hard.** `Annex` takes every region of the target, and the target polity dies. Two paths [D]:
+
+| | Unification pair (x claims y's capital region) | Any other pair |
+|---|---|---|
+| Legal as a peace term once x's side has controlled… | y's capital and ≥ 75% of y's region value, for 6 consecutive months | every land region of y, for 12 consecutive months |
+| Imposed without acceptance (debellatio) after full control for | 12 months | 24 months |
+| Reputation | B += 1 | B += 3 |
+| Every observer's M toward x | −0.15 | −0.4 |
+| Annexation unrest in x (WS-04, P-04-D5) | R* += 0.2 × annexed population share, decaying over 120 months | R* += 0.5 × share, same decay |
+| AI considers `Annex` as an aim | if Territory weight × tier multiplier ≥ 0.2 | only if the archetype Territory weight ≥ 0.3 and U > 0 including the costs above |
+
+The unification rule is data, not a list: in DATE at 1955 it covers Olvana ↔ Republic of Olvana, North ↔ South Torbia and Westmark ↔ Bothnia, and Sunda Baru → Patani Baru once WS-08a adds Sunda's claim on Patani's capital (canon F-3, P-08a-D2). With V_y(Annex) = 2·A_y, an AI target accepts only by capitulating, so most annexations come by debellatio: the victor's side leader issues `OfferPeace { Annex }` and, once the full-control timer has run, R1 applies it without acceptance. That is still a D2 decision, so DIP-005 holds.
+
+**Absorption** (R1, on the applied term): every region of y transfers to x (`transfers`); y leaves every war and every treaty (they lapse, so its allies' casus foederis ends); `absorbed` gets (y, x); public `PolityAbsorbed`. Then each owner handles its own block: WS-03 merges y's population, capital and resource holdings into x and repudiates y's debt (a default event for y's creditors) (P-03-D4); WS-11 turns y's remaining units into captures (equipment to x's depot) and its personnel into x's population (P-11-D1); WS-05 gives x Field-scope espionage-yield observations on every field y knew, plus y's designs as `ReverseEngineer`-eligible holdings (P-05-D1); WS-04 adds the annexation unrest (P-04-D5); R7 sets `alive = false` and drops y's detail (P-02-D3). Dead polities keep their ID slot (WS-02 §3.2), so restoring one later is possible in principle (OQ-D7).
 
 ### 4.8 Escalation and nuclear use (P-06c)
 
@@ -441,7 +507,7 @@ Assignment: `content/core/dip/archetype_rules.ron` maps (subject status, governm
 - `warhead_target` > 0 if a top threat holds warheads and the archetype's nuclear threshold is low or medium, unless a `NonProliferation` constraint holds.
 - `constraints`, `lifted` per §4.4.4; `fronts`, `war_aims` from wars and claims.
 
-Discrete diplomatic options (propose or accept a treaty, withdraw, sanction, demand, declare war, join, offer or accept peace, aid offer, export tier) are scored U(o) = Σ_g w_g(archetype, tier)·Δ_g(o), with Δ_g [D]: Security = −Δ Σ_j threat_ij; Wealth = Δ(GDP-years) of trade, aid and war costs; Influence = Δ Σ_j aff_ji·gdp_j / world GDP; Territory = ΔV(controlled claims)/gdp_i; Ideology = Δ Σ_j (1 − 2 d_ij)·aff_ij / n; Reputation = Δρ·ΔU_rep. At most 2 new initiatives per refresh, chosen by softmax over options with U ≥ 0.05 at temperature tau (stream DECIDE). Responses to others' proposals are deterministic (accept iff U > 0).
+Discrete diplomatic options (propose or accept a treaty, withdraw, sanction, demand or declare war with a given aim set, join, offer or accept peace, aid offer, export tier) are scored U(o) = Σ_g w_g(archetype, tier)·Δ_g(o), with Δ_g [D]: Security = −Δ Σ_j threat_ij; Wealth = Δ(GDP-years) of trade, aid and war costs; Influence = Δ Σ_j aff_ji·gdp_j / world GDP; Territory = ΔV(controlled claims, annexed regions)/gdp_i; Wealth also counts `Resources` NPV; Influence counts `Align` outcomes through the clients' aff and GDP; Ideology = Δ Σ_j (1 − 2 d_ij)·aff_ij / n, where a `Regime` aim changes d_ij for the target; Reputation = Δρ·ΔU_rep. At most 2 new initiatives per refresh, chosen by softmax over options with U ≥ 0.05 at temperature tau (stream DECIDE). Responses to others' proposals are deterministic (accept iff U > 0).
 
 **4.9.4 Default subsystem rules** (the contract each owner hosts, §3.7; owners may refine without changing WS-06):
 
@@ -454,7 +520,7 @@ Discrete diplomatic options (propose or accept a treaty, withdraw, sanction, dem
 
 ### 4.10 Macro tier (P-7)
 
-**4.10.1 Decisions.** Macro polities run §4.1 relations like everyone (all pairs, monthly, ≈ 2,200 pairs × ~20 flops). Their `dip::ai_orders` runs every 3 ticks (staggered), only over at most 5 dyads (claims, neighbors with aff < −0.3, war opponents), with: p = p⁰ on `macro_est`; the §4.6 and §4.7 formulas; treaty options limited to joining or leaving existing alliances (join if U > 0.05 on Security and Ideology only; leave if aff with the leader < −0.2 for 24 months); no espionage, no aid, no export policy (WS-05 macro buyers already use alignment, §4.8.8 there). `macro_est[i][j]` = (truth × exp(ε₁), truth × exp(ε₂)) for (Î_j, C_ji), ε ~ N(0, 0.5²), redrawn each January in R6 (stream MACRO_EST): a stored noisy estimate standing in for beliefs, so macro AI stays inside `PolityView` [D].
+**4.10.1 Decisions.** Macro polities run §4.1 relations like everyone (all pairs, monthly, ≈ 2,200 pairs × ~20 flops). Their `dip::ai_orders` runs every 3 ticks (staggered), only over at most 5 dyads (claims, neighbors with aff < −0.3, war opponents), with: p = p⁰ on `macro_est`; the §4.6 and §4.7 formulas; treaty options limited to joining or leaving existing alliances (join if U > 0.05 on Security and Ideology only; leave if aff with the leader < −0.2 for 24 months); no espionage, no aid, no export policy (WS-05 macro buyers already use alignment, §4.8.8 there). Macro aims are limited to `Regions`, `Align` and, for unification pairs only, `Annex`; `Resources` and `Regime` aims need HF beliefs. `macro_est[i][j]` = (truth × exp(ε₁), truth × exp(ε₂)) for (Î_j, C_ji), ε ~ N(0, 0.5²), redrawn each January in R6 (stream MACRO_EST): a stored noisy estimate standing in for beliefs, so macro AI stays inside `PolityView` [D].
 
 **4.10.2 Posture.** `macro_posture(i)` ∈ {Peace, Tension, War} from the same stance rule feeds WS-03's macro `def_share` (base × {1, 1.3, 2.0}, P-03-D1). **Macro force posture rule** for force-promoted polities (WS-07 §4.10.1): the WS-07 stub, adopted with one change: Attack only into regions in the war's aims or held by the enemy side adjacent to aims, where the as-seen forecast gives p_win > 0.6. It emits WS-11 `Deploy` orders.
 
@@ -512,12 +578,19 @@ Centrality z_i = Σ wars with a high-fidelity enemy (1 each) + open crises with 
 | DIP-044 | `intel_q` for WS-05 is Q_ij. | RND-015 fixture with Q = 1 gives the fielding observation σ = 0.25/2. | WS-05 §4.2.4 |
 | DIP-050 | Win probability blends screen and forecast on as-seen views. | Fixture: p equals 0.5·matchup_odds + 0.5·mean forecast p_win within 1e-12; changing only the target's true readiness leaves p unchanged (as-seen views fix r = 1). | §4.6.2, P-06-C1 |
 | DIP-051 | Costs follow §4.6.3. | Unit values for each term within 1e-12; Ĉ_yx = 0.3 gives a cost > 10 × gdp. | §4.6.3 |
-| DIP-052 | Crisis protocol. | Fixtures: a demand, a counter-offer, a rejection followed by war, and a back-down each reach their state in the specified ticks; a missed deadline backs down. | §4.6.4 |
+| DIP-052 | Crisis protocol over typed aims. | Fixtures: a regional demand, a resource demand, an `Align(Puppet)` demand countered with `Bloc`, a rejection followed by war, and a back-down each reach their state in the specified ticks; a missed deadline backs down; an `Annex` demand is rejected as an order. | §4.6.4 |
 | DIP-053 | Mutual optimism drives war. | Two-polity fixture with equal true forces: war probability over 100 seeds rises monotonically with the observers' belief σ (σ = 0, 0.3, 0.6). | Fearon, P-2 |
 | DIP-054 | Preventive term. | A declining polity facing a rival growing 8%/yr in believed potential declares with the term and not without it (fixed beliefs fixture). | §4.6.4 |
 | DIP-055 | Surprise follows the warning rule. | Fixtures: crisis open → P(surprise) = 0.3 within 3 SE; general mobilization → 0.2; no signals and no ISR → 1.0; joiners never get surprise. | P-06-C1, WS-07 §4.2.8 |
 | DIP-056 | Casus foederis joining. | Ally with U_join < U_stay refuses and B += 1; the player's silence for 3 ticks counts as refusal. | §4.7.2 |
-| DIP-057 | War termination and terms. | Fixture where the attacker occupies one claimed and one unclaimed region and p = 0.9: the peace cedes the claimed region, withdraws the other, adds reparations; transfer and settlement reach WS-07 the same tick. | §4.7.5 |
+| DIP-057 | War termination and terms. | Fixture where the attacker occupies one claimed and one unclaimed region and p = 0.9: the peace cedes the claimed region, withdraws the other, adds reparations; transfer and settlement reach WS-07 the same tick. A `Resources` aim at p = 0.75 adds `ExtractionRights` and WS-08b rejects the former holder's new extractor. | §4.7.5 |
+| DIP-063 | Aim values follow §4.6.1. | Unit values per row within 1e-12; V_y > V_x for every non-regional aim at d_xy = 0. | §4.6.1 |
+| DIP-064 | Indivisible aims raise war odds. | Two-polity fixture with equal beliefs and equal V_x: over 1,000 seeds an `Impose` demand ends in war more often than a regional demand of the same V_x (one-sided binomial test, p < 0.01). | Fearon, §4.6.1 |
+| DIP-065 | Alignment bundles and locks. | Each §4.7.8 outcome produces exactly its clause set and lock; an early withdrawal from a locked treaty succeeds, adds B += 1 and gives the patron a `CasusBelli` cause. | §4.7.8 |
+| DIP-066 | Regime-change contract with WS-04. | `Impose` → in the same tick's R5 WS-04 shows the preset, L = 0.2, a collaborator coalition and a saved `prior`; a counterswing coup in the window restores `prior`; `Restore` with no snapshot is rejected as a peace term. Macro variant: Σ = −0.3. | P-04-D4 |
+| DIP-067 | Annexation difficulty. | An `Annex` peace term is rejected until its control condition has held for the path's months (6 or 12); debellatio applies only after 12 or 24 months of full control; the costs in §4.7.9 apply once. | §4.7.9 |
+| DIP-068 | Unification pairs are data. | DATE at tick 0: exactly the pairs (Olvana, Republic of Olvana), (North Torbia, South Torbia), (Westmark, Bothnia) in both directions qualify, plus (Sunda Baru → Patani Baru) after P-08a-D2; a fixture setting with a new capital claim qualifies with no code change. | SYS-007 |
+| DIP-069 | Absorption. | After an annexation: every region of y is owned by x; y is in no war or treaty; `alive = false` after R7; WS-03 population and capital totals are conserved across x + y within 1e-9; y's units are gone and x's depot holds their designs. | P-02-D3, P-03-D4, P-11-D1 |
 | DIP-058 | Frozen conflicts end. | A war with no control change for 24 months after month 36 ends by armistice at month 60. | §4.7.5 |
 | DIP-059 | War burden for WS-04. | Unit: formula within 1e-12; 0 in peace. | WS-04 §3.3 |
 | DIP-060 | Nuclear ladder. | Fixtures: demonstration only when existential and p below threshold; counterforce only after 3 ticks without a peace offer; countervalue only in retaliation; WS-11's policy never emits `NuclearRelease` (grep). | §4.8, P-06c |
@@ -541,6 +614,7 @@ Centrality z_i = Σ wars with a high-fidelity enemy (1 each) + open crises with 
 | DIP-101 | Alliance reliability band. | §7.2 band. | §7.2 |
 | DIP-102 | Alliance structure is stable but not frozen. | §7.2 bands for count and persistence. | §7.2 |
 | DIP-103 | Nuclear-use frequency band. | §7.2 band. | §7.2 |
+| DIP-105 | Regime-change and annexation frequency bands. | §7.2 bands. | §7.2 |
 | DIP-104 | Information mechanisms are load-bearing. | Ablations in §7.2: no crisis signaling raises war onsets ≥ 20%; perfect beliefs (all σ → 0) lower them ≥ 30%. | P-2, Fearon |
 
 ## 6. Content/data
@@ -572,6 +646,8 @@ Unit tests per DIP- ID, named `dip_0NN_*`. Stubs until the owners host their pol
 | Direct war onsets between dyads with mutual believed C ≥ 0.3 | < 1 per 1,000 dyad-years | No direct US–Soviet war [R] |
 | Democratic dyads | onset rate ≤ 0.2 × other dyads | [V: MID literature summary above] |
 | NuclearUse in a run | ≤ 10% of runs; countervalue ≤ 2% | [D] (catastrophic, rare, not impossible) |
+| Imposed regime changes (Impose + Restore) per run | median 2–15 | Roughly 100 foreign-imposed regime changes in 1816–2008 [R: Downes & Monten 2013], so a few per century among ~45 polities [D] |
+| Annexations per run | unification pairs: P(any) 10–60%; other pairs: median 0, P(any) ≤ 15% | [D] (very hard, not impossible) |
 | Active Defense treaties | always in [5, 40]; the start blocs (Northern Compact, Union Bloc) still active in 1990 in ≥ 70% of runs | [D] |
 | War duration | median 3–24 months; frozen-conflict armistices ≤ 20% of wars | [R] most interstate wars are short |
 | Relations health | share of pairs with \|aff\| > 0.95 < 10% at every decade; no non-finite values | R-2 |
@@ -603,33 +679,40 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 | ID | Owner | Document | Edit | Why |
 |---|---|---|---|---|
 | P-02-D1 | WS-02 | §3.2, §3.3, §3.4, §5 | Add world-level `dip: DipState` (owner WS-06; written in R1 and R6), `TreatyId(u32)`, `CrisisId(u32)`; WS-06 `OrderKind` variants (§3.3) and events (`CrisisOpened`, `CrisisClosed`, `WarDeclared`, `WarEnded`, `CasusFoederis`, `TreatySigned`, `TreatyLapsed`, `ViolationAlleged`, `SpyExposed`, `AiDecision`); subject ranges `dip.polity` (3 per polity) and `dip.compliance` (2, WS-05 binary encoding) after `force.intel`, both omitted by macro observers; `owner(world, r)` reads `dip.owner`; D2 runs `ai::decide` per AI polity with the fixed `AI_POLICIES` list (§3.7); `PolityView` exposes all of `dip` except other polities' `strategy`, `intel` rows and `macro_est` rows; the D2 + R6 budget split of §4.13; memory: `dip` ≈ 0.10 MB (pair breakdowns `Lazy`), beliefs ≈ 0.11 MB from the unassigned reserve (wartime ≈ 7.9 MB of 8) | §3.1–3.7 |
+| P-02-D3 | WS-02 | §3.2, §3.3 R7, §3.8 | Polity death: R7 sets `alive = false` for every polity in `dip.absorbed` this tick and drops its detail blocks; dead polities issue no orders (D1/D2 reject them, already ARC-022), are skipped by every stage, and keep their ID slot; `PolityAbsorbed` event | §4.7.9 |
 | P-02-D2 | WS-02 | §3.8, ARC-012 | `PolityView` exposes other polities' `gdp`, `population`, `gov_debt`, `treasury` but **not** their `military_power` or `orbital_assets` (beliefs carry those: `force.intel`); own values stay visible. As built, `PolityView::polities()` returns every polity's full `Aggregates`, which would let AI read true military power and bypass P-2 | P-2 |
 | P-03-D1 | WS-03 | §2.2, §2.3, §3.6, §3.13 | New `intelligence` budget line (paid amount published); macro `def_share` = base × {1, 1.3, 2.0} by `macro_posture`; `Reparations` as an FX primary-income transfer payer → payee with arrears published; `Fund` lender at the world mean policy rate; pure `structural_truth(truth, j)` for intel observations | §4.2, §4.5, §4.7.5, §4.10 |
 | P-03-D2 | WS-03 | new §3.x | Host `econ::ai_orders` with the §4.9.4 budget rule | §3.7 |
-| P-03-D4 | WS-03 | §3.9, §3.13 | On an ownership transfer, move the region's share of population (cohorts) and capital, share = 1/n_land(owner) by default (WS-08a may add a region weight later), with breakdown terms | §4.6.1 |
+| P-03-D4 | WS-03 | §3.9, §3.13 | On an ownership transfer, move the region's share of population (cohorts) and capital, share = 1/n_land(owner) by default (WS-08a may add a region weight later), with breakdown terms. On absorption (`absorbed`), merge the whole block into the annexer (cohorts, capital by sector, household panel reweighted, resource holdings), repudiate the absorbed debt as a default event, and conserve population and capital within 1e-9 | §4.6.1, §4.7.9 |
 | P-04-D1 | WS-04 | §4.6, §4.12, §3.3 (OQ-G12) | Read `patron_support_i` ∈ [0, cap] (WS-06: patron's AI choice, default = cap × σ(4·aff_patron,i) × reach, 0 if the patron is at war elsewhere with stance Total). Coup resolution: K_l += 0.5·patron_support; revolution: κ_loyal += 0.5·patron_support (so it also deters attempts); macro: success probability × (1 − 0.5·patron_support). A suppression with support > 0 emits `PatronIntervened` (WS-06 relations −0.1, §4.1.2) | OQ-G12; WS-04 §6.1b gap (a) |
 | P-04-D2 | WS-04 | §8 | Close OQ-G13 for the MVP: economic-status proxies only; communal identity and foreign backing of communal factions are post-MVP (with covert ops) | OQ-G13 |
 | P-04-D3 | WS-04 | §3.3, §3.4, §6.4 | Host `gov::ai_orders` (§4.9.4 rule); `gate_orders` covers `DeclareWar` (institutions with a `war` veto scope; PC 10 [D]; `JoinWar` under casus foederis PC 0); legitimacy effects of `BackDown` (−a_x as L impulse), territory loss (−0.1 × value share) and lost wars; expose `elected_executive` in `GovSummary` | §4.6.4, §4.9.4 |
-| P-05-D1 | WS-05 | §3.10, §4.8 | Host `rnd::ai_orders` (§4.9.4 rule, incl. contract choice and `auto_design`); confirm `intel_q(i, j)` is per (observer, fielder) | §4.9.4, P-06a |
+| P-04-D4 | WS-04 | §3.3, §4.6, §4.9, §4.12 | Regime-change contract (§4.7.8): read `dip.regime_changes` in R5 (same tick) and apply `Impose { preset }` and `Restore` as forced reforms; keep one `prior` institutions-and-laws snapshot per polity; collaborator coalition by distance from the imposer's ethics center; L := 0.2 (Impose) or 0.5 (Restore); counterswing in the consolidation window restores `prior`; macro form Σ := −0.3; both emit the regime-change event | OQ-D2 |
+| P-04-D5 | WS-04 | §4.6 | Annexation unrest: on `absorbed` (y, x), x's R* gains 0.5 × (y's population / x's new population), 0.2 for unification pairs, decaying with τ = 120 months; its breakdown term is labeled "annexation" | §4.7.9 |
+| P-05-D1 | WS-05 | §3.10, §4.8 | Host `rnd::ai_orders` (§4.9.4 rule, incl. contract choice and `auto_design`); confirm `intel_q(i, j)` is per (observer, fielder); on absorption, call `espionage_yield(Field(f))` for every field the absorbed polity knew and make its designs `ReverseEngineer`-eligible for the annexer | §4.9.4, §4.7.9, P-06a |
 | P-07-D1 | WS-07 | §3.2, §3.5 | `owner(r)` in `controller()` reads WS-06's `owner(world, r)`; joiners enter in R1 and fight that tick without surprise; the §4.10.1 stub becomes the fallback for WS-06's rule (§4.10.2) | P-06-C1 |
 | P-08a-D1 | WS-08a | §3.6 | Note that WS-06 converts alliances to tick-0 treaties by kind, treats claims as the start of a dynamic list, and adds optional `settings/<s>/ai.ron` and `treaties.ron` (WS-06-owned) | §4.3.1, §6 |
+| P-08a-D2 | WS-08a | `settings/date/claims.ron`, canon §160 claims list, WLD-012 | Add `("region.malay_north", "polity.sunda_baru", Irredentist)`: Sunda calls Patani Baru illegitimate (canon F-3 [V: DATE]), and the claim makes Sunda → Patani a unification pair (§4.7.9). Content only; the claim count goes 19 → 20 | §4.7.9 |
 | P-08b-D1 | WS-08b | §3.4, §4.8, §4.9.5–4.9.6, §8 | `Survey` abroad needs `SurveyAccess`; `ExtractionRights` overrides first-extractor; `SharedDiscovery` publishes at once to parties; resupply "access clause" = `Access`; host `space::ai_orders` (§4.9.4); OQ-S6 stays None with the post-MVP `Concession` path | P-06a |
-| P-11-D1 | WS-11 | §3.8, §4.10.3, §4.11 | Expose pure `force_intel_truth(world, j) -> [f64; 6]`; read clauses through `dip::has_clause`; tick-0 overseas bases imply `Basing` (WS-06 generates them); never reject `SetWarheadProduction`, `NuclearTest`, `Deploy` or `BuildBase` on obligation grounds (DIP-024); host `force::ai_orders` (§4.9.4); WS-11's policy never emits `NuclearRelease` | P-06b, §4.4 |
+| P-11-D1 | WS-11 | §3.8, §4.10.3, §4.11, §4.8 | On absorption, remove the absorbed polity's units as captures (one of each design to the annexer's depot, the rest destroyed), return its personnel to WS-03 population and its bases in annexed regions to the annexer; expose pure `force_intel_truth(world, j) -> [f64; 6]`; read clauses through `dip::has_clause`; tick-0 overseas bases imply `Basing` (WS-06 generates them); never reject `SetWarheadProduction`, `NuclearTest`, `Deploy` or `BuildBase` on obligation grounds (DIP-024); host `force::ai_orders` (§4.9.4); WS-11's policy never emits `NuclearRelease` | P-06b, §4.4 |
 
 ## 9. Open questions
 
 | ID | Question | Default until decided |
 |---|---|---|
 | OQ-D1 | Is affinity public (as here), or a belief subject per pair? | Public. A per-pair belief would cost 47² subjects per observer |
-| OQ-D2 | Non-territorial war aims (regime change, protecting a client) in the MVP? | No: territorial claims, alliance defense and independence only |
-| OQ-D3 | May peace cede a capital, so polities can be conquered and die? | No. No polity dies by war in the MVP, which keeps the polity list fixed |
+| OQ-D2 | Non-territorial war aims in the MVP? | **Closed (Sean, 2026-11-29): yes.** Regime change (impose, liberate), puppets and forced sphere entry, with a WS-04 contract (§4.7.8, P-04-D4); resource rights count as territorial aims (§4.6.1) |
+| OQ-D3 | May polities be conquered? | **Closed (Sean, 2026-11-29): possible but very hard** (§4.7.9), with an easier unification path for mutual-capital claims; puppets and forced sphere entry are the usual outcome instead |
 | OQ-D4 | `n_high_max` = 6 including the player (WS-02 bench) | 6 |
 | OQ-D5 | Player delegation: run any subsystem's AI policy for the player as an advisor or autopilot? | Post-MVP; the interface allows it |
 | OQ-D6 | Nuclear taboo dynamics (§4.8) in the MVP? | In; one scalar |
+| OQ-D7 | Restoring an absorbed polity (a government in exile, liberation of its former regions)? | Post-MVP. Dead polities keep their slot, so it can be added later without a format change |
+| OQ-D8 | The capital-claim rule also makes Westmark ↔ Bothnia a unification pair (the divided-Germany analog). Intended? | Yes; it follows from the data |
 
 ## 10. Sources
 
 - Bargaining model: [Fearon 1995, Rationalist Explanations for War](https://www.cambridge.org/core/journals/international-organization/article/abs/rationalist-explanations-for-war/E3B716A4034C11ECF8CE8732BC2F80DD); [Powell 2006, War as a Commitment Problem](https://pages.ucsd.edu/~bslantchev/courses/pdf/powell-io2006.pdf); [Wikipedia: Bargaining model of war](https://en.wikipedia.org/wiki/Bargaining_model_of_war).
 - Alliance reliability: [Leeds, Long & Mitchell 2000](https://econbiz.de/Record/reevaluating-alliance-reliability-leeds-brett-ashley/10010801511); [Leeds 2003](https://www.cambridge.org/core/journals/international-organization/article/abs/alliance-reliability-in-times-of-war-explaining-state-decisions-to-violate-treaties/EC9C08122EC24E9800F7AFE6000672E4); ATOP [Leeds et al. 2002](https://ideas.repec.org/a/taf/ginixx/v28y2002i3p237-260.html).
 - War and dispute frequency: [Reiter, Stam & Horowitz 2016](https://batten.virginia.edu/revised-look-interstate-wars-1816-2007); [Clauset 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5834001); [Wikipedia: Militarized interstate dispute](https://en.wikipedia.org/wiki/Militarized_interstate_dispute); audience costs (Fearon 1994) as cited in [Gibler & Miller 2024](https://ideas.repec.org/a/sae/compsc/v41y2024i4p463-481.html).
+- Foreign-imposed regime change: Downes & Monten 2013, *Forced to Be Free?*, International Security 37(4) [R: count not checked].
 - Repo: ADR-0008 (binary facts as logit beliefs), WS-05 §4.2.3 (binary evidence encoding), WS-07 §3.5–3.6, §4.2.8, §4.10, WS-11 §4.11–4.14, WS-04 §4.6, §4.11, §6.1b.

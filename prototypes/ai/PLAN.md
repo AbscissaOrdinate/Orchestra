@@ -1,6 +1,6 @@
 # M2(g) — Diplomacy and AI prototype plan
 
-Workstream WS-06 · Spec: `docs/specs/WS-06-diplomacy-ai.md` (Draft v0.1) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/combat/PLAN.md`: vectorized over a leading `runs` axis where possible, PCG64 generators per (run, purpose), every [D] constant in `params.py` with its spec section, helper functions at the bottom of each script.
+Workstream WS-06 · Spec: `docs/specs/WS-06-diplomacy-ai.md` (Draft v0.2) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/combat/PLAN.md`: vectorized over a leading `runs` axis where possible, PCG64 generators per (run, purpose), every [D] constant in `params.py` with its spec section, helper functions at the bottom of each script.
 
 ## 1. Goal
 
@@ -20,7 +20,7 @@ The prototype runs WS-06 at full rule depth on stubbed neighbors. It is a diplom
 |---|---|---|
 | Polities, map, alliances, claims, subjects, stance | read from `content/settings/date/` and `content/maps/earth/` (a 30-line RON reader for these five files) | WS-08a |
 | Economy (WS-03) | GDP per polity: log random walk with drift 3%/yr, σ 2%/yr; war costs subtract §4.6.3 shares; trade dependence from a fixed gravity matrix (GDP product / distance²) | WS-03 §6.1 bands |
-| Governance (WS-04) | regime type from `start.ron` (`elected_executive` for the republics and parliamentary monarchies); legitimacy random walk; coups by the WS-04 macro hazard with per-preset intercepts; ethics center fixed per preset | WS-04 §4.12 |
+| Governance (WS-04) | imposed regimes per P-04-D4 (preset swap, L 0.2, counterswing via the macro coup hazard); regime type from `start.ron` (`elected_executive` for the republics and parliamentary monarchies); legitimacy random walk; coups by the WS-04 macro hazard with per-preset intercepts; ethics center fixed per preset | WS-04 §4.12 |
 | Forces (WS-11) | per-domain potential I_d = def_share × GDP accumulated with WS-11 §4.12 macro depreciation; warheads from `tech.nuclear` and a production rule; second strike C from the WS-11 §4.11.2 formula with fixed leg shares | WS-11 §4.11–4.13 |
 | Combat (WS-07) | every war resolves by the WS-07 §4.10.2 macro reduced form (losses and front advances on I_d with `matchup_k` k = 2); no tracked engagements, no `forecast` refinement (p = p⁰) | WS-07 §4.10.2 |
 | Beliefs (WS-02) | log-normal belief per (observer, target, subject) with exact Gaussian updates on the log scale; compliance as the WS-05 binary mixture | ADR-0008, WS-05 §4.2.3 |
@@ -43,7 +43,7 @@ prototypes/ai/
   war.py          §4.7 declaration, joining, warning, assessment, termination, armistice; §4.8 ladder; macro reduced form
   ai.py           §4.9 tiers, archetypes, strategy, option scoring and softmax; §4.10 macro rules
   sim.py          monthly loop in WS-02 stage order (D2 → R1 → R6), one function per stage
-  scenarios.py    A1–A7
+  scenarios.py    A1–A8
   run_batch.py    CLI: python run_batch.py A2 --runs 200 --seed 101 --out out/A2.npz
   report.py       band table (pass/fail), war and alliance timelines, ablation bars
   test_ai.py      unit oracles (exit criterion 3)
@@ -59,6 +59,7 @@ prototypes/ai/
 | A4 | Two-polity Fearon fixture: equal forces, belief σ ∈ {0, 0.3, 0.6}; and a power-shift case (one side growing 8%/yr) | DIP-053 monotone; DIP-054 preventive war only with the term |
 | A5 | Macro rules: 41 polities on the §4.10 reduced rules, 6 on HF rules | war onsets within ×1.5 of A2; macro dyads per tick ≤ 5 per polity (DIP-080) |
 | A6 | Ablations: (a) no crisis signaling; (b) perfect beliefs (σ → 0); (c) no reputation (ρ fixed 0.8); (d) no nuclear cost term | DIP-104 for (a) and (b); (c) and (d) are reported, not judged |
+| A8 | Aims: (a) indivisibility fixture (DIP-064); (b) puppet and forced-bloc locks with breakaways; (c) imposed regimes with the WS-04 counterswing stub (coup hazard in the window); (d) annexation on the DATE unification pairs vs. other pairs | DIP-064, DIP-065, DIP-067; §7.2 regime-change and annexation bands (DIP-105) |
 | A7 | Sensitivity: one-at-a-time ±50% on the 12 most influential constants (b weights, τ_a, θ_dem, risk, α_aud, K_nuc 50, detection k, p_fp) | report elasticities of war onsets and honored share; flag any constant whose ±50% leaves a band |
 
 ## 5. Outputs written back to the spec
@@ -74,4 +75,4 @@ prototypes/ai/
 - Espionage effects on R&D (needs M2(b)'s tech beliefs); A1 checks only the hazards.
 - Space clauses (`ExtractionRights`, `SharedDiscovery`): unit fixtures only.
 
-Estimated effort: ≈ 24 h (setting and stubs 5, relations/treaties/intel 6, bargaining and war 7, AI and macro 3, batches and report 3).
+Estimated effort: ≈ 27 h (aims and absorption 3, setting and stubs 5, relations/treaties/intel 6, bargaining and war 7, AI and macro 3, batches and report 3).
