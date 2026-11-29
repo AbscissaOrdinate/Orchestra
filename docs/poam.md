@@ -112,6 +112,7 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 87 | M4: author `content/core/gov/overlays.ron`, `macro_offsets.ron` and `content/settings/date/gov_start.ron` (WS-04 §6.1b overrides and federal overlays) | M4 code session | ☐ |
 | 88 | After Sean's review (#14, #20): write M2(a) P3 findings F-26–F-39 back into WS-03 v0.8 (start-normalized revenue and SOE TFP, shadow coefficients, price-control anchor and overhang leak, P-03o answer, attainment form) | WS-03 owner | ☐ |
 | 89 | M2(a) P5: recession frequency (F-24, F-33), archetype start distributions incl. planned wage compression (F-31), W_hh from the §3.5 identity (F-27), 60-month projection errors (F-34) | `prototypes/economy/` | ☐ |
+| 90 | WS-05 owner: apply WS-07 P-05-C2 (`target_class: Option<TargetClassIdx>`, `None` exactly for munition designs, in place of the `air` placeholder; RND-106 validation both ways). One-line struct change plus the validation rule; fold into the WS-05 v0.4.2 approval (#41) if convenient | WS-05 owner | ☐ |
 
 ## Change log
 
@@ -171,3 +172,4 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 2026-11-29 | `prompts/WS-06.md`: WS-07 P-06-C1 and WS-04 OQ-G12/G13 added (#70, #86) |
 | 2026-11-29 | WS-04 OQ-G13 provisional (Sean): communal cleavages proxied by economic status (income bins, sectors) only; faction tie-in deferred to WS-06 kickoff (#86) |
 | 2026-11-29 | WS-05 v0.4.2: P-05-C1 applied (`DesignStats.target_class: TargetClassIdx` from WS-07 `target_classes.ron`; hull mapping with `rotary` and `ground_effect`; munitions carry `air` unused, engaged through `threat_class`; RND-106 content check). P-07a marked closed. #68 done; v0.4.2 ready for approval (#41) |
+| 2026-11-29 | WS-07 v1.0.1 (clarification, answering WS-05): munitions have no target class; they're engaged only as threats through `threat_class`/`pk`. P-05-C2 proposes `target_class: Option<TargetClassIdx>`, `None` for munition designs, replacing WS-05's `air` placeholder; CBT-003 extended. Next action 90 |
