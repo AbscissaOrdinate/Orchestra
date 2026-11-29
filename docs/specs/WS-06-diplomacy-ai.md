@@ -700,14 +700,14 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 
 | ID | Question | Default until decided |
 |---|---|---|
-| OQ-D1 | Is affinity public (as here), or a belief subject per pair? | Public. A per-pair belief would cost 47² subjects per observer |
+| OQ-D1 | Is affinity public (as here), or a belief subject per pair? | **Closed (Sean, 2026-11-29): default accepted.** Public. A per-pair belief would cost 47² subjects per observer |
 | OQ-D2 | Non-territorial war aims in the MVP? | **Closed (Sean, 2026-11-29): yes.** Regime change (impose, liberate), puppets and forced sphere entry, with a WS-04 contract (§4.7.8, P-04-D4); resource rights count as territorial aims (§4.6.1) |
 | OQ-D3 | May polities be conquered? | **Closed (Sean, 2026-11-29): possible but very hard** (§4.7.9), with an easier unification path for mutual-capital claims; puppets and forced sphere entry are the usual outcome instead |
-| OQ-D4 | `n_high_max` = 6 including the player (WS-02 bench) | 6 |
-| OQ-D5 | Player delegation: run any subsystem's AI policy for the player as an advisor or autopilot? | Post-MVP; the interface allows it |
-| OQ-D6 | Nuclear taboo dynamics (§4.8) in the MVP? | In; one scalar |
-| OQ-D7 | Restoring an absorbed polity (a government in exile, liberation of its former regions)? | Post-MVP. Dead polities keep their slot, so it can be added later without a format change |
-| OQ-D8 | The capital-claim rule also makes Westmark ↔ Bothnia a unification pair (the divided-Germany analog). Intended? | Yes; it follows from the data |
+| OQ-D4 | `n_high_max` = 6 including the player (WS-02 bench) | **Closed (Sean, 2026-11-29): default accepted.** 6 |
+| OQ-D5 | Player delegation: run any subsystem's AI policy for the player as an advisor or autopilot? | **Closed (Sean, 2026-11-29): default accepted.** Post-MVP; the interface allows it |
+| OQ-D6 | Nuclear taboo dynamics (§4.8) in the MVP? | **Closed (Sean, 2026-11-29): default accepted.** In; one scalar |
+| OQ-D7 | Restoring an absorbed polity (a government in exile, liberation of its former regions)? | **Closed (Sean, 2026-11-29): default accepted.** Post-MVP. Dead polities keep their slot, so it can be added later without a format change |
+| OQ-D8 | The capital-claim rule also makes Westmark ↔ Bothnia a unification pair (the divided-Germany analog). Intended? | **Closed (Sean, 2026-11-29): default accepted.** Yes; it follows from the data |
 
 ## 10. Sources
 
