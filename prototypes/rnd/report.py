@@ -173,11 +173,11 @@ MEMBER_ARCH = (0, 1, 2)                       # 2,000 worlds x one polity of eac
 
 def arm(args):
     """One cached B2-full run: (seed, theta_kill, M_pause, gate_evidence, worlds, archetypes) -> (B4 metrics, B2 summary)."""
-    seed, theta, m, gate, worlds, arch = args
-    path = pathlib.Path(f"out/full_s{seed}_t{theta}_m{m}_g{int(gate)}_w{worlds}_p{len(arch)}.pkl")
+    seed, theta, m, gate, worlds, arch, left = args
+    path = pathlib.Path(f"out/full_s{seed}_t{theta}_m{m}_g{int(gate)}_w{worlds}_p{len(arch)}_l{int(left)}.pkl")
     if path.exists():
         return pickle.load(open(path, "rb"))
-    st = S.b2_full(worlds, seed, archetypes=arch, theta_kill=theta, m_pause=m, gate_evidence=gate)
+    st = S.b2_full(worlds, seed, archetypes=arch, theta_kill=theta, m_pause=m, gate_evidence=gate, leftover=left)
     res = (S.b4_metrics(st), S.b2_full_summary(st))
     pickle.dump(res, open(path, "wb"))
     return res
@@ -195,16 +195,17 @@ def full_runs():
     at the chosen defaults: 200 x 6 with and without gate evidence, and 2,000 x 3 for basis members."""
     pathlib.Path("out").mkdir(exist_ok=True)
     with Pool(4) as pool:
-        t_arms = pool.map(arm, [(s, th, np.inf, True, FULL_W, STUBS.B2_POLITIES) for s in SEEDS for th in THETAS])
-        theta = pooled_choice(t_arms, "theta", THETAS)
-        m_arms = pool.map(arm, [(s, theta, m, True, FULL_W, STUBS.B2_POLITIES) for s in SEEDS for m in M_PAUSES])
+        t_arms = pool.map(arm, [(s, th, np.inf, True, FULL_W, STUBS.B2_POLITIES, True) for s in SEEDS for th in THETAS])
+        t_lean = pool.map(arm, [(s, th, np.inf, True, FULL_W, STUBS.B2_POLITIES, False) for s in SEEDS for th in THETAS])
+        theta = pooled_choice(t_arms + t_lean, "theta", THETAS)       # pooled over both science-funding policies
+        m_arms = pool.map(arm, [(s, theta, m, True, FULL_W, STUBS.B2_POLITIES, True) for s in SEEDS for m in M_PAUSES])
         m_arms += [a for a in t_arms if a[0]["theta"] == theta]
         m_pause = pooled_choice(m_arms, "m_pause", M_PAUSES + (np.inf,))
-        final = pool.map(arm, [(s, theta, m_pause, g, w, a) for s in SEEDS for g, w, a in
+        final = pool.map(arm, [(s, theta, m_pause, g, w, a, True) for s in SEEDS for g, w, a in
                                ((True, FULL_W, STUBS.B2_POLITIES), (False, FULL_W, STUBS.B2_POLITIES), (True, MEMBER_W, MEMBER_ARCH))])
     out = dict(theta=theta, m_pause=m_pause, seeds={})
     for i, seed in enumerate(SEEDS):
-        out["seeds"][seed] = dict(t_arms=t_arms[i * len(THETAS):(i + 1) * len(THETAS)],
+        out["seeds"][seed] = dict(t_arms=t_arms[i * len(THETAS):(i + 1) * len(THETAS)], t_lean=t_lean[i * len(THETAS):(i + 1) * len(THETAS)],
                                   m_arms=m_arms[i * len(M_PAUSES):(i + 1) * len(M_PAUSES)] + [m_arms[len(SEEDS) * len(M_PAUSES) + i]],
                                   final=final[3 * i], nogate=final[3 * i + 1], members=final[3 * i + 2])
     return out
@@ -239,11 +240,11 @@ def full_rows(seed, full):
           f"{rec['u~2/3'][3]:.2f} / {rec['Fringe'][1]:.2f}", "[D] >= 0.80 / >= 0.70", rec["u~2/3"][3] >= .8 and rec["Fringe"][1] >= .7),
         r("RND-013", "same, all u: within 1..5 failed tests", " ".join(f"{x:.2f}" for x in rec["all"]), "report", None),
     ]
-    for m, _ in d["t_arms"]:
-        rows.append(r("B4", f"theta_kill {m['theta']} (M_pause inf): sunk in hard dead ends / working abandoned / months to kill / proven by 2060",
+    for m, _ in d["t_arms"] + d["t_lean"]:
+        rows.append(r("B4", f"theta_kill {m['theta']} (M_pause inf, {'leftover defense R&D to science' if m['leftover'] else 'civil science only'}): sunk in hard dead ends / working abandoned / months to kill / proven by 2060",
                       f"{m['sunk_dead']:.4f} / {m['type2']:.4f} / {m['months_to_kill']:.1f} / {m['proven']:.1f}", "ROC; most proven", None))
     for m, _ in d["m_arms"]:
-        rows.append(r("B4", f"M_pause {m['m_pause']} (theta_kill {m['theta']}): penalty share of dev spend / years paused per polity / proven by 2060",
+        rows.append(r("B4", f"M_pause {m['m_pause']} (theta_kill {m['theta']}): penalty share of dev spend / tech-years paused per polity / proven by 2060",
                       f"{m['penalty_share']:.3f} / {m['years_waited_penalty']:.2f} / {m['proven']:.1f}", "most proven", None))
     rows.append(r("B4", "chosen AI defaults (pooled over seeds): theta_kill / M_pause", f"{full['theta']} / {full['m_pause']}", "most proven; ties to lower sunk cost", None))
     return rows
@@ -277,16 +278,17 @@ def full_plots(full):
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
     for seed in SEEDS:
-        a = [m for m, _ in full["seeds"][seed]["t_arms"]]
-        ax[0].plot([m["type2"] for m in a], [m["sunk_dead"] for m in a], "o-", label=f"seed {seed}")
-        for m in a:
-            ax[0].annotate(f"{m['theta']}", (m["type2"], m["sunk_dead"]), fontsize=7)
+        for key, mk in (("t_arms", "o-"), ("t_lean", "^--")):
+            a = [m for m, _ in full["seeds"][seed][key]]
+            ax[0].plot([m["type2"] for m in a], [m["sunk_dead"] for m in a], mk, label=f"seed {seed}" + ("" if key == "t_arms" else ", civil science only"))
+            for m in a:
+                ax[0].annotate(f"{m['theta']}", (m["type2"], m["sunk_dead"]), fontsize=7)
         b = sorted((m for m, _ in full["seeds"][seed]["m_arms"]), key=lambda m: m["m_pause"])
         ax[1].plot([m["years_waited_penalty"] for m in b], [m["penalty_share"] for m in b], "s-", label=f"seed {seed}")
         for m in b:
             ax[1].annotate(f"{m['m_pause']}", (m["years_waited_penalty"], m["penalty_share"]), fontsize=7)
     ax[0].set(xlabel="working techs abandoned (share of started)", ylabel="dev spend in hard dead ends (share)", title="B4 kill-threshold ROC (labels: theta_kill)"); ax[0].legend()
-    ax[1].set(xlabel="years paused on Penalty findings per polity", ylabel="penalty premium (share of dev spend)", title=f"B4 gate response (labels: M_pause; theta {full['theta']})"); ax[1].legend()
+    ax[1].set(xlabel="tech-years paused on Penalty findings per polity", ylabel="penalty premium (share of dev spend)", title=f"B4 gate response (labels: M_pause; theta {full['theta']})"); ax[1].legend()
     fig.tight_layout(); fig.savefig("out/b4_roc.png", dpi=110); plt.close(fig)
 
 

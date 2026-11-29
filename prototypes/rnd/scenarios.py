@@ -302,12 +302,13 @@ DECADES = np.arange(1950, 2070, 10)
 
 
 def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None, m_pause=None, gate_evidence=True,
-            info=None, content_seed=1, ticks=None):
+            info=None, content_seed=1, ticks=None, leftover=None):
     """B2 full: 6 polities (2 superpower, 2 middle, 2 developing), AI policy, 1955-2060 monthly (PLAN §4).
     Publication, observing others, espionage, Boost edges and repeatables are off (they are B5). Polities are
     independent, so a world gives len(archetypes) samples that share truth. Returns accumulated statistics."""
     theta = P["theta_kill"] if theta_kill is None else theta_kill
     m_pause = P["m_pause"] if m_pause is None else m_pause
+    leftover = P["science_leftover"] if leftover is None else leftover
     ticks = ticks or 12 * (2060 - P["start_year"])
     c = make_content(content_seed)
     tr = T.sample_truth(c, seed, np.arange(n_worlds))
@@ -372,7 +373,7 @@ def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None,
         st.n_kills += kill
         # science: civil lines plus defense money the projects did not use, equally over fields (AI policy)
         spent = np.where(s.status == SC.DEV, s.p_f_req, 0).sum(-1)
-        e_field = np.broadcast_to(((civ + np.maximum(dfn - spent, 0)) / P["n_fields"])[..., None], s.ema.shape)
+        e_field = np.broadcast_to(((civ + leftover * np.maximum(dfn - spent, 0)) / P["n_fields"])[..., None], s.ema.shape)
         s.ema += (e_field - s.ema) / P["ema_months"]
         SC.science_step(s, c, tr, e_field, year, tick, draws, info)
         SC.discovery_step(s, c, year, tick, draws, e_ref)
@@ -390,7 +391,7 @@ def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None,
             sample(st, s, c, tr, year, prior_sig)
     st.proven = ((s.status == SC.PROVEN) & nh).sum(-1)
     st.final = s
-    st.content, st.truth, st.arch, st.theta, st.m_pause = c, tr, arch, theta, m_pause
+    st.content, st.truth, st.arch, st.theta, st.m_pause, st.leftover = c, tr, arch, theta, m_pause, leftover
     return st
 
 
@@ -508,7 +509,7 @@ def b4_metrics(st):
     started_working = s.started & works & nh
     abandoned = s.killed & works & (s.status != SC.PROVEN) & nh
     dead_kills = s.killed & hard
-    return dict(theta=st.theta, m_pause=st.m_pause, sunk_dead=st.spend_dev[hard].sum() / spend,
+    return dict(theta=st.theta, m_pause=st.m_pause, leftover=st.leftover, sunk_dead=st.spend_dev[hard].sum() / spend,
                 type2=abandoned.sum() / max(started_working.sum(), 1),
                 months_to_kill=st.kill_months[dead_kills].sum() / max(st.n_kills[dead_kills].sum(), 1),
                 dead_killed=dead_kills.sum() / max((s.started & hard).sum(), 1),

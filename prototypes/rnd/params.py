@@ -54,6 +54,7 @@ P = dict(
     rework_frac=0.10, rework_months=2,
     # AI policy (PLAN §4; not a WS-05 §4 parameter, see FINDINGS S-12)
     m_sci_start=0.67, theta_kill=0.15, m_pause=np.inf,
+    science_leftover=True,               # AI moves defense R&D that projects leave unused into science (B4 runs both)
 )
 
 
