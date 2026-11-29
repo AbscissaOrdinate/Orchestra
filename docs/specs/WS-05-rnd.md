@@ -1,8 +1,10 @@
 # WS-05 — R&D Uncertainty, Craft Design, Defense Industry & Market
-Status: Draft v0.4.1 · Parent: ConOps §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 (R&D, craft design, defense industry rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009 · Depends on: WS-02 v1.3, ADR-0006, ADR-0008, WS-03 Draft v0.4 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.4 (§3.3), WS-08a Draft v0.3 (§3.5), WS-08b Draft v0.4 (§8 P-05a/b), salvo note v0.3 (§7.4, §8) · Last updated: 2026-11-28
+Status: Draft v0.4.2 (ready for approval) · Parent: ConOps §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 (R&D, craft design, defense industry rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009 · Depends on: WS-02 v1.3, ADR-0006, ADR-0008, WS-03 Draft v0.4 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.4 (§3.3), WS-08a Draft v0.3 (§3.5), WS-08b Draft v0.4 (§8 P-05a/b), salvo note v0.3 (§7.4, §8) · Last updated: 2026-11-28
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in M2(b)).
 Prototype plan and results: `prototypes/rnd/PLAN.md`, `prototypes/rnd/RESULTS.md`.
+
+**v0.4.2 (WS-07 P-05-C1, 2026-11-29):** `TargetClass` is a WS-07 content index (`TargetClassIdx`, `content/core/combat/target_classes.ron`) carrying a code-level medium; every hull names one, rotary hulls `rotary` and the ground-effect hull `ground_effect` (§3.6, §6.3, RND-106). P-07a is closed by WS-07 v1.0. Structure and interfaces are frozen for approval; tuned §4 values follow in v1.x once M2(b) is done (POAM #34).
 
 **v0.4.1 (owner review of v0.4, 2026-11-28):** §4.2.8 states what basis science observes; §4.2.9 notes that basis members show Fringe at discovery; RND-028's proof clause is pinned to its fixture state. From M2(b) on tranche-1 content: RND-004's Longshot share clauses use 3 SE, and RND-012 checks basis members with world-clustered SE on ≥ 2,000 worlds. Arithmetic checked: hard 31.0, soft 64.1, ratio 2.07; label thresholds are the stated midpoints [V: computed].
 
@@ -242,7 +244,7 @@ WS-07 reads only WS-11 unit aggregates (salvo note §8, ARC-024). WS-11 builds t
 
 ```rust
 pub struct DesignStats {
-    pub domain: Domain, pub hull: HullClassIdx, pub target_class: TargetClass, pub orbit_capable: bool,
+    pub domain: Domain, pub hull: HullClassIdx, pub target_class: TargetClassIdx, pub orbit_capable: bool,  // WS-07 content row; medium from it
     pub staying_power: f64, pub signature: f64, pub signature_fired: f64, pub sensor: f64, pub ew: f64,
     pub cm_cap: u32, pub cm_per_threat: f64,
     pub mounts: Vec<MountStat>,    // munition_class, rate, cap | aircraft: hardpoints, sortie_rate (salvo §8.2)
@@ -251,13 +253,14 @@ pub struct DesignStats {
     pub speed: f64, pub range: f64, pub endurance_months: f64, pub dv: f64,  // dv: spacecraft only (WS-08b)
     pub mass: f64, pub crew: u32, pub reliability: f64,
     pub unit_cost_ref: f64, pub os_per_year: f64,   // non-personnel O&S at age 0 (§4.7.4)
-    pub munition: Option<MunitionStats>,  // class, threat_class, p_rel, lethality[target_class], eccm, range_band (§8.4)
+    pub munition: Option<MunitionStats>,  // class, threat_class, p_rel, lethality[TargetClassIdx], eccm, range_band (§8.4)
     pub ground: Option<GroundStats>,      // firepower, protection, mobility: Lanchester inputs (salvo G-6)
     pub space: Option<SpaceStats>,        // payload_leo, dry_mass, survey_sensor (WS-08b P-05a)
     pub flags: Vec<CapFlag>,              // e.g., carrier_capable, unrep, aerocapture
 }
 ```
 
+- **Target class (P-05-C1).** `target_class` comes from the hull (`HullClass.target_class`, a WS-07 `target_classes.ron` ID resolved to `TargetClassIdx` at load); WS-05 never interprets it. WS-07 owns the rows and their `medium`, and decides what can hit what (`legal`) from them. Default mapping in §6.3; munitions are engaged through `threat_class` (WS-07 `pk`), so their `target_class` (`air`) is carried but unused [D].
 - Munition designs deliver **lots** whose stats are the design's `MunitionStats` (salvo §7.4, option C). A new munition design never changes stock already delivered (RND-058).
 - Deliveries: `rnd.outputs.deliveries: Vec<Delivery { design, count, destination: Site | Base | Unit, lot: Option<MunitionStats> }>`, produced in R3 and consumed by WS-11 (and WS-08 for launch vehicles) in R5b.
 - WS-11 → WS-05: unit sales (`Sell` → a market listing, §4.8.4); refits are `ReviseDesign` projects whose result WS-11 applies to units; captured units (WS-07/WS-11 event) enable `ReverseEngineer`.
@@ -685,6 +688,7 @@ Budget: R3 WS-05 ≤ 15 ms (WS-02 §5). Estimate [D]: per high-fidelity polity ~
 | RND-103 | WS-05 stays within its time and memory budgets. | `bench`: R3 WS-05 median ≤ 15 ms on the reference machine; WS-05 share of the `World` postcard ≤ 2 MB. | SYS-008 |
 | RND-104 | `M_s` can't spiral. | B5 coupled to a stub economy (GDP ∝ M_s, R&D ∝ GDP): the cross-polity sd of ln M_s in 2060 ≤ 0.8 × its 1955–2060 maximum in ≥ 90% of runs; no run exceeds L_max. | R-2, OQ-R1 |
 | RND-105 | Repeatable levels are a per-line counter with zero-padded IDs and one belief subject per line. | Fixture repeatable (max_levels 12): IDs `tech.x.r01..r12` sort in level order; no level has a `TechIdx`; the line holds exactly 1 subject in the repeatable range; proving r03 re-initializes the subject to r04's prior in I1 (1e-12) and records r03's achieved gain; an observation pushed in the tick r03 is proven does not update r04's prior; an observation produced while r04 is bound has r04's true gain as its noise-free value; content naming a level in `prereq` or `max_levels` 100 is rejected. | P-2 |
+| RND-106 | Every hull names a WS-07 target class (P-05-C1). | Content validation against `content/core/combat/target_classes.ron`: each `HullClass.target_class` resolves to a `TargetClassIdx` (unknown ID rejected with the hull ID); default content follows the §6.3 mapping, so the four rotary hulls are `rotary` and the ground-effect hull is `ground_effect`; a fielded design's `DesignStats.target_class` equals its hull's. | P-05-C1, WS-07 §4.3 |
 
 ## 6. Content/data
 
@@ -697,7 +701,7 @@ content/core/rnd/
   lines/<domain>.ron  TechLine { ... } and Tech { ... } (singletons)                 ≈ 90 lines + ≈ 23 singletons + ≈ 12 repeatable lines
   bases.ron           Basis { id, name, field, p }                                    ≈ 2 (tranche 1)
   components.ron      ComponentTemplate { id, line, slot, size, mass, power, cost, contrib: [(stat, op, base, step)], tags }  ≈ 112
-  hulls/<domain>.ron  HullClass { id, domain, target_class, slots, mass_cap, base_stats, sensitivity, lead, slope, n_f }   57
+  hulls/<domain>.ron  HullClass { id, domain, target_class /* WS-07 target_classes.ron ID */, slots, mass_cap, base_stats, sensitivity, lead, slope, n_f }   57
   enablers.ron        [(from, to, p, b)]  Boost edges only (gates are line fields)  ≈ 40
   params.ron          every [D] constant in §4 (one file, tagged comments)
 content/settings/<s>/contractors.ron, rnd_start.ron   (optional)
@@ -791,6 +795,8 @@ Tranche 1 adds one exemplar per mechanism (niche craft, basis members, Longshot 
 
 Science fields (10): physics, nuclear physics, chemistry, materials science, fluid dynamics, solid-state electronics, computer and information science, life sciences, earth and planetary sciences, astronomy.
 
+Target class per hull (P-05-C1, WS-07 rows): air hulls `air`, except the ground-effect craft `ground_effect`; rotary `rotary`; surface `surface`; subsurface `subsurface`; ground `ground_mobile`; munition `air` (unused, see §3.6); launch vehicle and spacecraft `space`. Fixed sites (launch pads, depots, yards) are WS-07/WS-08b `facility` or `ground_fixed` rows, not hulls.
+
 Hull classes (57): **air** 9 (fighter, strike, bomber, AEW&C, maritime patrol, transport/tanker, reconnaissance, UAV, ground-effect craft) · **rotary** 4 (scout, utility/transport, ASW, attack) · **surface** 9 (patrol/corvette, frigate, destroyer, cruiser, carrier, amphibious, mine warfare, replenishment, fast attack craft) · **subsurface** 3 (SSK, SSN, SSBN/SSGN) · **ground** 6 (MBT, IFV, APC, self-propelled artillery, air-defense vehicle, TEL) · **munition** 14 (the salvo §8.4 classes plus ICBM/SLBM) · **launch vehicle** 4 (small, medium, heavy, super-heavy) · **spacecraft** 8 (comsat, ISR, navigation, early warning, survey probe, crewed, lander, tug).
 
 Authoring: ≈ 90 lines (each with 2–5 gate candidates) + 23 singletons + 12 repeatables + 2 bases + 112 components + 57 hulls + 57 objectives + 40 Boost edges + 10 fields ≈ 403 entries. More depth is welcome: the schema and budget allow ≈ 600 nodes (§4.12); 339 (tranche 1) is the baseline the prototypes tune against. A content-check test (like WS-08a's) validates references, dates, cycles, the domain node counts and the §6.4 rules.
@@ -829,7 +835,7 @@ A player judges a tech tree by whether each requirement has a reason they can na
 | P-SAL | salvo note §8 | `DesignStats` field names (§3.6) are the source of §8.1–8.4 unit inputs; ground units add `GroundStats` (G-6) | §3.6 |
 | P-08b | WS-08b §8 | Mark P-05a/b as accepted with the §3.7 forms | §3.7 |
 | P-02c | WS-02 §5 memory mix | Tech beliefs ≈ 0.49 MB (≈ 1,020 subjects per high-fidelity polity: 339 techs × 3 + bases), up from 0.43 MB; the ARC-090 bench may stay at 300 techs, since cost is linear in nodes (§4.12) | §4.12 |
-| P-07a | WS-07, salvo note §8 | Target classes and kernels for rotary hulls (attack: Lanchester support fires against ground units; ASW: salvo shooter against subsurface; scout and utility: staying power only) and for the ground-effect craft (surface target in naval salvo, air target to fighters) | §4.6.6, RND-060 |
+| P-07a | WS-07, salvo note §8 | **Closed by WS-07 v1.0** (§4.3, P-05-C1). Target classes and kernels for rotary hulls (attack: Lanchester support fires against ground units; ASW: salvo shooter against subsurface; scout and utility: staying power only) and for the ground-effect craft (surface target in naval salvo, air target to fighters) | §4.6.6, RND-060 |
 | P-08c | WS-08b | Skyhook (tranche 2: space elevator): the tech grants `cap.skyhook`; WS-08b owns its effect on launch cost or Δv to LEO for a polity holding it | §6.3 |
 | P-11b | WS-11 | Rotary units tracked as squadrons or flights, like air (army aviation and ship flights as templates); required-stat rows for `craft.rotary`; basing reads the new design flags `no_runway`, `sea_only` and `ship_capable` (helicopters and tailsitters can use any ship with a flight deck and unprepared ground) | §4.6.6, RND-060 |
 | P-CON | ConOps §6 R&D row | "P-1 latent truth; science fields vs. engineering projects; TRL-scaled lognormal cost and schedule growth; beta line viability; mixture performance; hidden enablers; funding-scaled slots" | §2 |
