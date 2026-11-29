@@ -31,6 +31,8 @@ jobs:
         run: ci/arc_010_no_hardcoded_ids.sh
       - name: ARC-030 no SeedableRng constructor in sim-core outside rng.rs
         run: ci/arc_030_seedable_rng.sh
+      - name: ARC-062 fixture world uses no transcendental functions
+        run: ci/arc_062_fixture_no_transcendental.sh
       - name: ARC-060 two `orchestra run` invocations print the same state hash
         run: |
           run() { cargo run --locked -q -p orchestra-cli -- run --content crates/sim-core/tests/content --scenario test --seed 42 --ticks 120 --hash-every 12 --save "$1"; }
