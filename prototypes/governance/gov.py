@@ -1,4 +1,4 @@
-"""WS-04 v0.4 §4 as a NumPy model, vectorized over runs (leading axis R).
+"""WS-04 v0.5 §4 as a NumPy model, vectorized over runs (leading axis R).
 
 Gov(...).run(T) advances econ stub + governance one month per tick and records per-tick metrics.
 Equation references are to docs/specs/WS-04-governance.md. Prototype-only simplifications:
@@ -33,6 +33,9 @@ def make_table(presets):
     T["decree"] = np.array([p["decree"] for p in presets]); T["x"] = np.stack([p["x"] for p in presets])
     T["coup"] = np.array([Pr.PIDX.get(p["coup"], 0) for p in presets])
     T["early"] = np.array([p.get("early", True) for p in presets])
+    T["disc"] = np.array([p.get("discipline", 0.0) for p in presets])
+    T["fatigue"] = np.array([p.get("fatigue", False) for p in presets], float)
+    T["extr"] = np.array([Pr.PIDX.get(p.get("extrication") or "", -1) for p in presets])
     return T
 
 
@@ -43,9 +46,9 @@ class Gov:
         self.presets = presets or Pr.PRESETS
         self.T = make_table(self.presets)
         self.n = n = len(preset_ids)
-        ss = np.random.SeedSequence(seed).spawn(9)
+        ss = np.random.SeedSequence(seed).spawn(10)          # spawn(10)[:9] == spawn(9): v0.4 streams unchanged
         (self.rg_econ, self.rg_elec, self.rg_succ, self.rg_coup, self.rg_coupres, self.rg_rev, self.rg_revres,
-         self.rg_ref, self.rg_macro) = (np.random.Generator(np.random.PCG64(s)) for s in ss)
+         self.rg_ref, self.rg_macro, self.rg_ext) = (np.random.Generator(np.random.PCG64(s)) for s in ss)
         self.econ = St.Econ(n, self.rg_econ, self.P, top10)
         self.policy, self.war = policy, war
         self.record_A = record_A
@@ -61,6 +64,7 @@ class Gov:
         self.PC = np.full(n, 50.0)
         self.crisis = np.zeros(n, bool); self.window = np.zeros(n); self.trans = np.zeros(n); self.transD = np.zeros(n)
         self.decree_t = np.zeros(n); self.decreeD = np.zeros(n)
+        self.cons_t = np.full(n, np.inf); self.consD = np.zeros(n); self.prev_pid = self.pid.copy()   # G-16 counterswing
         self.unity = np.zeros(n); self.war_months = np.zeros(n)
         self.elec_timer = np.ceil(self.rg_elec.uniform(0, 1, n) * np.maximum(self.T["period"][self.pid], 1))
         self.on_schedule = np.ones(n, bool)
@@ -123,6 +127,7 @@ class Gov:
         for f in (Pr.NAVY, Pr.AERO):
             coer[:, Pr.ARMY] += St.personnel(self.n)[:, f] * (~self.active[:, f])
         b_clg = np.zeros((self.n, Pr.NF)); b_clg[:, Pr.TRAD] = self.active[:, Pr.TRAD]
+        b_reg = (mp * (1 + Pr.RURAL_OVERWEIGHT * (Pr.KS == 0))[None, None]).sum(2)   # Territorial rule (v0.5)
         n_ = lambda b: b / np.where(b.sum(1, keepdims=True) > 0, b.sum(1, keepdims=True), 1.0)
         empty = ~self.C.any(1, keepdims=True)
         coal_n = n_(np.where(empty, self.cminus, self.C * self.cminus))   # caretaker basis when there is no government
@@ -134,6 +139,7 @@ class Gov:
         q[:, :, Pr.MED] = np.where(press < 0.5, n_(b_med), np.where(press < 1.5, 0.5 * n_(b_med) + 0.5 * coal_n, coal_n))
         q[:, :, Pr.IND] = n_(b_ind); q[:, :, Pr.OLI] = n_(b_oli)
         q[:, :, Pr.SEC] = n_(coer); q[:, :, Pr.CLG] = n_(b_clg)
+        q[:, :, Pr.REG] = phi * n_(b_reg) + (1 - phi) * coal_n            # unfair elections: regional posts by patronage
         if self.q_jud is not None:
             q[:, :, Pr.JUD] = self.q_jud
         else:
@@ -248,6 +254,24 @@ class Gov:
         self.elec_timer[runs] = np.maximum(self.T["period"][new_pid], 1)
         self.crisis[runs] = False
         self.C[runs] = coalition; self.leave[runs] = 0
+        self.trans[runs] = 0; self.cons_t[runs] = np.inf; self.consD[runs] = 0; self.prev_pid[runs] = new_pid
+
+    def transition(self, runs, new_pid, D):
+        """Constitutional change with a transition (§4.9 step 3; extrication). Elections re-seat everyone."""
+        if len(runs) == 0:
+            return
+        old = self.pid[runs].copy()
+        self.pid[runs] = new_pid; self.x[runs] = self.T["x"][new_pid]
+        self.seats = None; self.power()
+        self.seats[runs] = self.votes[runs]
+        el = self.T["succ"][new_pid] == 0
+        if el:                                                     # founding election forms the government
+            seed = (self.cv[runs] * self.active[runs]).argmax(1)
+            self.set_coalition(runs, self.form_coalition(runs, seed))
+        self.L[runs] = np.maximum(self.L[runs] - 0.15 * D, 0)
+        self.trans[runs] = np.ceil(6 + 12 * D); self.consD[runs] = D; self.cons_t[runs] = np.inf
+        self.prev_pid[runs] = old; self.age[runs] *= 1 - min(1, D)
+        self.elec_timer[runs] = np.maximum(self.T["period"][new_pid], 1); self.crisis[runs] = False
 
     # ---------- one tick
     def step(self):
@@ -351,13 +375,18 @@ class Gov:
         self.K += (np.maximum(self.x[:, Pr.IX["spoils"]], self.K_floor) - self.K) / P["tau_K"]
         # -- hazards (§4.6)
         self.H *= np.exp(-1 / P["tau_H"])
-        crisis = (np.log(3) * self.crisis + np.log(1 + self.transD) * (self.trans > 0)
+        cons = np.log(1 + (self.consD / P["D_g"]) ** 2) * np.exp(-np.where(np.isfinite(self.cons_t), self.cons_t, 0) / P["tau_cons"])
+        in_cons = (self.trans > 0) | (self.cons_t < 3 * P["tau_cons"])
+        crisis = (np.log(3) * self.crisis + np.where(in_cons, cons, 0)                      # G-16: convex in D
                   + np.log(1 + 2 * self.decreeD) * (self.decree_t > 0))
+        self.in_cons = in_cons.copy()
+        self.fat = P["fat_c"] * T["fatigue"][self.pid] * (1 - np.exp(-self.age / P["tau_fat"]))   # G-13
         chi = (2 - self.x[:, Pr.IX["civmil"]]) / 2
         coercive = (self.kappa > 1e-9) & self.active
         can_plot = coercive & ((self.purge == 0) | (not self.P.get("purge_blocks", True)))   # G-10
         lc = coup_logit(P, Lam, self.kappa, self.R, self.L, self.H, chi,
-                        crisis + np.log(T["wm"][self.pid]) * (self.window > 0), self.C)
+                        crisis + self.fat + np.log(T["wm"][self.pid]) * (self.window > 0), self.C)
+        self.lc, self.chi = lc, chi
         p_coup = np.where(can_plot, sigmoid(lc), 0)
         self.p_coup = p_coup
         u = self.rg_coup.uniform(size=(n, Pr.NF))
@@ -367,7 +396,7 @@ class Gov:
         lr = P["r0"] + P["rR"] * self.R + P["rLg"] * (1 - self.L) - P["rK"] * (self.kappa * (Lam >= 0)).sum(1) + crisis
         self.p_rev = sigmoid(lr)
         u_res, u_rev, u_rres = self.rg_coupres.uniform(size=n), self.rg_rev.uniform(size=n), self.rg_revres.uniform(size=n)
-        coup_ok = np.zeros(n, bool)
+        coup_ok = np.zeros(n, bool); self.restored = np.zeros(n, bool)
         for r in np.where(attempt)[0]:
             f0 = initiator[r]
             plot = coercive[r] & (Lam[r] < 0); plot[f0] = True
@@ -376,6 +405,8 @@ class Gov:
             if u_res[r] < ps:
                 coup_ok[r] = True
                 newp = Pr.PIDX[Pr.COUP_CONST[f0]] if f0 in Pr.COUP_CONST else T["coup"][self.pid[r]]
+                if in_cons[r] and self.prev_pid[r] != self.pid[r]:
+                    newp = self.prev_pid[r]; self.restored[r] = True             # counterswing: restore the old rules
                 coal = plot | (Lam[r] > 0)
                 self.regime_change(np.array([r]), newp, 0.25, 1, coal)
                 self.grv[r, plot] += P["honeymoon"]
@@ -397,6 +428,18 @@ class Gov:
                 self.out["capital_loss"][r] = 0.10; self.out["output_loss"][r] = 0.08
             else:
                 self.R[r] *= 0.5; self.L[r] = max(0, self.L[r] - 0.1); self.grv[r, A[r] < 0] -= 0.2
+        # -- negotiated extrication (G-13): officers return to the barracks
+        ext_ok = np.zeros(n, bool)
+        tgt = T["extr"][self.pid]
+        can = (tgt >= 0) & ~coup_ok & ~rev_ok
+        if can.any():
+            ramp = 1 - np.exp(-self.age / P["tau_fat"])
+            le = P["ext_0"] + P["ext_age"] * ramp + P["ext_perf"] * (1 - self.D[:, 1]) + P["ext_L"] * (1 - self.L)
+            ext_ok = can & (self.rg_ext.uniform(size=n) < sigmoid(le))
+            for r in np.where(ext_ok)[0]:
+                Dx = preset_distance(self.presets[self.pid[r]], self.presets[tgt[r]])
+                self.transition(np.array([r]), tgt[r], Dx)
+        self.ext_ok = ext_ok
         # -- drift (§4.2) and Unity pull (§4.8)
         dpol = np.sign(self.ideal - self.p[:, None, :])
         drift_ok = ~self.C if self.P.get("drift_opposition_only", True) else np.ones_like(self.C)
@@ -415,7 +458,9 @@ class Gov:
         inc = P["pc_base"] * ((self.C * self.c * s).sum(1) / theta) * (0.5 + self.L) * (0.5 + W_exec / 0.4)
         self.PC = np.clip(self.PC + np.where(self.crisis, 0, inc) - 2 * self.unity, 0, P["pc_cap"])
         self.grv *= np.exp(-1 / 24); self.purge = np.maximum(self.purge - 1, 0)
-        self.age += 1; self.trans = np.maximum(self.trans - 1, 0); self.decree_t = np.maximum(self.decree_t - 1, 0)
+        self.age += 1; self.decree_t = np.maximum(self.decree_t - 1, 0)
+        self.cons_t = np.where(self.trans == 1, 0, self.cons_t + (self.trans == 0))   # consolidation clock starts as T ends
+        self.trans = np.maximum(self.trans - 1, 0)
         if self.reform is not None:
             self.reform.step(self)
         # -- outputs to the econ stub (§4.10), read next tick
@@ -431,7 +476,8 @@ class Gov:
         r = self.rec
         for k, v in dict(pid=self.pid_start, coup_att=att, coup_ok=cok, rev_att=rtry, rev_ok=rok, elec=due, elec_lost=lost,
                          L=self.L, R=self.R, Sigma=(self.c * self.A).sum(1), K=self.K, PC=self.PC,
-                         pcoup=self.p_coup.sum(1), prev=self.p_rev).items():
+                         pcoup=self.p_coup.sum(1), prev=self.p_rev, ext_ok=self.ext_ok, restored=self.restored,
+                         in_cons=self.in_cons).items():
             r.setdefault(k, []).append(np.array(v, copy=True))
         pinned = np.abs(self.A) > 0.99
         self.pin_run = np.where(pinned, getattr(self, "pin_run", 0) + 1, 0)
@@ -456,6 +502,18 @@ def coup_logit(P, Lam, kappa, R, L, H, chi, shifts, C):
 
 def sigmoid(z):
     return 1 / (1 + np.exp(-np.clip(z, -50, 50)))
+
+
+def preset_distance(a, b):
+    """§4.9 D between two presets: electorate share moved + institution-weight L1/2 + fairness and ρ moves / 2."""
+    dS = abs((St.pop_shares(0) * (Pr.franchise_v(b["franchise"]) - Pr.franchise_v(a["franchise"]))).sum())
+    phi = lambda p: p["succ"][2] if p["succ"][0] == "elected" else 0.0
+    return float(dS + np.abs(b["W"] - a["W"]).sum() / 2 + abs(phi(b) - phi(a)) / 2 + abs(b["rho"] - a["rho"]) / 2)
+
+
+def norm_cdf(z):
+    from math import erf
+    return 0.5 * (1 + np.vectorize(erf)(z / np.sqrt(2)))
 
 
 def T_ethics(g):
@@ -504,14 +562,14 @@ def gate_change(g, x_new, scope_bit, project_material=True):
 class Reform:
     """One target preset for every run that proposes it. Fallback 'decree' after a veto if allowed."""
 
-    def __init__(self, g, runs, target_pid, D, fallback_decree=False):
+    def __init__(self, g, runs, target_pid, D, fallback_decree=False, force=False):
         n = g.n
         self.active = np.zeros(n, bool); self.active[runs] = True
         self.target, self.D = target_pid, D
         self.pi = np.zeros(n); self.ticks = np.zeros(n); self.low = np.zeros(n)
         self.result = np.full(n, "", dtype=object); self.t_done = np.full(n, -1)
         self.fallback = fallback_decree
-        self.sup_log = []
+        self.sup_log = []; self.src = g.pid.copy(); self.force = force   # force: test override (support and vetoes pass)
         g.PC[runs] -= 10 * D
 
     def clout_under(self, g, pid_new):
@@ -519,9 +577,31 @@ class Reform:
         g.pid = np.full(g.n, pid_new)
         seats = g.seats; g.seats = None                           # new rules: seats from votes under the new franchise
         g.power(); c_new = g.c.copy()
+        if g.P.get("expected_exec", True) and g.T["succ"][pid_new] == 0:
+            # G-16 "strength to concede": the coalition keeps the executive only if it expects to win under the new rules
+            pi_f = sigmoid(g.P["k_e"] * g.A + g.P["b_e"] * (2 * g.C - 1))
+            V = (g.cv * pi_f * g.active).sum(1)
+            self.p_keep = norm_cdf((V - g.T["theta"][pid_new]) / g.P["sigma_win"])
+            ex = g.Weff[:, Pr.EXE][:, None] * g.q[:, :, Pr.EXE]
+            opp = (~g.C) * g.cminus * g.active; opp = opp / np.maximum(opp.sum(1, keepdims=True), 1e-12)
+            c_new = c_new + (1 - self.p_keep)[:, None] * (opp * ex.sum(1, keepdims=True) - ex)
         g.pid = old; g.q_jud, g.cminus = state[0], state[1]; g.seats = seats
         g.power()
         return c_new
+
+    def survival_gain(self, g):
+        """G-16 concession: annual irregular-exit hazard now minus under the target (legitimacy at the target's L*)."""
+        P, T, tg = g.P, g.T, self.target
+        Dn = g.D.copy()
+        Dn[:, 0] = T["phi"][tg] * np.sqrt((g.e["pop"] * T["v"][tg]).sum()) * (T["succ"][tg] == 0)
+        dL = (T["legit"][tg] * Dn).sum(1) - (T["legit"][g.pid] * g.D).sum(1)
+        chi_t = (2 - T["x"][tg][Pr.IX["civmil"]]) / 2
+        lc_new = g.lc - P["cLg"] * dL[:, None] - P["cX"] * (chi_t - g.chi)[:, None]
+        pc_new = np.where(g.p_coup > 0, sigmoid(lc_new), 0)
+        pr_new = sigmoid(np.log(g.p_rev / (1 - g.p_rev)) - P["rLg"] * dL)
+        now = 1 - (1 - g.p_coup.sum(1) - g.p_rev) ** 12
+        new = 1 - (1 - np.minimum(pc_new.sum(1) + pr_new, 1)) ** 12
+        return now - new
 
     def step(self, g):
         P = g.P
@@ -538,10 +618,12 @@ class Reform:
         dide = -(P["omega"] * np.where(Pr.SALIENT[None], d_new ** 2 - d_old ** 2, 0)).sum(2)
         eps = P.get("reform_eps", 0.01)                        # G-17: avoid ln(c_new/0) blow-up
         dU = P["w_clout_reform"] * np.log((c_new + eps) / (g.c + eps)) * g.active + dide
+        dU = dU + P["k_surv"] * (g.C * g.active) * self.survival_gain(g)[:, None]   # G-16 concession term
+        dU = dU + g.T["disc"][g.pid][:, None] * g.C * g.Lam * P["u_s"]                 # G-16 party discipline
         self.dU = dU
         sup = (g.c * sigmoid(P["k_reform"] * dU / P["u_s"])).sum(1)
         self.sup_log.append(float(sup[act].mean()))
-        thr = g.T["theta_r"][g.pid]
+        thr = g.T["theta_r"][g.pid] - 2.0 * self.force
         self.pi = np.where(act, self.pi + P["v0_reform"] * (sup - thr) / max(self.D, 0.25), self.pi)
         back = g.rg_ref.uniform(size=g.n) < sigmoid(-5 + 3 * g.R)
         self.pi = np.where(act & back, self.pi - 0.1, self.pi)
@@ -554,7 +636,7 @@ class Reform:
             bonus = g.T["lam"][g.pid][:, None, :] * (g.C * g.Lam)[:, :, None] * P["u_s"]
             score = (g.q * (dU[:, :, None] + bonus)).sum(1)
             has = (g.T["veto"][g.pid] & Pr.VR) > 0
-            veto = (has & (score < -g.T["tau"][g.pid])).any(1)
+            veto = (has & (score < -g.T["tau"][g.pid])).any(1) & (not self.force)
             blocked = ready & veto
             if self.fallback:
                 dec = np.where(blocked)[0]
@@ -579,12 +661,13 @@ class Reform:
         g.pid[runs] = self.target
         g.seats = None; g.power()                                  # elections under the new rules re-seat everyone
         g.seats[runs] = g.votes[runs]
+        g.prev_pid[runs] = self.src[runs]
         if decree:
             g.L[runs] = np.maximum(g.L[runs] - (0.2 + 0.2 * self.D), 0); g.decree_t[runs] = 24; g.decreeD[runs] = self.D
-            g.age[runs] = 0
+            g.age[runs] = 0; g.consD[runs] = self.D; g.cons_t[runs] = 0
         else:
             g.L[runs] = np.maximum(g.L[runs] - 0.15 * self.D, 0); g.trans[runs] = np.ceil(6 + 12 * self.D)
-            g.transD[runs] = self.D; g.age[runs] *= 1 - min(1, self.D)
+            g.consD[runs] = self.D; g.cons_t[runs] = np.inf; g.age[runs] *= 1 - min(1, self.D)
         loss = np.minimum(0, np.log(np.maximum(c_new, 1e-6) / np.maximum(c_old, 1e-6)))
         g.grv[runs] += 0.4 * loss * g.active[runs]
         g.elec_timer[runs] = np.maximum(g.T["period"][self.target], 1)
@@ -598,8 +681,8 @@ class Macro:
         self.P = P_DEFAULT | (P or {})
         self.T = make_table(presets or Pr.PRESETS)
         n = self.n = len(preset_ids)
-        ss = np.random.SeedSequence(seed).spawn(5)
-        self.rg_econ, self.rg_sig, self.rg_coup, self.rg_res, self.rg_rev = (np.random.Generator(np.random.PCG64(s)) for s in ss)
+        ss = np.random.SeedSequence(seed).spawn(6)
+        self.rg_econ, self.rg_sig, self.rg_coup, self.rg_res, self.rg_rev, self.rg_ext = (np.random.Generator(np.random.PCG64(s)) for s in ss)
         self.pid = np.array(preset_ids, int)
         self.Sig = np.full(n, SIG0[band]); self.L = np.full(n, L0[band]); self.R = np.zeros(n); self.H = np.zeros(n)
         self.K = self.T["x"][self.pid, Pr.IX["spoils"]].copy(); self.age = np.full(n, 240.0)
@@ -646,8 +729,12 @@ class Macro:
             self.H[r] += 1; self.purge[r] = 24
         for r in np.where(rok)[0]:
             self.pid[r] = Pr.PIDX["single_party"]; self.L[r] = 0.4; self.age[r] = 0; self.Sig[r] = max(self.Sig[r], 0.2)
+        tgt = T["extr"][self.pid]                                      # G-13 extrication, same logit as high fidelity
+        le = P["ext_0"] + P["ext_age"] * (1 - np.exp(-self.age / P["tau_fat"])) + P["ext_perf"] * (1 - D[:, 1]) + P["ext_L"] * (1 - self.L)
+        ext = (tgt >= 0) & ~ok & ~rok & (self.rg_ext.uniform(size=n) < sigmoid(le))
+        self.pid[ext] = tgt[ext]; self.age[ext] = 0
         self.mil = np.array([macro_military(T, p) for p in self.pid])
-        for k, v in dict(pid=pid0, coup_att=att, coup_ok=ok, rev_att=rv, rev_ok=rok,
+        for k, v in dict(pid=pid0, coup_att=att, coup_ok=ok, rev_att=rv, rev_ok=rok, ext_ok=ext,
                          elec=np.zeros(n, bool), elec_lost=np.zeros(n, bool), Sigma=self.Sig, L=self.L, R=self.R).items():
             self.rec.setdefault(k, []).append(np.array(v, copy=True))
 

@@ -1,6 +1,6 @@
 # M2(c) — Governance & factions prototype plan
 
-**Status (2026-11-28):** built and batch-run. Results in `RESULTS.md`, proposed spec edits in `FINDINGS.md` (G-0–G-25), tests in `test_gov.py`. Tuned constants are in `params.py`; nothing is written back to the spec until Sean decides the findings.
+**Status (2026-11-28):** built, batch-run and written back. WS-04 v0.5 applies findings G-0–G-29 (`FINDINGS.md`). The v0.5 rerun adds S10 (concession and gradualism) and S11 (federal overlay); see `RESULTS.md`. Tests: `test_gov.py`, 27 passing.
 
 Workstream WS-04 · Spec: `docs/specs/WS-04-governance.md` (Draft v0.4) · Language: Python 3 + NumPy (+ matplotlib for plots) · Mirrors the M2(a) conventions in `prototypes/economy/README.md` (one function per stage, leading `runs` axis, PCG64 seeds, parameters in one file)
 

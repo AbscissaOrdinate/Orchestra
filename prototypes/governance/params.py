@@ -41,6 +41,14 @@ P = dict(
     pc_base=4.0, pc_cap=100.0,
     # §4.9 reform
     v0_reform=0.08, k_reform=3.0, w_clout_reform=0.1, reform_eps=0.01,   # reform_eps: G-17
+    # v0.5 G-13: junta fatigue (officer-corps factionalization) and negotiated extrication
+    fat_c=0.0, tau_fat=60.0,                   # coup logit + fat_c·(1 − exp(−age/τ)) for presets with fatigue
+    ext_0=-8.5, ext_age=2.0, ext_perf=1.5, ext_L=1.0,   # extrication logit; target = preset's extrication
+    # v0.5 G-16: concession (survival) term, expected-executive term, convex transition risk, counterswing
+    k_surv=0.5,          # ΔU^ref += k_surv·1[f∈C]·(annual irregular-exit hazard now − under the target)
+    sigma_win=0.10,      # uncertainty of the incumbent's expected vote under the target rules
+    D_g=0.7,             # transition shift ln(1 + (D/D_g)²): convex in D, so gradual steps are cheaper
+    tau_cons=60.0,       # consolidation window after a transition: shift decays exp(−t/τ); coups restore the old rules
     # §4.8 Unity
     unity_L=0.05, unity_R=0.1, unity_pull=0.001,
     # §4.12 macro tier

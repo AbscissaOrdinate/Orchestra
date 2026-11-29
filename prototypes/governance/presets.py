@@ -66,9 +66,11 @@ BUDGET = ["defense", "space", "civil_rnd", "education", "health", "transfers", "
 DISCRETIONARY = np.array([n in BUDGET and n != "transfers" for n in INAMES], float)
 
 # ---- Institutions (§4.2)
-INST = ["executive", "legislature", "judiciary", "bureaucracy", "security", "media", "industry", "oligarchs", "clergy"]
+INST = ["executive", "legislature", "judiciary", "bureaucracy", "security", "media", "industry", "oligarchs", "clergy",
+        "regions"]
 NI = len(INST)
-EXE, LEG, JUD, BUR, SEC, MED, IND, OLI, CLG = range(NI)
+EXE, LEG, JUD, BUR, SEC, MED, IND, OLI, CLG, REG = range(NI)
+RURAL_OVERWEIGHT = 1.0   # Territorial rule: agriculture-sector keys count (1 + γ) in the regions basis (malapportionment) [D]
 VB, VL, VR = 1, 2, 4   # veto scope bits: budget, law, reform
 
 # ---- Factions (§6.2)
@@ -134,9 +136,10 @@ AUTO_X = dict(press=2, assembly=2, intsec_law=2, civmil=1, judicial=0, fairness=
 
 
 def preset(name, franchise, rho, W, vetoes, succession, legit, cbi, x, coup="military_junta",
-           theta=0.5, theta_r=0.6, decree=False, tau_veto=0.005, early=True):
-    """vetoes: {inst: (bits, lam)}; succession: ('elected', period, phi) | ('hereditary',) | ('appointed', mu, wm)."""
-    W = np.array(W, float)
+           theta=0.5, theta_r=0.6, decree=False, tau_veto=0.005, early=True, fatigue=False, extrication=None, discipline=0.0):
+    """vetoes: {inst: (bits, lam)}; succession: ('elected', period, phi) | ('hereditary',) | ('appointed', mu, wm).
+    fatigue: officer-corps factionalization term in the coup logit (v0.5 G-13); extrication: negotiated-exit target."""
+    W = np.array(list(W) + [0.0] * (NI - len(W)), float)   # regions weight 0 unless a federal overlay adds it
     assert abs(W.sum() - 1) < 1e-9, name
     vb = np.zeros(NI, int); lam = np.zeros(NI)
     for i, (bits, l) in vetoes.items():
@@ -144,7 +147,18 @@ def preset(name, franchise, rho, W, vetoes, succession, legit, cbi, x, coup="mil
     xx = DEFAULT_X | x
     return dict(name=name, franchise=franchise, rho=rho, W=W, veto=vb, lam=lam, tau=np.full(NI, tau_veto),
                 succ=succession, legit=np.array(legit, float), cbi=cbi, x=np.array([xx[n] for n in INAMES], float),
-                coup=coup, theta=theta, theta_r=theta_r, decree=decree, early=early)
+                coup=coup, theta=theta, theta_r=theta_r, decree=decree, early=early, fatigue=fatigue,
+                extrication=extrication, discipline=discipline)
+
+
+def federal(p, w=0.15, lam=0.5):
+    """Federal overlay (v0.5): move weight w into the regions institution (from executive and legislature
+    pro rata) and give it a reform veto: amendments need the regions' assent."""
+    q = dict(p); W = p["W"].copy(); take = W[[EXE, LEG]] / W[[EXE, LEG]].sum() * w
+    W[[EXE, LEG]] -= take; W[REG] = w
+    veto = p["veto"].copy(); veto[REG] |= VR; lm = p["lam"].copy(); lm[REG] = lam
+    q.update(W=W, veto=veto, lam=lm, name=p["name"] + "_federal")
+    return q
 
 
 PRESETS = [
@@ -157,26 +171,29 @@ PRESETS = [
     preset("absolute_monarchy", ("bins", 19), 0.2, [.35, 0, .05, .10, .20, .05, .05, .10, .10],
            {}, ("hereditary",), [0, .2, .6, .2], 0.0, AUTO_X | dict(press=1, religion=2, civmil=1), decree=True),
     preset("single_party", ("public",), 0.02, [.25, .05, .05, .25, .20, .10, .10, 0, 0],
-           {BUR: (VR, 0.0)}, ("appointed", 120, 3.0), [0, .4, .2, .4], 0.0,
-           AUTO_X | dict(regulation=0.8, religion=0, women=2, transfers=0.05, civmil=0)),
+           {BUR: (VR, 0.8)}, ("appointed", 120, 3.0), [0, .4, .2, .4], 0.0,
+           AUTO_X | dict(regulation=0.8, religion=0, women=2, transfers=0.05, civmil=0), discipline=0.8),
     preset("personalist", ("bins", 19), 0.02, [.40, 0, 0, .10, .25, .10, .05, .10, 0],
            {}, ("appointed", 180, 5.0), [0, .5, .1, .4], 0.0, AUTO_X | dict(spoils=0.5), decree=True),
     preset("military_junta", ("officers",), 0.1, [.20, 0, .05, .15, .45, .05, .05, .05, 0],
            {SEC: (VB | VL | VR, 0.0)}, ("appointed", 72, 3.0), [0, .6, .1, .3], 0.2,
-           AUTO_X | dict(civmil=2, defense=0.06)),
+           AUTO_X | dict(civmil=2, defense=0.06), fatigue=True, extrication="presidential_republic"),
     preset("colonial_administration", ("none",), 1.0, [.40, 0, .05, .25, .30, 0, 0, 0, 0],
            {}, ("appointed", 60, 3.0), [0, .5, .5, 0], 0.0, AUTO_X),
     preset("hegemonic_party", ("universal",), 0.05, [.25, .15, .05, .20, .15, .10, .10, 0, 0],
-           {BUR: (VR, 0.0)}, ("elected", 72, 0.3), [.2, .4, .2, .2], 0.2, AUTO_X | dict(press=1, assembly=1, fairness=0.3), early=False),
+           {BUR: (VR, 0.8)}, ("elected", 72, 0.3), [.2, .4, .2, .2], 0.2, AUTO_X | dict(press=1, assembly=1, fairness=0.3), early=False,
+           discipline=0.8),
     preset("oligarchic_republic", ("bins", 18), 0.5, [.15, .25, .05, .10, .05, .05, .15, .20, 0],
            {LEG: (VB | VL, 0.5), OLI: (VB, 0.0)}, ("elected", 48, 0.7), [.3, .3, .3, .1], 0.5,
            DEFAULT_X | dict(press=0, assembly=1, transfers=0.04, top_rate=0.05, fairness=0.7, spoils=0.25)),
     preset("theocracy", ("universal",), 0.1, [.20, .10, .10, .10, .15, .05, .05, .05, .20],
            {CLG: (VL | VR, 0.0)}, ("appointed", 120, 3.0), [.1, .2, .3, .4], 0.1, AUTO_X | dict(religion=2, women=0)),
+    preset("semi_presidential", ("universal",), 0.5, [.25, .25, .10, .10, .05, .10, .10, .05, 0],
+           {LEG: (VB | VL, 0.6), JUD: (VR | VL, 0.0)}, ("elected", 60, 1.0), [.5, .3, .1, .1], 0.7, DEMO_X, early=False),
 ]
 PIDX = {p["name"]: i for i, p in enumerate(PRESETS)}
 HIGH_FI = [n for n in PIDX if n != "colonial_administration"]   # colonial runs macro only (§4.12)
-DEMOCRACIES = ["parliamentary_republic", "presidential_republic", "constitutional_monarchy"]
+DEMOCRACIES = ["parliamentary_republic", "presidential_republic", "constitutional_monarchy", "semi_presidential"]
 # revolution constitutions by revolutionary faction (content) [D]
 REV_CONST = {LAND: "oligarchic_republic", RURAL: "single_party", INDU: "oligarchic_republic",
              LABOR: "single_party", PROF: "parliamentary_republic", TECH: "parliamentary_republic",
