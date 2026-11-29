@@ -1,0 +1,4 @@
+# Hand corrections to region_areas.py: move km2 of land from one region to another (the sum is unchanged).
+# The nearest-centroid rule gives a landmass with no centroid of its own to the closest region, which is wrong here.
+from,to,km2,reason
+region.greenland_iceland,region.canadian_shield,889000,"Canadian Arctic Archipelago (Baffin, Ellesmere, Victoria, Devon, Banks) went to Greenland by distance. Greenland + Iceland = 2.27M km² [R: 2.166M + 0.103M]; the generator gave 3.16M [V: computed]"

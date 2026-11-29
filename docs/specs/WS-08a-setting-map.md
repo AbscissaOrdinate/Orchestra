@@ -1,8 +1,10 @@
 # WS-08a — Setting, Canon & Earth Map
-Status: Draft v0.3 · Parent: ConOps §3, §4, P-6, P-7, SYS-006, SYS-007; ADR-0003; WS-02 §3.6, §6, ARC-050–052 · Related: WS-08b Draft v0.4 (§4.1 G-8, §4.4, §4.6) · Last updated: 2026-11-27
+Status: Draft v0.4 (for approval; §3.2–3.4 are frozen for M4d once approved, §3.7) · Parent: ConOps §3, §4, P-6, P-7, SYS-006, SYS-007; ADR-0003; WS-02 §3.6, §6, ARC-050–052 · Related: WS-08b Draft v0.4 (§4.1 G-8, §4.4, §4.6); WS-07 v1.0 (§4.2.9, P-08a-C1); WS-11 v0.2 (P-08e) · Last updated: 2026-11-28
 
 Tags: **[V]** verified (source given) · **[R]** recalled or secondary source, not checked against DATE primary material · **[D]** design choice.
 **v0.3 (WS-08b P-08a1/2, 2026-11-27):** the reserved `Region.resource_tags` field is removed; Earth resource tags live in WS-08b's layer `maps/earth/resources.ron` (WLD-047). WS-08a now owns `settings/<s>/deposit_start.ron`, the start development level of each deposit, validated by new WLD-017. Its values come from WS-08b's M2(d) run and are reviewed against the canon before commit.
+
+**v0.4 (2026-11-28):** WS-07's P-08a-C1 applied: every region carries `area_km2` (new WLD-039). It is generated once by `prototypes/ws08a-map-render/region_areas.py` and checked at load. WS-11's P-08e accepted as an optional, reserved `frontage` (WLD-047, D10). §3.7 freezes the content schemas for M4d. Facts tagged [R] stay [R] until the ODIN check (OQ-W3); that check is a content-only update.
 
 The companion canon document is `docs/setting/date/canon.md`. Draft content lives in `content/maps/earth/`, `content/settings/date/` and `content/scenarios/date_1955.ron`. Until M4 it is validated by the prototype `prototypes/ws08a-content-check/`.
 
@@ -30,6 +32,8 @@ WS-08a defines the default setting: an expanded DATE world on real Earth geograp
 | D6 | Torbia footprint | Keep DATE's Luzon placement vs. move Torbia to Korea | Moving it departs from DATE's geography. | **Keep Luzon** (user). Korea goes to the original polity Kyeran. Olvana holds all of mainland Olvana, and an island rump (the Republic of Olvana) holds Formosa. |
 | D7 | Air movement | Explicit `Air` edges vs. reach derived from distance | Explicit edges would explode combinatorially or be arbitrary. | **Derived.** No `Air` edge kind; air reach = great-circle distance between centroids against range (WS-07, WS-11). |
 | D8 | Validator before M4 | Defer "loads under the validator" to M4 vs. a prototype loader now | Deferring leaves the schema untested. | **Prototype loader** in `prototypes/` (Rust, not the Python/MATLAB default, because the Rust types are the schema per ADR-0001). M4 ports the types and tests into `sim-core`. |
+| D9 | Region area for WS-07's subgrid (P-08a-C1) | (a) Raw spherical Voronoi cell of all 132 centroids (`prototypes/combat/fixtures.py`) with land/sea corrections by hand; (b) the same Voronoi clipped to land for land regions and to water for sea zones, with hand corrections only where a landmass has no centroid | (a) lets a coastal or island region absorb ocean that sea zones own, and needs a hand fix for every island and coastal region (Hawaii's cell is mostly sea). (b) tiles the sphere exactly, is a one-line check at load (sum = 510.1M km² ±1%), and needs one correction (Arctic archipelago). | **(b)**, written once into `regions.ron` by `region_areas.py`. It is the P-08a-C1 clipping done by rule, not by hand. The subgrid counts change (§3.6). |
+| D10 | Region `frontage` (P-08e) | (a) Decline: WS-07 keeps `frontage_km[terrain]` only; (b) accept as an optional km attribute, defaulting to WS-07's terrain value, left unset in the MVP; (c) accept and fill it for narrow regions now | (a) cannot express a narrow isthmus or peninsula, whose front is far shorter than its terrain default. (c) would hard-code km values before WS-07's M2(f) tunes `frontage_km[terrain]`, and the overrides would drift from that scale. (b) fixes the contract, costs one optional field, and is additive. | **(b)**: `frontage: Option<f64>` (km, > 0, land regions only), reserved like `port_class`. Values come after M2(f); likely overrides are the Korean Peninsula, the Central American Isthmus and the Malay Peninsula [D]. |
 
 ## 3. Interfaces
 
@@ -37,7 +41,7 @@ WS-08a defines the default setting: an expanded DATE world on real Earth geograp
 
 ```
 content/scenarios/date_1955.ron         Scenario { id, map: "earth", setting: "date", start: (1955,1), end: (2060,12), overrides }
-content/maps/earth/regions.ron          [Region]                       — geography only
+content/maps/earth/regions.ron          [Region]                       — geography only, incl. area_km2 (WLD-039)
 content/maps/earth/edges.ron            [(from, to, RegionEdge)]       — geography only
 content/settings/date/setting.ron       Setting manifest
 content/settings/date/polities/<stem>.ron   one Polity per file; id = "polity.<stem>"
@@ -60,7 +64,9 @@ Load order and validation follow WS-02 §3.6. Setting files reference map region
 enum Terrain { Plains, Forest, Jungle, Desert, Steppe, Hills, Mountain, Tundra, Ice,   // land
                Ocean, Littoral, IceSea }                                             // sea
 struct Region { id, name, lat: f64, lon: f64, terrain: Terrain, island: bool = false,
+                area_km2: u32,                  // required (WLD-039): land area, or water area for a sea zone
                 // reserved, unset in MVP draft (WLD-047):
+                frontage: Option<f64>,          // WS-07, km: absent = WS-07 frontage_km[terrain]
                 pop_weight: Option<f64>,        // WS-03: share of owner's population
                 port_class: Option<u8>,         // WS-11
                 airfield_class: Option<u8> }    // WS-11
@@ -77,7 +83,9 @@ Edge semantics [D]:
 | `Coast` | land–sea | Port access and naval support; landings |
 | `SeaLane` | sea–sea | Naval movement and trade routes. `chokepoint` lists the land regions whose owners can contest passage. |
 
-A region is a sea zone if and only if its terrain is `Ocean`, `Littoral` or `IceSea`. `cost` is the great-circle distance between centroids in km. Movement multipliers by kind and terrain belong to WS-07 and WS-11.
+A region is a sea zone if and only if its terrain is `Ocean`, `Littoral` or `IceSea`. `cost` is the great-circle distance between centroids in km.
+
+**`area_km2` (D9).** A land region's land area, or a sea zone's water area, so the 132 values tile the sphere (510.1M km², R = 6371 km). Generator: sample the sphere with 3M equal-area points; a land point goes to the nearest land-region centroid on its landmass (nearest overall if the landmass has no centroid), a sea point to the nearest sea-region centroid, with great-circle distances; counts are rounded to 1,000 km². Land is Natural Earth 1:50m [V: public domain], so lakes count as land and Antarctica is grounded land only (11.0M km²; ice shelves count as sea). One hand correction (`area_overrides.csv`): the Canadian Arctic Archipelago, 889,000 km², moves from `greenland_iceland` to `canadian_shield`, because the nearest-centroid rule gave it to Greenland (Greenland + Iceland = 2.27M km² [R]). Smallest is the Marianas, at the 1,000 km² rounding floor; largest is the South Pacific, 70.2M km² [V: computed]. The generator is a prototype script run by hand, not part of CI; WLD-039 checks its output. Movement multipliers by kind and terrain belong to WS-07 and WS-11.
 
 ### 3.3 Setting schema
 
@@ -137,8 +145,17 @@ A band never carries a hidden number in content (WLD-021). Two polities in the s
 - **WS-02/M4:** the schema types above move into `sim-core::content`. The WLD tests move with them, keeping their names.
 - **WS-04:** the subject relations are the first use of a polity-to-polity hierarchy, and independence is a change of relation. Constituent republics have `SingleParty` government and `Minimal` forces.
 - **WS-06:** alliances, claims, chokepoints and `stance`. A chokepoint owner's access policy is a WS-06 treaty or AI concern.
-- **WS-07 / WS-11:** edge kinds, terrain classes, `cost` in km, and derived air reach (D7); `port_class` and `airfield_class` reserved.
+- **WS-07 / WS-11:** edge kinds, terrain classes, `cost` in km, derived air reach (D7), and `area_km2` for WS-07's operational subgrid (§4.2.9). `frontage`, `port_class` and `airfield_class` are reserved. Under the generated areas the subgrid counts are 44 regions at n = 1, 26 at n = 2 and 62 at n = 3 (was 19 / 34 / 79 on raw Voronoi cells) [V: computed]; proposal P-07-W1 (§8.1).
 - **WS-09:** `setting.disclaimer` on the credits screen; `region_names` as display aliases; provenance shown in a polity tooltip.
+
+### 3.7 Schema freeze for M4d
+
+On approval of v0.4, the types in §3.2–3.4 are frozen for the M4d port: `Scenario`, `Region`, `RegionEdge`, `Setting`, `Polity`, `Alliance`, `StartState` with its band enums, the file layout of §3.1 (including `deposit_start.ron`), and WLD-001–049 as written. `deny_unknown_fields` applies to every type (ARC-050). Changes after approval go through a numbered proposal. Two kinds of change need no schema edit:
+
+- **Content-only:** corrections from the ODIN check (OQ-W3), any polity, region name, alliance or start-state edit (WLD-048), `deposit_start.ron` values, and populating a reserved attribute.
+- **Additive:** a new optional field with a default is compatible with every existing file, and tests that load the default content keep passing.
+
+Anything that removes or renames a field, changes an enum, or changes an ID rule is a breaking change and needs the M4d owner to agree.
 
 ## 4. Model
 
@@ -192,6 +209,7 @@ Verification column: **C** = prototype checker test (named `wld_NNN_*` in `proto
 | WLD-037 | IDs follow `region.<snake>`, `polity.<snake>` and `alliance.<snake>`. Default region names and IDs are physical geography: they contain no polity short name and no real-state name from the WLD-006 deny list, except standard feature names in the carve-out (Congo, Guinea, Madagascar, Ceylon, Iceland, Australia, China, Japan, Mexico). | A fixture with `alliance.UnionBloc` is rejected. Tests over the default content find no region name containing a polity short name, and no region name or ID word sequence matching a deny-list entry outside the carve-out. | P-6, canon §7 | C |
 | WLD-038 | DATE polity names are spelled as DATE spells them; original names are provisional and changeable by data. | Covered by the WLD-002 name list; renaming is covered by WLD-048. | ADR-0003 | C |
 | **Earth map** |||||
+| WLD-039 | Every region has `area_km2` (u32, km²): land area for land regions, water area for sea zones. Each is > 0 and ≤ Earth's surface, and the regions tile the sphere: the sum is within ±1% of 4π·6371² = 510.06M km². The sum is checked only when every area passes. | The default content loads; the areas sum to within 1% of 510.06M [V: 510.07M]; a fixture with one area = 0 reports exactly one error ("outside (0, Earth surface]"); a fixture with Alaska × 10 reports exactly one error ("area_km2 sums to"); a fixture without `area_km2` fails to parse. | WS-07 P-08a-C1, §4.2.9 | C |
 | WLD-040 | The map has 100 ± 12 land regions and 18–26 sea zones. | Count assertion (draft: 110 land, 22 sea). | ConOps §3, D3 | C |
 | WLD-041 | Terrain uses the §3.2 vocabulary; sea terrain marks sea zones; sea zones are never islands. | An unknown terrain fails to parse; a fixture with an island sea zone is rejected. | WS-07 interface | C |
 | WLD-042 | Edges use `Land`/`Strait` (land–land), `Coast` (land–sea) and `SeaLane` (sea–sea) only, with no self-loops or duplicate pairs. There is no `Air` kind; air reach is derived (§4 rule 5). | A fixture turning a Coast edge into Land reports "wrong region domains"; the `EdgeKind` enum has no `Air` variant. | D7 | C |
@@ -199,7 +217,7 @@ Verification column: **C** = prototype checker test (named `wld_NNN_*` in `proto
 | WLD-044 | The graph is connected; every sea zone and every island has ≥ 1 Coast edge. | A fixture that removes Hawaii's edges reports "has no Coast edge" and "unreachable". | ARC-015 | C |
 | WLD-045 | Chokepoints name land regions. The default map has these chokepoints: the Turkish Straits, Suez, Gibraltar, Bab-el-Mandeb, Hormuz, Malacca, the Danish straits, the Luzon Strait, Tsushima and Panama. | A non-land chokepoint is an error; a set assertion covers the 10 listed. | WS-06, WS-07 | C |
 | WLD-046 | No map file contains a polity ID. | A fixture adding "polity.donovia" to regions.ron reports "map file references a polity ID". | ARC-052 | C |
-| WLD-047 | The reserved region attributes (`pop_weight`, `port_class`, `airfield_class`) are optional and accepted whether absent or present; their meaning belongs to WS-03 and WS-11. Resource tags are not a region attribute: they live in `maps/<map>/resources.ron` (WS-08b §4.4). | The default content omits them and loads; a fixture setting all three loads; a fixture with `resource_tags` on a region fails to parse. | §3.2, WS-08b P-08a1 | C |
+| WLD-047 | The reserved region attributes (`frontage`, `pop_weight`, `port_class`, `airfield_class`) are optional and accepted whether absent or present; their meaning belongs to WS-07 (`frontage`), WS-03 and WS-11. A set `frontage` is finite and > 0 km and sits on a land region. Resource tags are not a region attribute: they live in `maps/<map>/resources.ron` (WS-08b §4.4). | The default content omits them and loads; a fixture setting all four loads; a fixture with `frontage` −5 on a land region and 30 on a sea zone reports two errors; a fixture with `resource_tags` on a region fails to parse. | §3.2, WS-08b P-08a1, WS-11 P-08e | C |
 | **Extensibility (SYS-007)** |||||
 | WLD-048 | Adding, renaming or replacing a polity, or adding a region display alias, needs data edits only, and the map stays untouched. | Three fixtures load with no code change: (a) a new polity file plus an ownership change plus a start entry gives N+1 polities; (b) a changed name plus a `region_names` alias loads, the ID is unchanged and the map bytes are identical; (c) deleting Pontara, reassigning its regions, alliance seat and start entry loads without it. | SYS-007, ARC-052 | C |
 | WLD-049 | A second setting on the same map, chosen only by a scenario file, loads alongside the default setting. | Fixture `testworld` (3 polities, written as data only) loads with 3 polities, and `date_1955` still loads from the same content tree. | SYS-007 | C |
@@ -215,7 +233,7 @@ The draft files listed in §3.1 are complete for the MVP start state:
 
 | File | Entries |
 |---|---|
-| `maps/earth/regions.ron` | 132 (110 land, 22 sea) |
+| `maps/earth/regions.ron` | 132 (110 land, 22 sea), each with `area_km2` (WLD-039); no `frontage` set |
 | `maps/earth/edges.ron` | 366 (Land, Strait, Coast, SeaLane; 19 with chokepoints) |
 | `settings/date/polities/*.ron` | 47 (29 `Date`, 5 `DateLegacy`, 13 `Orchestra`) |
 | `settings/date/ownership.ron` | 109 land regions owned; Antarctica `Unowned` |
@@ -227,18 +245,31 @@ The draft files listed in §3.1 are complete for the MVP start state:
 | `settings/date/region_names.ron` | 1 (Pineland, `DateLegacy`) |
 | `settings/date/deposit_start.ron` | Not yet committed: values come from WS-08b M2(d) and are reviewed against canon (e.g. Khuzestan after the 1951–53 crisis, Absheron mature) |
 
+**Area generator:** `prototypes/ws08a-map-render/region_areas.py <map_dir> <land.geojson> [--write]` prints the table and asserts the ±1% tiling, and with `--write` sets `area_km2` on every region line (idempotent). It runs once per map change; hand corrections are in `area_overrides.csv` (signed transfers, so the sum stays 510.1M km²). It stays a Python script: M4's `crates/cli` need not port it, because the loader only checks the result (WLD-039).
+
 **Derived map:** `docs/setting/date/map-1955.svg`, rendered from the content by `prototypes/ws08a-map-render/render_map.py` (Voronoi cells per landmass on Natural Earth 1:50m land, public domain). It is a picture of the data, not data: regenerate it after content changes.
 
 **Disclaimer placement (ADR-0003):** README (already present); `setting.ron` `disclaimer` field, which WS-09 shows on the credits screen; the header of every setting and scenario file; and the header of canon.md and of this spec. Map files contain only real geography and carry no DATE material.
 
 ## 7. Verification
 
-- `cargo test` in `prototypes/ws08a-content-check/` runs 58 tests, covering every WLD requirement marked C plus ARC-051 (exact error count; no cascade after a polity or setting.ron parse failure).
+- `cargo test` in `prototypes/ws08a-content-check/` runs 63 tests, covering every WLD requirement marked C plus ARC-051 (exact error count; no cascade after a polity or setting.ron parse failure).
 - `cargo run -- ../../content date_1955` prints `ok: scenario date_1955 — 132 regions, 366 edges, 47 polities`.
 - `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` pass.
 - In M4 the schema types and tests move into `sim-core` under the same test names, and the prototype is deleted.
 
 ## 8. Open questions
+
+### 8.1 Outbound proposals
+
+Cite by P-ID. Owners apply them in their own specs; WS-08a does not edit another spec.
+
+| ID | To | Change | Why |
+|---|---|---|---|
+| P-07-W1 | WS-07 §4.2.9, CBT-015 | Update the counts to the generated areas: 44 regions at n = 1, 26 at n = 2, 62 at n = 3 (was 19 / 34 / 79), sub-cell sides 32–595, 313–494 and 340–2,794 km [V: computed from `regions.ron`]. Land regions are now land-only, so most coastal and island regions drop to n = 1 or 2 and most sea zones are n = 3. Check that the layer-coverage figures in §4.2.9 and `prototypes/combat/fixtures.py` still hold, or re-derive them from `area_km2` | `area_km2` replaces the raw Voronoi estimate (D9) |
+| P-07-W2 | WS-07 §4.4 | `frontage(r)` is the region attribute when set, else `frontage_km[terrain]`; the attribute exists now (D10) and is unset in the MVP draft | P-08e accepted |
+| P-11-W1 | WS-11 §8 | Mark P-08e Accepted (WS-08a v0.4, WLD-047); `frontage` is optional, km, > 0, land regions only | P-08e |
+
 
 | ID | Question | Proposed resolution |
 |---|---|---|
