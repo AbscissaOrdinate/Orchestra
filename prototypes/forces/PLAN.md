@@ -1,6 +1,6 @@
 # M2(e) — Forces prototype plan
 
-Workstream WS-11 · Spec: `docs/specs/WS-11-force-design.md` (Draft v0.3) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/governance/PLAN.md`: one function per stage, a leading `runs` axis, PCG64 generators per (scenario, run, purpose), every [D] constant in one params file.
+Workstream WS-11 · Spec: `docs/specs/WS-11-force-design.md` (Draft v0.4) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/governance/PLAN.md`: one function per stage, a leading `runs` axis, PCG64 generators per (scenario, run, purpose), every [D] constant in one params file.
 
 ## 1. Goal
 
@@ -9,7 +9,7 @@ Show that the WS-11 model is **legible, conserved and stable over 1955–2060**,
 Exit criteria:
 1. The FRC acceptance fixtures marked (P) below pass in the prototype.
 2. Scenarios F1–F8 meet their pass criteria at full batch size.
-3. Every changed default is written back to spec §4 with its new value and tag before WS-11 is approved.
+3. Every parameter in spec §7.1 has a tuned value (or a confirmed default) written back to spec §4 with its tag before the Rust port.
 
 ## 2. Layout
 
@@ -37,7 +37,7 @@ prototypes/forces/
 | WS-03 | pool by sex and band, attainment shares (P-03o), wage, unemployment, φ per line | Fixed 1955 pyramid aged by a 1%/yr growth stub; tertiary share 5% → 40% logistic over 1955–2060; φ scripted per scenario |
 | WS-04 | conscription regime, term, draft band, women's status, posture law | Scripted per scenario |
 | WS-05 | deliveries by design per month; O&S per design; fixture DesignStats | Constant rates per scenario; designs hand-made per §3.6 fields |
-| WS-06/07 | hostility, engagements (Δs per unit) | Scripted war months with Δs draws |
+| WS-06/07 | `wars`, `control`, `EngagementRecord`s (WS-07 §3.4 schema incl. `s_before`, `withdraw_to`, `captured_by`, `MacroLoss`) | Scripted war months with record streams; `control` flips scripted |
 
 ## 4. Scenarios
 
@@ -50,15 +50,16 @@ prototypes/forces/
 | F5 | **Conscription vs. volunteer.** Same budget share, three regimes | Conscription: larger force and reserve pool, lower x, more labor withdrawn (to the WS-03 stub); conscripts never in non-`conscript_ok` classes (FRC-032) |
 | F6 | **Underfunding and deployment.** φ_os = 0.6 for 5 years; half the force in Patrol | Readiness follows FRC-041 time constants; deployed units don't recover (FRC-026); index falls with no substitution from supply (FRC-123) |
 | F7 | **Supply and blockade** on the toy graph | FRC-080, 081 fixtures; y saturates at 2 without adding to the index |
-| F8 | **Index calibration.** Latin hypercube over preset compositions, mean-field stand-in | Fit k per domain pair (FRC-124); report residuals by pair; tier round trip conserves I_d (FRC-122) |
+| F8 | **Index calibration.** Latin hypercube over preset compositions; p_win from WS-07's `forecast` (stand-in until M2(f)) | Least-squares fit of logit(p_win) on ln(I_A/I_B) per domain pair (FRC-124, P-11-C4); residuals by pair; tier round trip conserves I_d (FRC-122) |
+| F9 | **Force promotion and R6b.** A macro polity force-promoted for a 3-year war, then demoted; scripted record streams with multi-record units, withdrawals, unit and base captures, base damage | FRC-125 conservation; FRC-053, 054, 061, 065 fixtures; controlled-region passability and supply (FRC-070, 080) |
 
 The deterrence fixture (FRC-101, 102) and softmin sharpness p ∈ {−8, −20, −∞} run once, not batched.
 
-## 5. Not covered yet (needs WS-07)
+## 5. Dependencies on M2(f)
 
-- F8's k values are provisional until WS-07 supplies the real mean-field `forecast` (P-07-F2) and the shared lethality matrix K.
+- WS-07 is approved (v1.0.1): `forecast`, K and the record schema are specified. F8 uses `prototypes/combat/` once M2(f) delivers `forecast`; until then, a stand-in built from WS-07 §4.9's equations. Its k values are provisional until rerun against M2(f).
 - The Falklands-scale check of the cube-root staying-power anchor (spec §7 item 6) waits for the WS-07 salvo prototype.
 
 ## 6. Effort
 
-≈ 20–24 h: F1 4 h, manpower 6 h, readiness and supply 4 h, strategic 2 h, scenarios and report 6 h.
+≈ 24–28 h: F1 4 h, manpower 6 h, readiness and supply 4 h, strategic 2 h, F9 and R6b 4 h, scenarios and report 6 h.
