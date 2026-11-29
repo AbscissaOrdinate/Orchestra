@@ -115,10 +115,10 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 90 | WS-07 owner: apply P-07-W1 (CBT-015 counts 44 / 26 / 62 and sub-cell side ranges from the generated `area_km2`; recheck the §4.2.9 layer-coverage figures and `prototypes/combat/fixtures.py`) and P-07-W2 (`frontage(r)` is the region attribute when set) | WS-07 owner | ☐ |
 | 91 | WS-11 owner: mark P-08e Accepted (WS-08a v0.4, WLD-047, D10): optional `frontage` in km on land regions, unset in the MVP | WS-11 owner | ☐ |
 | 92 | After M2(f) tunes `frontage_km[terrain]` (#71): WS-08a proposes `frontage` overrides for narrow regions (Korean Peninsula, Central American Isthmus, Malay Peninsula), content only | WS-08a owner | ☐ |
-| 90 | WS-05 owner: apply WS-07 P-05-C2 (`target_class: Option<TargetClassIdx>`, `None` exactly for munition designs, in place of the `air` placeholder; RND-106 validation both ways). One-line struct change plus the validation rule; fold into the WS-05 v0.4.2 approval (#41) if convenient | WS-05 owner | ☐ |
 | 93 | WS-05 owner: confirm `cap.skyhook` as the capability name (WS-08b §4.9.1 lift) and that every launch-vehicle design exposes a cost per tonne to LEO; skyhook line tranche 2 stays as in §6.3 | WS-05 owner | ☐ |
 | 94 | WS-07 and WS-11 owners: WS-07 takes facility debris mass from `FacilityCombatView.mass_t` (CBT-052, WLD-100–105 fixtures); WS-11 exposes `mass_t` (P-11-C1) and `staying_power` (P-11e: hazard ds = 1/staying_power, WS-08b §4.9.7) in `combat_view` for WS-08b's hazard records; after WS-11 approval WS-08b applies P-08d | WS-07, WS-11 owners | ☐ |
 | 95 | WS-02 owner: at the next revision, note WS-08b's snapshot delta in §5 (`space` +24 kB for facility strength; WS-08b total ≈ 0.20 MB); no new type, `Owner::Facility` exists | WS-02 owner | ☐ |
+| 96 | WS-05 owner: apply WS-07 P-05-C2 (`target_class: Option<TargetClassIdx>`, `None` exactly for munition designs, in place of the `air` placeholder; RND-106 validation both ways). One-line struct change plus the validation rule; fold into the WS-05 v0.4.2 approval (#41) if convenient | WS-05 owner | ☐ |
 
 ## Change log
 
