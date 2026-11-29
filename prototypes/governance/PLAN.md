@@ -1,6 +1,6 @@
 # M2(c) — Governance & factions prototype plan
 
-**Status (2026-11-28):** built, batch-run and written back. WS-04 v0.5 applies findings G-0–G-29 (`FINDINGS.md`). The v0.5 rerun adds S10 (concession and gradualism) and S11 (federal overlay); see `RESULTS.md`. Tests: `test_gov.py`, 27 passing.
+**Status (2026-11-28):** built, batch-run and written back. WS-04 v0.5 applies findings G-0–G-29 (`FINDINGS.md`). The v0.5 rerun adds S10 (concession and gradualism) and S11 (federal overlay); see `RESULTS.md`. Tests: `test_gov.py`, 27 passing. **2026-11-29:** S2 and S5 rerun coupled to the M2(a) P3 economy (`econ_m2a.py`, `run_coupled.py`), with a G-24 inflation-incidence check; findings G-30–G-34 (FINDINGS §F), 31 tests.
 
 Workstream WS-04 · Spec: `docs/specs/WS-04-governance.md` (Draft v0.4) · Language: Python 3 + NumPy (+ matplotlib for plots) · Mirrors the M2(a) conventions in `prototypes/economy/README.md` (one function per stage, leading `runs` axis, PCG64 seeds, parameters in one file)
 
@@ -38,7 +38,7 @@ Conventions (CLAUDE.md): helper functions at the bottom of each script; vectoriz
 | `force` | personnel and readiness per service (army, navy, air, space, internal security), strategic share of defense spending | Personnel ∝ defense budget ÷ wage, service split from content; readiness 0.7 ± 0.1; space personnel 0 until 1965 |
 | `diplo` | alignment[j], threat[j], war_burden | Scripted per scenario (S6 injects a war) |
 
-When the M2(a) economy prototype exists, swap `stubs.econ` for it behind the same WS-03 §2.4 types; S2 and S5 are rerun as the first coupled test.
+When the M2(a) economy prototype exists, swap `stubs.econ` for it behind the same WS-03 §2.4 types; S2 and S5 are rerun as the first coupled test. **Done 2026-11-29:** `econ_m2a.EconM2a` (pass `econ=scenarios.m2a(seed)` to `gov.Gov`); the stub stays the default for S1, S3, S4 and S6–S11.
 
 ## 4. Scenarios
 

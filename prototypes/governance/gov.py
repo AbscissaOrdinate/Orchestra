@@ -41,7 +41,7 @@ def make_table(presets):
 
 class Gov:
     def __init__(self, preset_ids, seed=1, P=None, presets=None, band="Medium", top10=None,
-                 policy=None, war=None, record_A=False):
+                 policy=None, war=None, record_A=False, econ=None):
         self.P = P_DEFAULT | (P or {})
         self.presets = presets or Pr.PRESETS
         self.T = make_table(self.presets)
@@ -49,7 +49,8 @@ class Gov:
         ss = np.random.SeedSequence(seed).spawn(10)          # spawn(10)[:9] == spawn(9): v0.4 streams unchanged
         (self.rg_econ, self.rg_elec, self.rg_succ, self.rg_coup, self.rg_coupres, self.rg_rev, self.rg_revres,
          self.rg_ref, self.rg_macro, self.rg_ext) = (np.random.Generator(np.random.PCG64(s)) for s in ss)
-        self.econ = St.Econ(n, self.rg_econ, self.P, top10)
+        # econ: None = stub; a callable (n, rng, P) -> object with the stub's interface (e.g. econ_m2a.EconM2a)
+        self.econ = St.Econ(n, self.rg_econ, self.P, top10) if econ is None else econ(n, self.rg_econ, self.P)
         self.policy, self.war = policy, war
         self.record_A = record_A
         self.pid = np.array(preset_ids, int)
