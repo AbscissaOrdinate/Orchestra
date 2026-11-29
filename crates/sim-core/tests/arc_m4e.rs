@@ -154,6 +154,28 @@ fn arc_062_wrong_content_hash() {
     );
 }
 
+#[test]
+fn arc_062_non_save_file_is_bad_magic() {
+    assert_eq!(
+        Save::from_bytes(b"hello world", &NO_HASH),
+        Err(SaveError::BadMagic(*b"hell"))
+    );
+}
+
+/// A future `SaveHeader` layout still reports its version.
+#[test]
+fn arc_062_format_checked_before_header() {
+    let mut bytes = SAVE_MAGIC.to_vec();
+    bytes.extend([2, 0xff, 0xff, 0xff]);
+    assert_eq!(
+        Save::from_bytes(&bytes, &NO_HASH),
+        Err(SaveError::FormatVersion {
+            found: 2,
+            expected: SAVE_FORMAT_VERSION
+        })
+    );
+}
+
 /// Truncated and padded files are `Decode` errors, never panics.
 #[test]
 fn arc_062_corrupt_bytes_are_decode_errors() {

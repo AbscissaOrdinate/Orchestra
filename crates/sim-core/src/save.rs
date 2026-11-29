@@ -108,19 +108,26 @@ impl Save {
     }
 
     /// Rejects a wrong magic, format version or content hash with its own error, checked on the
-    /// header before the world is decoded. A save from another platform loads (OQ-A1).
+    /// leading bytes before the header or world is decoded. A save from another platform loads (OQ-A1).
     pub fn from_bytes(bytes: &[u8], content_hash: &Hash) -> Result<Self, SaveError> {
         let decode = |e: postcard::Error| SaveError::Decode(e.to_string());
-        let (header, rest): (SaveHeader, _) = postcard::take_from_bytes(bytes).map_err(decode)?;
-        if header.magic != SAVE_MAGIC {
-            return Err(SaveError::BadMagic(header.magic));
+        // Magic on the raw bytes, then the (magic, format) prefix, then the full header, so a
+        // non-save file is `BadMagic` and a future header layout is `FormatVersion`, not `Decode`.
+        let Some(&magic) = bytes.first_chunk::<4>() else {
+            return Err(SaveError::Decode("file too short".into()));
+        };
+        if magic != SAVE_MAGIC {
+            return Err(SaveError::BadMagic(magic));
         }
-        if header.format != SAVE_FORMAT_VERSION {
+        let ((_, format), _): (([u8; 4], u32), _) =
+            postcard::take_from_bytes(bytes).map_err(decode)?;
+        if format != SAVE_FORMAT_VERSION {
             return Err(SaveError::FormatVersion {
-                found: header.format,
+                found: format,
                 expected: SAVE_FORMAT_VERSION,
             });
         }
+        let (header, rest): (SaveHeader, _) = postcard::take_from_bytes(bytes).map_err(decode)?;
         if header.content_hash != *content_hash {
             return Err(SaveError::ContentHash {
                 found: header.content_hash,
