@@ -43,6 +43,17 @@ P = dict(
     domain_nodes=(20, 28, 24, 26, 20, 30, 28, 32, 18, 26, 24, 24),
     class_mix=(128, 76, 36, 15), n_historical=45, n_singletons=20, n_repeatable=12,   # v0.2 300-node baseline
     vtol_gating=(0.85, 0.5, 0.15),
+    # §4.3 science and §4.4 discovery / hints
+    phi_sci=0.15, tau_p=8.0, kappa_d=0.05, kappa_g=0.5, ema_months=60, n_fields=10,
+    # §4.2.5 a generation counts as dead when p_works first falls below this
+    p_dead_count=0.02,
+    # §4.5.1-4.5.5 projects (time loop)
+    b_slot=100.0,                        # real cost of a typical project-year (content stand-in; tuned in B5)
+    t_nominal=48.0,                      # T-hat, months (content stand-in)
+    overhead=0.25, crash_beta=0.5, x_cap=3.0,
+    rework_frac=0.10, rework_months=2,
+    # AI policy (PLAN §4; not a WS-05 §4 parameter, see FINDINGS S-12)
+    m_sci_start=0.67, theta_kill=0.15, m_pause=np.inf,
 )
 
 
