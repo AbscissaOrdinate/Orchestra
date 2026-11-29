@@ -1,8 +1,14 @@
 # WS-08b — Solar System, Resources & Space Operations
-Status: Draft v0.4 · Parent: ConOps §3 (space map row), §4 (Solar System), §5 P-1/P-2/P-3/P-4/P-6/P-7/P-10, §6 space row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-008 · Depends on: WS-02 v1.1, WS-03 Draft v0.4 (§2.2–2.4, §3.1, §3.3, §3.5, §3.6, §3.10, §3.13, §5.1), WS-08a Draft v0.2 (§3.2, WLD-047), WS-04 Draft v0.4 (§2.1 Space axis, §3.4 `gate_orders`, §4.4 private goods, §6.2 membership, §6.4 policy map, OQ-G11), `docs/research/salvo-model.md` · Last updated: 2026-11-27
+Status: Draft v0.5 · Parent: ConOps §3 (space map row), §4 (Solar System), §5 P-1/P-2/P-3/P-4/P-6/P-7/P-10, §6 space row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-008 · Depends on: WS-02 v1.1, WS-03 Draft v0.4 (§2.2–2.4, §3.1, §3.3, §3.5, §3.6, §3.10, §3.13, §5.1), WS-08a Draft v0.2 (§3.2, WLD-047), WS-04 Draft v0.4 (§2.1 Space axis, §3.4 `gate_orders`, §4.4 private goods, §6.2 membership, §6.4 policy map, OQ-G11), `docs/research/salvo-model.md` · Last updated: 2026-11-27
 
 Tags: **[V]** checked against the cited source this session, or computed by `prototypes/ws08b-sol/sol.py` (marked "computed") · **[R]** recalled or secondary, not checked against a primary source · **[D]** design choice. Every [R] and [D] number is a calibration starting point that M2(d) (§7.2) confirms or replaces.
-Requirement IDs WLD-050–099 (WS-08a ends at WLD-049). Nothing here edits another document; proposed edits are listed in §8.
+Requirement IDs WLD-050–106 (WS-08a ends at WLD-049; WLD-100–106 are new in v0.5). Nothing here edits another document; proposed edits are listed in §8.
+
+**v0.5 (WS-07 P-08-C1, WS-05 P-08c, schema freeze, 2026-11-28):**
+- **P-08-C1 applied** (WS-07 §3.2, POAM #69). `facility_view` (§3.2, §4.9.9) gives WS-07 the facility target; facility damage and debris are applied in R6b from `EngagementRecord.facilities` and `debris`. Facility strength is a `Tracked` state with repair; debris hazards also hit facilities (WLD-100–105).
+- **P-08c applied** (WS-05 §8, POAM #43). `cap.skyhook` gives a vehicle-free lift mode at equatorial launch sites (§4.9.1, WLD-106).
+- **Content schemas are final for M4d** (§6, §6.1). New `core/space/params.ron` holds the §4 defaults that had no file; `facilities.ron` and `reach.ron` have drafts; `ResourceKind` gains `t_per_unit`. `prototypes/ws08b-sol/schema.py` checks all ten files against §6 (0 errors). Field names and types are frozen. Values tagged provisional may change without a schema change.
+- Gaps closed: the facility supply EMA (α = 0.5) and abandonment counter, the debris constants, `HazardRecord`, the `Facility` state sketch. WLD-096 and WLD-098(b) amended; WLD-100–106 added. Snapshot ≈ 0.20 MB.
 
 **v0.4 (workstream feedback, 2026-11-27):**
 - **WS-03 v0.4** applied P-03a–k. `f_g` no longer loads directly on any shock; a separate non-commodity world factor `f_w` (λ_w = 0.3) carries the rest (§4.7, OQ-S2). `V_res` is a separate equity line that earns its payout.
@@ -54,8 +60,9 @@ content/core/resources/kinds.ron      [ResourceKind]    taxonomy, prices, costs,
 content/core/resources/size_classes.ron  SizeClasses    deposit priors and qualifiers
 content/core/resources/body_deposits.ron BodyDeposits   off-Earth candidates
 content/core/resources/surveys.ron    [Survey]          prospecting survey types
-content/core/space/facilities.ron     [FacilityTemplate]   (M4; schema in §5)
+content/core/space/facilities.ron     [FacilityTemplate]   facility templates (§4.9.4)
 content/core/space/reach.ron          [ReachRule]       engagement reach vocabulary (WS-07 fills Pk; §4.9.8)
+content/core/space/params.ron         SpaceParams       every §4 default that is not a physical constant (graph, windows, logistics, facilities, debris, lift)
 content/settings/<s>/deposit_start.ron [(DepositId, dev)]  start development levels (OQ-S5: WS-08a owns the file and the WLD-035 header; M2(d) proposes values)
 ```
 
@@ -89,11 +96,26 @@ pub struct SpaceState {                          // R5b, R6b
     pub positions: BTreeMap<UnitId, SpacePos>,   // spacecraft only; absent = on the ground (WS-11)
     pub missions: Vec<Mission>, pub facilities: Vec<Facility>,
     pub lv_stock: BTreeMap<(BaseId, DesignId), u32>, pub debris: Vec<Tracked> /* per node */,
-    pub hazards: Vec<HazardRecord>,              // this tick: debris hits, for WS-11 in R6b
+    pub hazards: Vec<HazardRecord>,              // this tick: debris hits, drawn in R5b, applied in R6b (§4.9.7)
+    pub lift_used: BTreeMap<BaseId, f64>,        // tonnes lifted this tick per launch site (P-08c); cleared in R1
     pub orbital_assets: Vec<[f64; 4]>,           // per polity, both tiers: Low, Medium, Synchronous, High (§4.10)
     pub macro_assets: Vec<Option<MacroSpace>>,   // per polity, macro tier only (launch state)
 }
 pub struct SpacePos { pub node: Option<NodeId> /* None = Transit */, pub dv_stock: Lazy, pub mission: Option<MissionId> }
+pub struct Facility { pub id: FacilityId, pub template: usize, pub owner: PolityId, pub node: NodeId,
+                      pub deposit: Option<DepositId>,          // an Extract facility holds its deposit (OQ-S3)
+                      pub built_t: f64,                        // delivered construction mass; complete at ≥ template mass_t
+                      pub strength: Tracked,                   // s ∈ [0, 1]: combat and debris damage, repair (§4.9.9)
+                      pub supply_fraction: Tracked, pub low_ticks: u8,   // EMA of met ÷ need; consecutive ticks below abandon_below
+                      pub stock: Stocks }                      // propellant_t, munitions_t, cargo_t (Depot function)
+pub enum HazardTarget { Unit(UnitId), Facility(FacilityId) }
+pub struct HazardRecord { pub target: HazardTarget, pub node: NodeId, pub ds: f64, pub mass_t: f64 }   // ds in strength units
+// P-08-C1: the only WS-08b function WS-07 calls. Pure; reads stage-start state.
+pub struct FacilityCombatView { pub facility: FacilityId, pub owner: PolityId, pub node: NodeId, pub orbit_regime: OrbitRegime,
+                                pub target_class: TargetClassIdx /* content id "facility" */, pub s: f64,
+                                pub mass_t: f64 /* mass_full × s */, pub staying_power: f64, pub signature: f64,
+                                pub layers: Vec<LayerView> /* empty in the MVP */ }
+pub fn facility_view(world: &World, f: FacilityId) -> FacilityCombatView;
 ```
 
 ### 3.3 Stage placement (WS-02 §3.3; edit P-02c)
@@ -102,11 +124,11 @@ pub struct SpacePos { pub node: Option<NodeId> /* None = Transit */, pub dv_stoc
 |---|---|---|---|
 | R1 | `wld::apply_order` | `resources` order fields, `space` order fields | orders |
 | R2 | `wld::resources` | `resources` (prices, production, rents, discoveries) | `econ.shock.f_g`, `agg.gdp`, FX, ownership, `rnd` capability flags (all one tick old) |
-| R5b | `wld::space_ops` | `space` (launches, legs, arrivals, logistics, facility supply, resupply flows, debris hazards) | `force` (units, launch sites), `rnd` (deliveries, v_e), `resources` |
-| R6b | `wld::space_losses` | `space` (Δv spent, facilities damaged or destroyed, debris added, dead units' positions dropped) | `engagements` |
+| R5b | `wld::space_ops` | `space` (launches and lifts, legs, arrivals, logistics, facility supply, resupply flows, debris hazards drawn from stage-start D) | `force` (units, launch sites), `rnd` (deliveries, v_e), `resources` |
+| R6b | `wld::space_losses` | `space` (Δv spent, facilities damaged or destroyed, hazard damage to facilities, then facility repair, debris D(t+1), dead units' positions dropped) | `engagements`, `space.hazards` |
 | I1 | — | — | WS-08b pushes `Observation`s from R2 and R5b; I1 applies them |
 
-Lags: R2 uses last month's `f_g`, GDP and FX, so commodity prices respond to the global factor one month late. WS-03 R3 sees this month's rents. A spacecraft arriving at a node in R5b can fight in R6 of the same tick. A unit WS-11 delivers in R5b (a new spacecraft at its launch site, a stub constellation on promotion) is not in WS-08's stage-start view, so it gets its `positions` entry, and can launch or fight, from the next tick.
+Lags: R2 uses last month's `f_g`, GDP and FX, so commodity prices respond to the global factor one month late. WS-03 R3 sees this month's rents. A spacecraft arriving at a node in R5b can fight in R6 of the same tick. `wld::space_losses` reads only `engagements` and its own `hazards` (not WS-11's R6b result) and runs before WS-07's R6b function (P-02-C1). A unit WS-11 delivers in R5b (a new spacecraft at its launch site, a stub constellation on promotion) is not in WS-08's stage-start view, so it gets its `positions` entry, and can launch or fight, from the next tick.
 
 ### 3.4 Orders (WS-08b variants of `OrderKind`)
 
@@ -114,7 +136,7 @@ Lags: R2 uses last month's `f_g`, GDP and FX, so commodity prices respond to the
 |---|---|---|
 | `Survey { kind, target }` | Starts an Earth survey (geological, drilling) or an observatory campaign | Not owner and no WS-06 access; capability missing; already running |
 | `DevelopDeposit { deposit }` | Schedules capex with WS-03, then ramps `dev` over `dev_months` | Not owner; no belief; offshore/arctic capability missing; already developed |
-| `Launch { site, vehicle, payload, plan }` | Uses one vehicle from stock and one pad slot; creates a mission | No stock; pads exhausted this month; payload too heavy; plan infeasible (§4.9.2) |
+| `Launch { site, vehicle: Option<DesignId>, payload, plan }` | `Some`: uses one vehicle from stock and one pad slot; creates a mission. `None`: skyhook lift (§4.9.1), no vehicle or pad slot | No stock; pads exhausted this month; payload too heavy; plan infeasible (§4.9.2); lift without `cap.skyhook`, at a site beyond the latitude limit, over the monthly lift capacity or over `max_order_t` |
 | `BuildFacility { template, node }` | Creates a facility under construction; cargo missions deliver its mass | Node regime not allowed by template; extractor without a believed deposit, or one already held (OQ-S3) |
 | `SetFacility { facility, assignment }` | Sets an extractor's output to depot or Earth return; depot sharing | Not owner |
 | `Abandon { facility }` | Crew returns if a return vehicle is present, else is lost | — |
@@ -134,7 +156,7 @@ AI polities issue the same orders (WS-06). Macro polities issue none; their spac
 | WS-05 → WS-08b | capability flags (offshore, arctic, observatory tier, orbital spectrometry, lander, aerocapture, ISRU), best v_e, launch-vehicle and spacecraft design stats, deliveries | P-05a |
 | WS-08b → WS-05/WS-11 | fissile self-sufficiency index per polity | P-05b |
 | WS-06 ↔ WS-08b | survey access, facility access (allied resupply), extraction-rights clauses; discovery publication; observations of others' missions | P-06a |
-| WS-08b → WS-07 | positions, co-location groups, reach rules, Δv stocks, adjacency with Δv; debris and facility losses come back via `engagements` | P-07a |
+| WS-08b → WS-07 | positions, co-location groups, reach rules, Δv stocks, adjacency with Δv; `facility_view` (facility targets); debris and facility losses come back via `engagements` (`facilities`, `debris`) | P-07a, P-08-C1 |
 | WS-11 ↔ WS-08b | launch sites (pads, cadence, latitude), spacecraft units; resupply flows (shared pure function); debris hazards | P-11a–P-11d |
 
 ## 4. Model
@@ -211,7 +233,7 @@ Breakdown of p_k: base, global factor, scarcity. ι_i is a content intensity mul
 Per deposit d of kind k with owner i (the region owner on Earth; the extractor's owner off Earth), monthly:
 
 ```
-q̂_d = (r_k/12) · (S_d − cum_d) · dev_d                        capacity; off Earth also ≤ the extractor's rate
+q̂_d = (r_k/12) · (S_d − cum_d) · dev_d                        capacity; off Earth also ≤ the extractor's rate in kind units (§4.9.4)
 m_d = p_k · g_d − c_k · δ_d − c_ret,d                           unit margin; c_ret = return-logistics cost off Earth (§4.9.4)
 u_d = σ(m_d / (0.25 · c_k · δ_d))                               smooth shut-in (logistic)
 q_d = u_d · q̂_d;   cum_d += q_d                                 depletion: cum_d ≤ S_d always
@@ -272,24 +294,33 @@ Space surveys run automatically while a qualifying spacecraft stays at the node:
 
 **4.9.1 Launch.** Launch sites are WS-11 facilities with `pads`, `cadence` (launches per pad per month) and a latitude (the region centroid). Launch vehicles are WS-05 designs (payload to LEO, reliability, unit cost) delivered into `lv_stock` at a site. A `Launch` uses one vehicle and one pad slot: monthly launches per site ≤ pads × cadence, and ≤ stock. The space-industry capacity limit (WS-03 ECO-015) bites through vehicle production, so it is not counted twice here.
 
+**Skyhook lift (P-08c).** `cap.skyhook` (WS-05, tranche 2) is modeled as a space-elevator-class lift, which is WS-05's wording; a rotating tether would be a different mechanic [D]. A polity holding the capability may order `Launch { vehicle: None }` at a launch site whose latitude is at most `lift.max_site_lat_deg` (5°; equatorial). The lift takes no vehicle and no pad slot. Monthly capacity per site = pads × `lift.t_per_pad_month` tonnes (`lift_used` resets each tick), and one order carries at most `lift.max_order_t`. The payload arrives at the body's `Low` node in the same tick (planetocentric legs complete in-tick, §4.3) and continues from there by the normal plan, so the ascent Δv and the §4.2 latitude penalty do not apply. Cost = `lift.cost_vs_vehicle` × payload tonnes × c_LEO, with c_LEO = min over the polity's WS-05 launch-vehicle designs of `unit_cost_ref` ÷ `payload_leo`, charged to the space-program line; with no vehicle design the order is rejected. Each lift draws success with `lift.reliability` (stream `"spc"`, entity mission, purpose LEG). On failure the payload is lost, the cost is still charged, the tonnes still count against `lift_used`, and an event is raised. Vehicle launches still serve every other site and any payload beyond the monthly capacity, so a polity cannot lift without limit.
+
 **4.9.2 Missions.** A mission carries a payload: a spacecraft (a WS-11 unit with design Δv capacity and mass) or cargo (mass for supply, construction, propellant or munitions). The plan is a path from `plan_path`. Feasibility: a spacecraft's path Δv beyond LEO, including the latitude penalty, must not exceed its Δv stock (refuelled at depots on the path); cargo must not exceed the delivered-mass capacity (§4.9.3). State machine: `Planned(depart) → Underway{leg, arrive} → Arrived | Lost`. Each heliocentric leg waits for an open month. Each launch, interplanetary departure, capture and landing draws success with the design's reliability (stream `{tag: "spc", entity: mission, purpose: leg}`). Arrival sets `positions[u].node`.
 
 **4.9.3 Logistics (Δv × mass).** Delivering cargo of mass m to node n needs LEO mass M = m·exp(Δv/v_e)/(1 − f_tug), with Δv measured from the nearest propellant source on the path, v_e the polity's best propulsion (WS-05: about 3.1 storable, 4.4 hydrolox, 8–9 nuclear thermal km/s [R]) and f_tug = 0.1 [D]. LEO is a source with unlimited propellant, fed by launches. A depot with stock is also a source: the part of the path beyond it draws propellant m·(exp(Δv_beyond/v_e) − 1) from depot stock.
 
-**4.9.4 Facilities.** A facility is a template instance at a node: functions `Habitat{crew}`, `Extract{rate}`, `Depot{capacity}`, `Resupply`, `Sensor{survey_class}`. It is built when delivered construction mass ≥ the template mass. Monthly supply need = 0.5% of mass + 0.1 t per crew [D/R]. It is met first by local ISRU and then by cargo; `supply_fraction` (Tracked) is the EMA of met ÷ need, and output and readiness scale with it. Below 0.25 for 6 months the facility is abandoned (event; crew returns if a return vehicle is present, otherwise lost). Extractors produce volatiles into the depot at their node (propellant = 0.9 × water mass [D]) or metals for return to Earth (c_ret = return-logistics cost per unit via §4.9.3, with Earth aerobraking).
+**4.9.4 Facilities.** A facility is a template instance at a node: functions `Habitat{crew}`, `Extract{rate}`, `Depot{capacity}`, `Resupply`, `Sensor{survey_class}`. It is built when delivered construction mass ≥ the template mass. Monthly supply need = `upkeep_frac` × full template mass (0.5% by default) + `supply_t_per_crew` (0.1 t) per crew [D/R]; damage does not reduce it. It is met first by local ISRU and then by cargo. `supply_fraction` (Tracked) starts at 1 when the facility completes and is the EMA of met ÷ need with α = `supply_ema_alpha` (0.5). Output and readiness scale with supply_fraction × strength (§4.9.9). An Extract facility's rate in kind units = `rate_t` × s × supply_fraction ÷ the kind's `t_per_unit` per month (2,000 t/month of metals = 0.002 Mt-eq); a kind with `t_per_unit: None` cannot be extracted off Earth. When it is below `abandon_below` (0.25) for `abandon_months` (6) consecutive ticks, the facility is abandoned (event; crew returns if a return vehicle is present, otherwise lost). Extractors produce volatiles into the depot at their node (propellant = 0.9 × water mass [D]) or metals for return to Earth (c_ret = return-logistics cost per unit via §4.9.3, with Earth aerobraking).
 
 **4.9.5 Ownership off Earth.** A deposit is held by the first extractor established on it; later extractor orders for the same deposit are rejected, and the holder loses it only by destruction or by treaty (WS-06) (OQ-S3).
 
 **4.9.6 Spacecraft resupply (closes the salvo note's deferral, §7.2/F-6).** A spacecraft refills its magazine and its Δv stock only while it is at the same node as a facility with the `Resupply` function that is owned by its polity, or by an ally with an access clause (WS-06), and that holds stock. Per tick it refills min(`reload_per_tick`, depot stock). Depots are stocked by cargo missions (munitions, propellant) or by ISRU (propellant). One pure function, `resupply_flows(world) -> Vec<Flow>`, computes the flows from stage-start state. WS-11 applies them to magazines and WS-08 to depot stocks and Δv, both in R5b, so each block keeps its one writer. Spacecraft with no such facility never refill (the salvo default).
 
-**4.9.7 Debris.** Per node: D_n(t+1) = D_n·exp(−1/τ_r) + Σ_kills k_debris·mass_class. Hazard per unit per tick p = 1 − exp(−β_r·D_n), drawn per unit (stream `"spc"`, entity unit, purpose DEBRIS). Hits go to `space.hazards`, which WS-11 applies in R6b like engagement losses. τ_Low = 240 months; Medium, Synchronous and High = 6,000 months (effectively permanent) [D]. A Kessler-style ramp can emerge from repeated ASAT use in Low orbit.
+**4.9.7 Debris.** Per node n of regime r (`params.ron` `debris.by_regime`): D_n(t+1) = D_n(t)·exp(−1/τ_r) + k_debris·Σ t, summed over this tick's `debris` entries `(n, t)` in `engagements` (destroyed spacecraft and facilities, WS-07 §4.8) and over hazard kills (below). D is in tonne-equivalents of trackable fragments. **Hazard:** in R5b each unit and each facility at a node (never Transit; `Surface` nodes have β = 0) draws p = 1 − exp(−β_r·D_n(t)) from stage-start D (stream `"spc"`, entity unit or facility, purpose DEBRIS). A hit writes `HazardRecord { target, node, ds = min(s, 1/staying_power), mass_t }`, one standard hit of lethality 1 [D], using `combat_view` for units and `facility_view` for facilities. WS-11 applies unit hazards in R6b like engagement Δs, and WS-08 applies facility hazards in R6b (§4.9.9). Debris from a hazard hit = k_debris·mass_t·ds, added to D(t+1) in the same R6b, so debris kills feed more debris and a Kessler-style ramp can emerge in Low orbit from repeated ASAT use. τ_Low = 240 months; Medium, Synchronous, High and Lagrange 6,000 (effectively permanent); k_debris 0.2; β 1e-3 in Low, 2e-4 in Medium to High, 1e-4 at Lagrange [D, provisional until the first space-war scenario, M6].
 
 **4.9.8 Engagement-generator inputs (to WS-07, salvo F-3).**
 1. **Co-location:** engagements happen only between entities at the same node in the same tick; `Transit` entities can't be engaged.
 2. **Reach rules** (`reach.ron`): `SameNode`; `SurfaceToOrbit { body, max_regime }` (direct-ascent ASAT from a ground battery: Earth Surface→Low early, →Medium as tech allows); `Adjacent { max_dv }` (co-orbital kill vehicle against a node one edge away, spending the attacker's Δv stock). WS-07 owns legality and Pk per munition class; WS-08b owns the vocabulary and adjacency.
 3. **Maneuver as defense** (salvo G-7): the soft layer spends `dv_stock` (recorded in `engagements`; WS-08 applies it in R6b).
 4. **Windows** don't constrain engagements: every planetocentric edge is always open.
-5. **Facilities** are targets of class `facility` with the node's `orbit_regime`; damage reduces mass and functions, applied in R6b.
+5. **Facilities** are targets of class `facility`. WS-07 reads `facility_view` (§3.2, P-08-C1) and returns `FacilityResult` and `debris` in its records; WS-08b applies them in R6b (§4.9.9).
+
+**4.9.9 Facility strength, damage and repair (P-08-C1).** Each completed facility has strength s ∈ [0, 1] (`Tracked`; terms `repair`, `combat`, `debris`).
+- **`facility_view`.** Staying power S_f = `stay_s0`·(mass_full/`stay_m0_t`)^`stay_exp`: 2.0 standard hits at 10 t, rising by √2 per doubling of mass [D]. `mass_t` = mass_full·s; `signature` from params; `orbit_regime` = the node's regime; `target_class` = `facility`; no layers in the MVP. A facility under construction is not a target.
+- **Damage (R6b).** For each record in resolution order and each `FacilityResult`: s ← max(0, s − d_damage) (term `combat`). A record for a facility already destroyed this tick is ignored. WS-07's `FacilityResult.destroyed` is advisory: WS-08b decides destruction from s = 0. Hazard hits then apply s ← max(0, s − ds) (term `debris`). If s = 0 the facility is destroyed: it is removed from `facilities`, its stock and crew are lost (event; no population effect in the MVP [D]), an Extract facility releases its deposit (OQ-S3: destruction frees it), and cargo missions bound for it end `Lost` on arrival.
+- **Partial damage.** Extract rate, Depot capacity and Habitat crew capacity scale with s; stock above the new capacity and crew above ⌊crew·s⌋ are lost (event). `Resupply` refill per tick is multiplied by s. `Sensor` works while the facility exists. Supply need keeps the full mass (§4.9.4).
+- **Repair (R6b, after damage and hazards).** For a facility that took no combat or debris damage in this R6b: s ← min(1, s + `repair_per_month`·supply_fraction) (term `repair`; 0.02 per month at full supply [D, provisional]).
+- **Debris from a destroyed facility** is the `(node, mass_t)` entry WS-07 puts in its record, with `mass_t` from `facility_view` at stage start. A facility damaged and then destroyed within one tick over-counts its debris by at most the damage already taken [D, accepted].
 
 ### 4.10 Macro tier (P-7, SYS-006)
 
@@ -304,7 +335,7 @@ Promotion: WS-11 creates stub constellation units per regime whose strength frac
 
 ### 4.11 Explainability and RNG
 
-- `Tracked`: prices (world), world demand and capacity (world), debris per node (world), deposit output (`Owner::Deposit`), rent per polity with per-kind and per-deposit terms, facility supply fraction (`Owner::Facility`), macro assets. `Lazy`: spacecraft Δv stock (`Owner::Unit`). New `Owner` variants are proposed in P-02d.
+- `Tracked`: prices (world), world demand and capacity (world), debris per node (world), deposit output (`Owner::Deposit`), rent per polity with per-kind and per-deposit terms, facility supply fraction and strength (`Owner::Facility`), macro assets. `Lazy`: spacecraft Δv stock (`Owner::Unit`). New `Owner` variants are proposed in P-02d.
 - Worldgen streams: `worldgen_stream(seed, id, purpose)` with purposes `P_PHASE, P_COUNT, P_ORBIT, P_SIZE, P_COMP, P_TRUTH_SIZE, P_TRUTH_GRADE, P_TRUTH_DIFF, P_PUBLIC`. Runtime: tag `"wld"` (discoveries, survey noise), tag `"spc"` (launch and leg outcomes, debris hits). Every key includes the entity and, through the factory, the tick.
 
 ### 4.12 Performance and memory (SYS-008, ARC-091)
@@ -323,8 +354,8 @@ Snapshot size for WS-02 §5 (postcard; `Tracked` ≈ 6 terms × 40 B ≈ 240 B, 
 | Block | Contents (upper bounds) | Estimate |
 |---|---|---|
 | `resources` | 3 prices + 6 world demand/capacity (Tracked); ≤ 129 deposit outputs (Tracked) with cum, dev, owner; 47 × {rent, V_res, extraction_va} (Tracked) + plain split fields | ≈ 75 kB |
-| `space` | ≤ 500 positions (Lazy value only); ≤ 200 missions (path ≤ 12 nodes, ticks, payload); ≤ 100 facilities (Tracked supply + stocks); ≤ 70 debris (Tracked); launch-vehicle stock; per-tick hazards; 47 × 4 orbital assets | ≈ 100 kB |
-| **Total** | | **≈ 0.18 MB** (≈ 2% of the 8 MB budget; beliefs counted separately below) |
+| `space` | ≤ 500 positions (Lazy value only); ≤ 200 missions (path ≤ 12 nodes, ticks, payload); ≤ 100 facilities (Tracked supply and strength + stocks); ≤ 70 debris (Tracked); launch-vehicle stock; per-tick hazards; 47 × 4 orbital assets | ≈ 125 kB |
+| **Total** | | **≈ 0.20 MB** (≈ 2.5% of the 8 MB budget; v0.5 adds 100 facility strengths × 240 B ≈ 24 kB; beliefs counted separately below) |
 
 The static `Sol` graph and deposit truth live in `Truth` (immutable, shared between snapshots).
 
@@ -387,10 +418,18 @@ Verification: **P** = prototype check in `prototypes/ws08b-sol/sol.py` (now); **
 | WLD-093 | Launches are limited by pads, cadence and stock. | A site with 2 pads × 1/month and 5 vehicles in stock: the 3rd launch order in a month is rejected with an event; after 3 months the stock is 0 and further orders are rejected. | §4.9.1 | M4 |
 | WLD-094 | Missions are feasible, wait for windows, and draw failures. | A spacecraft with Δv stock 5.0 ordered to LMO (needs 5.681) is rejected; with 6.0 it launches, departs in an open month and arrives 9 months later, with stock reduced by the path Δv. With reliability 0.9 per maneuver, the success frequency of a 3-maneuver mission over 10⁴ seeds = 0.729 ± 0.01. | §4.9.2 | M4 |
 | WLD-095 | Logistics follows the mass ratio, and depots split the path. | Cargo of 1 t to LLO with v_e = 4.4 on the direct path: LEO mass = exp(3.928/4.4)/0.9 within 1e-9 rel; on the path via a stocked depot at EML1, LEO mass = exp(3.77/4.4)/0.9 and the depot loses exp(0.64/4.4) − 1 t of propellant. | §4.9.3, D8 | M4 |
-| WLD-096 | Facilities build, need supply, and are abandoned when unsupplied. | A template of 20 t completes the tick delivered mass reaches 20 t. With 0 deliveries and no ISRU, supply_fraction falls below 0.25 and the facility is abandoned exactly 6 ticks later, with an event. An extractor on a volatiles deposit adds 0.9 × output to its depot each month. | §4.9.4 | M4 |
+| WLD-096 | Facilities build, need supply, and are abandoned when unsupplied. | A template of 20 t completes the tick delivered mass reaches 20 t, with supply_fraction = 1. With 0 deliveries and no ISRU (α = 0.5), supply_fraction is 0.5, 0.25, 0.125, … on ticks 1, 2, 3, …: it is below 0.25 first at tick 3, and the facility is abandoned at tick 8, the 6th consecutive tick below, with an event. An extractor on a volatiles deposit adds 0.9 × output to its depot each month. | §4.9.4 | M4 |
 | WLD-097 | The spacecraft resupply rule holds, with one writer per block. | A spacecraft at a node with an allied `Resupply` depot (access clause) refills min(reload_per_tick, stock) and the depot loses the same amount within 1e-12. With no access clause, or the depot at another node, nothing moves. WS-11's magazine delta equals WS-08's depot delta. | §4.9.6, salvo §7.2 | M4 |
 | WLD-098 | Engagement inputs, debris and the macro tier follow §4.9.8, §4.9.7 and §4.10. | (a) Two hostile spacecraft at `node.earth.low` form one co-location group; a Transit unit forms none; a ground DA-ASAT battery gets `node.earth.low` in reach and not `node.earth.synchronous` without the tech. (b) With D_n set so that β·D = 0.1, the debris-loss frequency over 10⁴ unit-ticks = 1 − e^(−0.1) ± 0.01; D in Low halves in 240·ln 2 months with no kills. (c) Promote then demote a macro polity: assets per regime conserved within 1e-6 (ARC-081). | §4.9, P-7, SYS-006 | M4 |
 | WLD-099 | WS-08b is deterministic, explainable and within budget. | Two 1,260-tick runs with the same seed and inputs give identical hashes (ARC-060). Every WS-08b `Tracked`/`Lazy` passes the ARC-041 sum check over a 120-tick run. `bench`: R2 + R5b + R6b WS-08b median ≤ 2 ms on the reference machine. | SYS-002, SYS-004, SYS-008 | M4 |
+| **Facility damage, debris and lift (v0.5)** |||||
+| WLD-100 | `facility_view` is pure and follows §4.9.9. | A 10 t facility at s = 1 → `staying_power` = 2.0; a 40 t one → 2·√4 = 4.0 (1e-12); `mass_t` = mass_full·s; `orbit_regime` = the node's regime; `target_class` = `facility`; `layers` empty. Two calls on one world return equal views, and the signature takes `&World` (compile check). A facility under construction is not a target. | P-08-C1, CBT-052 | M4 |
+| WLD-101 | Facility results apply in record order, and WS-08b has one R6b input path. | A facility at s = 1 with records d_damage 0.3 then 0.5 → s = 0.2 (1e-12); a third record of 0.2 → destroyed (removed, event). A record after destruction is ignored, and s never goes below 0. The `strength` breakdown has a `combat` term = Σ d_damage (ARC-041 sum check). Grader grep: `wld::space_losses` reads only `engagements` and `space.hazards`. | §4.9.9, ARC-024 | M4, R |
+| WLD-102 | Partial damage scales functions, and destruction releases state. | At supply_fraction = 1: Extract rate_t 500 at s = 0.6 → 300 t/month; metals rate_t 2,000 at s = 1 → 0.002 Mt-eq/month (`t_per_unit` 1e6). Depot capacity 100 t with stock 90 t at s = 0.6 → stock 60 t, with 30 t lost in the event. Habitat crew 6 at s = 0.5 → 3 crew, 3 lost. `Resupply` refill = s × min(reload_per_tick, stock). Supply need is unchanged by damage. A destroyed extractor clears its deposit's `owner`, loses its stock and crew, and a cargo mission bound for it ends `Lost`. | §4.9.9, OQ-S3 | M4 |
+| WLD-103 | Repair follows §4.9.9 and runs in R6b after damage. | s = 0.5, supply_fraction = 1: after 3 undamaged ticks s = 0.56 (1e-12); supply_fraction = 0 → 0.5; a facility damaged in tick t's R6b gets no repair in tick t and repairs again from tick t + 1; s never exceeds 1. The `repair` term sums with the others (ARC-041). | §4.9.9 | M4 |
+| WLD-104 | Debris follows §4.9.7. | D_Low = 10 with record debris [(low, 5), (low, 3)] and k_debris = 0.2 → D(t+1) = 10·e^(−1/240) + 1.6 = 11.55842 (1e-5). A node with no entries only decays; the Medium node's value is unchanged by Low entries; a `Surface` node has β = 0. Over 10⁴ draws at β·D = 0.1 the hazard frequency = 1 − e^(−0.1) ± 0.01 (as WLD-098(b)). | §4.9.7 | M4 |
+| WLD-105 | Hazards hit units and facilities, and debris kills feed debris. | A unit (s = 1, staying power 2, mass 5 t) at a node with β·D = 0.1: a hit writes `HazardRecord` ds = 0.5, mass_t = 5, and D(t+1) rises by 0.2·5·0.5 = 0.5. A facility (S_f = 4) hit loses ds = 0.25. A Transit unit and a facility at a `Surface` node draw nothing. The same seed gives identical hazards (ARC-060). | §4.9.7 | M4 |
+| WLD-106 | The skyhook lift follows §4.9.1. | Without `cap.skyhook`, `Launch { vehicle: None }` is rejected. With it, a site at 28.5° is rejected; at 0° with 2 pads (capacity 80 t/month) four 20 t orders are accepted and a fifth rejected (events); a 25 t order is rejected (`max_order_t` 20). A lift uses no vehicle stock and no pad slot, and the payload is at `node.earth.low` in the same tick. Cost: designs with (`unit_cost_ref`, `payload_leo`) = (200, 20) and (300, 20) give c_LEO = 10, so a 20 t lift costs 0.1 × 20 × 10 = 20 (1e-12); with no vehicle design, rejected. Loss frequency over 10⁵ seeds = 0.001 ± 0.0003; a failed lift loses the payload, still charges 20, still uses 20 t of capacity, and raises an event. | §4.9.1, P-08c | M4 |
 
 WLD-059 is reserved.
 
@@ -402,15 +441,31 @@ WLD-059 is reserved.
 | `maps/sol/transfers.ron` | `Edge { from, to, dv, months, source, one_way = false }` | 3 (EML1) |
 | `maps/sol/gen_rules.ron` | `GenRules { classes: [GenClass { id, max, count_mean, parent, class, orbit: Belt { a_au, gaps_au, ecc_rayleigh, ecc_max?, inc_max_deg? } \| NeoGroups([(group, share)]) \| Trojan { of, l4_share, libration_deg } \| Moon { hill_fraction, roche_factor, min_rel_spacing }, inc_rayleigh_deg, diameter_km, size_slope, composition: Fixed([(Composition, w)]) \| Gradient { a_au, stony, metallic } }], densities_g_cm3 }` | 9 classes |
 | `maps/earth/resources.ron` | `[(RegionId, [tag])]` | 46 regions, 66 tags |
-| `core/resources/kinds.ron` | `ResourceKind { id, name, unit, mechanics, on_earth, off_earth, price_ref, cost_ref, fg_loading, demand_elasticity, intensity_decline, extraction_rate, dev_months, capex_months }` | 4 |
+| `core/resources/kinds.ron` | `ResourceKind { id, name, unit, mechanics, on_earth, off_earth, price_ref, cost_ref, fg_loading, demand_elasticity, intensity_decline, extraction_rate, dev_months, capex_months, t_per_unit: Option<f64> }` (`t_per_unit` required: tonnes per kind unit, `None` where there is no off-Earth use) | 4 |
 | `core/resources/size_classes.ron` | `SizeClasses { classes: [SizeClass { kind, id, median, sigma_ln, p_dry, grade_sigma }], dry_fraction, qualifiers: [Qualifier { id, difficulty, requires }], knowledge }` | 10 classes, 3 location qualifiers |
 | `core/resources/body_deposits.ron` | `BodyDeposits { by_body, by_composition, composition_scale, max_candidates }` | 27 + 6 rules |
 | `core/resources/surveys.ron` | `Survey { id, target: Region\|Deposit\|Sky\|Body, requires, months, cost, sigma_size, sigma_cost, p_discover, note }` | 6 |
-| `core/space/facilities.ron` (M4) | `FacilityTemplate { id, regimes, mass_t, crew, functions, upkeep_frac }` | — |
-| `core/space/reach.ron` (M4) | `ReachRule { munition_class, rule: SameNode\|SurfaceToOrbit{body, max_regime}\|Adjacent{max_dv} }` | — |
+| `core/space/facilities.ron` | `FacilityTemplate { id, name, regimes: [OrbitRegime], mass_t, crew, upkeep_frac, functions: [Habitat { crew } \| Extract { kind, rate_t } \| Depot { capacity_t } \| Resupply \| Sensor { survey_class }] }` | 5 |
+| `core/space/reach.ron` | `ReachRule { munition_class, rule: SameNode\|SurfaceToOrbit { body, max_regime }\|Adjacent { max_dv } }`; `munition_class` must name a WS-07 `munition_classes.ron` row (checked once that file exists); regime order Low < Medium < Synchronous < High < Lagrange | 4 [D] |
+| `core/space/params.ron` | `SpaceParams { graph: GraphParams { loss_atm: { airless, thin, thick }, descent_aero_frac, aerocapture_trim_dv, plane_free_deg, max_transfer_months, time_weight }, windows: WindowParams { half_width_months, penalty_k }, logistics: LogisticsParams { f_tug, propellant_per_water }, facilities: FacilityParams { supply_t_per_crew, supply_ema_alpha, abandon_below, abandon_months, repair_per_month, stay_s0, stay_m0_t, stay_exp, signature }, debris: DebrisParams { k_debris, by_regime: [DebrisRegime { regime, tau_months, beta }] }, lift: LiftParams { capability, max_site_lat_deg, t_per_pad_month, max_order_t, cost_vs_vehicle, reliability } }` | 1 |
 | `settings/<s>/deposit_start.ron` | `[(DepositId, dev)]`; first 6 lines carry the setting's disclaimer and a `Provenance tags:` line (WS-08a WLD-035); values tagged `Orchestra`, plus [R] where they follow real 1955 production; WS-08a WLD-017 validates it (deposit exists, dev ∈ [0, 1], one entry per deposit, no `unknown` deposits, unlisted = 0) | — (WS-08a commits; M2(d) proposes values) |
 
-All §4 defaults live in content; the code holds formulas only (ARC-010).
+All §4 defaults live in content (`params.ron` for those with no file of their own); the code holds formulas only (ARC-010). `prototypes/ws08b-sol/schema.py` checks every file above against these schemas (required and optional fields, no unknown fields) and the cross-references M4d ports: reach bodies exist, Extract kinds have `t_per_unit`, `by_regime` covers every regime but Transit, Habitat crew ≤ template crew. Current result: 10 files, 0 errors.
+
+### 6.1 Schema freeze (v0.5)
+
+For M4d (POAM #45): **field names, types, enum variants and required/optional status are frozen** at v0.5. Adding or renaming a field needs a spec version bump and a re-port. Values are tuned freely without a schema change. Optional fields (`= default` in the table) are `#[serde(default)]`; every other field is required (`deny_unknown_fields`). Values that still wait on a calibration:
+
+| File and fields | Status | Waits on |
+|---|---|---|
+| `kinds.ron`: price_ref, cost_ref, fg_loading, demand_elasticity, intensity_decline, extraction_rate, dev_months, capex_months | provisional | M2(d) (WLD-085, WLD-089; world rents 1–8% of GDP) |
+| `size_classes.ron`: median, sigma_ln, p_dry, grade_sigma, qualifier difficulty, dry_fraction | provisional | M2(d) (1955 output near 5.6 Gboe/yr) |
+| `body_deposits.ron`, `surveys.ron`: medians, cost_ratio, cost, sigma_size | provisional | M2(d), sanity only (off-Earth rents are small before 2000) |
+| `settings/date/deposit_start.ron` | not drafted | M2(d) proposes; WS-08a commits (WLD-017) |
+| `params.ron`: facilities.repair_per_month, stay_*, debris.k_debris and beta, lift.t_per_pad_month | provisional | M2(f) C-series (WS-11 staying-power scale), the first space-war scenario (M6), WS-05's skyhook line |
+| `facilities.ron`: mass_t, crew, rate_t, capacity_t | provisional | first outpost and depot scenarios (M6) |
+| `reach.ron`: munition_class names, max_dv | provisional | WS-07 `munition_classes.ron` |
+| `bodies.ron`, `transfers.ron`, `gen_rules.ron`, `resources.ron`; `params.ron` graph, windows, logistics | final | cited or settled by `sol.py` |
 
 ## 7. Verification
 
@@ -429,8 +484,10 @@ All §4 defaults live in content; the code holds formulas only (ARC-010).
 | 2,000 seeds | generated mean 10.21, max 17; 0 violations; max 49 bodies, 70 nodes, 884 edges; NEA groups 40.2/55.2/3.4/1.2%; Jupiter-trojan L4 share 0.627; belt stony share 0.62 (inner) vs. 0.29 (outer) |
 | Canonical | Pluto–Charon edges internal only (isolated); LEO→a sample Jupiter trojan 11.97 km/s, 33 months |
 | Subjects | Earth 66 + off Earth ≤ 2 × 63 = 192 |
+| Schema (`python prototypes/ws08b-sol/schema.py`) | 10 files, 0 errors; a fixture with an unknown field and an off-Earth kind without `t_per_unit` reports exactly those 2 |
+| Fixtures (computed) | staying power 10 t → 2.0, 40 t → 4.0; D = 10·e^(−1/240) + 0.2 × 8 = 11.55842 (WLD-104) |
 
-The prototype uses PCG64; the Rust port must match the formulas exactly and the distributions statistically (the same convention as WS-03's M2(a)). The window check uses circular orbits (G-6), so the real 1–1.4-month offsets come from eccentricity and from launch periods that spread across several weeks.
+`sol.py` reads its graph and window constants from `params.ron`, so the content file is the single source (results unchanged). The prototype uses PCG64; the Rust port must match the formulas exactly and the distributions statistically (the same convention as WS-03's M2(a)). The window check uses circular orbits (G-6), so the real 1–1.4-month offsets come from eccentricity and from launch periods that spread across several weeks.
 
 ### 7.2 M2(d) plan: rent hook and price block
 
@@ -442,17 +499,17 @@ Tests named `wld_0NN_*` in `sim-core`, one or more per requirement. The test set
 
 ## 8. Edits to other documents
 
-Status (2026-11-27): **P-03a–k applied** in WS-03 v0.4; **P-04a–e applied** in WS-04 v0.4; **P-02a–g accepted** for WS-02 v1.2 and **P-08a1/2 accepted** by WS-08a, both applied after this spec merges; the WS-05/06/07/11, salvo-note and ConOps rows wait for those owners.
+Status (2026-11-28): **P-03a–k applied** (WS-03 v0.4), **P-04a–e applied** (WS-04 v0.4), **P-02a–g applied** (WS-02 v1.2), **P-08a1/2 applied** (WS-08a v0.3). P-05a/b are accepted by WS-05, P-07a is closed by WS-07 v1.0, and P-11a–d are accepted by WS-11 (§3.9 forms). The WS-06, salvo-note and ConOps rows wait for those owners. Edits received by this spec: P-08-C1 (WS-07) and P-08c (WS-05), both applied in v0.5; P-08d (WS-11, mark P-11a–d accepted with the §3.9 forms) is pending WS-11's approval. The §3.2 launch-site forms already match §3.9 (`pads`, `cadence`, `max_class`, latitude = region centroid).
 
 | ID | Document | Edit | Why |
 |---|---|---|---|
-| P-02a | WS-02 §3.2 | **Accepted (WS-02 v1.2).** `sol: Graph<Body, Transfer>` → `sol: Sol { bodies, graph: Graph<SolNode, Transfer> }`; add `NodeId` | Nodes are (body, regime), not bodies (D1) |
-| P-02b | WS-02 §3.2 | **Accepted (WS-02 v1.2).** `World` gains `resources: ResourceState` and `space: SpaceState` (world-level, WS-08 writer) | D6 |
-| P-02c | WS-02 §3.3 | **Accepted (WS-02 v1.2).** R2 adds WS-08 `resources`; R5b and R6b add WS-08 `space`; R6 drops "space ops (WS-08)". Budget row unchanged | Combat sees this tick's positions (D6) |
-| P-02d | WS-02 §3.5 | **Accepted (WS-02 v1.2).** `Owner` gains `Deposit(DepositId)`, `Facility(FacilityId)`, `Node(NodeId)` | §4.11 |
-| P-02e | WS-02 §3.2 / ADR-0008 | **Accepted (WS-02 v1.2).** State that `Observation.value` is in natural units and `noise_sigma` is on the belief's scale | §4.8 relies on it |
-| P-02f | WS-02 §6 | **Accepted (WS-02 v1.2).** Add the §3.1 content files; the test setting's 4 bodies include a moon and a small body | WLD-063/066 |
-| P-02g | WS-02 §3.8 | **Accepted (WS-02 v1.2).** Optional `Aggregates.orbital_assets` (Tracked) | Cross-tier comparison of space presence (§4.10) |
+| P-02a | WS-02 §3.2 | **Applied (WS-02 v1.2).** `sol: Graph<Body, Transfer>` → `sol: Sol { bodies, graph: Graph<SolNode, Transfer> }`; add `NodeId` | Nodes are (body, regime), not bodies (D1) |
+| P-02b | WS-02 §3.2 | **Applied (WS-02 v1.2).** `World` gains `resources: ResourceState` and `space: SpaceState` (world-level, WS-08 writer) | D6 |
+| P-02c | WS-02 §3.3 | **Applied (WS-02 v1.2).** R2 adds WS-08 `resources`; R5b and R6b add WS-08 `space`; R6 drops "space ops (WS-08)". Budget row unchanged | Combat sees this tick's positions (D6) |
+| P-02d | WS-02 §3.5 | **Applied (WS-02 v1.2).** `Owner` gains `Deposit(DepositId)`, `Facility(FacilityId)`, `Node(NodeId)` | §4.11 |
+| P-02e | WS-02 §3.2 / ADR-0008 | **Applied (WS-02 v1.2).** State that `Observation.value` is in natural units and `noise_sigma` is on the belief's scale | §4.8 relies on it |
+| P-02f | WS-02 §6 | **Applied (WS-02 v1.2).** Add the §3.1 content files; the test setting's 4 bodies include a moon and a small body | WLD-063/066 |
+| P-02g | WS-02 §3.8 | **Applied (WS-02 v1.2).** Optional `Aggregates.orbital_assets` (Tracked) | Cross-tier comparison of space presence (§4.10) |
 | P-03a | WS-03 §3.1 | **Applied (WS-03 v0.4).** Y_ext gains an additive rent term ρ_i with per-kind breakdown terms | D4 |
 | P-03b | WS-03 §3.5, §5 | **Applied (WS-03 v0.4).** `TaxKind resource_royalty` with base `ResourceRent`; SOE take uses `state_ownership` of agriculture & extraction | §4.6 split |
 | P-03c | WS-03 §3.6 | **Applied (WS-03 v0.4).** Revenue lines: royalty, SOE resource take; spending lines `resource_development` (capex) and `exploration` (surveys) | §3.4, §4.6 |
@@ -472,25 +529,29 @@ Status (2026-11-27): **P-03a–k applied** in WS-03 v0.4; **P-04a–e applied** 
 | P-05a | WS-05 | Capability flags (`cap.offshore`, `cap.arctic`, `cap.observatory` tiers, `cap.orbital_spectrometry`, `cap.lander`, `cap.aerocapture`, `cap.isru`); propulsion v_e by tech; launch-vehicle and spacecraft design stats (payload to LEO, reliability, Δv capacity, dry mass, survey sensor class); deliveries to sites | §4.8, §4.9 |
 | P-05b | WS-05 / WS-11 | Use the fissile self-sufficiency index as a nuclear-program cost multiplier (form chosen there) | NuclearFeed mechanic |
 | P-06a | WS-06 | Treaty clauses: survey access, facility access (allied resupply), off-Earth extraction rights (an Outer Space Treaty-style hook); discovery publication; intel observations of others' missions and facilities | §4.8, §4.9 |
-| P-07a | WS-07 | The engagement generator uses `space.positions`, the co-location rule, `reach.ron` and adjacency Δv; Transit is never engaged; maneuver spends Δv stock; kills report a mass class for debris; space facilities are `facility` targets with `orbit_regime` | §4.9.8, salvo F-3, G-7 |
+| P-07a | WS-07 | The engagement generator uses `space.positions`, the co-location rule, `reach.ron` and adjacency Δv; Transit is never engaged; maneuver spends Δv stock; kills and facility losses report `(node, mass_t)` in `debris`; space facilities are `facility` targets with `orbit_regime` | §4.9.8, salvo F-3, G-7 |
 | P-11a | WS-11 | Launch sites expose pads, cadence, max vehicle class and latitude; ground stations | §4.9.1 |
 | P-11b | WS-11 | A spacecraft's position and Δv stock are WS-08 state; WS-11 owns the rest of the unit; a delivered spacecraft sits at its launch site | D6 |
 | P-11c | WS-11 | Spacecraft `reload: at_depot` per §4.9.6, through the shared `resupply_flows` | Salvo §7.2 |
 | P-11d | WS-11 | Macro promotion creates stub constellations conserving `MacroSpace.assets`; R6b applies `space.hazards` like engagement losses | §4.9.7, §4.10 |
-| P-08a1 | WS-08a §3.2, WLD-047 | **Accepted (WS-08a).** `resource_tags`: "WS-03 vocabulary" → "WS-08b vocabulary (WS-08b §4.4)". If OQ-S1 is accepted, remove the reserved field in favor of `maps/earth/resources.ron` | The vocabulary lives here |
-| P-08a2 | WS-08a content | **Accepted (WS-08a).** Add `settings/date/deposit_start.ron` (1955 development levels of known deposits). WS-08a commits it with the WLD-035 header and reviews values against canon (e.g. Khuzestan after the 1951–53 crisis; Absheron mature); new WS-08a WLD-017 validates it | OQ-S5 |
+| P-11e | WS-11 | Expose `staying_power` (as well as `mass_t`, P-11-C1) in `combat_view`, so a debris hazard hit is ds = min(s, 1/staying_power) (§4.9.7, WLD-105). New in v0.5. | §4.9.7 |
+| P-08a1 | WS-08a §3.2, WLD-047 | **Applied (WS-08a v0.3).** `resource_tags`: "WS-03 vocabulary" → "WS-08b vocabulary (WS-08b §4.4)". If OQ-S1 is accepted, remove the reserved field in favor of `maps/earth/resources.ron` | The vocabulary lives here |
+| P-08a2 | WS-08a content | **Applied (WS-08a v0.3).** Add `settings/date/deposit_start.ron` (1955 development levels of known deposits). WS-08a commits it with the WLD-035 header and reviews values against canon (e.g. Khuzestan after the 1951–53 crisis; Absheron mature); new WS-08a WLD-017 validates it | OQ-S5 |
 | P-SAL | salvo note §8.1, §7.2, §11 | `orbit_regime` = WS-08b `OrbitRegime`; spacecraft refill = WS-08b §4.9.6; G-7 closed by §4.9.7–4.9.8 | Shared vocabulary |
 | P-CON | ConOps §6 space row | "Hohmann Δv graph over orbit-regime nodes, synodic windows, world commodity prices and resource rents (WS-03 hook), prospecting (P-2), outposts and stations" | Reflects D1, D4, D9 |
 
-### 8.1 What each workstream needs to do (as of WS-02 v1.1 → v1.2, WS-03 v0.4, WS-04 v0.4)
+### 8.1 What each workstream needs to do (as of WS-08b v0.5)
 
 | Workstream | Status | Remaining |
 |---|---|---|
-| WS-03 | P-03a–k applied (v0.4); P-03j and P-03f decided | Publish `extraction_share` = min(1, extraction_va / Y_ext) to WS-04 (OQ-G11; WLD-058 supplies the numerator). Run M2(d) with WS-08b |
-| WS-04 | P-04a–e applied (v0.4) | Close OQ-G11 once WS-03 publishes `extraction_share`; the diverted-rents label reads `ResourceIncome.diverted` |
-| WS-02 | P-02a–g accepted for v1.2 | Apply after this merges, using §3.3 (delivery lag), §4.10 (`orbital_assets`) and §4.12 (≈ 0.18 MB snapshot) |
-| WS-08a | P-08a1/2 accepted | After this merges: drop `Region.resource_tags`, reword WLD-047, add WLD-017, own `deposit_start.ron` (values from M2(d)) |
-| WS-05, WS-06, WS-07, WS-11 | Not started | Carry P-05a/b, P-06a, P-07a and P-11a–d into their kickoffs |
+| WS-03 | P-03a–k applied (v0.4); `extraction_share` published (ECO-155) | Run M2(d) with WS-08b |
+| WS-04 | P-04a–e applied; OQ-G11 closed | Nothing |
+| WS-02 | P-02a–g applied (v1.2) | Note the snapshot delta in §5 at its next revision: `space` +24 kB for facility strength, total ≈ 0.20 MB. No new type: `Owner::Facility` already exists |
+| WS-08a | P-08a1/2 applied (v0.3) | Commit `deposit_start.ron` when M2(d) proposes values |
+| WS-05 | P-05a/b accepted | Confirm `cap.skyhook` as the capability name and that a launch-vehicle design exposes a cost per tonne to LEO (used by the lift cost, §4.9.1) |
+| WS-07 | P-07a closed (v1.0) | Use `facility_view` and `mass_t` for facility debris (CBT-052); CBT-026 and CBT-052 fixtures follow WLD-100–105 |
+| WS-11 | P-11a–d accepted (§3.9) | Approve, then WS-08b applies P-08d; expose `mass_t` (P-11-C1) and also `staying_power` (P-11e, new) in `combat_view` for hazards |
+| WS-06 | Not started | Carry P-06a into its kickoff; OQ-S6 |
 
 No input from another workstream is needed to approve WS-08b.
 
@@ -510,7 +571,7 @@ All five closed 2026-11-27 (Sean: accept the recommendations).
 |---|---|---|
 | OQ-S6 | **Foreign concessions.** In 1955 much Gulf oil was foreign-held, and the 1950s–70s nationalizations are a major historical lever. Should a deposit carry an optional concession holder and share, set per setting (in `deposit_start.ron`, WS-08a)? That share of the private rent and of V_d would go to the holder country, as income flowing out of the host. A `Nationalize { deposit }` order would then raise the state share, with WS-06 relations and WS-04 consequences. It needs a host-side outflow line from WS-03 (primary income), a WS-04 policy-map row and a WS-06 reaction. | **None:** no concessions; every private rent stays in the host. Revisit with WS-06 |
 
-**Defaults taken (no question needed):** aerocapture trim 0.15 km/s; the launch-site latitude penalty is in the MVP; Neptune is unreachable (the 240-month cap; gravity assists are post-MVP); Venus has no surface node; Earth cost ratios are known at discovery (D7); facilities are templates, not designs; macro polities run no deep-space missions.
+**Defaults taken (no question needed):** aerocapture trim 0.15 km/s; the launch-site latitude penalty is in the MVP; Neptune is unreachable (the 240-month cap; gravity assists are post-MVP); Venus has no surface node; Earth cost ratios are known at discovery (D7); facilities are templates, not designs; macro polities run no deep-space missions; `cap.skyhook` is a vehicle-free lift at equatorial sites, not a buildable anchor or a tether (WS-05's wording; a buildable facility is post-MVP); facility damage has no population effect.
 
 ## 10. Sources
 
@@ -532,4 +593,4 @@ All five closed 2026-11-27 (Sean: accept the recommendations).
 - *Clues for Solar System Formation from Meteorites and their Parent Bodies*, arXiv:2506.02721: S/E-types dominate the inner belt, C/D-types further out. https://arxiv.org/pdf/2506.02721 [V]
 - Wikipedia, *Jupiter trojan* (14 known in 1961) and *Hilda asteroid* (a 3.7–4.2 AU, e < 0.3, i < 20°). https://Wikipedia.com/wiki/Jupiter_trojan, https://Www.Wikipedia.org/wiki/Hilda_group [R, secondary]
 - World Bank WDI, *Total natural resources rents (% of GDP)*, method: price minus average cost, times quantity. https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS; method text via Our World in Data, https://archive.ourworldindata.org/20260304-094028/grapher/natural-resource-rents.html [V]
-- Recalled, to verify in M2(d) [R]: Pluto mean elements (older JPL table); Charon a 19,591 km and discovery 1978; Hygiea mass and radius; GM_☉ 1.32712440018e11; CODATA 2018 G; mid-1950s Gulf posted crude ≈ $1.9/bbl; copper ≈ $0.43/lb; 1955 world oil output ≈ 5.6 Gboe/yr; North Sea discovery 1969 and first oil 1975; lunar north-pole ice ≈ 6e8 t; Molniya apogee 39,700 km; NTR v_e 8–9 km/s; Kirkwood gap locations; the CNEOS NEO definition.
+- Recalled, to verify in M2(d) [R]: Pluto mean elements (older JPL table); Charon a 19,591 km and discovery 1978; Hygiea mass and radius; GM_☉ 1.32712440018e11; CODATA 2018 G; mid-1950s Gulf posted crude ≈ $1.9/bbl; copper ≈ $0.43/lb; 1955 world oil output ≈ 5.6 Gboe/yr; North Sea discovery 1969 and first oil 1975; lunar north-pole ice ≈ 6e8 t; Molniya apogee 39,700 km; NTR v_e 8–9 km/s; space-elevator cost claims of 1–2 orders below rockets (`lift.cost_vs_vehicle`); Kirkwood gap locations; the CNEOS NEO definition.

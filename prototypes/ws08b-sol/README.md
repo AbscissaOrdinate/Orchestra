@@ -1,12 +1,18 @@
 # WS-08b prototypes: Sol graph (done) and M2(d) rent hook (plan)
 
-Status: Plan v0.3 · Spec: `docs/specs/WS-08b-space.md` (Draft v0.4) · Last updated: 2026-11-27
+Status: Plan v0.3 · Spec: `docs/specs/WS-08b-space.md` (Draft v0.5) · Last updated: 2026-11-28
 
 ## 1. `sol.py`: Sol graph and worldgen checks (done)
 
 `python sol.py [content_dir]` reads `content/maps/sol/*.ron`, `content/maps/earth/resources.ron` and `content/core/resources/body_deposits.ron`, builds the delta-v graph with the WS-08b §4.2 formulas, and prints the hand checks, the Earth–Mars windows against historical launches, 2,000-seed worldgen statistics and the belief-subject count. NumPy only; it runs in about 3 s. The results are recorded in spec §7.1 and back WLD-053–056, 061–064, 066–070, 072 and 079 (verification column **P**).
 
 It is a sketch, not the implementation: its minimal RON reader handles only this repo's content, and it uses PCG64 rather than ChaCha8 (statistical equivalence only, as in M2(a)). M4 ports the formulas to `sim-core` and replaces these checks with `wld_*` tests.
+
+`sol.py` reads its graph and window constants from `content/core/space/params.ron` (spec §6), so the content file is the single source.
+
+## 1b. `schema.py`: content schema check (done, v0.5)
+
+`python schema.py [content_dir]` checks the ten WS-08b content files against the frozen §6 schemas (required and optional fields, no unknown fields) and the cross-references M4d ports: reach bodies exist, Extract kinds have `t_per_unit`, `by_regime` covers every regime but Transit, Habitat crew ≤ template crew. Exit code 1 on any error. Result: 0 errors. M4d uses it as the conformance oracle for the Rust content types.
 
 ## 2. M2(d): rent hook and commodity prices (plan)
 
