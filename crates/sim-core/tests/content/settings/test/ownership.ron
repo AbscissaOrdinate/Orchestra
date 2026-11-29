@@ -1,3 +1,5 @@
+// Test content.
+// Provenance tags: Date | DateLegacy | Orchestra (test content is all Orchestra).
 // Test region ownership (WS-02 §6 shape).
 [
     ("region.vale", "polity.alder"),

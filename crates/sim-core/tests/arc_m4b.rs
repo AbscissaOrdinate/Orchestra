@@ -88,13 +88,14 @@ fn copy_shuffled(src: &Path, dst: &Path) {
         for (&j, l) in positions.iter().zip(reversed) {
             lines[j] = l;
         }
-        // Reverse file-name order in directories holding several .ron files.
+        // Reverse file-name order in directories holding several .ron files. Polity files keep
+        // their names: the file name must equal the polity ID (WLD-003).
         let renamed = if n > 1 {
             format!("{}_{file_name}", n - i)
         } else {
             file_name.to_string()
         };
-        let renamed = if src.ends_with("polities") || src.ends_with("lines") {
+        let renamed = if src.ends_with("lines") {
             renamed
         } else {
             file_name.to_string()
@@ -418,21 +419,17 @@ fn arc_015_region_neighbors_and_path() {
         g.neighbors(idx("region.ridge"))
             .any(|(t, _)| t == idx("region.vale"))
     );
-    // vale → sound: via ridge and coast 480 + 450 + 300 = 1230 beats via delta 610 + 690 = 1300.
+    // vale → sound: costs are great-circle km (WLD-043), so via delta 598 + 673 = 1271 beats via
+    // ridge and coast 490 + 496 + 313 = 1299.
     let (cost, path) = g
         .shortest_path(idx("region.vale"), idx("region.sound"), |e| {
             f64::from(e.cost)
         })
         .unwrap();
-    assert_eq!(cost, 1230.0);
+    assert_eq!(cost, 1271.0);
     assert_eq!(
         path,
-        [
-            idx("region.vale"),
-            idx("region.ridge"),
-            idx("region.coast"),
-            idx("region.sound")
-        ]
+        [idx("region.vale"), idx("region.delta"), idx("region.sound")]
     );
 }
 

@@ -1,0 +1,7 @@
+// Test size classes (WS-08b §6 shape).
+SizeClasses(
+    classes: [SizeClass(kind: "res.metals", id: "major", median: 20.0, sigma_ln: 0.7, p_dry: 0.20, grade_sigma: 0.30)],
+    dry_fraction: 0.001,
+    qualifiers: [Qualifier(id: "offshore", difficulty: 2.0, requires: Some("cap.offshore"))],
+    knowledge: [("known", Some(0.3)), ("suspected", None), ("unknown", None)],
+)

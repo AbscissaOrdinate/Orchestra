@@ -1,13 +1,14 @@
 //! World generation from loaded content (M4b subset). Every entity gets a dense index after
 //! sorting by string ID (§3.6), so file order and entry order never matter.
 use crate::belief::{BeliefBlock, SubjectRange};
+use crate::content::space::node_id;
 use crate::content::{Content, ContentError};
 use crate::graph::Graph;
 use crate::ids::{BodyId, PolityId, Tick};
 use crate::rng::worldgen_stream;
 use crate::state::{
-    Aggregates, Body, OrbitRegime, Polity, Region, RegionEdge, Sol, SolNode, Tier, Transfer, Truth,
-    World, WorldHeader,
+    Aggregates, Body, Polity, Region, RegionEdge, Sol, SolNode, Tier, Transfer, Truth, World,
+    WorldHeader,
 };
 use crate::subsystems::{econ, resources, rnd};
 use rand::RngExt;
@@ -44,7 +45,7 @@ pub fn worldgen(content: &Content, seed: u64) -> Result<World, ContentError> {
     let header = WorldHeader {
         seed,
         scenario: content.scenario.id.clone(),
-        content_hash: [0; 32],
+        content_hash: content.hash,
         tick: Tick(0),
         subject_ranges: ranges,
     };
@@ -142,13 +143,9 @@ fn sol(content: &Content) -> Result<Sol, ContentError> {
         .bodies
         .iter()
         .flat_map(|b| {
-            let stem = b.id.split_once('.').map_or(b.id.as_str(), |(_, s)| s);
             let body = BodyId(body_ids[b.id.as_str()]);
             b.nodes.iter().map(move |n| SolNode {
-                content_id: match &n.label {
-                    Some(l) => format!("node.{stem}.{}_{l}", regime_name(n.regime)),
-                    None => format!("node.{stem}.{}", regime_name(n.regime)),
-                },
+                content_id: node_id(&b.id, n),
                 body,
                 regime: n.regime,
             })
@@ -183,18 +180,6 @@ fn sol(content: &Content) -> Result<Sol, ContentError> {
     })
 }
 
-fn regime_name(r: OrbitRegime) -> &'static str {
-    match r {
-        OrbitRegime::Surface => "surface",
-        OrbitRegime::Low => "low",
-        OrbitRegime::Medium => "medium",
-        OrbitRegime::Synchronous => "synchronous",
-        OrbitRegime::High => "high",
-        OrbitRegime::Lagrange => "lagrange",
-        OrbitRegime::Transit => "transit",
-    }
-}
-
 /// String ID → dense index, in sorted order.
 fn sorted_ids<'a>(ids: impl Iterator<Item = &'a str>) -> BTreeMap<&'a str, u16> {
     let mut map: BTreeMap<&str, u16> = ids.map(|id| (id, 0)).collect();
@@ -211,10 +196,7 @@ fn lookup(
 ) -> Result<u16, ContentError> {
     ids.get(id)
         .copied()
-        .ok_or_else(|| ContentError::UnknownRef {
-            file: file.into(),
-            id: id.to_string(),
-        })
+        .ok_or_else(|| ContentError::one(format!("{}: unknown ID {id}", file.display())))
 }
 
 #[cfg(test)]

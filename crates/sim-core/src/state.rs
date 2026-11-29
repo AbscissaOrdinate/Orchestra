@@ -166,7 +166,7 @@ pub struct RegionEdge {
 }
 
 /// WS-08b §3.2.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum OrbitRegime {
     Surface,
     Low,

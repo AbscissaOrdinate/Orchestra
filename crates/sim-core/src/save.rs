@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 /// Bump whenever any serialized type changes (ARC-062); the fixture test enforces it.
-pub const SAVE_FORMAT_VERSION: u32 = 1;
+pub const SAVE_FORMAT_VERSION: u32 = 2;
 pub const SAVE_MAGIC: [u8; 4] = *b"ORCH";
 
 pub type Hash = [u8; 32];
