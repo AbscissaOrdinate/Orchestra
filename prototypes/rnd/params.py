@@ -52,8 +52,9 @@ P = dict(
     t_nominal=48.0,                      # T-hat, months (content stand-in)
     overhead=0.25, crash_beta=0.5, x_cap=3.0,
     rework_frac=0.10, rework_months=2,
-    # AI policy (PLAN §4; not a WS-05 §4 parameter, see FINDINGS S-12)
-    m_sci_start=0.67, theta_kill=0.15, m_pause=np.inf,
+    # AI policy (PLAN §4; not a WS-05 §4 parameter, see FINDINGS S-12). Tuned M2(b) B4: theta_kill 0.15 -> 0.30 (weakly
+    # determined: proofs flat in theta), m_pause inf -> 2.0 (always pause on a Penalty finding; cost_mult >= 3)
+    m_sci_start=0.67, theta_kill=0.30, m_pause=2.0,
     science_leftover=True,               # AI moves defense R&D that projects leave unused into science (B4 runs both)
 )
 
