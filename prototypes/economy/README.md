@@ -19,15 +19,18 @@ Goal: show that the WS-03 model is stable over 1955–2060 in batch Monte Carlo 
 | File | Contents |
 |---|---|
 | `params.py` | **Exists.** All §3 defaults, archetypes A–C, calibration targets |
-| `model.py` | **Exists (P2).** Single-polity closed economy, stage functions R2–R4 plus the fiscal-year rollover (§3.1–3.8) |
+| `model.py` | **Exists (P3).** Single-polity closed economy, stage functions R2–R4 plus the fiscal-year rollover (§3.1–3.8); P3 adds per-polity truth (§3.11), shadow economy, SOE revenue and price controls (§3.5, §3.12) and the panel/belief hooks |
+| `distribution.py` | **Exists (P3).** Panel coupling: annual rebuild from the wealth groups, per-household labor tax, MPC by bin, ECO-041 laws, distribution outputs, `econ_outcomes` per EconKey for WS-04 |
+| `beliefs.py` | **Exists (P3).** Six-subject beliefs and observations, official statistics, `project()` on `polity_view` (§3.11) |
 | `calib_wealth.py` | **Exists (v0.6, exact).** Fits the wealth marginals to Fed DFA / WIR shares and the joint panel to SCF 2022 (§3.5); reproduces the spec's calibration table |
 | `panel_size.py` | **Exists.** Panel-size study behind the 32,768 choice (F-4) |
 | `panel.py` | **Exists.** Household panel (oversampled lattice, weighted rank-cell marginals, roles, keys, shrinkage), tax engine, incidence (§3.5); runnable standalone for the Laffer, bracket-creep and ECO-048/049 checks |
 | `wealth_groups.py` | **Exists.** Five-group wealth stock-flow, homeownership, q_H/q_E, pensions, offshore, generalized Pareto rebuild (§3.5 wealth dynamics); ECO-140–143, 147 |
-| `demography.py` | **Exists.** Single-year two-sex cohort component, Preston/Brass mortality, TFR (§3.9) |
-| `scenarios.py` | **Exists (P2: S00, S01, S05–S07).** Scenario definitions as archetype + overrides + a monthly `ctrl` function |
-| `batch.py` | **Exists (P2).** Runs the P2 set at spec size and writes `results/criteria_p2.md` |
+| `demography.py` | **Exists.** Single-year two-sex cohort component, Preston/Brass mortality, TFR (§3.9); P3 adds cohort attainment by sex and 5-year band (P-03o, F-29) |
+| `scenarios.py` | **Exists (P3: S00–S02, S05–S07, S10, S17, `P3_coupled_{A,B,C}`).** Scenario definitions as archetype + overrides + a monthly `ctrl` function |
+| `batch.py` | **Exists (P3).** Runs the P2 and P3 sets and writes `results/criteria_p2.md` and `results/criteria_p3.md` |
 | `test_model.py` | **Exists (P2).** ECO tests for §3.1–3.8 and the S00/S05–S07 criteria (criteria live in the tests and `batch.py`; no separate `criteria.py`) |
+| `test_p3.py` | **Exists (P3).** ECO-034, 041, 042, 045–047, 100–103, P-03o, coupled determinism and identities |
 | `feel.py` | Fan charts for the review (debt/GDP, spread, inflation, real growth, interest/revenue; median and 5–95% bands) |
 
 ## 3. Scenarios (all 1955-01 to 2060-12, monthly)
@@ -59,6 +62,8 @@ Archetypes: **A** advanced market democracy (high CBI, d_lim 1.6); **B** planned
 | S20 | UK policy path 1955–1975 | 1 | 200 | ECO-144 (UK), ECO-146 |
 | S21 | NL-like vs. BE-like pair, same tax-transfer schedule, 40 years | 2 | 200 | ECO-145 |
 
+P3 also runs `P3_coupled_{A,B,C}` (panel coupled, N = 50, ≈ 3 min each) for the §6.1 distribution rows; the coupled panel costs ≈ 30 ms per run-year, so S01–S03 stay uncoupled at N = 1,000.
+
 Reserved for WS-08b M2(d): **S22** (1986 price collapse) and **S23** (discovery windfall), archetype **D**; criteria in spec §6.1/§6.2.
 
 Sensitivity: rerun S01, S05 and S06 with σ_CES ∈ {0.4, 0.6, 1.0}, ETI ∈ {0.1, 0.25, 0.5}, β_d ∈ {2, 3, 4} bp, k ∈ {0.03, 0.06, 0.1}. Report which criteria are fragile.
@@ -69,7 +74,7 @@ Sensitivity: rerun S01, S05 and S06 with σ_CES ∈ {0.4, 0.6, 1.0}, ETI ∈ {0.
 |---|---|---|---|
 | P1 ☑ | `panel.py`, `wealth_groups.py`, `demography.py` standalone | ECO-040, 042–045, 048, 049, 080–083, 140–143, 147 pass (21 tests); ECO-041 moves to P2 | 11 (actual ≈ 10) |
 | P2 ☑ | Single-polity closed economy: production, IS gap, Phillips/Taylor/Cagan, budget, bonds | S00, S05–S07 pass (61 tests with P1) | 8 (actual ≈ 9) |
-| P3 | Distribution dynamics and **panel coupling** (incidence, MPC by bin, ECO-041; rerun WS-04 S5, G-24), corruption, shadow economy, planned settings (ECO-034), beliefs + projection | S02, S10, S17 pass | 7 |
+| P3 ☑ | Distribution dynamics and **panel coupling** (incidence, MPC by bin, ECO-041; WS-04 S5 input via `econ_outcomes`, G-24), corruption, shadow economy, planned settings (ECO-034), beliefs + projection, P-03o attainment | S02, S10, S17 pass (78 tests); S02 recession share and coupled-B top-1% wealth floor fail → P5/v0.8 (F-31, F-33) | 7 (actual ≈ 7) |
 | P4 | Multi-polity: trade, FX, diffusion, macro tier | S04, S09, S11, S16 pass | 6 |
 | P5 | Batch criteria, calibration (incl. S19–S21), sensitivity, `feel.py` | All §6.1/§6.2 rows and ECO-144–146 pass; criteria.md committed | 7 |
 | — | **Total** | | **≈ 38 h** (≈ 4 weeks at 10 h/week) |

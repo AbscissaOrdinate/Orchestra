@@ -282,8 +282,10 @@ def pareto_alpha(mean, y, p, q):
             return y * (1 - p) / (q - p) * np.log((1 - p) / (1 - q))
         e = 1 - 1 / a
         return y * (1 - p) ** (1 / a) * ((1 - p) ** e - (1 - q) ** e) / (e * (q - p))
-    if mean <= y * (1 + 1e-9):
+    if mean <= seg_mean(1e3):
         return 1e3                                    # segment flat at its threshold (degenerate; caught by ECO-141)
+    if mean >= seg_mean(0.05):
+        return 0.05                                   # fatter than any admissible tail (bounded; F-30)
     return brentq(lambda a: seg_mean(a) - mean, 0.05, 1e3, xtol=1e-14)
 
 
