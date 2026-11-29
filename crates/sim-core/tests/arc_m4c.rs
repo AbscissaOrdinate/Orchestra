@@ -589,6 +589,14 @@ fn arc_046a_config_values() {
         assert_eq!(every.validate().is_ok(), allowed.contains(&v), "every {v}");
     }
     assert_eq!(HistoryConfig::default().validate(), Ok(()));
+    // §3.5 fixes `autosaves_kept` at 3 (POAM #80).
+    for kept in (0..=u8::MAX).filter(|&k| k != 3) {
+        let c = HistoryConfig {
+            autosaves_kept: kept,
+            ..HistoryConfig::default()
+        };
+        assert_eq!(c.validate(), Err(HistoryError::AutosavesKept(kept)));
+    }
     let (_, world) = load(&content_root(), 1);
     let bad = HistoryConfig {
         ring: 5,
