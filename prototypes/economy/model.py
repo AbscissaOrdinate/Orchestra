@@ -26,7 +26,7 @@ def main():
 
 # ============================== initialization ==============================
 def init(arch="A", runs=100, seed=0, p=None, overrides=None):
-    p = {**P, **P2, **ARCH_P2[arch], **(p or {}), **(overrides or {})}
+    p = {**P, **P2, **ARCH_P2[arch], **(p or {}), **(overrides or {}), "seed": seed}
     R = runs
     y_sh = np.maximum(np.array(p["y_shares"], float), 1e-4)            # every sector exists (normalized CES needs Y0 > 0)
     y_sh = y_sh / y_sh.sum()
@@ -53,13 +53,51 @@ def init(arch="A", runs=100, seed=0, p=None, overrides=None):
     )
     st["G_base"] = np.zeros(R)
     st["disp_base"] = np.zeros(R)
+    st["att"] = dm.attainment_start(np.full(R, p["y_pc0"]))           # P-03o cohort attainment (R, sex, age, level)
+    st["truth"] = sample_truth(p, R, seed)                            # §3.11 per-polity structural truth (P-1)
+    st["overhang"], st["pc_prev"] = np.zeros(R), np.zeros(R)
+    st["rents"] = dict(leakage=np.zeros(R), resource_diversion=np.zeros(R))
     dsh = p["disc"]["defense"] + p["disc"]["other"]
     st["proc_frac"] = y_sh[3] / p["disc"]["defense"] if p["disc"]["defense"] > 0 else 0.0   # 1955 demand = capacity
     st["space_frac"] = y_sh[4] / dsh
+    st["tax"] = {k: np.full(R, float(v)) for k, v in p["tax"].items()}
+    st["shadow"] = shadow_share(st, {})                                # budget is enacted on the expected shadow share
+    tx = p["tax"]                                                      # P2 calibration: aggregate rates net of a 10% shadow
+    rev_p2 = ((tx["lab"] + tx["payroll"]) * p["lab_share"] + tx["corp"] * (1 - p["lab_share"]) + tx["vat"] * p["cons_share"]) * 0.9
+    st["rev_cal"] = 1.0
+    st["rev_cal"] = rev_p2 / revenue_rate(st, {})                     # normalize at start: only changes from 1955 move revenue (F-26)
     enact_budget(st, first=True)
     infra0 = st["infra_m"] * 12 * (1 - st["leak"])                   # public capital starts at its steady state
     st["kpub_coef"] = 0.04 / np.maximum(infra0, 1e-9)
+    st["mpk"] = (p["cap_share"] @ st["Y_s0"].T) / st["K"].sum(axis=1) - p["delta"].mean()
+    if p.get("couple_panel"):
+        import distribution
+        distribution.init(st)
+    if p.get("beliefs"):
+        import beliefs
+        beliefs.init(st, rel_sd=p.get("belief_rel_sd"), seed=seed)
     return st
+
+
+TRUTH_SD = dict(mG=0.25, kappa=0.30, eti=0.30, d_lim=0.20, r_star=0.005, g_trend=0.003)   # [D] worldgen spread (§3.11)
+
+
+def sample_truth(p, R, seed):
+    """Six structural subjects per polity (§3.11; POAM #46). Multiplicative lognormal for mG, kappa, eti, d_lim;
+    additive normal for r_star and g_trend. With p['sample_truth'] False, truth = archetype defaults exactly."""
+    base = dict(mG=np.ones(R), kappa=np.full(R, p["kappa"]), eti=np.full(R, p["eti"]), d_lim=np.full(R, p["d_lim"]),
+                r_star=np.full(R, p["r_star"]), g_trend=np.zeros(R))
+    if not p.get("sample_truth"):
+        return base
+    z = np.array([worldgen_normals(seed, r, purpose=7, n=len(TRUTH_SD)) for r in range(R)])   # keyed by polity (ECO-100)
+    for j, (k, sd) in enumerate(TRUTH_SD.items()):
+        base[k] = base[k] * np.exp(sd * z[:, j] - sd ** 2 / 2) if k in ("mG", "kappa", "eti", "d_lim") else base[k] + sd * z[:, j]
+    return base
+
+
+def worldgen_normals(seed, polity, purpose, n):
+    """worldgen_stream(seed, polity_id, purpose) analogue: draws depend only on the key, not on polity count or order."""
+    return np.random.default_rng(np.random.SeedSequence([seed, polity, purpose])).standard_normal(n)
 
 
 def initial_pyramid(pop0, tfr0, R):
@@ -139,17 +177,20 @@ def production(st, ctrl):
     st["M"] = np.broadcast_to(ctrl.get("M_s", 1.0), (st["R"], 5)).astype(float)
     emp = st["lf"] * (1 - st["u"]) - ctrl.get("military", 0.0)
     E = st["A"] * emp[:, None] * st["ell"]
-    Z = st["M"] * np.exp(st["z"]) * (1 - ctrl.get("x_ineff", 0.15) * ctrl.get("state_own", 0.0))
+    x = ctrl.get("x_ineff", 0.15)                                      # SOE inefficiency relative to the calibrated start (§3.12)
+    Z = st["M"] * np.exp(st["z"]) * (1 - x * ctrl.get("state_own", p.get("state_own", 0.0))) / (1 - x * p.get("state_own", 0.0))
     st["Ystar"] = ces(st["Y_s0"], Z, st["K"], st["K0"], E, st["E0"], p["cap_share"], p["sigma_ces"], (st["Kpub"] / st["Kpub0"]) ** p["phi_pub"])
     # demand gap (§3.2): fiscal impulse vs. last fiscal year's base, real-rate gap, regime, shocks
     reg = st["regime"]
+    st["leak"] = np.full(st["R"], p["c_leak"] * ctrl.get("corruption", p.get("corruption", 0.1)))   # runtime corruption (ECO-047)
     disc_real = st["disc_m"] * MONTHS_PER_YEAR * (1 - st["leak"]) / st["Pl"]
     r_real = st["i"] - st["pie"]
     st["fy_G"] = st.get("fy_G", 0.0) + disc_real / st["Y"]
     st["fy_disp"] = st.get("fy_disp", 0.0) + st["disp"] / st["Y"]
     st["fy_n"] = st.get("fy_n", 0) + 1
-    gap_star = p["m_G"][reg] * (disc_real / st["Y"] - st["G_base"]) + p["mpc"] * (st["disp"] / st["Y"] - st["disp_base"]) \
-        - p["psi"] * (r_real - p["r_star"]) + p["mu_d"][reg] * (ctrl.get("regimes", True) and ctrl.get("shocks", True)) \
+    gap_star = p["m_G"][reg] * st["truth"]["mG"] * (disc_real / st["Y"] - st["G_base"]) \
+        + st.get("mpc_eff", p["mpc"]) * (st["disp"] / st["Y"] - st["disp_base"]) \
+        - p["psi"] * (r_real - st["truth"]["r_star"]) + p["mu_d"][reg] * (ctrl.get("regimes", True) and ctrl.get("shocks", True)) \
         - ctrl.get("output_loss", 0.0)
     st["gap"] = saturate(p["rho_g"] * st["gap"] + (1 - p["rho_g"]) * saturate(gap_star) + st["eps_d"])
     demand_capped = np.stack([st["proc_m"] * MONTHS_PER_YEAR / st["Pl"], st["space_m"] * MONTHS_PER_YEAR / st["Pl"]], axis=1)
@@ -160,27 +201,30 @@ def production(st, ctrl):
     st["Y_prev"], st["y_s"], st["Y"] = st["Y"], y_s, y_s.sum(axis=1)
     st["u"] = np.clip(p["u_star"] - st["gap"] / p["beta_okun"], 0.01, 0.40)
     # technology (§3.1): frontier drift, catch-up, agriculture extra, inflation drag (ECO-017)
-    st["lnA_front"], lnA = tech_step(np.log(st["A"]), st["lnA_front"], st["pi"], p, ctrl.get("q_abs", 1.0))
+    st["lnA_front"], lnA = tech_step(np.log(st["A"]), st["lnA_front"], st["pi"], p, ctrl.get("q_abs", 1.0), st["truth"]["g_trend"])
     st["A"] = np.exp(lnA)
     # capital (§3.1): investment rate from the net return gap, crowding-out, regime
     mpk = (p["cap_share"] @ st["y_s"].T) / st["K"].sum(axis=1) - p["delta"].mean()
     i_rate = np.clip(p["i0"] + p["beta_r"] * (mpk - r_real) - p["chi_crowd"] * np.maximum(st["def12"].mean(axis=0), 0)
                      + np.array([0, -0.02, -0.05])[reg] * ctrl.get("shocks", True) + ctrl.get("invest_mod", 0.0), 0.05, 0.45)
+    directive = ctrl.get("invest_directive", p.get("invest_directive"))
+    if directive is not None:                                          # planned investment rate, achieved with slippage (§3.12)
+        i_rate = np.full(st["R"], directive * (1 - 0.5 * ctrl.get("corruption", p.get("corruption", 0.1))))
     inv = i_rate * st["Y"]
     alloc = st["ell"] * st["K"].sum(axis=1, keepdims=True) / st["K"].sum(axis=1, keepdims=True)
     alloc = alloc / alloc.sum(axis=1, keepdims=True)
     st["K"] = st["K"] + (inv[:, None] * alloc - p["delta"] * st["K"]) / 12
     st["K"][:, 3] += pipeline_step(st)
     st["Kpub"] = st["Kpub"] + (st["kpub_coef"] * st["infra_m"] * MONTHS_PER_YEAR * (1 - st["leak"]) / st["Pl"] - 0.04 * st["Kpub"]) / 12
-    st["i_rate"] = i_rate
+    st["i_rate"], st["mpk"] = i_rate, mpk
 
 
-def tech_step(lnA, lnA_front, pi, p, q_abs=1.0):
+def tech_step(lnA, lnA_front, pi, p, q_abs=1.0, g_extra=0.0):
     """One month of labor-augmenting tech (§3.1): frontier drift, catch-up, faster agriculture, inflation drag (ECO-014, 017)."""
     g = p["g_front"] + np.array([p["g_ag_extra"], 0, 0, 0, 0])
     drag = p["beta_inf"] * np.clip(pi - p["pi_thr"], 0, 1.0)                     # bounded: at most 10%/yr (F-14)
     lnA_front = lnA_front + g / 12
-    lnA = lnA + (g + p["theta_conv"] * q_abs * (lnA_front - lnA) - np.asarray(drag)[..., None]) / 12
+    lnA = lnA + (g + np.asarray(g_extra)[..., None] + p["theta_conv"] * q_abs * (lnA_front - lnA) - np.asarray(drag)[..., None]) / 12
     return lnA_front, lnA
 
 
@@ -223,6 +267,51 @@ def ces_breakdown(st0, st1, theta, sigma, phi):
 
 
 # ---------- R4 ----------
+def price_controls(st, ctrl, pi_true):
+    """§3.12: measured π = (1 − pc)·π_true + release. Suppressed inflation accumulates an overhang (share of GDP)
+    (shortage index), leaking 5%/yr; lifting controls (pc < 0.2) releases it with a 3-month e-folding time [D]. Returns (π annual, π monthly)."""
+    p = st["p"]
+    pc = np.broadcast_to(ctrl.get("price_controls", p.get("price_controls", 0.0)), (st["R"],)).astype(float)
+    pi_true_m = (1 + pi_true) ** (1 / 12) - 1
+    pi_meas_m = (1 - pc) * pi_true_m
+    st["overhang"] = st["overhang"] * (1 - p["overhang_leak"] / 12) + pc * np.maximum(pi_true_m, 0)   # O += pc·π·Y (§3.12); 5%/yr leak to queues and black markets (F-28)
+    release = st["overhang"] * p["overhang_release"] * (1 - np.minimum(1, pc / p["pc_release"]))      # e-folding 3 months: burst over 6–12 months [D]
+    st["overhang"] = st["overhang"] - release
+    pi_m = (1 + pi_meas_m) * (1 + release) - 1
+    st["pc_prev"] = pc
+    return (1 + pi_m) ** 12 - 1, pi_m
+
+
+def shadow_share(st, ctrl):
+    """§3.5 shadow economy (ECO-046) [D coefficients]: rises with tax burden, regulation and corruption, falls with enforcement."""
+    p = st["p"]
+    burden = revenue_share(st, ctrl)
+    c = p["shadow_coef"]
+    x = (c["sh0"] + c["beta_T"] * burden + c["beta_R"] * ctrl.get("regulation", p.get("regulation", 0.3))
+         + c["beta_c"] * ctrl.get("corruption", p.get("corruption", 0.1)) - c["beta_E"] * ctrl.get("enforcement", 1.0)
+         - ctrl.get("compliance_mod", 0.0))
+    return np.broadcast_to(np.clip(x, 0.05, 0.65), (st["R"],)).astype(float)
+
+
+def revenue_share(st, ctrl):
+    """Revenue as a share of GDP before shadow-economy losses: panel incidence (P3) or aggregate effective rates (P2)."""
+    p, tx = st["p"], st["tax"]
+    priv = 1 - ctrl.get("state_own", p.get("state_own", 0.0))
+    lab = st.get("tax_lab_eff", tx["lab"])                           # P3: per-household panel rate (ECO-042)
+    return (lab + tx["payroll"]) * p["lab_share"] + tx["corp"] * (1 - p["lab_share"]) * priv + tx["vat"] * p["cons_share"]
+
+
+def revenue_rate(st, ctrl):
+    """Collected revenue / GDP: legal-base revenue plus SOE profits, on the official (non-shadow) base, times the start calibration."""
+    return (revenue_share(st, ctrl) + soe_take(st, ctrl)) * (1 - st["shadow"]) * st["rev_cal"]   # official base only (ECO-046)
+
+
+def soe_take(st, ctrl):
+    """SOE profits paid to the budget (§3.12): state share of capital income × payout [D 0.7]."""
+    p = st["p"]
+    return ctrl.get("state_own", p.get("state_own", 0.0)) * (1 - p["lab_share"]) * p.get("soe_payout", 0.7)
+
+
 def redenominate(st, threshold=1e12):
     """Currency reform when the price level explodes: divide P and every nominal stock and flow (no real effect)."""
     big = st["Pl"] > threshold
@@ -242,29 +331,31 @@ def finance(st, ctrl):
     st["mu"] = st["mf_share"] / (p["m0"] * np.exp(-p["cagan_a"] * np.minimum(st["pie"], 50 / p["cagan_a"])))
     money_push = np.maximum(0.0, st["mu"] - g12 - st["pie"])
     st["c"] = p["rho_c"] * st["c"] + st["eps_pi"] + ctrl.get("cost_push", 0.0)
-    pi = st["pie"] + p["kappa"] * st["gap"] + st["c"] + money_push
-    pi = clamp(st, pi, -0.5, 1e4)                                    # last-resort clamp (monthly ≈ 115%)
-    st["pi"] = pi
-    pi_m = (1 + pi) ** (1 / 12) - 1
-    lam = np.minimum(p["lam_e_hi"], p["lam_e"] + p["lam_e_slope"] * np.maximum(pi_m, 0))   # indexation shortens memory
-    anchor = np.where(st["stabilizing"], p["pi_star"], pi)                           # credible stabilization resets memory (F-11)
+    pi_true = st["pie"] + st["truth"]["kappa"] * st["gap"] + st["c"] + money_push
+    pi_true = clamp(st, pi_true, -0.5, 1e4)                          # last-resort clamp (monthly ≈ 115%)
+    pi, pi_m = price_controls(st, ctrl, pi_true)                    # measured inflation (§3.12, ECO-034)
+    st["pi_true"], st["pi"] = pi_true, pi
+    pi_true_m = (1 + pi_true) ** (1 / 12) - 1                         # expectations follow underlying (shadow-price) inflation
+    lam = np.minimum(p["lam_e_hi"], p["lam_e"] + p["lam_e_slope"] * np.maximum(pi_true_m, 0))   # indexation shortens memory
+    anchor = np.where(st["stabilizing"], p["pi_star"], pi_true)                           # credible stabilization resets memory (F-11)
     st["pibar"] = st["pibar"] + np.where(st["stabilizing"], p["lam_e_hi"], lam) * (anchor - st["pibar"])
-    A = st["cbi"] * st["Cm"]
+    A = np.maximum(st["cbi"] * st["Cm"], st["pc_prev"])              # controls anchor expectations to the plan (F-28)
     st["pie"] = A * p["pi_star"] + (1 - A) * st["pibar"]
     Pl_prev = Pl
     st["Pl"] = Pl = Pl * (1 + pi_m)
     idx = np.where(pi > 0.5, 1 + pi_m, 1.0)                           # monthly indexation of appropriations above 50%/yr (F-15)
     for k in ("disc_m", "proc_m", "space_m", "infra_m"):
         st[k] = st[k] * idx
-    i_rule = p["r_star"] + pi + p["taylor_pi"] * (pi - p["pi_star"]) + p["taylor_y"] * st["gap"]
-    i_target = st["cbi"] * i_rule + (1 - st["cbi"]) * ctrl.get("i_gov_pref", p["r_star"] + pi)   # dovish default: real rate at r* (F-18)
+    r_star_cb = st["belief_mu"]["r_star"] if "belief_mu" in st else st["truth"]["r_star"]   # the bank acts on its belief
+    i_rule = r_star_cb + pi_true + p["taylor_pi"] * (pi_true - p["pi_star"]) + p["taylor_y"] * st["gap"]   # reduced form on underlying π
+    i_target = st["cbi"] * i_rule + (1 - st["cbi"]) * ctrl.get("i_gov_pref", r_star_cb + pi_true)   # dovish default: real rate at r* (F-18)
     rho_i = np.where(np.abs(i_target - st["i"]) > 0.5, 0.0, p["rho_i"])          # no smoothing across regime-size jumps (F-16)
     st["i"] = np.maximum(rho_i * st["i"] + (1 - rho_i) * i_target, p["i_zlb"])
     # ---- revenue and spending (§3.5 aggregate stub, §3.6) ----
     Ynom = Y * Pl
     tx = st["tax"]
-    base_rev = (tx["lab"] + tx["payroll"]) * p["lab_share"] + tx["corp"] * (1 - p["lab_share"]) + tx["vat"] * p["cons_share"]
-    revenue = base_rev * (1 - ctrl.get("shadow", 0.10)) * Ynom / 12
+    st["shadow"] = shadow_share(st, ctrl)
+    revenue = revenue_rate(st, ctrl) * Ynom / 12
     emp = st["lf"] * (1 - st["u"])
     wage = p["lab_share"] * Ynom / np.maximum(emp, 1e-9)
     retirees = st["pop"][:, :, ctrl.get("pension_age", 65):].sum(axis=(1, 2))
@@ -293,6 +384,7 @@ def finance(st, ctrl):
     st["ieff_f"] = np.where(st["D_f"] + bail > 1e-12, (st["ieff_f"] * st["D_f"] + p["bail_rate"] * bail) / np.maximum(st["D_f"] + bail, 1e-12), 0)
     st["D_f"] = st["D_f"] + bail
     spend_exec = disc_plan - cut_disc
+    st["rents"]["leakage"] = spend_exec * st["leak"] * 12 / Pl                  # real annual rate to the coalition (ECO-047)
     mand_paid = pensions + benefits - (cut - cut_disc)
     primary = revenue - (spend_exec + mand_paid)
     st["disp"] = (Ynom / 12 * 12 - revenue * 12 + (pensions + benefits) * 12) / Pl
@@ -366,7 +458,7 @@ def spread_nl(st, d=None):
     """Nonlinear high-debt spread S_nl(d): 0 at d = 0, monotone, saturating at S_max (ECO-061)."""
     p = st["p"]
     d = st.get("d", st["D_d"]) if d is None else d
-    d_eff = p["d_lim"] * (0.6 + 0.4 * st["C"]) * (1 - p["gamma_f"] * share_fx(st))
+    d_eff = st["truth"]["d_lim"] * (0.6 + 0.4 * st["C"]) * (1 - p["gamma_f"] * share_fx(st)) if "truth" in st else p["d_lim"] * (0.6 + 0.4 * st["C"]) * (1 - p["gamma_f"] * share_fx(st))
     L = lambda x: 1 / (1 + np.exp(-x))
     return p["S_max"] * (L(p["k_spread"] * (d - d_eff)) - L(-p["k_spread"] * d_eff))
 
@@ -418,12 +510,22 @@ def annual(st, ctrl):
     e0 = dm.e0_target(y_pc, p, health=ctrl.get("health", 0.0))
     st["pop"], _ = step_demography(st["pop"], dm.tfr(y_pc, p), e0, p, war=ctrl.get("war_deaths"))
     st["lf_prev"], st["lf"] = st["lf"], labor_force(st["pop"], p)
+    st["att"] = dm.attainment_step(st["att"], y_pc)
     reallocate(st, y_pc)
+    if "dist" in st:
+        import distribution
+        distribution.update_wealth(st, ctrl)
+    if "beliefs" in st:
+        import beliefs
+        beliefs.observe(st)
     st["G_base"] = st["fy_G"] / st["fy_n"]                          # last fiscal year's AVERAGE shares of GDP (F-19)
     st["disp_base"] = st["fy_disp"] / st["fy_n"]
     st["fy_G"], st["fy_disp"], st["fy_n"] = 0.0, 0.0, 0
-    enact_budget(st, passed=ctrl.get("budget_passes", True), pb_target=ctrl.get("pb_target"), disc_share=ctrl.get("disc_share"))
+    enact_budget(st, passed=ctrl.get("budget_passes", True), pb_target=ctrl.get("pb_target"), disc_share=ctrl.get("disc_share"),
+                 schedule=ctrl.get("schedule"))
     st["tax_adj"] = {k: 0.0 for k in st["tax"]}
+    if "dist" in st:
+        distribution.apply_schedule(st, ctrl)
 
 
 def step_demography(pop, tfr_now, e0_now, p, war=None):
@@ -463,7 +565,7 @@ def reallocate(st, y_pc):
     st["ell"] = ell + p["lam_L"] * (tgt - ell)
 
 
-def enact_budget(st, first=False, passed=True, pb_target=None, disc_share=None, mask=None):
+def enact_budget(st, first=False, passed=True, pb_target=None, disc_share=None, mask=None, schedule=None):
     """Annual budget (§3.6, ECO-050). Discretionary appropriations are fixed in nominal terms for the year.
     AI rule: Bohn primary-balance target; scenario overrides: pb_target or disc_share. Failed: continuing resolution."""
     p, R = st["p"], st["R"]
@@ -472,7 +574,10 @@ def enact_budget(st, first=False, passed=True, pb_target=None, disc_share=None, 
     tax = dict(p["tax"]) if first else st["tax"]
     pi_f = np.clip(st["pi"], -0.1, 10.0)
     Ynom_f = st["Y12"].mean(axis=0) * st["Pl"] * np.where(pi_f > 0.5, 1.0, np.sqrt(1 + pi_f))   # year-average price; indexed above 50% (F-15)
-    rev_share = ((tax["lab"] + tax["payroll"]) * p["lab_share"] + tax["corp"] * (1 - p["lab_share"]) + tax["vat"] * p["cons_share"]) * 0.9
+    if schedule is not None and "dist" in st:
+        st["dist"]["schedule"] = schedule
+    st["tax"] = tax
+    rev_share = revenue_rate(st, {})
     mand_share = 0.03 if first else st.get("mand_share", np.full(R, 0.03))
     d = st.get("d", st["D_d"])
     if disc_share is not None:
@@ -490,7 +595,7 @@ def enact_budget(st, first=False, passed=True, pb_target=None, disc_share=None, 
     st["proc_m"] = st["disc_m"] * defense_frac * st["proc_frac"]       # defense-sector purchases (1955 demand = capacity)
     st["space_m"] = st["disc_m"] * st["space_frac"]
     st["infra_m"] = st["disc_m"] * (1 - defense_frac) * 0.3            # [D] infrastructure = 30% of civil discretionary
-    st["leak"] = np.full(R, 0.4 * p.get("corruption", 0.1))
+    st["leak"] = np.full(R, p["c_leak"] * p.get("corruption", 0.1))        # §3.6
     st["disp"] = st["Y"] * (1 - rev_share) if first else st["disp"]
     if first:
         st["G_base"] = st["disc_m"] * 12 * (1 - st["leak"]) / st["Pl"] / st["Y"]

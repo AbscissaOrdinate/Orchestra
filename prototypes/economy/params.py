@@ -111,6 +111,8 @@ P2 = dict(
     rating_pd=np.array([0.0005, 0.0015, 0.004, 0.01, 0.03, 0.08]),   # [D] AAA..B upper default-probability bounds; above = CCC
     # budget (§3.6); shares of GDP at enactment
     lab_share=0.65, cons_share=0.60,
+    c_leak=0.4, overhang_leak=0.05, overhang_release=1 / 3, pc_release=0.2,   # §3.6, §3.12 [D] (F-28)
+    shadow_coef=dict(sh0=0.02, beta_T=0.2, beta_R=0.1, beta_c=0.5, beta_E=0.03),   # §3.5 [D]; P3 (F-26)
     pension_repl=0.40, benefit_rate=0.40, participation=0.65,
     bohn_rho=0.03, d_ref=0.60,                                # [R] AI fiscal reaction
     reserve_floor_months=1.0, max_yield=0.20,
@@ -121,11 +123,12 @@ P2 = dict(
 ARCH_P2 = dict(
     A=dict(y_shares=np.array([0.06, 0.36, 0.50, 0.075, 0.005]), d0=0.60, i_eff0=0.025, cbi=0.8, d_lim=2.2, y_pc0=2.0,
            tax=dict(lab=0.18, payroll=0.04, corp=0.20, vat=0.05), disc=dict(defense=0.10, other=0.08),
-           pop0=165.0, tfr0=3.5, A0_gap=0.0),
+           pop0=165.0, tfr0=3.5, A0_gap=0.0, corruption=0.1, state_own=0.1, regulation=0.3, price_controls=0.0),
     B=dict(y_shares=np.array([0.25, 0.42, 0.20, 0.12, 0.01]), d0=0.20, i_eff0=0.03, cbi=0.0, d_lim=0.6, y_pc0=0.8,
            tax=dict(lab=0.10, payroll=0.02, corp=0.60, vat=0.10), disc=dict(defense=0.12, other=0.14),
-           pop0=195.0, tfr0=2.8, A0_gap=-0.8),
+           pop0=195.0, tfr0=2.8, A0_gap=-0.8, corruption=0.4, state_own=0.8, regulation=0.8, price_controls=0.6,
+           invest_directive=0.28),
     C=dict(y_shares=np.array([0.45, 0.20, 0.33, 0.02, 0.0]), d0=0.30, i_eff0=0.04, cbi=0.3, d_lim=0.9, y_pc0=0.3,
            tax=dict(lab=0.06, payroll=0.01, corp=0.15, vat=0.06), disc=dict(defense=0.03, other=0.07),
-           pop0=400.0, tfr0=5.9, A0_gap=-1.8),
+           pop0=400.0, tfr0=5.9, A0_gap=-1.8, corruption=0.3, state_own=0.3, regulation=0.5, price_controls=0.0),
 )

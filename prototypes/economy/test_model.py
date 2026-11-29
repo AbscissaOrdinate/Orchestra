@@ -391,7 +391,7 @@ def eco_s00_identities_shocks_off(arch):
         f = o["flows"]
         assert np.allclose(f["revenue"] + f["reserves"] + f["money"] + f["bonds"] + f["bailout"],
                            f["spending"] + f["mandatory"] + f["interest"] + f["repay"] + f["surplus_to_treasury"], rtol=1e-9)
-    assert np.all(np.abs(h["pi"] - P2["pi_star"]) < 0.01) and np.all(np.abs(h["gap"]) < 0.01)
+    assert np.all(np.abs(h["pi_true"] - P2["pi_star"]) < 0.01) and np.all(np.abs(h["gap"]) < 0.01)   # B: measured π is controlled
 
 
 def eco_131_s05_profligate():

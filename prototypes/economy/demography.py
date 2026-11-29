@@ -95,5 +95,45 @@ def band_totals(pop_single):
     return np.concatenate([b, pop_single[..., 100:]], axis=-1)
 
 
+EDU = dict(sec_mid=1.2, ter_mid=6.0, scale=0.6, sex_gap=1.0, age_sec=15, age_ter=20)   # [D] y_pc in model units (F-29)
+
+
+def attainment_target(y_pc, edu=EDU):
+    """Shares of a cohort completing ≥ secondary and tertiary, by sex (axis −2: male, female), from income per head.
+    Logistic in ln y_pc; women's log-odds are lower by sex_gap/(1 + y_pc), so the gap closes with income [D]."""
+    y = np.asarray(y_pc, float)[..., None]
+    shift = np.concatenate([np.zeros_like(y), -edu["sex_gap"] / (1 + y)], axis=-1)
+    sec = 1 / (1 + np.exp(-(np.log(y / edu["sec_mid"]) / edu["scale"] + shift)))
+    ter = sec / (1 + np.exp(-(np.log(y / edu["ter_mid"]) / edu["scale"] + shift)))
+    return np.stack([sec, ter], axis=-1)                                    # (..., sex, level)
+
+
+def attainment_start(y_pc0, ages=AGES, g_back=0.02, edu=EDU):
+    """1955 cohort attainment, back-casting each cohort's income at age 15 at g_back per year [D]."""
+    y_at15 = np.asarray(y_pc0, float)[..., None] * np.exp(-g_back * np.maximum(ages - edu["age_sec"], 0))
+    att = np.moveaxis(attainment_target(y_at15, edu), -3, -2)             # (..., sex, age, level)
+    return np.where((ages < edu["age_sec"])[:, None], 0.0, att)
+
+
+def attainment_step(att, y_pc, edu=EDU):
+    """Age the cohort shares one year; the cohort turning age_sec (age_ter) takes today's secondary (tertiary) target.
+    Cohort-embodied: the adult stock changes only as cohorts replace each other (§3.6)."""
+    nxt = np.zeros_like(att)
+    nxt[..., 1:, :] = att[..., :-1, :]
+    nxt[..., -1, :] = att[..., -1, :]
+    tgt = attainment_target(y_pc, edu)                                     # (..., sex, level)
+    nxt[..., edu["age_sec"], 0] = tgt[..., 0]
+    nxt[..., edu["age_ter"], 1] = tgt[..., 1]
+    nxt[..., edu["age_sec"]:edu["age_ter"], 1] = 0.0
+    return nxt
+
+
+def attainment_bands(att, pop):
+    """P-03o output: population-weighted attainment shares by sex and 5-year band, (..., sex, 21 bands, level)."""
+    num = band_totals(np.moveaxis(att * pop[..., None], -1, -3))           # (..., level, sex, band)
+    den = band_totals(pop)[..., None, :, :]
+    return np.moveaxis(num / np.maximum(den, 1e-12), -3, -1)
+
+
 if __name__ == "__main__":
     main()
