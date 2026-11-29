@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | v0.3. Framework, gaps, F-5/G-5 (option C) and T-4 confirmed by Sean 2026-11-26. Open: T-1/T-2 ConOps edits |
+| Status | v0.4. Framework, gaps, F-5/G-5 (option C) and T-4 confirmed by Sean 2026-11-26. P-SAL-C1 applied 2026-11-29: the §5 and §8.1 readiness/supply/experience hooks are superseded by WS-07 §3.3, and WS-07 §4.4 records the kernel changes. Open: T-1/T-2 ConOps edits |
 | Feeds | WS-07 (combat kernel spec), WS-11 (unit stats and munitions) |
 | Parent | ConOps §3 (Combat, Munitions rows), §5 P-4/P-9/P-10, §6 Combat row, SYS-009; WS-02 §3.3, ARC-024 |
 | Date | 2026-11-26 |
@@ -66,14 +66,18 @@ Confidence tags follow `m1-findings.md`: **[V]** checked against the linked sour
 
 All quantities are arrays. `s` = strength, `ρ` = readiness × supply multiplier, `ε` = experience multiplier (WS-11). Symbols are defined in §8.
 
+> **Superseded in part (P-SAL-C1, WS-07 v1.0).** This section is kept as the research record. WS-07 is the source of truth for the kernel as built:
+> - **Hooks (WS-07 §3.3).** ρ and ε aren't used. Strength `s` and readiness `r` multiply launcher rate, ready airframes and layer channels (never staying power, signature or stock). Supply `y` enters as `sortie_rate · min(1, y)` for aircraft, and through WS-11 reload for magazine units. Experience enters as `q(x)` on aim (`p_hit = min(p_cap, σ_side · p_rel · q)`), on intercept (`pk_eff = min(p_cap, pk · q)`) and as `+ ln q` in the scouting margin. Soft kill uses equipment ratings only, with no `q` term. `p_cap` = 0.98.
+> - **Kernel changes (WS-07 §4.4).** Integer counts `n_int(z) = floor(z) + Bernoulli(z − floor(z))` replace `floor` in step 1. Shooters with identical (class, lot, p_hit) are pooled into one binomial. Lots are drawn `best_first` or `oldest_first`. Area-layer coverage follows the operational subgrid and theater overlay (WS-07 §4.2.9–4.2.10), not the whole cell. Damage against ground units uses K-based lethality against the target's composition (Lanchester §5). Spacecraft use maneuver (Δv) as the soft layer.
+
 1. **Fire plan (doctrine).** For each shooter u and munition class w:
-   `fire[u,w] = min( floor(rate[u,w] · s_u · ρ_u),  stock[u,w] − reserve_frac · cap[u,w],  want[u,w] )`.
+   `fire[u,w] = min( floor(rate[u,w] · s_u · ρ_u),   ← superseded, WS-07 §4.4 item 1:  stock[u,w] − reserve_frac · cap[u,w],  want[u,w] )`.
    `want` is all available for Saturation, or the Armstrong-2007 salvo size on beliefs for Measured (§7). Aircraft: `rate` = ready aircraft × sorties × loadout (§7.2).
 2. **Allocate.** Split `fire[u,w]` over legal targets t ~ Multinomial(π), where `π_t ∝ priority[class_t] · signature_t · legal[w, class_t]`.
-3. **Aim.** `q = σ_side · p_rel[w] · ε_u`. Draw `q̃ ~ Beta(κq, κ(1−q))` once per (side, w, round), then `aimed ~ Binomial(fire, q̃)`. `σ_side` is the detection contest result (§6).
+3. **Aim.** `q = σ_side · p_rel[w] · ε_u` (superseded: WS-07 §3.3 `p_hit = min(p_cap, σ_side · p_rel · q(x))`). Draw `q̃ ~ Beta(κq, κ(1−q))` once per (side, w, round), then `aimed ~ Binomial(fire, q̃)`. `σ_side` is the detection contest result (§6).
 4. **Platform exposure (M-9).** For launch platforms that must enter the area band, the platforms themselves are threats to the area layers. They release only if they survive, and the stream shrinks in proportion.
 5. **Soft kill.** Per target t: `p_sk = sk_max · logistic(ew_t − eccm_w)` while `cm_stock_t > 0`. Survivors ~ Binomial(m, 1 − p_sk). CM spent = engaged threats × `cm_per_threat`.
-6. **Area layers (group-pooled, in order).** `cap_l = Σ_units channels[l] · s · ρ`. `engaged = min(eligible inbound, cap_l, floor(stock_l / spt))`. Engaged threats are spread over targets in proportion to their inbound counts (hypergeometric). Each engaged threat is killed with probability `1 − (1 − pk[l, threat_w])^spt`. Interceptors spent = `engaged · spt`. Anything not engaged leaks, which is the saturation effect.
+6. **Area layers (group-pooled, in order).** `cap_l = Σ_units channels[l] · s · ρ` (superseded: `channels · s · r`, WS-07 §3.3; coverage per WS-07 §4.2.9). `engaged = min(eligible inbound, cap_l, floor(stock_l / spt))`. Engaged threats are spread over targets in proportion to their inbound counts (hypergeometric). Each engaged threat is killed with probability `1 − (1 − pk[l, threat_w])^spt`. Interceptors spent = `engaged · spt`. Anything not engaged leaks, which is the saturation effect.
 7. **Point layers (per target unit).** Same rule with the unit's own channels and stock.
 8. **Damage.** `Δs_t = min(s_t, Σ_w hits[t,w] · lethality[w, class_t] / staying_t)`. Hits beyond `s_t` are recorded as overkill.
 9. **Update and terminate.** Decrement stocks, then recompute rate and channels from the new `s`. Stop at `R_max`, when either side's loss passes its doctrine `break_loss`, or when no legal offensive stock remains.
@@ -155,7 +159,7 @@ This is the contract. WS-11's rollup produces these from templates and designs; 
 | `sensor` | f64 | Best detection and targeting quality (feeds σ) |
 | `ew` | f64 | Soft-kill and anti-scouting rating |
 | `cm_stock`, `cm_cap`, `cm_per_threat` | u32, u32, f64 | Countermeasure inventory |
-| `readiness`, `supply`, `experience` | f64 multipliers | ρ = readiness × supply; ε = experience |
+| `readiness`, `supply`, `experience` | f64 multipliers | Superseded (P-SAL-C1): kept as separate fields `r`, `y`, `q(x)`, each applied at the parameter it affects per WS-07 §3.3, with no ρ or ε product |
 | `mounts` | list of §8.2 | Offensive weapons |
 | `layers` | ordered list of §8.3 | Defensive layers |
 | `reload` | {`at_base`, `unrep`, `none`}, `reload_per_tick` | Refill rule |

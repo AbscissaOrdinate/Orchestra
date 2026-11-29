@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | v0.1 research note. Foundational for WS-07, which hasn't started; nothing here is approved. Open questions OQ-L1–L5 (§10) |
-| Feeds | WS-07 (combat kernel spec, later), WS-11 (`GroundStats`, proposal P-11-L1) |
+| Status | v0.2. P-LAN-C1 applied 2026-11-29: OQ-L1–L5 closed at the recommendations by WS-07 §3.7; §11 proposals accepted (P-11-L1 in WS-11, P-07-L1 in WS-07). WS-07 §4.5 is the source of truth for the kernel as built |
+| Feeds | WS-07 (combat spec), WS-11 (`GroundStats`, P-11-L1) |
 | Parent | ConOps §3 Combat row, §6 Combat row; `salvo-model.md` G-6, G-9, T-3, T-4, M-3, M-5; WS-11 Draft v0.1 §3.5 `UnitCombatView`, §4.3 rollup |
 | Date | 2026-11-28 |
 
@@ -59,7 +59,7 @@ Confidence tags follow `m1-findings.md`: **[V]** checked against the linked sour
 
 ## 4. Methodology: one ground engagement
 
-An engagement is per region per tick, with `n_sub` sub-rounds (default 4 [D], tuned in the prototype). All quantities are arrays over (unit × weapon class) or (unit × target class). `s`, `ρ` (readiness × supply) and `ε` (experience) are the WS-11 separate multipliers.
+An engagement is per region per tick, with `n_sub` sub-rounds (default 4 [D], tuned in the prototype). All quantities are arrays over (unit × weapon class) or (unit × target class). `s`, `ρ` (readiness × supply) and `ε` (experience) are the WS-11 separate multipliers. WS-07 §3.3 and §4.5 set ρ = r · g(y) and ε = q(x).
 
 ### 4.1 Fire and hits
 
@@ -172,20 +172,22 @@ This narrows salvo G-9 (area fire deferred "unless G-6 needs it"). G-6 needs are
 
 ## 10. Open questions
 
-| ID | Question | Recommendation [D] |
-|---|---|---|
-| OQ-L1 | Adopt matrix × composition (§5 b) for ground combat and share `K` with the salvo kernel? | Yes |
-| OQ-L2 | Unguided artillery in the Lanchester step, guided fires in salvo (§6)? | Yes. Keeps G-9 deferred |
-| OQ-L3 | Track per-class strength `s[t]`? | Not in MVP |
-| OQ-L4 | Model C2 loss as λ drift? | Not in MVP; EW stays acquisition plus suppression |
-| OQ-L5 | `n_sub` and κ_ground defaults | 4 and ≈ 20, tuned in the prototype |
+All closed by WS-07 §3.7 at the recommendations (P-LAN-C1).
 
-## 11. Proposals (not made)
+| ID | Question | Recommendation [D] | Resolution |
+|---|---|---|---|
+| OQ-L1 | Adopt matrix × composition (§5 b) for ground combat and share `K` with the salvo kernel? | Yes | **Closed: yes** (WS-07 §4.4 item 6, §4.5) |
+| OQ-L2 | Unguided artillery in the Lanchester step, guided fires in salvo (§6)? | Yes. Keeps G-9 deferred | **Closed: yes**; G-9 stays deferred (WS-07 §4.3, §4.6) |
+| OQ-L3 | Track per-class strength `s[t]`? | Not in MVP | **Closed: no** (MVP keeps `c` fixed) |
+| OQ-L4 | Model C2 loss as λ drift? | Not in MVP; EW stays acquisition plus suppression | **Closed: no** |
+| OQ-L5 | `n_sub` and κ_ground defaults | 4 and ≈ 20, tuned in the prototype | **Closed:** n_sub = 4, κ_ground = 20, tuned in M2(f) (POAM #71) |
 
-| ID | Target | Change |
-|---|---|---|
-| P-11-L1 | WS-11 §3.5 `GroundStats`, §4.3.2–4.3.3 | `firepower` → `o[w]`, `protection` → `c[t]` (+ π via posture), add `frontage`. Rollup by `sum` per role. Headline offense = Σ_w o[w] · K[w, ref] |
-| P-07-L1 | WS-07 kickoff (`prompts/WS-07.md`, POAM #52) | Read this note; WS-07 owns K, λ, q, f_acq, π, κ_ground, n_sub, and the §8 oracles |
+## 11. Proposals
+
+| ID | Target | Change | Status |
+|---|---|---|---|
+| P-11-L1 | WS-11 §3.5 `GroundStats`, §4.3.2–4.3.3 | `firepower` → `o[w]`, `protection` → `c[t]` (+ π via posture), add `frontage`. Rollup by `sum` per role. Headline offense = Σ_w o[w] · K[w, ref] | Accepted (WS-11 v0.2, FRC-019) |
+| P-07-L1 | WS-07 kickoff (`prompts/WS-07.md`, POAM #52) | Read this note; WS-07 owns K, λ, q, f_acq, π, κ_ground, n_sub, and the §8 oracles | Accepted (WS-07 §3.7) |
 
 IDs carry the `-L` suffix, following the `P-CON-F1` pattern, because the `P-07`/`P-11` letter series are already used by several sources.
 
