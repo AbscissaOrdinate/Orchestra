@@ -1,9 +1,19 @@
 # WS-11 — Force Design, Manpower, Basing, Munitions & Strategic Forces
-Status: Draft v0.3 · Parent: ConOps §3 (force design, manpower & readiness, basing, munitions, strategic forces rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R5b/R6b, §3.5 `Lazy`, §3.8, ARC-024, ARC-044, ARC-081, ARC-090), WS-03 Draft v0.4 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 Draft v0.4 (§3.1, §3.3, §4.2, §6.3), WS-05 Draft v0.4 (§3.6, §4.6–4.8, §4.10; P-11a/b), WS-08a Draft v0.3 (§3.2, §3.5), WS-08b Draft v0.4 (§3.2–3.5, §4.9–4.10; P-11a–d), salvo note v0.3 (`docs/research/salvo-model.md` §7–§8, §11–§12), Lanchester note v0.1 (`docs/research/lanchester-ground.md`, PR #36) · Last updated: 2026-11-28
+Status: Draft v0.4 (for approval) · Parent: ConOps §3 (force design, manpower & readiness, basing, munitions, strategic forces rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009 · Depends on: WS-02 v1.3 (§3.2, §3.3 R5b/R6b, §3.5 `Lazy`, §3.8, ARC-024, ARC-044, ARC-081, ARC-090), WS-03 Draft v0.7 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 Draft v0.5 (§3.1, §3.3, §4.2, §6.3), WS-05 Draft v0.4.2 (§3.6 incl. `TargetClassIdx`, §4.6–4.8, §4.10; P-11a/b), WS-07 Approved v1.0.1 (§3.2–3.7, §4.2–4.10; P-11-C1–C6), WS-08a Draft v0.3 (§3.2, §3.5), WS-08b Draft v0.4 (§3.2–3.5, §4.9–4.10; P-11a–d), salvo note v0.3 (`docs/research/salvo-model.md` §7–§8, §11–§12), Lanchester note v0.1 (`docs/research/lanchester-ground.md`) · Last updated: 2026-11-29
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(e) prototype, §7).
 
 Requirement prefix: `FRC`. Real-world orders of battle are inspiration for presets only; every template in the setting is fictional (ADR-0003).
+
+**v0.4 changes (2026-11-29, for approval, POAM #50, #66).**
+- **WS-07 closed WS-11's outbound proposals.** P-07b, P-07-F1 and P-07-F2 are accepted in WS-07 §3.7; the §3.5 contract now points to WS-07 §3.2–3.6 rather than restating it.
+- **P-11-C1 applied.** `Posture::Strike { target: Cell }`; the combat view gains `op_cell`, `entered_from` and `mass_t`; `group` is the lowest tactical group; new pure `combat_view_as_seen`; `base_view.layers` hold intrinsic defenses only (none in the MVP).
+- **P-11-C2 applied.** Records are applied in record order with s ← s − ds and an `s_before` check; `withdraw_to` is applied; `dv_spent` stays WS-08's (§4.8.1).
+- **P-11-C3 applied.** `controller(region)` comes from WS-07's `control` block. Passability, supply sources and base access use controlled regions. Captures happen at bases on a control flip, and Mothballed or Refit units homed there are captured with them (§4.7.2, §4.9, §4.10.4).
+- **P-11-C4, C5 and C6 applied** (POAM #66): k is fitted to logit(p_win) by least squares (§4.13.3); force-only promotion and demotion for macro polities in contact (§4.12.1); `Base.subcell` and the `aew` view flag.
+- **Munitions in storage** are lost only through base damage and unit destruction, per WS-07 v1.0.1 (§4.8.2). `target_class` is the WS-05 v0.4.2 `TargetClassIdx`.
+- **Open questions:** every one is closed or explicitly deferred (§9). Every §8 proposal names its owner. §7.1 lists the parameters M2(e) must tune.
+- **New requirements:** FRC-007 (as-seen view), FRC-054 (base munition loss), FRC-065 (record order and withdrawal), FRC-125 (force-only promotion). FRC-017, 053, 060, 061, 070 and 080 are revised.
 
 **v0.3 changes (Sean, 2026-11-28).**
 - **Training programs per class.** Accelerated, standard and rigorous programs trade pipeline length against yield, cost and graduates' starting experience x₀ (§4.5.10). Doctrines can also change lags and training ceilings (§4.2.4).
@@ -88,9 +98,9 @@ WS-11 owns the `force` block (WS-02 §3.2): formation templates and their rollup
 | Scenario start | `force::init` | `force` (units, bases, stocks per class, stockpiles from WS-08a bands and `forces_start.ron`, §6.3) | setting, content, `rnd` designs |
 | R1 ApplyOrders | `force::apply_order` | `force` order fields (queued lifecycle actions, deployments, templates, priorities) | orders; WS-04 `gate_orders` |
 | R5b Forces | `force::forces` | `force`: deliveries → units/depot/base stocks; intake, pipelines, transfers, separations, conscript releases; status transitions and mobilization; readiness, experience; replacements; refits; movement; supply; base construction; warhead production; reloads (incl. WS-08b `resupply_flows`); service and polity summaries; ISR `Observation`s; events | `rnd.outputs.deliveries` (R3, same tick); `econ` funded fractions and recruitment pool (R4, same tick); `gov` laws and `coercion_loyalty` (R5, same tick); `space` positions (stage start); WS-06 access matrix and clauses (previous tick) |
-| R6 External | `force::combat_view`, `force::base_view`, `force::isr_coverage` (pure, called by WS-07) | nothing | `force` (R5b-committed) |
-| R6b Losses | `force::losses` | `force`: Δs, destroyed and captured units, munitions and CM spent, base damage and capture, casualties by class; WS-08b `space.hazards` | `engagements`, `space.hazards` |
-| R7 Tier | `Tiered for ForceBlock` | `agg.military_power`, `force.macro`, detail `Option` | R6b results |
+| R6 External | `force::combat_view`, `force::combat_view_as_seen`, `force::base_view`, `force::isr_coverage` (pure, called by WS-07) | nothing | `force` (R5b-committed) |
+| R6b Losses | `force::losses` (before WS-07's `cbt::apply_control`, WS-07 §3.1) | `force`: Δs in record order, withdrawals, destroyed and captured units, munitions and CM spent, base damage and capture, macro losses, casualties by class; WS-08b `space.hazards` | `engagements`, `space.hazards`, `control` (stage start) |
+| R7 Tier | `Tiered for ForceBlock`, incl. force-only promotion and demotion on WS-07's contact list (§4.12.1, P-02-C2) | `agg.military_power`, `force.macro`, detail `Option` | R6b results |
 | D1/D2 | `force::deterrence`, `force::believed_deterrence`, `force::potential`, `force::matchup_odds`, `force::rollup`, `force::validate_template` (pure) | nothing | `PolityView` for the believed forms |
 
 Lags that follow (stated so nobody is surprised): manpower drawn in R5b reaches WS-03's labor force next tick (WS-02 §3.3). WS-03 sees this tick's upkeep demand in next tick's R4. Deliveries from R3 arrive in R5b the same tick (RND-093). WS-04 reads personnel and readiness one tick old (WS-04 §3.3). A unit created in R5b gets a WS-08b `positions` entry from the next tick (WS-08b §3.3). Combat losses reach `military_power` in the same tick (ARC-024).
@@ -99,6 +109,7 @@ Lags that follow (stated so nobody is surprised): manpower drawn in R5b reaches 
 
 ```rust
 pub struct BaseId(pub u32);  pub struct GroupId(pub u32);  pub struct TemplateId(pub u16);  // dense, never reused
+// Cell, EdgeKind, EngagementId: WS-02 ids (WS-07 P-02-C1); TargetClassIdx: WS-05 v0.4.2
 pub struct ClassIdx(pub u8);                                // content personnel class, sorted by string ID
 
 pub struct ForceBlock {
@@ -126,6 +137,8 @@ pub struct Unit {
     pub s: Lazy, pub readiness: Lazy, pub experience: Lazy /* x ∈ [0, 1] */, pub supply: Lazy /* y ∈ [0, 2] */,
     pub home: BaseRef,                    // Base(b) | Unit(carrier or tender) | None
     pub location: RegionId, pub path: Vec<RegionId>, pub posture: Posture,
+    pub op_cell: Option<Cell>,            // air units: operating region set by Deploy, within range/2 of home (WS-07 §4.2.2)
+    pub entered_from: Option<(RegionId, EdgeKind)>,   // this tick's last movement edge; cleared at the start of R5b movement
     pub group: Option<GroupId>,
     pub magazines: Vec<MagStock>,         // ships, batteries, spacecraft: (class, ≤ 2 lots, cap)
     pub cm_stock: u32,
@@ -143,7 +156,7 @@ pub struct ClassStock {                   // polity-level, per class
     pub reserve_pool: f64,                // qualified ex-service personnel, not in a unit
     pub wounded: [f64; 4],                // returning to unassigned, by months remaining
 }
-pub enum Posture { Garrison, Defend, Attack, Patrol, Blockade, Strike, Deter, Recon, Transit }
+pub enum Posture { Garrison, Defend, Attack, Patrol, Blockade, Strike { target: Cell }, Deter, Recon, Transit }
 pub enum ForceDomain { Land, Sea, Air, Space, Strategic }    // potential split (§4.13)
 
 pub struct Group { pub id: GroupId, pub owner: PolityId, pub kind: GroupKind /* Squadron | Fleet | Wing | AirForce | OrbitalGroup | JointTaskForce */,
@@ -152,7 +165,8 @@ pub struct Group { pub id: GroupId, pub owner: PolityId, pub kind: GroupKind /* 
 
 pub struct Base { pub id: BaseId, pub owner: PolityId, pub host: PolityId, pub region: RegionId, pub kind: BaseKindIdx,
                   pub level: u8, pub damage: Lazy /* capacity lost, [0, 1] */, pub building: Option<(u8, Tick)>,
-                  pub munitions: Vec<MagStock>, pub active: bool /* false when host access lapses */ }
+                  pub munitions: Vec<MagStock>, pub active: bool /* false when host access lapses or the region is hostile-controlled */,
+                  pub subcell: Option<u8> /* WS-07 §4.2.9; default placement when None */ }
 
 pub struct Strategic { pub warheads: Tracked, pub production: Option<WarheadLine>, pub tested: bool,
                        pub alert: AlertLevel /* from WS-04 nuclear-posture law, §4.11 */ }
@@ -174,9 +188,9 @@ pub struct Strategic { pub warheads: Tracked, pub production: Option<WarheadLine
 | `SetAccessionPolicy { enlist_age, officer_mix, education_min }` | National accession policy within content bounds (§4.5.2) | Outside the bounds; a channel with share > 0 that is locked |
 | `SetClassPriority { weights }` / `SetServicePriority { weights }` | Allocation of scarce class stock (§4.5.3) and of underfunded lines (§4.6.3) | Any weight < 0 |
 | `FormGroup { kind, members, area }` / `EditGroup` / `DisbandGroup` | §4.7 | Members of another polity; a member in two groups of the same kind |
-| `Deploy { target: Unit(u) \| Group(g), region, posture }` | Sets destination and posture (§4.7) | No path through passable regions (§4.7.2); posture illegal for domain; air destination beyond ferry range of any usable base |
+| `Deploy { target: Unit(u) \| Group(g), region, posture, op_cell: Option<Cell> }` | Sets destination, posture (incl. `Strike { target }`) and, for air units, the operating region (§4.7) | No path through passable regions (§4.7.2); posture illegal for domain; air destination beyond ferry range of any usable base; `op_cell` beyond range/2 of the home base. Strike reach isn't checked here: WS-07 checks it at resolution (`StrikeOutOfReach`) |
 | `Rebase { unit, base }` | Changes home base | Capacity or access missing |
-| `BuildBase { region, kind }` / `CloseBase { base }` | Adds one level (§4.10.3) or closes | Region attribute caps; host access; sea region |
+| `BuildBase { region, kind, subcell: Option<u8> }` / `CloseBase { base }` | Adds one level (§4.10.3) or closes | Region attribute caps; host access; sea region |
 | `TransferMunitions { from, to, class, count }` | Moves lots between bases over the supply graph (§4.8.3) | No path; count > stock |
 | `SetDoctrine { service, doctrine }` | §4.2.4 | Doctrine locked |
 | `SetWarheadProduction { rate }` | §4.11.1 | Fission-weapon tech not `Proven`; no `NuclearComplex` base |
@@ -194,49 +208,49 @@ AI polities emit the same orders (WS-06); macro polities emit none (§4.12). Inv
 |---|---|---|
 | Upkeep demand per line | personnel pay and per-intake training cost (§4.5.7), O&S (§4.6.1), WS-11 procurement demand: base construction, kit, warhead production, refit labor (P-03l), all real | §4.5, §4.6, §4.10.3, §4.11.1 |
 | Military personnel withdrawn, by sex and band | per class: active + mobilized personnel in units + pipelines + unassigned + 0.1 × reserve-status personnel [D], mapped to bands by each class's profile (§6.2) | §4.5.2 |
-| War casualties by sex and band | deaths from R6b by class (§4.8.1) through the same profiles | §4.8 |
+| War casualties by sex and band | deaths from R6b by class (§4.8.1) through the same profiles; captured personnel separately (out of the labor force until their war ends, OQ-F9) | §4.8 |
 | Capital destruction events | base damage and capture (value = base build cost × damage); nuclear use (§4.11.3) | §4.10.4 |
 
-### 3.5 WS-07 contract (agree at the WS-07 kickoff; POAM #52)
+### 3.5 WS-07 contract (WS-07 Approved v1.0.1 §3.2–3.6; P-07b, P-07-F1, P-07-F2 closed there)
 
 WS-07 reads nothing from `force` except through these pure functions (P-10, SYS-009, ARC-024):
 
 ```rust
 pub fn combat_view(world: &World, u: UnitId) -> UnitCombatView;   // salvo §8.1–8.3 + Lanchester §7 GroundStats
-pub fn base_view(world: &World, b: BaseId) -> BaseCombatView;     // target_class facility: staying power, layers (from co-located batteries), munitions
-pub fn isr_coverage(world: &World, p: PolityId, r: RegionId) -> f64;  // §4.14.2; detection input and Lanchester j_side (§4.3 there)
+pub fn combat_view_as_seen(world: &World, viewer: PolityId, u: UnitId) -> UnitCombatView;   // P-11-C1
+pub fn base_view(world: &World, b: BaseId) -> BaseCombatView;     // target_class facility: staying power, intrinsic layers (none in MVP), munitions, subcell
+pub fn isr_coverage(world: &World, p: PolityId, r: RegionId) -> f64;  // §4.14.2; detection input and Lanchester j_side
 
 pub struct UnitCombatView {
-    pub unit: UnitId, pub owner: PolityId, pub location: RegionId, pub posture: Posture, pub group: Option<GroupId>,
-    pub target_class: TargetClass, pub orbit: Option<NodeId>,           // orbit from WS-08b positions
+    pub unit: UnitId, pub owner: PolityId, pub location: RegionId, pub posture: Posture /* Strike carries its target */,
+    pub group: Option<GroupId>,     // lowest tactical group: squadron, wing or orbital group; else JTF; else None (WS-07 §4.2.7)
+    pub op_cell: Option<Cell>,      // air units' operating region (from Deploy)
+    pub entered_from: Option<(RegionId, EdgeKind)>,   // this tick's last movement edge (WS-07 π_cross, withdrawal)
+    pub target_class: TargetClassIdx, pub orbit: Option<NodeId>,       // orbit from WS-08b positions
     pub s: f64,                     // strength = N (min of equipment fill and manning); never multiplied in again
     pub readiness: f64,             // r ∈ [0, 1]
     pub supply: f64,                // y ∈ [0, 2], sufficiency ratio (delivered / need)
     pub experience: f64,            // q(x) ∈ [0.8, 1.5]
-    pub staying_power: f64, pub signature: f64, pub signature_fired: f64, pub sensor: f64, pub ew: f64,
+    pub staying_power: f64, pub signature: f64, pub signature_fired: f64, pub sensor: f64, pub ew: f64, pub aew: bool,
     pub cm_stock: u32, pub cm_cap: u32, pub cm_per_threat: f64,
     pub mounts: Vec<MountView>,     // munition_class, rate, cap, stock lots | aircraft: count, sortie_rate, loadouts (+ base stock ref)
     pub layers: Vec<LayerView>,     // ordered: kind, munition_class or consumes=false, channels, range_band, stock/cap
     pub reload: ReloadRule, pub doctrine: SalvoDoctrine,             // salvo §7.3 preset from the service doctrine; break_loss
     pub ground: Option<GroundStats>,                                  // land units (P-11-L1)
     pub speed: f64, pub range: f64,
+    pub mass_t: f64,                // Σ design mass × on_hand (spacecraft debris, WS-07 §4.8); 0 for others is allowed
 }
 pub struct GroundStats { pub o: Vec<f64> /* per weapon class, at s = 1 */, pub c: Vec<f64> /* per target class, Σ = 1 */,
                          pub mobility: f64, pub frontage: f64 /* km */ }
 ```
 
-**How the multipliers enter combat (P-07-F1, proposed to WS-07 and both research notes).**
-
-| Factor | Salvo kernel | Lanchester step |
-|---|---|---|
-| s | N: launchers, airframes, staying-power pool | N |
-| r | fraction of launchers or sorties employable at t0 | scales engaged N |
-| y | magazine depth through reload and sortie rate (`min(1, y)`) | fire-rate coefficient g(y) = min(y, 1) + 0.05·(1 − e^(−max(0, y − 1)/0.5)) ≤ 1.05 |
-| q(x) | hit and intercept probability, scouting | kill-efficiency coefficient |
-
-Each factor enters exactly once, at the parameter it physically affects. In the Lanchester note's F[u,w] = o·s·ρ·ε…, this means ρ = r·g(y) and ε = q(x). In the salvo note's §8.1, `ρ = readiness × supply` is replaced by these rows.
-
-**From WS-07 (`engagements`, R6):** per unit, Δs, `destroyed`, `captured_by`, munitions spent by (class, lot), CM spent, hits received; per base, Δdamage and `captured_by`; region control changes. These fields extend the WS-02 `EngagementRecord` (P-07b). WS-11 applies them in R6b (§4.8). WS-07 also owns the deterministic mean-field `forecast` used to fit `matchup_odds` (§4.13.3, P-07-F2).
+- **`combat_view_as_seen(world, viewer, u)`** runs the same rollup with the viewer's `believed_stats` for u's designs (WS-05 §4.6.4). It keeps s as true (perfect battle-damage assessment, salvo G-4) and sets r = 1, y = 1 and x = 0.3 (nominal) [D, WS-07 §3.2]. It reads only the viewer's beliefs and u's public composition (template and designs), never u's true readiness, supply or experience. WS-07 evasion, the Measured doctrine and WS-06 AI call it.
+- **`base_view`** `layers` are intrinsic base defenses only, and there are none in the MVP. Co-located batteries defend through their own unit layers, so nothing is counted twice (P-11-C1).
+- **`aew`** is true for air units whose root design carries the WS-05 `aew` flag (P-05g) (P-11-C6).
+- **Hooks.** The parameter-level use of s, r, y and q(x) is WS-07 §3.3 (P-07-F1, accepted with p_cap clamps and no q on soft kill). WS-11 supplies the values and never pre-multiplies them.
+- **From WS-07 (`engagements`, R6):** the WS-07 §3.4 `EngagementRecord` schema. WS-11 applies `UnitResult` and `BaseResult` and `MacroLoss` in R6b (§4.8). `FacilityResult`, `debris` and `dv_spent` are WS-08b's. `control` is WS-07's, written after WS-11's R6b function.
+- **`forecast`** (WS-07 §3.6, P-07-F2) is the source for fitting `matchup_k` (§4.13.3).
+- **Postures:** WS-07 §4.2.3 defines what each posture does in combat; WS-11 owns legality, tempo and basing (§4.7.3).
 
 ### 3.6 WS-05 contract (accepts WS-05 P-11a and P-11b)
 
@@ -258,8 +272,10 @@ Each factor enters exactly once, at the parameter it physically affects. In the 
 
 ### 3.8 WS-06 contract
 
-- **From WS-06 (previous tick):** access matrix `a_ij`; treaty clauses `Basing { host, kinds, max_level }`, `Transit { host }` (land and air passage), `Access { host }` (allied supply and resupply, already used by WS-08b §4.9.6); hostility set (who is at war with whom); `controller(region)` once occupation exists (else the WS-08a owner; OQ-F7).
+- **From WS-06 (previous tick):** access matrix `a_ij`; treaty clauses `Basing { host, kinds, max_level }`, `Transit { host }` (land and air passage), `Access { host }` (allied supply and resupply, already used by WS-08b §4.9.6); hostility from `wars(world)` (WS-07 §3.2: two sides per war; stub `wars.ron` until WS-06 exists); runtime ownership `owner(region)`; posture orders for force-promoted macro polities (WS-07 §4.10.1, P-06-C1). **Occupation is not WS-06's:** `controller(world, r)` comes from WS-07's `control` block (WS-07 §3.5, P-11-C3), read at stage start.
 - **To WS-06:** `potential(world, p, weights)` and the per-domain vector; `matchup_odds(I_A, I_B, domain pair)` (§4.13); `deterrence(world, i, j)` and `believed_deterrence(view_j, i)` (pure, with breakdowns, §4.11.4); public events `MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed { region, domain }` (visible deployments), `BaseOpened`; ISR `Observation`s (§4.14). WS-06 owns espionage and the public-noise baseline for force subjects (P-06b).
+
+**Passable, friendly and hostile regions** (used throughout §4): a land region is *friendly* to polity p if `controller(r)` is p or a polity on p's side of every war p is in, or an ally with an `Access` clause; *hostile* if `controller(r)` is on the opposite side of an active war; otherwise *neutral* (passable only with a `Transit` clause).
 
 ### 3.9 WS-08 contract
 
@@ -340,7 +356,7 @@ ShipTemplate(id: "tmpl.navy.ssbn", hull_classes: ["hull.sub.ssbn"], crews: 2, fl
 | `cm_per_threat`, `signature_fired` (as multiplier), `reliability` | `mean` weighted by auth × unit_cost_ref | weight share × value |
 | `mounts` (by munition class), `layers` (by kind, class, range band) | `merge`: sum `rate`, `cap`, `channels`; keep content order | one term per contributing role |
 
-Doctrine and template rule multipliers then apply to the listed fields, each as one term (`Breakdown::product` form, WS-02 §3.5). `target_class` comes from the template's domain and root hull (Land brigade → `ground_mobile`; a brigade whose roles are all `TEL` or `air_defense` with `static` doctrine → `ground_fixed`) [D].
+Doctrine and template rule multipliers then apply to the listed fields, each as one term (`Breakdown::product` form, WS-02 §3.5). `target_class` is a WS-05 v0.4.2 `TargetClassIdx` (WS-07 `target_classes.ron`). Ships, aircraft and spacecraft take their root hull's `DesignStats.target_class`. Land units take the template's domain default (`ground_mobile`, or `ground_fixed` for a brigade whose roles are all `TEL` or `air_defense` with a `static` doctrine) [D]. Munition designs have none (WS-05 P-05-C2) and never fill a role.
 
 **Ground units (P-11-L1 accepted).** Ground staying power = Σ vehicles × `staying_power` + general-class personnel × w_inf, w_inf = 0.002 standard hits per soldier [D]. That personnel term counts toward `c[soft]`. Infantry offense = general personnel × kit firepower, in `o[direct_ap]` (§4.3.4). `protection` is gone: vehicle armor is already in vehicle staying power, and posture, terrain and fortification are WS-07's π multiplier (Lanchester §4.1). Weapon and target classes are WS-07 content (Lanchester §5: MVP W = 3 `direct_at`, `direct_ap`, `indirect`; T = 2 `soft`, `hard`); WS-11 reads their IDs. Unguided artillery contributes to `o[indirect]`. Guided fires and CAS are salvo mounts (Lanchester §6).
 
@@ -523,7 +539,7 @@ Gendarmerie and border-guard units (service `internal_security`) bill the `inter
 
 **4.7.1 Groups.** A group has a kind (§3.2), members of one owner and, for a JTF, an area (its theater: a set of regions). Orders to a group apply to all members; members may still take unit orders. Groups have no stats of their own: a group's display aggregates are sums of member aggregates. Squadron/fleet, wing/air force and orbital groups organize a service; a JTF mixes services. Default groups at start come from `forces_start.ron` or the §6.3 generator.
 
-**4.7.2 Movement (R5b).** Paths come from WS-02's graph search over passable regions: own, allied, neutral with a `Transit` clause, or hostile only as the final region with posture `Attack` (WS-07 resolves the fight). Monthly reach [D]:
+**4.7.2 Movement (R5b).** Paths come from WS-02's graph search over passable regions (§3.8: friendly, neutral with a `Transit` clause, or hostile only as the final region with posture `Attack`, which WS-07 resolves). Friendliness is by `controller(r)`, not ownership, so an occupied home region is hostile to its owner until retaken (P-11-C3). At the start of R5b movement, `entered_from` is cleared; each unit that crosses an edge this tick sets it to (previous region, edge kind) of its last edge. Monthly reach [D]:
 
 | Domain | Reach per tick |
 |---|---|
@@ -532,25 +548,36 @@ Gendarmerie and border-guard units (service `internal_security`) bill the `inter
 | Air | rebase to any usable base within ferry range in one tick |
 | Space | none (WS-08b missions move spacecraft) |
 
-**4.7.3 Postures.** WS-11 owns posture legality, tempo and basing; WS-07 owns what postures do in combat.
+**4.7.3 Postures.** WS-11 owns posture legality, tempo and basing; WS-07 §4.2.3 owns what postures do in combat (summarized here).
 
-| Posture | Legal domains | Meaning for WS-07 (to agree) |
+| Posture | Legal domains | Meaning in WS-07 §4.2.3 |
 |---|---|---|
 | Garrison | all | at base; internal security; default |
-| Defend | Land, Sea, Air, Space | holds a region or area |
+| Defend | Land, Sea, Air, Space | reactive: engages units in Attack, Strike, Patrol or Blockade in its cell |
 | Attack | Land, Sea, Air | seeks engagement in the target region |
-| Patrol | Sea, Air, Space | sea/air control in the area; ASW search |
-| Blockade | Sea, Air | interdicts `SeaLane` edges (§4.9) |
-| Strike | Air, Sea (LACM), Land (missile brigades) | attacks bases, facilities and units in range |
+| Patrol | Sea, Air, Space | initiates against surface, subsurface, air, rotary, ground-effect and space targets |
+| Blockade | Sea, Air | interdicts `SeaLane` edges (§4.9); engages surface and ground-effect targets in its zone |
+| Strike { target: Cell } | Air, Sea (LACM), Land (missile brigades), Space (ASAT) | fires into the target cell by doctrine priority; reach is checked by WS-07 at resolution |
 | Deter | Strategic, any | counted for deterrence alert (§4.11) |
-| Recon | SOF, Air, Space | generates ISR coverage (§4.14) |
+| Recon | SOF, Air, Space | never initiates; generates ISR coverage (§4.14) |
 | Transit | all | moving; no engagement initiative |
+
+Air units in Attack, Defend, Patrol, Blockade, Strike or Recon are present in their `op_cell` (WS-07 §4.2.2); `Deploy` sets `op_cell` and rejects one beyond range/2 of the home base. Without an `op_cell` an air unit in those postures operates over its home base's region [D].
 
 ### 4.8 Losses, munitions and supply links (R6b)
 
-**4.8.1 Applying engagements.** For each unit record: on_hand ← on_hand × (1 − Δs/s) for every equipment and crew fill. The new s equals s − Δs exactly, by degree-1 homogeneity (§4.3.5). `destroyed` → `alive = false`, `UnitRemoved { engagement }` (ARC-024). `captured_by` → the captor's depot gets 1 of each design in the unit with on_hand ≥ 1 [D]. Personnel lost per class = on_hand_c × Δs/s; of these, 30% are deaths (to WS-03 by the class profile) and 70% are wounded, of whom half return through `wounded` after 4 months [R: killed-to-wounded ratios of roughly 1:3]. WS-08b debris hazards apply as Δs. Base records apply Δdamage and capture.
+**4.8.1 Applying engagements (P-11-C2, P-11-C3).** WS-11's R6b function runs before WS-07's `apply_control` and reads the WS-07 §3.4 records.
 
-**4.8.2 Munitions.** Classes come from WS-07 content (≈ 12, salvo F-5). Each holder (base, ship, battery, spacecraft) holds ≤ 2 lots per class (salvo §7.4, option C). Engagement `munitions spent by (class, lot)` decrements the holder's lot; aircraft rounds come from the home base's stock and unexpended rounds return there (salvo §7.2). Stock never goes below 0 (FRC-061). Unguided artillery ammunition isn't a lot: it's tonnage inside supply y (Lanchester §6).
+1. **Order.** Records are applied in resolution order. For each `UnitResult`, WS-11 checks that `s_before` equals the unit's current s within 1e-12. A mismatch is an invariant violation (debug assertion; an `InvariantViolated` event in release), not a game state. Then on_hand ← on_hand × (1 − ds/s) for every equipment and crew fill, so s ← s − ds exactly by degree-1 homogeneity (§4.3.5), and across records on_hand × Π(1 − ds_k/s_k) = on_hand × s_final/s_0 (WS-07 §3.4). Each record adds one term to the `Lazy` s breakdown, labeled with and linked to its engagement.
+2. **Withdrawal.** `withdraw_to: Some(r)` sets `location = r` and clears `path`. The unit's posture becomes Defend [D], so it doesn't re-enter the region it broke from next tick unless re-ordered.
+3. **Destruction.** `destroyed` → `alive = false`, `UnitRemoved { engagement }` (ARC-024); its magazines and CM are lost (§4.8.2).
+4. **Unit capture** (a broken unit with no friendly region to withdraw to, or an immobile unit, WS-07 §4.7). The unit is removed with `UnitCaptured { engagement, captor }`. The captor's depot gets 1 of each design in the unit with on_hand ≥ 1 [D], which meets WS-05's `ReverseEngineer` precondition. Captured personnel leave the force and aren't deaths; they are exported to WS-03 as `captured` by class profile, and repatriation is a WS-06 settlement matter (deferred, §9) [D].
+5. **Personnel losses** per class = on_hand_c × ds/s: 30% deaths (to WS-03 by class profile) and 70% wounded, of whom half return through `wounded` after 4 months [R: killed-to-wounded ratios of roughly 1:3].
+6. **Bases.** `BaseResult.d_damage` adds to `damage` (capped at 1) and destroys the same share of every stored lot (§4.8.2). `captured_by: Some(c)` (WS-07 §4.7 item 3, on a control flip) transfers the base to c at level − 1 with its remaining munitions, and reports build cost × damage as a WS-03 capital-destruction event. Units homed at that base with status Mothballed or Refit are captured with it, as in item 4. Other units homed there are rehomed per §4.10.3.
+7. **Macro losses.** `MacroLoss { polity, domain, dp }` sets P_d ← P_d·(1 − dp) for an unpromoted macro polity (§4.12; WS-07 §4.10.2). Committed high-fidelity units in a reduced-form war arrive as ordinary `UnitResult`s.
+8. **Not WS-11's:** `FacilityResult`, `debris` and `dv_spent` (WS-08b), and `control` (WS-07). WS-08b debris hazards (`space.hazards`) apply to spacecraft as Δs after the engagement records.
+
+**4.8.2 Munitions.** Classes come from WS-07 content (≈ 12, salvo F-5). Each holder (base, ship, battery, spacecraft) holds ≤ 2 lots per class (salvo §7.4, option C). Engagement `munitions spent by (class, lot)` decrements the holder's lot; aircraft rounds come from the home base's stock and unexpended rounds return there (salvo §7.2). Stock never goes below 0 (FRC-061). Unguided artillery ammunition isn't a lot: it's tonnage inside supply y (Lanchester §6). **Stored munitions have no target class** (WS-07 v1.0.1): they are lost only through base damage (each lot at the base × (1 − d_damage), counts rounded down) and through the destruction or capture of the holding unit. A unit's partial Δs doesn't destroy magazine stock [D].
 
 **4.8.3 Refill (R5b).** WS-05 munition deliveries join the destination base's matching lot by count-weighted average or open the second lot; a third merges into its nearest match by categorical fields (salvo §7.4). Units reload min(`reload_per_tick`, base stock) when at a base of their home kind in the same region and in Garrison or Defend posture; ships with `unrep` reload from a replenishment ship in their group; spacecraft through `resupply_flows` (WS-08b). `TransferMunitions` moves lots along the supply graph, arriving after ceil(path km / 600) months and consuming supply capacity [D]. Lots never upgrade: a delivery of a new design never changes an existing lot's categorical fields (FRC-063, RND-058).
 
@@ -561,10 +588,10 @@ Supply points (SP): 1 SP = one month of a 5,000-person brigade at tempo 1 [D]; a
 ```
 cap_e  = c_kind × terrain_factor × (1 − interdiction_e)          c: Land 100, Strait 40, Coast 60 (+20 per naval-base level at either end), SeaLane 200 [D]
 interdiction_e = min(0.9, Σ hostile blockade strength on e / 10)   (SeaLane only; strength = Σ s × r of Blockade units in an adjacent sea zone)
-sources = friendly Army, Naval and Air bases of level ≥ 2 (capacity 50 × level SP), plus every owned region (0.5 SP) [D]
+sources = friendly Army, Naval and Air bases of level ≥ 2 (capacity 50 × level SP), plus every region the polity controls (`controller(r)` = p, 0.5 SP) [D]
 ```
 
-Each tick, one multi-source Dijkstra per polity over passable regions (by km) gives each unit's path to its nearest source. With load = Σ n_u routed through an edge or drawing on a source, ratio = cap / load (uncapped). The supply target is y* = min(2, min(ratio_src, min over path edges of ratio_e) × exp(−km / 1,500)), and `supply` y moves to y* with τ = 2 months (`Lazy`). Fixture: an ample source and one edge with cap 100 and load 150 over a 600 km path → y* = 0.44688; one tick from y = 1.0 gives 0.72344 [V: computed]. Above 1, y adds nothing to readiness or to the index (σ(y) = min(1, y)). In combat, WS-07 may grant at most 5% more fire (§3.5).
+Each tick, one multi-source Dijkstra per polity over friendly and passable regions (§3.8; hostile-controlled regions carry no supply) (by km) gives each unit's path to its nearest source. With load = Σ n_u routed through an edge or drawing on a source, ratio = cap / load (uncapped). The supply target is y* = min(2, min(ratio_src, min over path edges of ratio_e) × exp(−km / 1,500)), and `supply` y moves to y* with τ = 2 months (`Lazy`). Fixture: an ample source and one edge with cap 100 and load 150 over a 600 km path → y* = 0.44688; one tick from y = 1.0 gives 0.72344 [V: computed]. Above 1, y adds nothing to readiness or to the index (σ(y) = min(1, y)). In combat, WS-07 may grant at most 5% more fire (§3.5).
 
 ### 4.10 Basing
 
@@ -587,9 +614,9 @@ Mobile bases: a ship with `air_capacity` > 0 is a base for its embarked squadron
 
 **4.10.2 Caps from the map.** Naval and Shipyard bases need a land region with a `Coast` edge; level ≤ `port_class` when set, else ≤ 3 [D]. Air level ≤ `airfield_class` when set, else ≤ 4 (≤ 2 on Mountain, Ice or Jungle terrain) [D]. No base in sea zones (WS-08a §3.2).
 
-**4.10.3 Construction and access.** `BuildBase` adds one level after content months (6–36 by kind and level) at a content cost billed to WS-11 procurement demand. Overseas bases need a WS-06 `Basing` clause with the host listing the kind and a max level. If the clause lapses, the base turns inactive; its units must `Rebase` within 3 months, after which they are moved home automatically (event) [D].
+**4.10.3 Construction and access.** `BuildBase` adds one level after content months (6–36 by kind and level) at a content cost billed to WS-11 procurement demand. Overseas bases need a WS-06 `Basing` clause with the host listing the kind and a max level. If the clause lapses, the base turns inactive; its units must `Rebase` within 3 months, after which they are moved home automatically (event) [D]. A base in a region whose controller is hostile to its owner is inactive (no capacity, reload or supply) until the region is retaken. It changes hands only through `BaseResult.captured_by` on a control flip (§4.8.1). Units that must rehome go to the nearest active friendly base of their kind with capacity, by path km, ties by `BaseId`. With none, they stay put without a home base: y target 0.5, no reload [D]. `BuildBase { subcell }` and `forces_start.ron` may set `subcell` (WS-07 §4.2.9); otherwise WS-07's default placement applies (P-11-C6).
 
-**4.10.4 Capacity effects.** Use > capacity sets crowding (§4.5.9). Forward deployment: an air unit can operate in regions within `range/2` of its base (haversine, WS-08a §4 rule 5); a ship away from any friendly or access base for longer than `endurance_months` has its y target capped at 0.5 [D]; an army unit's supply follows §4.9. Base damage (WS-07) lowers effective capacity by `damage`, which repairs at 0.05/month [D]. A captured base passes to the captor at level − 1 with its munitions; its build cost × damage is reported as a WS-03 capital-destruction event.
+**4.10.4 Capacity effects.** Use > capacity sets crowding (§4.5.9). Forward deployment: an air unit can operate in regions within `range/2` of its base (haversine, WS-08a §4 rule 5); a ship away from any friendly or access base for longer than `endurance_months` has its y target capped at 0.5 [D]; an army unit's supply follows §4.9. Base damage (WS-07) lowers effective capacity by `damage`, which repairs at 0.05/month [D]. Capture follows §4.8.1 item 6.
 
 ### 4.11 Strategic forces
 
@@ -632,7 +659,13 @@ e_d'       = e_d + (q_0 · min(1, os_paid / (0.05·P_d)) − e_d)/6,   q_0 = q(0
 I_d        = P_d × e_d;   military_power = Σ_d I_d
 ```
 
-**Tier switch.** Demotion: P_d = Σ_{u in d} V_u·s_u, and e_d = I_d / P_d (0 if P_d = 0), so each I_d and the total are conserved exactly. Promotion: build units from the era preset force mix for the polity's bands (§6.3) with y = 1, x = 0.3 and r = min(1, e_d / q(0.3)). If e_d > q(0.3), set r = 1 and x = (e_d − 0.8)/0.7, clipped to [0, 1]. Then scale every new unit's on_hand so that Σ V_u·s_u = P_d per domain. This holds ARC-081 within 1e-6 per domain whenever e_d ≤ 1.5. Crew stocks per class are copied; warheads are copied. Spacecraft follow WS-08b P-11d (stub constellations).
+**Tier switch.** Demotion: P_d = Σ_{u in d} V_u·s_u, and e_d = I_d / P_d (0 if P_d = 0), so each I_d and the total are conserved exactly. Promotion: build units from the era preset force mix for the polity's bands (§6.3) with y = 1, x = 0.3 and r = min(1, e_d / q(0.3)). If e_d > q(0.3), set r = 1 and x = (e_d − 0.8)/0.7, clipped to [0, 1]. Then scale every new unit's on_hand so that Σ V_u·s_u = P_d per domain. This holds ARC-081 within 1e-6 per domain whenever e_d ≤ 1.5. Crew stocks per class are copied; warheads are copied. Spacecraft follow WS-08b P-11d (stub constellations). Units are created at the polity's owned bases. Where a domain needs a base kind the polity lacks, the §6.3 generator adds it at the capital or the largest coastal region.
+
+**4.12.1 Force-only promotion (P-11-C5; WS-07 §4.10.1; WS-02 P-02-C2).** `promote_force(world, p)` and `demote_force(world, p)` apply the tier-switch recipe above to the `force` block alone, while p's economy, governance and R&D stay macro. R7 calls them from WS-07's contact list (cap `n_force_promo` = 4 is WS-07's). While force-promoted [D]:
+- **Funding:** the WS-03 macro defense spend (def_share × GDP) is the only budget. O&S and personnel are paid first, so φ_os = φ_pers = min(1, (1 − proc_share)·spend / (O&S + personnel demand)). The procurement share buys replacements at reference value V into unit shortfalls (pro rata, capped at auth). Any excess accumulates in `P_pending[d]`, which is added to P_d at demotion.
+- **Manpower:** class stocks start from `MacroForce.personnel`. Intake per class is the macro replacement rule: separation_c/12 × S_c per month, no programs or schools (those are high-fidelity choices).
+- **Orders:** postures come from WS-06's macro force rule, or until WS-06 exists the WS-07 §4.10.1 stub (P-06-C1). WS-11 validates them like any `Deploy`.
+- **Demotion** when p's last war with a high-fidelity enemy ends: P_d = Σ V_u·s_u + P_pending[d] and e_d = (I_d without pending) / P_d. I_d is conserved exactly except for the pending value, which enters at the macro effectiveness e_d (stated in FRC-125).
 
 ### 4.13 Potential index and matchup odds (OQ-F1, revised)
 
@@ -647,11 +680,11 @@ potential(world, p, w) = Σ_d w_d · I_d           Aggregates.military_power use
 
 - Hard bottlenecks are inside s (equipment versus manning is a limiting factor, §4.3.5), not in the product.
 - `military_power` is `Tracked`, with one term per unit; each unit's term is rebuilt on query as a `product` breakdown over (V; s, r, σ, q). If any gate is 0, the unit's term is a single "zero gate: <name>" term.
-- Uses: budgeting, UI ranking, and the AI's first-pass threat screen. **Not** combat resolution; WS-07 consumes `UnitCombatView` only.
+- Uses: budgeting, UI ranking, and the AI's first-pass threat screen. **Not** tracked combat resolution; WS-07 consumes `UnitCombatView` only. One exception, by design: WS-07's macro reduced form (§4.10.2 there) uses I_d^k for wars with an unpromoted macro participant, because such a polity has no units to fight with. Force promotion keeps every fight involving a high-fidelity polity's forces on the real kernels unless WS-07's cap binds.
 
 **4.13.2 Matchup odds.** `matchup_odds(I_A, I_B, (d_A, d_B)) = 1 / (1 + (I_B / I_A)^k_dd')`, i.e. logistic(k · ln(I_A/I_B)). One calibration parameter k per domain pair lives in content (`matchup_k.ron`), default k = 2 [D: Lanchester square-law scaling of the ratio]. Fixture: k = 2, I_A/I_B = 2 → 0.8 exactly [V: computed].
 
-**4.13.3 Calibration (prototype, offline).** Fit k per domain pair from a few thousand engagements sampled across force compositions (Latin hypercube over the §6.4 presets), resolved by WS-07's deterministic mean-field `forecast` (P-07-F2). Re-fit in CI when either combat kernel changes. Diagnostics: large systematic residuals for a domain pair mark a non-transitive matchup (handle with matchup-specific weights w in `potential`); a k that varies wildly across samples means the index is poor and should be fixed, not the fit. Not Elo (§2.1 D5).
+**4.13.3 Calibration (prototype, offline; P-11-C4).** For each domain pair, sample a few thousand engagements across force compositions (Latin hypercube over the §6.4 presets) and evaluate them with WS-07's deterministic `forecast` (WS-07 §3.6), which returns p_win. Fit k by least squares through the origin: logit(p_win) = k · ln(I_A/I_B), with p_win clipped to [10⁻⁶, 1 − 10⁻⁶]. The fit is against forecast probabilities, not binary outcomes, because deterministic outcomes would make a logistic fit degenerate. The same k feeds WS-07's macro reduced form. Re-fit in CI when either combat kernel changes. Diagnostics: large systematic residuals for a domain pair mark a non-transitive matchup (handle with matchup-specific weights w in `potential`); a k that varies wildly across samples means the index is poor and should be fixed, not the fit. Not Elo (§2.1 D5).
 
 ### 4.14 ISR assets (P-2)
 
@@ -660,7 +693,7 @@ potential(world, p, w) = Σ_d w_d · I_d           Aggregates.military_power use
 ```
 c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1, GroundStation capacity / ISR spacecraft))
      + Σ_squadrons(recon, AEW, MPA, UAV) sensor × s × r × 1[j has a region within range/2 of the squadron's base]
-     + Σ_SOF(Recon posture) s × r × 1[unit located in a region j owns]
+     + Σ_SOF(Recon posture) s × r × 1[unit located in a region j owns or controls]
 ```
 
 **4.14.2 Observations.** Each tick with c_ij > 0, WS-11 pushes one `Observation` per force subject of j (6 subjects: potential Land, Sea, Air, Space; warheads; second strike) with value = (truth + 1) × exp(N(0, σ²)), σ = 1.0 / √(1 + c_ij) on the Log scale (stream `"frc"`, entity = i·65,536 + j, purpose ISR) [D]. The "+1" keeps zero stocks on a Log scale. These subjects are a new WS-02 range `force.intel` (P-02h). `isr_coverage(p, r)` for WS-07 detection (and the Lanchester note's j_side) is the same sum restricted to assets covering region r.
@@ -675,6 +708,7 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | FRC-004 | A template version is usable only when its `requires` hold; the year is advisory. | With `tech.rotorcraft.g2` not `Proven`, `RaiseUnit` on v2 is rejected; after it is `Proven` the same order succeeds; at year < `from_year` with requires met, the order succeeds for the player and the version is skipped by `ai_default_version`. | §4.2.1 |
 | FRC-005 | Custom templates are validated before use and stored in state. | `DefineTemplate` with a locked element, a brigade of 9,000 personnel and a 33rd template reports exactly those 3 errors; a valid one is raisable and survives save/load (ARC-062 fixture). | §4.2.3 |
 | FRC-006 | A new template defined only in content can be built and deployed (SYS-009). | Test scenario adds `tmpl.test.brigade` and its element in content files only; `RaiseUnit` plus replacement fills it to s ≥ 0.7 within 6 ticks with stocked depot and class stocks; `Deploy` moves it to an adjacent owned region next tick. No code change. | SYS-009, SYS-007 |
+| FRC-007 | `combat_view_as_seen` uses the viewer's beliefs and nominal state. | Fixture where the viewer believes a design's `p_rel` is 0.6 (true 0.8): the as-seen view's mount p_rel = 0.6, s equals the true s, r = 1, y = 1, q = q(0.3) = 1.01; the function reads no other polity's true readiness, supply or experience (ARC-012 pattern); same input twice → bit-identical. | WS-07 §3.2, P-2 |
 | FRC-010 | The rollup applies the §4.3.2 operators. | Fixture unit with 3 roles: `staying_power` = Σ auth × value (1e-12 rel); `sensor` = max role value; `speed` = min over `moves` roles; `reliability` = cost-weighted mean; mounts of the same class merge (rates and caps summed); layer order follows content. | P-10, SYS-009 |
 | FRC-011 | Every aggregate has a breakdown whose terms sum to the value, one term per contributing role plus doctrine and rule terms. | Property test over every unit in a 120-tick stub-economy run: for every `UnitAgg` field, `|Σ terms − total| ≤ 1e-9·max(1, |total|)` (ARC-041); term labels name roles, rules or doctrines only; ≤ 12 terms for a preset brigade. | SYS-004, SYS-009, P-3 |
 | FRC-012 | Unit aggregates equal the rollup of sub-units and equipment. | For each preset template version (fixture designs per role): `rollup` of the unit equals the hand computation from the flattened table within 1e-12 rel; changing one design changes only terms of that role. | SYS-009 |
@@ -682,7 +716,7 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | FRC-014 | Aggregates are a cache with no effect on state or hash. | Clear and rebuild `agg_cache` mid-run: state hash and all subsequent hashes equal a run without the rebuild (ARC-060). Save/load rebuilds it identically. | P-4, SYS-002 |
 | FRC-015 | Ship staying power follows the cube-root anchor. | With WS-05 hull bases set per P-05e and no armor add-ons, a 9,000 t surface fixture has staying power 2.08 ± 0.01 and a 100,000 t one 4.64 ± 0.01. | §4.3.2, salvo §8.6 |
 | FRC-016 | Headline scalars follow §4.3.3 and link to the structured fields. | Fixture: offense, defense, staying, detection, mobility and upkeep equal the formulas within 1e-12 (with a fixture K); every term carries a `link` to a `UnitAgg` field. | P-10 |
-| FRC-017 | `UnitCombatView` fills every salvo §8.1–8.3 field (and `ground` for land units) with no NaN. | For one preset per domain, every field is present and finite; `combat_view` is the only `force` reader in WS-07 code (grader grep). | salvo §8, ARC-024 |
+| FRC-017 | `UnitCombatView` fills every WS-07 §3.2 field (and `ground` for land units) with no NaN. | For one preset per domain: every field is present and finite; `target_class` is a valid `TargetClassIdx`; `group` is the lowest tactical group (a squadron member reports its squadron, not its wing); an air unit deployed with `op_cell` reports it; a unit that crossed a `Strait` edge this tick reports `entered_from = (prev, Strait)`, and it is `None` after a tick without movement; a spacecraft's `mass_t` = Σ design mass × on_hand; `aew` is true only for designs with the `aew` flag; `combat_view` and `combat_view_as_seen` are the only `force` readers in WS-07 code (grader grep). | WS-07 §3.2, P-11-C1, P-11-C6, ARC-024 |
 | FRC-018 | s is the minimum of value-weighted equipment fill and softmin manning. | Fixture: equipment fills (auth 10, on_hand 5, value 2) and (auth 4, on_hand 4, value 5) → e = 0.75; crew general 1.0 (non-critical), nuclear 0.4 (critical) → m = 0.41411 ± 1e-5 and s = m; with nuclear 1.0, s = 0.75; `explain` of s has one term per equipment fill plus one shortfall term that links to m. | §4.3.5, WS-02 §3.8 |
 | FRC-019 | `GroundStats` follows P-11-L1. | Fixture brigade with tagged roles: o[w] = Σ auth × firepower × weapon share per class (1e-12); Σ_t c[t] = 1 within 1e-12; c[soft] includes the infantry personnel term; frontage = Σ element frontage; no `protection` field exists. | Lanchester §5, §7 |
 | FRC-020 | `RaiseUnit` creates an empty unit that replacement fills. | Raise with an empty depot and empty class stocks: s = 0; add stock: s rises by at most the absorption cap per tick (25% of auth) and reaches 1. | §4.4.1 |
@@ -713,16 +747,18 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | FRC-050 | Bases enforce kind capacity, map caps and access. | A Naval base in a region with no `Coast` edge is rejected; Air level 5 on Mountain terrain is rejected; an overseas base without a `Basing` clause is rejected; clause lapse → inactive base and automatic rehoming after 3 ticks. | §4.10 |
 | FRC-051 | Over-capacity crowding lowers readiness targets. | Air base level 1 (24 aircraft) with 36 home aircraft: crowd = 0.6667 and each squadron's target scales by it. | §4.10.4 |
 | FRC-052 | Launch sites and ground stations expose the WS-08b fields. | A LaunchSite of level 3 exposes pads = 3, content cadence and max class, and its region's latitude; ISR spacecraft beyond GroundStation capacity reduce `gs_i` proportionally. | WS-08b P-11a |
-| FRC-053 | Base damage and capture apply in R6b. | Engagement Δdamage 0.4 → capacity × 0.6, and 0.65 after one tick of repair; capture → base owner = captor, level − 1, munitions transferred, one WS-03 capital-destruction event. | §4.10.4, salvo G-8 |
+| FRC-053 | Base damage and capture apply in R6b. | `BaseResult.d_damage` 0.4 → capacity × 0.6, and 0.65 after one tick of repair; `captured_by` → base owner = captor, level − 1, remaining munitions transferred, one WS-03 capital-destruction event; a Mothballed unit and a Refit unit homed there are captured with it, and an Active unit homed there is rehomed to the nearest active friendly base of its kind. | §4.8.1, P-11-C3, WS-07 §4.7 |
+| FRC-054 | Stored munitions are lost only through base damage and holder destruction or capture. | A base lot of 100 with d_damage 0.25 → 75; a unit with Δs = 0.5 keeps its magazine; a destroyed unit's magazine and CM are removed and recorded in the conservation ledger (FRC-061). | §4.8.2, WS-07 v1.0.1 |
 | FRC-060 | Combat losses apply proportionally and reach aggregates the same tick (ARC-024). | Engagement Δs = 0.2 on s = 0.8 (both with e > m and with e < m): every equipment and crew fill's on_hand × 0.75 and s = 0.6 within 1e-12 after R6b; `explain_change(military_power)` has that unit's term; a destroyed unit is gone after R7 with `UnitRemoved` referencing the record. | ARC-024, SYS-009 |
-| FRC-061 | Munition stocks are conserved and never negative. | Over a 120-tick stub-combat run: per holder and class, Δstock = deliveries + transfers in − spent − transfers out exactly; no stock < 0; aircraft returned rounds = loadout − fired. | salvo §10 |
+| FRC-061 | Munition stocks are conserved and never negative. | Over a 120-tick stub-combat run: per holder and class, Δstock = deliveries + transfers in + captured − spent − transfers out − lost to base damage − lost with destroyed or captured holders, exactly; no stock < 0; aircraft returned rounds = loadout − fired. | salvo §10, §4.8.2 |
 | FRC-062 | Lots follow option C. | A delivered lot with the same categorical fields averages `p_rel` by count; a different `threat_class` opens a second lot; a third different lot merges into the nearest categorical match. | salvo §7.4 |
 | FRC-063 | New munition designs never change existing stock. | After a new AShM design is fielded, every pre-existing lot's stats are bit-identical until a delivery of the new design arrives at that holder. | RND-058, salvo G-5 |
 | FRC-064 | Reload rules follow §4.8.3. | A ship at its Naval base in Garrison refills min(reload_per_tick, stock); the same ship in Patrol away from base does not, unless an `unrep` replenishment ship in its group has stock; a spacecraft's magazine delta equals WS-08b's depot delta (WLD-097). | salvo §7.2, WS-08b P-11c |
-| FRC-070 | Movement follows passability and reach. | A land unit on a 1,500 km path through own regions arrives on tick 3; a path through a neutral region without `Transit` is rejected; an air rebase beyond ferry range is rejected; a sea unit at 15 kn covers ≤ 12,001 km per tick. | §4.7.2 |
+| FRC-065 | Records apply in order, with the `s_before` check, withdrawal and capture. | A unit with two records (ds 0.1 from s 0.8, then ds 0.2 from s 0.7): after R6b, s = 0.5 within 1e-12 and every on_hand × 0.625; a record whose `s_before` differs from the current s by 1e-9 raises the invariant check (test asserts the debug panic); `withdraw_to: Some(r)` sets location r, clears path and sets Defend; a captured unit is removed with `UnitCaptured`, the captor's depot gains 1 per design, and its personnel are exported as captured, not as deaths; a `MacroLoss { dp: 0.1 }` lowers P_d by 10% exactly. | WS-07 §3.4, P-11-C2 |
+| FRC-070 | Movement follows passability by control and reach. | A land unit on a 1,500 km path through friendly regions arrives on tick 3; an owned region that a hostile polity controls (WS-07 `control`) is impassable except as an Attack destination; a path through a neutral region without `Transit` is rejected; an air rebase beyond ferry range and an `op_cell` beyond range/2 are rejected; a sea unit at 15 kn covers ≤ 12,001 km per tick. | §4.7.2, P-11-C3 |
 | FRC-071 | Postures are checked for legality per domain. | `Blockade` for a land brigade and `Recon` for a frigate are rejected; every legal pair in §4.7.3 is accepted. | §4.7.3 |
 | FRC-072 | Group orders reach every member. | `Deploy` on a fleet of 5 ships sets all 5 destinations and postures; a unit in two fleets is rejected. | §4.7.1 |
-| FRC-080 | Supply follows §4.9 and saturates. | Fixture with an ample source, edge cap 100, load 150 and a 600 km path → y* = 0.44688 within 1e-5; after one tick at τ = 2 from 1.0, y = 0.72344; a unit with source ratio 5 and no path has y* = 2 (cap); raising y from 1 to 2 leaves its readiness target and its potential term unchanged. | §4.9 |
+| FRC-080 | Supply follows §4.9 over controlled regions and saturates. | Fixture with an ample source, edge cap 100, load 150 and a 600 km path → y* = 0.44688 within 1e-5; after one tick at τ = 2 from 1.0, y = 0.72344; a unit with source ratio 5 and no path has y* = 2 (cap); a region the polity owns but a hostile polity controls supplies nothing and blocks paths; raising y from 1 to 2 leaves its readiness target and its potential term unchanged. | §4.9, P-11-C3 |
 | FRC-081 | Blockades interdict sea lanes. | 5 Blockade units with s·r = 1 adjacent to a SeaLane → interdiction 0.5 and the edge cap halves; 20 such units cap interdiction at 0.9. | §4.9 |
 | FRC-090 | ISR coverage generates observations whose noise falls with coverage. | Observer with c_ij = 3 on a target with true Land potential P: 10,000 observations' log-errors have SD 0.5 ± 0.01; with c_ij = 0, no observation is pushed; I1 is the only belief writer (ARC-014 pattern). | P-2, §4.14 |
 | FRC-091 | ISR uses the WS-02 `force.intel` subject range, omitted by macro observers. | A high-fidelity observer holds 6 × n_polities force subjects; a macro observer's `BeliefBlock::get` returns `None` for them. | P-02h, ARC-016 |
@@ -736,7 +772,8 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 | FRC-121 | Macro forces follow §4.12. | One year of spend at η_d = 1 and δ = 0 adds spend·share·proc_share to P_d within 1e-9; e_d moves toward q_0 × the O&S ratio at τ = 6. | §4.12, P-7 |
 | FRC-122 | A tier switch conserves the potential and its domain split (ARC-081). | Promote then demote a polity with forces in all five domains (incl. spacecraft in two regimes, and one domain with e_d > q(0.3)): military_power and each I_d within 1e-6 rel at both steps; per-class personnel and warheads exact. | SYS-006, ARC-081 |
 | FRC-123 | The index's gates are bounded and complementary. | For any state: σ ∈ [0, 1], r ∈ [0, 1], s ∈ [0, 1], q ∈ [0.8, 1.5]; doubling y above 1 leaves I_u unchanged; halving r and doubling y from 1 lowers I_u by half (no substitution); a zero gate gives I_u = 0 with a single "zero gate" breakdown term. | §4.13.1 |
-| FRC-124 | `matchup_odds` is the calibrated logistic in log-index. | k = 2, I_A/I_B = 2 → 0.8 exactly; equal indices → 0.5; odds(A, B) + odds(B, A) = 1 within 1e-12; k is read per domain pair from content. | §4.13.2 |
+| FRC-124 | `matchup_odds` is the calibrated logistic in log-index, fitted to forecast p_win. | k = 2, I_A/I_B = 2 → 0.8 exactly; equal indices → 0.5; odds(A, B) + odds(B, A) = 1 within 1e-12; k is read per domain pair from content; the fitting routine recovers k = 1.7 within 1e-6 from synthetic p_win generated with k = 1.7, and clips p_win of exactly 0 or 1 without error. | §4.13, P-11-C4 |
+| FRC-125 | Force-only promotion and demotion conserve the domain potential. | A macro polity with P = (100, 50, 30, 0, 10), e = 1.01 and no pending value: promote_force then demote_force gives each I_d within 1e-6 rel, with economy, governance and R&D blocks untouched (state hash of those blocks unchanged); while promoted, φ_os = min(1, 0.7·spend/demand) within 1e-12; P_pending enters P_d at demotion. | §4.12.1, P-11-C5, ARC-081 |
 | FRC-130 | Start state follows the WS-08a bands (§6.3). | For each `forces.size`/`navy`/`air` band and each `tech.nuclear` status, the generated force matches the §6.3 counts and stockpile; two polities with identical bands and no overrides get identical forces (WLD-021). | WS-08a §3.5 |
 | FRC-140 | Determinism and RNG streams. | ARC-060 double run with forces active is hash-identical; WS-11 uses only the `"frc"` tag with RECRUIT and ISR purposes, and no stream key repeats in a tick (WS-02 §3.4). | SYS-002, P-4 |
 | FRC-141 | WS-11 meets its share of the tick and memory budgets. | ARC-090 bench with ~300 units per high-fidelity polity (preset mix, 20 bases each, 7 classes, supply and ISR on): R5b + R6b WS-11 functions ≤ 5 ms median on the reference machine; `force` blocks ≤ 2 MB of the postcard snapshot. | SYS-008, WS-02 §5 |
@@ -835,53 +872,88 @@ Count: 31 template lines and 80 versions. Content also includes ≈ 40 elements:
   2. A 1955–2060 batch (N = 200) for one high-fidelity polity with WS-03/04 stubs: personnel within the pool; per-class stocks conserved; specialist shortfalls appearing when intake is cut (nuclear and aircrew recover only after their lags); readiness bounded; no negative stocks; O&S at 30–50% of defense spending [R band]; a volunteer force sustaining 1–2% of population under 3% of GDP [R].
   3. Supply and ISR fixtures.
   4. The deterrence fixture, and the sensitivity of C to W_j and σ_leg.
-  5. Calibration of `matchup_k` per domain pair against WS-07's mean-field forecast (§4.13.3), with residual diagnostics.
+  5. Calibration of `matchup_k` per domain pair against WS-07's `forecast` (§4.13.3, P-11-C4), with residual diagnostics. Until M2(f) delivers the forecast, a stand-in built from WS-07 §4.9's equations.
   6. A Falklands-scale salvo check of k = 0.1 with WS-07's prototype (salvo G-11).
   7. Softmin sharpness: sensitivity of unit manning to p ∈ {−8, −20, −∞}.
   8. Training programs and schools: a mobilization surge under accelerated vs. standard vs. rigorous programs, with fixed school seats (officer and NCO-class bottleneck; unit q(x) over time).
+  9. Force-only promotion round trip and the reduced-form hand-off (FRC-125), plus the R6b record fixtures (FRC-065) against WS-07 §3.4 example records.
 - Batch stability (WS-10): no unit count above 400 per high-fidelity polity (R-6) in 1,000 AI runs; zero non-finite values (WS-02 §3.7).
+
+### 7.1 Parameters M2(e) must tune
+
+Every value below is [D] or [R] in §4. M2(e) tunes them against the stated targets and writes the results back into §4 before the Rust port (P-9). Scenarios refer to `prototypes/forces/PLAN.md`.
+
+| Group | Parameters (current value) | § | Target or check | Scenario |
+|---|---|---|---|---|
+| Manning | softmin p (−20); class criticality defaults (all but general) | §4.3.5 | manning legible (≤ 0.05 above exact min for 1 short class); p ∈ {−8, −20, −∞} sensitivity | F1, F3 |
+| Classes | yields, separations and [R] lags (§4.5.1 table); fit 0.7; aptitude shares | §4.5.1–4.5.2 | steady-state class mix matches template demand; officer share 8–15% [R] | F2, F3 |
+| Programs | lag/yield/cost multipliers and x₀ (0.5/1.0/0.7/0, 1/1/1/0.15, 1.5/0.8/1.6/0.35) | §4.5.10 | surge ordering: accelerated fields most formations by +12 months, rigorous has highest q(x) by +36 | F4 |
+| Schools | seats per level (depot 2k–100k; specialist ×0.1) | §4.10.1 | peacetime seats ≈ 1.2× steady intake per class; a 2× surge binds within 6 months | F2, F4 |
+| Transfers | monthly draw cap (2% of eligible); tenure minimums (24, 96 months) | §4.5.4 | SOF and senior-officer stocks stable at template demand | F2 |
+| Volunteers | b_vol (0.0008/month), η_p (1.0), η_u (0.3), war factors (1.5, 0.8), overshoot cap (1.05) | §4.5.4 | volunteer force of 1–2% of population at ≤ 3% of GDP [R] | F2, F5 |
+| Conscription | selective share (0.25), universal share (0.9), term (24) | §4.5.4 | conscript force 2–4% of population; reserve pool ≈ 5–8 cohorts [R] | F5 |
+| Pay | pay multiples per class; conscript 0.25; trainee 0.5; reservist 0.1 | §4.5.7 | personnel ≈ 30–45% of defense spending in volunteer forces [R] | F2, F5 |
+| Status | lags, readiness caps, kept shares, k_status (§4.5.5, §4.6.1) | §4.5.5 | reserve brigades combat-usable within 1–3 months of call-up [R] | F4 |
+| Readiness | τ_up (6), τ_down (4), supply cap y/0.5 | §4.5.9 | a 40% O&S cut halves readiness within ~12 months [D target] | F6 |
+| Experience | x_max (0.4), rate (1/24), combat gain (0.05), conscript penalty (0.25), reservist x (0.1) | §4.5.9 | x ∈ [0, 1] always; veteran units reach q ≈ 1.3 after 12 engaged months | F4, F6 |
+| Replacement | absorption 25% of auth per tick | §4.5.3 | brigade rebuild from 0.5 to 0.9 s in 2–3 months with stock | F4 |
+| O&S | tempo factors (1.0–1.6) | §4.6.1 | O&S 30–50% of defense spending [R band] | F2, F6 |
+| Supply | c_kind (100/40/60/200); source capacities (50 × level; 0.5 per region); decay km (1,500); τ (2); interdiction scale (10, cap 0.9) | §4.9 | an operational front 600–1,000 km from depots supports 0.5 < y < 1 [D target] | F7 |
+| Movement | land reach (600 km), sea utilization (0.6) | §4.7.2 | strategic redeployment across a continent in 2–4 months [R] | F7 |
+| Basing | capacity per level; repair (0.05/month); rehoming rule | §4.10 | — (fixtures) | F2, F6 |
+| Ground | w_inf (0.002 standard hits per soldier) | §4.3.2 | infantry share of brigade staying power 10–30% [D target]; with M2(f) Lanchester fixtures | F1, F8 |
+| ISR | σ₀ (1.0); coverage weights | §4.14 | belief error halves with ≈ 3 ISR assets on a target [D target] | fixture |
+| Deterrence | σ_leg, W_j scale (100), a by posture | §4.11.2 | sensitivity report only | once |
+| Macro | δ_d, proc_share (0.3), e_d τ (6), q₀ | §4.12 | macro I_d tracks a high-fidelity twin within ×1.5 over 50 years | F8 |
+| Index | k per domain pair (default 2) | §4.13.2 | fitted to forecast p_win; residual diagnostics | F8 |
+| Force promotion | funding split, replacement rule, P_pending | §4.12.1 | round trip conserves I_d (FRC-125) | F9 |
 
 ## 8. Edits to other documents (proposed, not made)
 
-| ID | Document | Edit | Why | Status |
-|---|---|---|---|---|
-| P-CON-F1 | ConOps §5 P-10, §6 Combat row | P-10: "Each tracked unit exposes a few aggregates (offense, defense, staying power, detection, mobility, upkeep) as summaries; combat consumes the structured view behind them (per-munition-class mounts and layers; ground offense by weapon class and composition by target class), with strength, readiness, supply and experience as separate parameter-level inputs. Unit potential rolls up to a bounded, opponent-independent index used for ranking and budgeting, not resolution." | §2 D3, D5 | Accepted by Sean (OQ-F5); ConOps owner to apply |
-| P-CON-F2 | ConOps §3 Munitions row | "Stockpiles in a few aggregate classes **held per unit or base, ≤ 2 lots per class**" (salvo T-1) | §4.8.2 | Accepted by Sean (OQ-F5); ConOps owner to apply |
-| P-02h | WS-02 §3.2, §5 | New subject range `force.intel` after the WS-08b deposits: 6 subjects per polity (potential ×4, warheads, second strike), Log scale on value + 1; macro observers omit it. Memory ≈ 6 × 282 × ~80 B ≈ 0.14 MB | §4.14 | Proposed |
-| P-02i | WS-02 §3.2, §3.5 | Add `BaseId(u32)`, `GroupId(u32)` and `ClassIdx(u8)` to `ids.rs`, and `Owner::Base(BaseId)` for base-level `Lazy` vars. `EventKind` gains the WS-11 events (`MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed`, `BaseOpened`, `UnitFormed`) by PR. §3.8's "`military_power` is the rollup of tracked-unit aggregates" now means the §4.13 potential index | §3.2, §4.13 | Proposed |
-| P-03l | WS-03 §3.6 | The `defense_procurement` line prorates between WS-05 demand and WS-11 demand (base construction, kit, warhead production), like the space-program line between WS-05 and WS-08 (P-03b) | §3.4 | Proposed |
-| P-03m | WS-03 §3.6 | Internal-security units bill the `internal_security` line, which pays min(appropriation, WS-11 demand + non-unit spending) and exports a funded fraction | §4.6.1 | Proposed |
-| P-03n | WS-03 §3.3 | `NuclearUse { kind: Countervalue }` destroys capital and population per warhead by content (WS-03 owns the magnitudes) | §4.11.3 | Proposed |
-| P-04f | WS-04 §3.4 | `gate_orders` covers `Mobilize { General }` (PC cost, Military +), `NuclearTest` and `NuclearRelease` (posture law ≠ no program; ethics box; PC); WS-04 reacts to `NuclearTest` (Disarmament activation, already in its §6.2) and `NuclearUse` (legitimacy) | §3.7, §4.11.3 | Proposed |
-| P-04g | WS-04 §4.4 | Service factions' line interest reads WS-11's per-service spend (`service_spend[s]`), not raw procurement lines | §3.7, §4.6.3 | Proposed |
-| P-04h | WS-04 §3.2, §6.3 | Expose the conscription term (months, default 24) and draft age band (default 18–20) beside the conscription law, and the women's-status option as an ordered enum WS-11 can compare against each class's `female_min_status` | §4.5.2, §4.5.4 | Proposed |
-| P-03o | WS-03 §3.9 | Publish educational attainment by sex and 5-year band (shares with ≥ secondary and with tertiary), derived from the cohort-embodied h (WS-03 §3.6 education) by a content mapping, so WS-11 can apply per-channel education minimums | §4.5.2 | Proposed |
-| P-05c | WS-05 §4.8.4 | On a `SellUnit` sale, the buyer receives a delivery of that design with the unit's age; WS-05 removes the listing and WS-11 removes the unit | §4.4.3 | Proposed |
-| P-05d | WS-05 §3.2, §4.7 | `ProductionLine.site: Option<BaseId>` (WS-11 bases, not WS-08b `FacilityId`); a ship line's rate is limited by its Shipyard's tonnage capacity (WS-11 pure fn `site_capacity`) | §4.10.1 | Proposed |
-| P-05e | WS-05 §3.6, §4.6.3 | `DesignStats` gains `air_capacity`, `troop_capacity`, and the flags `flight_deck` and `yard` (refit needs a yard); surface and subsurface hull staying-power bases match k = 0.1 TPBE per t^(1/3) before add-ons; a `kit` slot kind for personal-equipment components; refit lots delivered to `Unit(u)` priced at the changed-component share; crew split by class per hull class | §4.3, §4.4.2 | Proposed |
-| P-05f | WS-05 §3.6 `GroundStats` | Ground designs publish `firepower` per weapon class (WS-07 content IDs) and drop `protection` (armor stays in staying power), per Lanchester P-11-L1 | §4.3.2 | Proposed |
-| P-06b | WS-06 | Supply `Basing`, `Transit` and `Access` clauses, the hostility set and (if any) `controller(region)`; own espionage and the public baseline on `force.intel` subjects; use `believed_deterrence` in bargaining and `potential`/`matchup_odds` as the first-pass threat screen | §3.8 | Proposed |
-| P-06c | WS-06 | React to `NuclearUse` (war, relations, alliance cascades) and `MobilizationDeclared` (threat) | §4.11.3 | Proposed |
-| P-07b | WS-07, WS-02 §3.2 | `EngagementRecord` per unit: Δs, destroyed, captured_by, munitions spent by (class, lot), CM spent, hits; per base: Δdamage, captured_by; region control changes. WS-07 consumes only `combat_view`, `base_view` and `isr_coverage`; posture semantics per §4.7.3 | §3.5 | Proposed |
-| P-07-F1 | WS-07; salvo note §8.1; Lanchester note §4.1 | Parameter-level hooks per the §3.5 table: s = N only; r = employable fraction; y → magazine depth and sortie rate (salvo), fire rate g(y) ≤ 1.05 (Lanchester); q(x) → hit, intercept and kill efficiency. Replaces salvo §8.1's ρ = readiness × supply | §3.5, §4.13 | Proposed |
-| P-07-F2 | WS-07 | Provide a deterministic expected-value `forecast` mode of both kernels (Lanchester closed form; a few salvo iterations) for `matchup_k` calibration and AI forecasting | §4.13.3 | Proposed |
-| P-08d | WS-08b §8 | Mark P-11a–d accepted with the §3.9 forms | §3.9 | Proposed |
-| P-08e | WS-08a §3.2 | Region `frontage` capacity (km) as an optional map attribute, defaulted by terrain (Lanchester §7) | §3.9 | Proposed |
+| ID | Owner | Document | Edit | Why | Status |
+|---|---|---|---|---|---|
+| P-CON-F1 | WS-01 (ConOps) | ConOps §5 P-10, §6 Combat row | P-10: "Each tracked unit exposes a few aggregates (offense, defense, staying power, detection, mobility, upkeep) as summaries; combat consumes the structured view behind them (per-munition-class mounts and layers; ground offense by weapon class and composition by target class), with strength, readiness, supply and experience as separate parameter-level inputs. Unit potential rolls up to a bounded, opponent-independent index used for ranking and budgeting, not resolution." | §2 D3, D5 | **Applied** (ConOps v0.5, POAM #58) |
+| P-CON-F2 | WS-01 (ConOps) | ConOps §3 Munitions row | "Stockpiles in a few aggregate classes **held per unit or base, ≤ 2 lots per class**" (salvo T-1) | §4.8.2 | **Applied** (ConOps v0.5, POAM #58) |
+| P-02h | WS-02 (v1.4 batch, #76) | WS-02 §3.2, §5 | New subject range `force.intel` after the WS-08b deposits: 6 subjects per polity (potential ×4, warheads, second strike), Log scale on value + 1; macro observers omit it. Memory ≈ 6 × 282 × ~80 B ≈ 0.14 MB | §4.14 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-02i | WS-02 (v1.4 batch, #76) | WS-02 §3.2, §3.5 | Add `BaseId(u32)`, `GroupId(u32)` and `ClassIdx(u8)` to `ids.rs`, and `Owner::Base(BaseId)` for base-level `Lazy` vars. `EventKind` gains the WS-11 events (`MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed`, `BaseOpened`, `UnitFormed`, `UnitCaptured`, `InvariantViolated`) by PR. §3.8's "`military_power` is the rollup of tracked-unit aggregates" now means the §4.13 potential index | §3.2, §4.13 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-03l | WS-03 | WS-03 §3.6 | The `defense_procurement` line prorates between WS-05 demand and WS-11 demand (base construction, kit, warhead production), like the space-program line between WS-05 and WS-08 (P-03b) | §3.4 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-03m | WS-03 | WS-03 §3.6 | Internal-security units bill the `internal_security` line, which pays min(appropriation, WS-11 demand + non-unit spending) and exports a funded fraction | §4.6.1 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-03n | WS-03 | WS-03 §3.3 | `NuclearUse { kind: Countervalue }` destroys capital and population per warhead by content (WS-03 owns the magnitudes); and accept `captured` personnel by sex and band, held out of the labor force until their war ends and then returned to population (OQ-F9) | §4.11.3 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-04f | WS-04 | WS-04 §3.4 | `gate_orders` covers `Mobilize { General }` (PC cost, Military +), `NuclearTest` and `NuclearRelease` (posture law ≠ no program; ethics box; PC); WS-04 reacts to `NuclearTest` (Disarmament activation, already in its §6.2) and `NuclearUse` (legitimacy) | §3.7, §4.11.3 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-04g | WS-04 | WS-04 §4.4 | Service factions' line interest reads WS-11's per-service spend (`service_spend[s]`), not raw procurement lines | §3.7, §4.6.3 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-04h | WS-04 | WS-04 §3.2, §6.3 | Expose the conscription term (months, default 24) and draft age band (default 18–20) beside the conscription law, and the women's-status option as an ordered enum WS-11 can compare against each class's `female_min_status` | §4.5.2, §4.5.4 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-03o | WS-03 | WS-03 §3.9 | Publish educational attainment by sex and 5-year band (shares with ≥ secondary and with tertiary), derived from the cohort-embodied h (WS-03 §3.6 education) by a content mapping, so WS-11 can apply per-channel education minimums | §4.5.2 | Prototyped in M2(a) P3 (F-29); proposed for WS-03 v0.8 after WS-11 approval |
+| P-05c | WS-05 | WS-05 §4.8.4 | On a `SellUnit` sale, the buyer receives a delivery of that design with the unit's age; WS-05 removes the listing and WS-11 removes the unit | §4.4.3 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-05d | WS-05 | WS-05 §3.2, §4.7 | `ProductionLine.site: Option<BaseId>` (WS-11 bases, not WS-08b `FacilityId`); a ship line's rate is limited by its Shipyard's tonnage capacity (WS-11 pure fn `site_capacity`) | §4.10.1 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-05e | WS-05 | WS-05 §3.6, §4.6.3 | `DesignStats` gains `air_capacity`, `troop_capacity`, and the flags `flight_deck` and `yard` (refit needs a yard); surface and subsurface hull staying-power bases match k = 0.1 TPBE per t^(1/3) before add-ons; a `kit` slot kind for personal-equipment components; refit lots delivered to `Unit(u)` priced at the changed-component share; crew split by class per hull class | §4.3, §4.4.2 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-05f | WS-05 | WS-05 §3.6 `GroundStats` | Ground designs publish `firepower` per weapon class (WS-07 content IDs) and drop `protection` (armor stays in staying power), per Lanchester P-11-L1 | §4.3.2 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-06b | WS-06 (kickoff, `prompts/WS-06.md`) | WS-06 | Supply `Basing`, `Transit` and `Access` clauses, `wars` (hostility) and runtime ownership; own espionage and the public baseline on `force.intel` subjects; use `believed_deterrence` in bargaining and `potential`/`matchup_odds` as the first-pass threat screen; issue posture orders for force-promoted macro polities (WS-07 §4.10.1). Occupation (`controller`) is WS-07's, not WS-06's | §3.8 | Folded into the WS-06 kickoff prompt (POAM #55); WS-06 confirms at its kickoff |
+| P-06c | WS-06 (kickoff, `prompts/WS-06.md`) | WS-06 | React to `NuclearUse` (war, relations, alliance cascades) and `MobilizationDeclared` (threat) | §4.11.3 | Folded into the WS-06 kickoff prompt (POAM #55); WS-06 confirms at its kickoff |
+| P-07b | WS-07 | WS-07, WS-02 §3.2 | `EngagementRecord` per unit: Δs, destroyed, captured_by, munitions spent by (class, lot), CM spent, hits; per base: Δdamage, captured_by; region control changes. WS-07 consumes only `combat_view`, `base_view` and `isr_coverage`; posture semantics per §4.7.3 | §3.5 | **Closed:** accepted with additions (WS-07 v1.0 §3.4, §3.7) |
+| P-07-F1 | WS-07 | WS-07; salvo note §8.1; Lanchester note §4.1 | Parameter-level hooks per the §3.5 table: s = N only; r = employable fraction; y → magazine depth and sortie rate (salvo), fire rate g(y) ≤ 1.05 (Lanchester); q(x) → hit, intercept and kill efficiency. Replaces salvo §8.1's ρ = readiness × supply | §3.5, §4.13 | **Closed:** accepted as WS-07 §3.3 (p_cap clamps, no q on soft kill) |
+| P-07-F2 | WS-07 | WS-07 | Provide a deterministic expected-value `forecast` mode of both kernels (Lanchester closed form; a few salvo iterations) for `matchup_k` calibration and AI forecasting | §4.13.3 | **Closed:** accepted as WS-07 §3.6 (moment propagation, returns p_win) |
+| P-08d | WS-08b | WS-08b §8 | Mark P-11a–d accepted with the §3.9 forms | §3.9 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-08e | WS-08a | WS-08a §3.2 | Region `frontage` capacity (km) as an optional map attribute, defaulted by terrain (Lanchester §7) | §3.9 | Proposed; sent on WS-11 approval (POAM #51, #59) |
+| P-05g | WS-05 | WS-05 §3.6 `DesignStats.flags` | Design flag `aew` (set by the AEW&C hull class and by any component that grants airborne early warning), read by WS-11 for the combat view's `aew` (WS-07 P-11-C6) | §3.5 | Proposed; sent on WS-11 approval (POAM #51) |
 
-**Inbound proposals closed here:** WS-05 P-11a and P-11b; WS-08b P-11a–d; WS-04 OQ-G9 (§4.11.4); Lanchester note P-11-L1 (§3.5, §4.3.2); Project proposals "Manpower as content-defined specialty classes" (§4.5, with the officer_senior deviation noted in §4.5.1) and "Bounded force-potential index" (§4.13).
+**Inbound proposals closed here:** WS-05 P-11a and P-11b; WS-08b P-11a–d; WS-04 OQ-G9 (§4.11.4); Lanchester note P-11-L1 (§3.5, §4.3.2); WS-07 P-11-C1 (§3.2, §3.5, §4.7), P-11-C2 (§4.8.1), P-11-C3 (§3.8, §4.7.2, §4.9, §4.10.3), P-11-C4 (§4.13.3), P-11-C5 (§4.12.1) and P-11-C6 (§3.5, §4.10.3); Project proposals "Manpower as content-defined specialty classes" (§4.5, with the officer_senior deviation noted in §4.5.1) and "Bounded force-potential index" (§4.13).
 
 ## 9. Open questions
 
+Every question is closed or explicitly deferred, with what the MVP does in the meantime.
+
 | ID | Question | Status |
 |---|---|---|
-| OQ-F1 | `military_power` definition | **Closed (2026-11-28, Sean): the bounded potential index** (§4.13) |
-| OQ-F2 | National equipment depot and per-base munitions (D6) | **Closed: accepted** |
-| OQ-F3 | Custom templates built from fixed content elements | **Closed: accepted** |
-| OQ-F4 | Warheads as a WS-11 production abstraction (D7) | **Closed: accepted** |
-| OQ-F5 | ConOps edits P-CON-F1/F2 | **Closed: accepted**; P-CON-F1 reworded for the potential index |
-| OQ-F6 | Units following a coup (`coercion_loyalty`) | **Closed: deferred** (no unit-level effect in the MVP) |
-| OQ-F7 | Region control and occupation (`controller(region)`) | **Closed: handed to the WS-06/WS-07 kickoffs** (POAM #52, #55); WS-11 uses WS-08a ownership until then |
-| OQ-F8 | Softmin sharpness p and the criticality defaults | Open, non-blocking: p = −20 and "every class but general is critical" until M2(e) item 7 |
+| OQ-F1 | `military_power` definition | **Closed (2026-11-28, Sean):** the bounded potential index (§4.13) |
+| OQ-F2 | National equipment depot and per-base munitions (D6) | **Closed:** accepted |
+| OQ-F3 | Custom templates built from fixed content elements | **Closed:** accepted |
+| OQ-F4 | Warheads as a WS-11 production abstraction (D7) | **Closed:** accepted |
+| OQ-F5 | ConOps edits P-CON-F1/F2 | **Closed:** accepted and applied (ConOps v0.5) |
+| OQ-F6 | Units following a coup (`coercion_loyalty`) | **Deferred post-MVP.** The MVP has no unit-level split: units keep their owner, and WS-04 resolves coups from service personnel × readiness. WS-11 reads and reports `coercion_loyalty`. Revisit with civil war, which is out of MVP scope (ConOps §3) |
+| OQ-F7 | Region control and occupation | **Closed (WS-07 v1.0, §3.5):** WS-07 owns `control`; WS-11 reads `controller` (P-11-C3) |
+| OQ-F8 | Softmin sharpness p and the criticality defaults | **Deferred to M2(e)** (§7.1 Manning). The MVP default is p = −20 with every class but general critical; the prototype's value is written back before the port |
+| OQ-F9 | Repatriation of captured personnel | **Deferred to WS-06** (settlement terms). Until then, captured personnel stay out of service and out of the labor force for the rest of the war, and return to the WS-03 population at war's end [D] |
+| OQ-F10 | Elements and content values (≈ 170 entries, §6.4) | **Deferred to the content session** (POAM #54), after approval and M2(e). The §6.4 list fixes the structure; numbers come from M2(e) |
 
 ## 10. Sources
 
