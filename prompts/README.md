@@ -9,3 +9,4 @@ Order: WS-02 → (WS-03 ∥ WS-04) → WS-05 → WS-11. Prompts for WS-06 to WS-
 - `WS-10.md`: Project-chat prompt for V&V review of code-session PRs and gating the next increment.
 - `WS-06.md`, `WS-07.md`, `WS-09.md`: Phase A kickoffs for diplomacy/intel/AI, combat and UI. Order: WS-07 → WS-06 → WS-09 (WS-09 best after M4f).
 - `WS-10.md` now also has a spec-readiness review mode (the M3 approval gate).
+- `M2b.md`: three code sessions to finish the M2(b) R&D prototype (POAM #34).
