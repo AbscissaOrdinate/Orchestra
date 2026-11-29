@@ -11,3 +11,4 @@ prototypes/governance/_*.py
 prototypes/governance/_*.sh
 prototypes/economy/__pycache__/
 prototypes/economy/.pytest_cache/
+__pycache__/

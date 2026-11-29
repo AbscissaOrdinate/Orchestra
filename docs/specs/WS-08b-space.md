@@ -534,7 +534,7 @@ Status (2026-11-28): **P-03a–k applied** (WS-03 v0.4), **P-04a–e applied** (
 | P-11b | WS-11 | A spacecraft's position and Δv stock are WS-08 state; WS-11 owns the rest of the unit; a delivered spacecraft sits at its launch site | D6 |
 | P-11c | WS-11 | Spacecraft `reload: at_depot` per §4.9.6, through the shared `resupply_flows` | Salvo §7.2 |
 | P-11d | WS-11 | Macro promotion creates stub constellations conserving `MacroSpace.assets`; R6b applies `space.hazards` like engagement losses | §4.9.7, §4.10 |
-| P-08e | WS-11 | Expose `staying_power` (as well as `mass_t`, P-11-C1) in `combat_view`, so a debris hazard hit is ds = min(s, 1/staying_power) (§4.9.7, WLD-105). New in v0.5. | §4.9.7 |
+| P-11e | WS-11 | Expose `staying_power` (as well as `mass_t`, P-11-C1) in `combat_view`, so a debris hazard hit is ds = min(s, 1/staying_power) (§4.9.7, WLD-105). New in v0.5. | §4.9.7 |
 | P-08a1 | WS-08a §3.2, WLD-047 | **Applied (WS-08a v0.3).** `resource_tags`: "WS-03 vocabulary" → "WS-08b vocabulary (WS-08b §4.4)". If OQ-S1 is accepted, remove the reserved field in favor of `maps/earth/resources.ron` | The vocabulary lives here |
 | P-08a2 | WS-08a content | **Applied (WS-08a v0.3).** Add `settings/date/deposit_start.ron` (1955 development levels of known deposits). WS-08a commits it with the WLD-035 header and reviews values against canon (e.g. Khuzestan after the 1951–53 crisis; Absheron mature); new WS-08a WLD-017 validates it | OQ-S5 |
 | P-SAL | salvo note §8.1, §7.2, §11 | `orbit_regime` = WS-08b `OrbitRegime`; spacecraft refill = WS-08b §4.9.6; G-7 closed by §4.9.7–4.9.8 | Shared vocabulary |
@@ -550,7 +550,7 @@ Status (2026-11-28): **P-03a–k applied** (WS-03 v0.4), **P-04a–e applied** (
 | WS-08a | P-08a1/2 applied (v0.3) | Commit `deposit_start.ron` when M2(d) proposes values |
 | WS-05 | P-05a/b accepted | Confirm `cap.skyhook` as the capability name and that a launch-vehicle design exposes a cost per tonne to LEO (used by the lift cost, §4.9.1) |
 | WS-07 | P-07a closed (v1.0) | Use `facility_view` and `mass_t` for facility debris (CBT-052); CBT-026 and CBT-052 fixtures follow WLD-100–105 |
-| WS-11 | P-11a–d accepted (§3.9) | Approve, then WS-08b applies P-08d; expose `mass_t` (P-11-C1) and also `staying_power` (P-08e, new) in `combat_view` for hazards |
+| WS-11 | P-11a–d accepted (§3.9) | Approve, then WS-08b applies P-08d; expose `mass_t` (P-11-C1) and also `staying_power` (P-11e, new) in `combat_view` for hazards |
 | WS-06 | Not started | Carry P-06a into its kickoff; OQ-S6 |
 
 No input from another workstream is needed to approve WS-08b.

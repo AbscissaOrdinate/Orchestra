@@ -561,8 +561,8 @@ fn wld_041_sea_zone_cannot_be_island() {
     edit(
         &dir,
         "maps/earth/regions.ron",
-        "terrain: IceSea)",
-        "terrain: IceSea, island: true)",
+        "terrain: IceSea",
+        "terrain: IceSea, island: true",
     );
     assert_err(&dir, "sea zone flagged as island");
 }
@@ -651,8 +651,8 @@ fn wld_047_reserved_region_attributes_optional() {
     edit(
         &dir,
         "maps/earth/regions.ron",
-        "terrain: Steppe),\n    Region(id: \"region.anatolia_west\"",
-        "terrain: Steppe, pop_weight: Some(0.4), port_class: Some(2), airfield_class: Some(1)),\n    Region(id: \"region.anatolia_west\"",
+        "terrain: Hills, area_km2: 344000)",
+        "terrain: Hills, area_km2: 344000, frontage: Some(25.0), pop_weight: Some(0.4), port_class: Some(2), airfield_class: Some(1))",
     );
     load(&dir, SCENARIO).expect("reserved attributes accepted when present");
 }
@@ -986,6 +986,91 @@ fn wld_037_region_names_and_ids_are_geographic() {
             );
         }
     }
+}
+
+// ───────────── WLD-039 region areas, WLD-047 frontage (v0.4) ─────────────
+
+#[test]
+fn wld_039_areas_tile_the_sphere() {
+    let c = real();
+    assert!(c.regions.iter().all(|r| r.area_km2 > 0));
+    let total: f64 = c.regions.iter().map(|r| f64::from(r.area_km2)).sum();
+    let earth = 4.0 * std::f64::consts::PI * 6371.0 * 6371.0;
+    assert!((total / earth - 1.0).abs() < 0.01, "{total} vs {earth}");
+}
+
+#[test]
+fn wld_039_zero_area_reports_once() {
+    let dir = fixture("wld039a");
+    edit(
+        &dir,
+        "maps/earth/regions.ron",
+        "area_km2: 344000",
+        "area_km2: 0",
+    );
+    let errs = errors(&dir);
+    assert!(has(&errs, "outside (0, Earth surface]"));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+}
+
+#[test]
+fn wld_039_wrong_total_reports_once() {
+    let dir = fixture("wld039b");
+    edit(
+        &dir,
+        "maps/earth/regions.ron",
+        "area_km2: 3201000",
+        "area_km2: 32010000",
+    );
+    let errs = errors(&dir);
+    assert!(has(&errs, "area_km2 sums to"));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+}
+
+#[test]
+fn wld_039_missing_area_fails_to_parse() {
+    let dir = fixture("wld039c");
+    edit(&dir, "maps/earth/regions.ron", ", area_km2: 3201000", "");
+    assert_err(&dir, "area_km2");
+}
+
+#[test]
+fn wld_039_area_above_earth_surface_reports_once() {
+    let dir = fixture("wld039d");
+    edit(
+        &dir,
+        "maps/earth/regions.ron",
+        "area_km2: 3201000",
+        "area_km2: 600000000",
+    );
+    let errs = errors(&dir);
+    assert!(has(&errs, "outside (0, Earth surface]"));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+}
+
+#[test]
+fn wld_047_frontage_must_be_positive_on_land() {
+    let dir = fixture("wld047f");
+    edit(
+        &dir,
+        "maps/earth/regions.ron",
+        "terrain: Hills, area_km2: 344000",
+        "terrain: Hills, area_km2: 344000, frontage: Some(-5.0)",
+    );
+    edit(
+        &dir,
+        "maps/earth/regions.ron",
+        "terrain: IceSea",
+        "terrain: IceSea, frontage: Some(30.0)",
+    );
+    let errs = errors(&dir);
+    assert_eq!(
+        errs.iter()
+            .filter(|e| e.contains("frontage must be"))
+            .count(),
+        2,
+        "{errs:?}"
+    );
 }
 
 // ───────────── WLD-017 deposit start, WLD-047 removed field (v0.3) ─────────────
