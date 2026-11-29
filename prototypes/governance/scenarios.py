@@ -118,7 +118,7 @@ ARMS = {
 
 
 def s2_squeeze(n=200, seed=2, P=None, arm="a_cut_spending", regimes=("oligarchic_republic", "parliamentary_republic"),
-               t_shock=120, years=5, squeeze=True):
+               t_shock=120, years=5, squeeze=True, econ=None):
     """Debt shock at 1965: growth −1 pp for 5 years; a 5-step annual consolidation through EnactBudget.
     A blocked budget triggers a market panic (−2 pp growth for 12 months) [D stub]."""
     ids = [Pr.PIDX[nm] for nm in regimes for _ in range(n)]
@@ -139,7 +139,7 @@ def s2_squeeze(n=200, seed=2, P=None, arm="a_cut_spending", regimes=("oligarchic
             pu = getattr(g, "panic_until", np.zeros(g.n)); g.panic_until = np.where(~ok, t + 12, pu)
             log["panic"] += ~ok
 
-    g = G.Gov(ids, seed=seed, P=P, policy=policy).run(t_shock + 12 * years + 12)
+    g = G.Gov(ids, seed=seed, P=P, policy=policy, econ=econ).run(t_shock + 12 * years + 12)
     r = g.rec
     w = slice(t_shock, t_shock + 12 * years)
     out = {}
@@ -412,6 +412,79 @@ def s5_inequality(n=200, seed=5, P=None, regimes=("oligarchic_republic", "parlia
             res[(nm, label)] = dict(clout_top_start=ct[sl, :12].mean(), clout_top_end=ct[sl, -12:][inp[:, -12:]].mean() if inp[:, -12:].any() else np.nan,
                                     rev_rate=g.rec["rev_att"][sl].sum() / (n * T / 12),
                                     A_labor=g.A[sl, Pr.LABOR].mean(), A_rural=g.A[sl, Pr.RURAL].mean())
+    return res
+
+
+# ---------- S2/S5 coupled to the M2(a) P3 economy (POAM #63, #84; G-24 recheck)
+def m2a(seed, **kw):
+    """Factory for gov.Gov(econ=...): one M2(a) archetype-A polity per run, panel coupled."""
+    import econ_m2a as E
+    return lambda n, rng, P: E.EconM2a(n, rng, P, seed=seed, **kw)
+
+
+TOP_CUT = lambda t: 0.547 + (0.20 - 0.547) * min(1.0, t / 540)   # [D] top bracket 54.7% → 20% over 1955–2000
+SKILL_UP = lambda t: min(1.0, t / 540)                             # [D] ECO-041 skill bias 0 → 1 over 1955–2000
+
+
+def s5_coupled(n=100, seed=5, P=None, regimes=("oligarchic_republic", "parliamentary_republic"), T=600):
+    """S5 with the M2(a) economy: inequality is driven by a falling top rate and skill-biased technology through the
+    ECO-041 laws and the five-group wealth dynamics, not scripted. Reports the achieved top shares and the
+    income-incidence channel (bottom-half vs. top-decile real disposable income growth)."""
+    res = {}
+    for label, kw in (("drift", dict(top_rate_path=TOP_CUT, skill_bias_path=SKILL_UP)), ("flat", {})):
+        ids = [Pr.PIDX[nm] for nm in regimes for _ in range(n)]
+        g = G.Gov(ids, seed=seed, P=P, econ=m2a(seed, **kw))
+        clout_top, ytop, ybot, wtop = [], [], [], []
+        for _ in range(T):
+            g.step()
+            clout_top.append(g.c[:, [Pr.INDU, Pr.LAND]].sum(1).copy())
+            e, pop = g.e, g.e["pop"]
+            ytop.append((pop * e["y"] * (Pr.KB >= 18)).sum(1) / (pop * (Pr.KB >= 18)).sum())
+            ybot.append((pop * e["y"] * (Pr.KB < 10)).sum(1) / (pop * (Pr.KB < 10)).sum())
+        g.rec = {k: np.stack(v, 1) for k, v in g.rec.items()}
+        ct, yt, yb = (np.array(v).T for v in (clout_top, ytop, ybot))
+        dout = g.econ.st["dist"]["out"]
+        for i, nm in enumerate(regimes):
+            sl = slice(i * n, (i + 1) * n)
+            inp = g.rec["pid"][sl] == Pr.PIDX[nm]
+            res[(nm, label)] = dict(
+                clout_top_start=ct[sl, :12].mean(),
+                clout_top_end=ct[sl, -12:][inp[:, -12:]].mean() if inp[:, -12:].any() else np.nan,
+                rev_rate=g.rec["rev_att"][sl].sum() / (n * T / 12), coup_rate=g.rec["coup_att"][sl].sum() / (n * T / 12),
+                irregular=(g.rec["coup_ok"][sl] | g.rec["rev_ok"][sl]).any(1).mean(),
+                R_mean=g.rec["R"][sl, -120:].mean(), L_end=g.rec["L"][sl, -12:].mean(),
+                A_labor=g.A[sl, Pr.LABOR].mean(), A_rural=g.A[sl, Pr.RURAL].mean(),
+                A_indu=g.A[sl, Pr.INDU].mean(), A_land=g.A[sl, Pr.LAND].mean(),
+                top_bot_ratio_start=(yt[sl, :12] / yb[sl, :12]).mean(), top_bot_ratio_end=(yt[sl, -12:] / yb[sl, -12:]).mean(),
+                w_top10_end=float(np.mean(dout["w_top10"][sl])), y_top10_end=float(np.mean(dout["y_top10"][sl])),
+                gini_post_end=float(np.mean(dout["gini_post"][sl])))
+    return res
+
+
+def s5_inflation(n=100, seed=55, P=None, regimes=("oligarchic_republic", "parliamentary_republic"), t0=180, months=120,
+                 push=0.015):
+    """G-24 recheck: a 10-year cost-push episode (1970–79) with and without the net-nominal-asset loss (F-32).
+    Compares creditor (Industrialists, Landowners) vs. debtor (Labor, Rural) approval and the regimes' unrest."""
+    import econ_m2a as E
+    res = {}
+    for label, channel in (("incidence", True), ("no_incidence", False), ("no_shock", True)):
+        shock = label != "no_shock"
+        ids = [Pr.PIDX[nm] for nm in regimes for _ in range(n)]
+
+        def policy(t, g, shock=shock):
+            g.econ.cost_push = push if (shock and t0 <= t < t0 + months) else 0.0
+
+        g = G.Gov(ids, seed=seed, P=P, policy=policy, econ=m2a(seed, infl_channel=channel), record_A=True)
+        g.run(t0 + months)
+        A = np.stack(g.rec["A"], 1) if isinstance(g.rec["A"], list) else g.rec["A"]
+        w = slice(t0, t0 + months)
+        for i, nm in enumerate(regimes):
+            sl = slice(i * n, (i + 1) * n)
+            res[(nm, label)] = dict(
+                infl=float(np.mean(np.array(g.econ.pi_log).T[sl, w])),
+                A_creditor=A[sl, w][:, :, [Pr.INDU, Pr.LAND]].mean(), A_debtor=A[sl, w][:, :, [Pr.LABOR, Pr.RURAL]].mean(),
+                R_mean=g.rec["R"][sl, w].mean(), coup=g.rec["coup_att"][sl, w].sum() / (n * months / 12),
+                rev=g.rec["rev_att"][sl, w].sum() / (n * months / 12), elec_lost=g.rec["elec_lost"][sl, w].any(1).mean())
     return res
 
 

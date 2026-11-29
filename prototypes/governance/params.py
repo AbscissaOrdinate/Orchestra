@@ -56,4 +56,9 @@ P = dict(
     # stub economy
     g_mean=0.03, g_sd=0.02, g_rho=0.98, infl_mean=0.04, infl_sd=0.02,
     u_mean=0.06, invest_gain=0.01, unrest_drag=0.10,
+    # M2(a) adapter (econ_m2a.py), all [D]: investment-rate change per unit of sentiment, demand loss per unit of
+    # unrest, pension/benefit cover at the preset's transfer line, capital-loss pass-through, and the cap on the
+    # inflation loss as a share of disposable income (binds above ≈ 17% inflation for the most nominal-heavy key)
+    m2a_invest_gain=0.02, m2a_unrest_drag=0.10, m2a_pension_cover=0.5, m2a_benefit_cover=0.3,
+    m2a_capital_loss=0.3, m2a_loss_cap=0.9,
 )

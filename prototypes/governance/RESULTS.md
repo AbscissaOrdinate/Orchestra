@@ -1,8 +1,62 @@
 # M2(c) results — governance & factions prototype
 
-Spec: WS-04 Draft v0.4 (v0.5 rerun below) with the prototype changes in `FINDINGS.md` (G-0–G-25). Constants: `params.py` (tuned values are marked). Stub economy: `stubs.py` (not the M2(a) economy). 1,260 monthly ticks (1955–2060) unless stated.
+Spec: WS-04 Draft v0.4 (v0.5 rerun below) with the prototype changes in `FINDINGS.md` (G-0–G-25). Constants: `params.py` (tuned values are marked). Stub economy: `stubs.py`, except the coupled section, which uses the M2(a) economy (`econ_m2a.py`). 1,260 monthly ticks (1955–2060) unless stated.
 
 Reproduce: `python run_batch.py S1 --seed 1` (and S2…S9 with seeds 2…9), `python macro_cal.py`, then `python report.py > out/tables.md` and `pytest -q`. A full S1 batch (2,000 runs × 1,260 ticks) takes about 12 CPU-minutes.
+
+## Coupled to M2(a) (2026-11-29; POAM #63, #84; findings G-30–G-34)
+
+S2 and S5 rerun with the M2(a) P3 economy in place of the stub (`econ_m2a.py`; archetype A, panel coupled, P1 wealth defaults per POAM #57), plus a G-24 inflation-incidence check and a 1955–2060 boundedness run on two presets. Governance constants unchanged (v0.5). Reproduce: `python run_coupled.py --seed 2` (≈ 60 min on 2 cores), `python run_coupled.py --s2-only --runs 600 --seed 12` (≈ 70 min), then `python coupled_report.py`. Cost: ≈ 0.09 CPU-s per run-year, most of it the annual panel rebuild.
+
+**Verdicts.** S2 pass test (irregular exits, G-21): **met** in every arm at 800 runs per regime (+4.2, +3.4, +3.1 SE); at 200 runs it was +2.0, +1.75, +1.75 SE because coupled base rates are 3–5× lower (G-30). Turnover (reported only): the oligarchy now loses office more often than the democracy in arm (a) (0.43 vs. 0.29), with no clear gap in (b) and (c). S5 (PLAN): top-faction clout doesn't rise with inequality; revolution counts too small to compare (G-32). G-24: the income-incidence channel carries inflation's bite, so G-24 closes (G-33). Oligarchy baseline rates fall below the elite band on the coupled economy (G-31; retune after M2(a) freezes).
+
+#### S2 fiscal squeeze, coupled (seed 2, 200 runs per regime + seed 12, 600 runs)
+
+| Arm | Regime | Turnover (5 yr) | Irregular exit | Coup attempt | Election lost | Peak unrest | Min legitimacy | Budgets blocked / yr |
+|---|---|---|---|---|---|---|---|---|
+| a_cut_spending | `oligarchic_republic` | 0.431 ± 0.018 | 0.025 ± 0.006 | 0.039 | 0.411 | 0.103 | 0.446 | 0.119 |
+| a_cut_spending | `parliamentary_republic` | 0.291 ± 0.016 | 0.001 ± 0.001 | 0.005 | 0.290 | 0.043 | 0.713 | 0.013 |
+| b_progressive_tax | `oligarchic_republic` | 0.292 ± 0.016 | 0.018 ± 0.005 | 0.030 | 0.276 | 0.048 | 0.455 | 0.109 |
+| b_progressive_tax | `parliamentary_republic` | 0.264 ± 0.016 | 0.001 ± 0.001 | 0.005 | 0.264 | 0.037 | 0.702 | 0.007 |
+| c_cut_rents | `oligarchic_republic` | 0.191 ± 0.014 | 0.015 ± 0.004 | 0.028 | 0.177 | 0.055 | 0.455 | 0.046 |
+| c_cut_rents | `parliamentary_republic` | 0.211 ± 0.014 | 0.001 ± 0.001 | 0.005 | 0.211 | 0.036 | 0.710 | 0.005 |
+| none | `oligarchic_republic` | 0.215 ± 0.029 | 0.010 ± 0.007 | 0.035 | 0.210 | 0.053 | 0.458 | 0.000 |
+| none | `parliamentary_republic` | 0.100 ± 0.021 | 0.000 ± 0.000 | 0.005 | 0.100 | 0.033 | 0.724 | 0.000 |
+
+| Arm | Irregular-exit gap (oligarchy − democracy) / SE | Turnover gap (democracy − oligarchy) / SE |
+|---|---|---|
+| a_cut_spending | +4.2 | -5.9 |
+| b_progressive_tax | +3.4 | -1.3 |
+| c_cut_rents | +3.1 | +1.0 |
+
+#### S5 inequality drift, coupled (seed 5, 100 runs per regime, 1955–2005)
+
+| Regime | Run | Top-10% income share 2005 | Top-10% wealth share 2005 | Gini (disposable) | Top/bottom-half income | Top-faction clout 1955 → 2005 | Labor A | Rural A | Revolutions / yr | Irregular exit (50 yr) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `oligarchic_republic` | drift | 0.510 | 0.721 | 0.548 | 9.9 → 14.8 | 0.417 → 0.360 | -0.14 | +0.28 | 0.08% | 0.12 |
+| `oligarchic_republic` | flat | 0.457 | 0.719 | 0.469 | 9.9 → 10.0 | 0.417 → 0.379 | -0.16 | +0.06 | 0.02% | 0.11 |
+| `parliamentary_republic` | drift | 0.511 | 0.722 | 0.549 | 8.0 → 12.5 | 0.143 → 0.203 | +0.59 | +0.62 | 0.02% | 0.02 |
+| `parliamentary_republic` | flat | 0.458 | 0.720 | 0.470 | 8.0 → 8.6 | 0.143 → 0.202 | +0.57 | +0.44 | 0.00% | 0.01 |
+
+#### G-24 recheck: inflation incidence (seed 55, 100 runs per regime, cost push 1970–79)
+
+| Regime | Run | Mean inflation | Creditor A (Industrialists, Landowners) | Debtor A (Labor, Rural) | Mean unrest | Coup attempts / yr | Incumbent lost an election |
+|---|---|---|---|---|---|---|---|
+| `oligarchic_republic` | incidence | 12.1% | +0.028 | -0.057 | 0.036 | 1.20% | 0.84 |
+| `oligarchic_republic` | no_incidence | 12.1% | +0.202 | -0.064 | 0.034 | 0.80% | 0.56 |
+| `oligarchic_republic` | no_shock | 2.0% | +0.276 | +0.048 | 0.016 | 0.60% | 0.28 |
+| `parliamentary_republic` | incidence | 12.0% | -0.246 | +0.468 | 0.027 | 0.00% | 0.88 |
+| `parliamentary_republic` | no_incidence | 12.0% | -0.192 | +0.456 | 0.028 | 0.00% | 0.38 |
+| `parliamentary_republic` | no_shock | 1.9% | -0.100 | +0.534 | 0.017 | 0.00% | 0.14 |
+
+#### 1955–2060 boundedness, coupled (seed 101, 50 runs per preset)
+
+| Preset | Finite | Coup attempts / yr | Revolutions / yr | Run-months R > 0.9 | Runs pinned > 120 ticks | Still in start preset 2060 |
+|---|---|---|---|---|---|---|
+| `oligarchic_republic` | True | 0.71% | 0.04% | 0.000 | 0.00 | 0.70 |
+| `parliamentary_republic` | True | 0.06% | 0.02% | 0.000 | 0.00 | 0.98 |
+
+S5 drift: top bracket 54.7% → 20% and ECO-041 skill bias 0 → 1 over 1955–2000 [D]; flat: neither. The inflation runs add `cost_push` 0.015 [D] to the M2(a) cost-shock state each month of 1970–79 (≈ 12% inflation); "no_incidence" zeroes `inflation_loss` in the keys; the last column is the share of runs whose incumbent lost an election in the decade.
 
 ## v0.5 rerun (2026-11-28; spec WS-04 v0.5, findings G-26–G-29)
 
@@ -214,7 +268,7 @@ Cells: survival-support gain from +0.1% of GDP as rents ÷ gain from +0.1% of GD
 
 The stub changes wealth only, so inequality barely moves power (G-24); the income channel waits for the coupled run with M2(a).
 
-## Requirement coverage (`test_gov.py`, 27 passed in v0.5; v0.4 was 21 passed, 1 xfail)
+## Requirement coverage (`test_gov.py`: 31 tests on 2026-11-29, 30 pass, `gov_092` needs the S1 pickle (see Limitations); 27 passed in v0.5)
 
 | Requirement | Test | Result |
 |---|---|---|
@@ -243,11 +297,16 @@ The stub changes wealth only, so inequality barely moves power (G-24); the incom
 | GOV-091 | `gov_091_promotion_shift_conserves_sigma` (< 1e-6) | pass |
 | GOV-092 | `gov_092_macro_matches_high_fidelity` (validation seed 7002, ×1.5) | pass |
 | S2 headline | `s2_oligarchy_has_more_irregular_exits_under_squeeze` | pass |
+| S2 headline, coupled (2026-11-29, G-30) | `s2_coupled_oligarchy_has_more_irregular_exits` (800 runs per regime, from the pickles) | pass |
+| WS-03 §2.4 contract (coupled) | `m2a_adapter_matches_stub_interface` | pass |
+| GOV-095 (coupled) | `gov_095_coupled_run_deterministic` (120 ticks, all recorded arrays) | pass |
+| G-24 / G-33 inflation channel (no GOV ID yet, #110) | `g24_inflation_incidence_reaches_keys` | pass |
 
 Not exercised by the prototype: lobbies (GOV-080/081), ethics gating (GOV-061), discretion band (GOV-066), service-faction activation thresholds (GOV-012), WS-08a start mapping (GOV-089), and the exact-sum breakdown plumbing (Rust port).
 
 ## Limitations
 
-- The economy is a stub: growth, inflation and incidence are simplified, and wealth dynamics are scripted. S2 and S5 should be rerun coupled to M2(a).
+- The economy is a stub for S1, S3, S4 and S6–S11. S2 and S5 have been rerun coupled to M2(a) (section above); the bands were tuned on the stub and need a retune once M2(a) freezes (G-31).
+- `gov_092_macro_matches_high_fidelity` needs `out/S1_s1.pkl` (git-ignored). In a fresh clone the fixture falls back to a 40-run S1 batch and the ×1.5 check fails on sampling noise; run `python run_batch.py S1 --seed 1` first.
 - One polity per run, so WS-06 effects (lobbies, alignment) are off; war burden is scripted (S6).
 - The neutral player script only re-forms coalitions; it never reforms institutions, so duration bands reflect irregular exits only (G-13).

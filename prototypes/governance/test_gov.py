@@ -9,6 +9,7 @@ import pytest
 import gov as G
 import presets as Pr
 import scenarios as S
+import stubs as St
 from params import P
 
 OUT = pathlib.Path(__file__).parent / "out"
@@ -261,3 +262,64 @@ def gov_078_gradual_safer_than_rapid():
     three = S.s10_concession(n=200, force=True, steps=3)
     se = np.hypot(np.sqrt(one["restored"] * (1 - one["restored"]) / 200), np.sqrt(three["restored"] * (1 - three["restored"]) / 200))
     assert one["restored"] - three["restored"] > 3 * se
+
+
+# ---------- coupled to the M2(a) P3 economy (POAM #63/#84)
+@pytest.fixture
+def m2a_pair():
+    import econ_m2a as E
+    z = dict(invest=np.zeros(2), unrest=np.zeros(2), capital_loss=np.zeros(2), output_loss=np.zeros(2))
+    x = np.tile(Pr.X0, (2, 1))
+    stub = St.Econ(2, np.random.default_rng(0), P).step(0, x, np.full(2, 0.2), z)
+    econ = E.EconM2a(2, None, P, seed=3)
+    return stub, econ, econ.step(0, x, np.full(2, 0.2), z), x, z
+
+
+def m2a_adapter_matches_stub_interface(m2a_pair):
+    """WS-03 §2.4 → WS-04 contract: the M2(a) adapter returns every field the stub does, with the same shapes; keys map one-to-one."""
+    import econ_m2a as E
+    stub, _, e, _, _ = m2a_pair
+    assert set(stub) <= set(e)
+    for k in stub:
+        assert np.shape(e[k]) == np.shape(stub[k]), k
+    assert abs(e["pop"].sum() - 1) < 1e-9 and (e["pop"] >= 0).all()
+    gk = E.gov_index()
+    assert sorted(gk[gk >= 0]) == list(range(Pr.NK))
+    assert np.isfinite(e["y"]).all() and (e["y"] > 0).all()
+
+
+def g24_inflation_incidence_reaches_keys(m2a_pair):
+    """G-24 channel (F-32): under inflation, net-nominal-asset losses fall on the top bins, not the bottom half;
+    switching the channel off removes them."""
+    _, econ, _, x, z = m2a_pair
+    econ.cost_push = 0.015
+    for t in range(1, 13):
+        e = econ.step(t, x, np.full(2, 0.2), z)
+    pop = e["pop"]
+    share = lambda m: (pop * e["infl_loss"] * m).sum(1) / (pop * e["y"] * m).sum(1)
+    assert (e["infl"] > 0.05).all()
+    assert (share(Pr.KB >= 18) > 0.02).all() and (share(Pr.KB < 10) < share(Pr.KB >= 18) / 3).all()
+    econ.infl_channel = False
+    assert np.abs(econ.step(13, x, np.full(2, 0.2), z)["infl_loss"]).max() == 0
+
+
+def gov_095_coupled_run_deterministic():
+    """GOV-095 on the coupled path: same seed, 120 ticks, every recorded array identical."""
+    a = G.Gov([Pr.PIDX["oligarchic_republic"]] * 2, seed=4, econ=S.m2a(4)).run(120)
+    b = G.Gov([Pr.PIDX["oligarchic_republic"]] * 2, seed=4, econ=S.m2a(4)).run(120)
+    assert a.rec.keys() == b.rec.keys()
+    for k in a.rec:
+        assert np.array_equal(a.rec[k], b.rec[k]), k
+
+
+def s2_coupled_oligarchy_has_more_irregular_exits():
+    """S2 headline on the M2(a) economy, 800 runs per regime (G-30): out/coupled_s2.pkl (200 runs) pooled with
+    out/coupled_s2_n600_s12.pkl (600 runs); see run_coupled.py."""
+    import coupled_report as CR
+    f, f2 = OUT / "coupled_s2.pkl", OUT / "coupled_s2_n600_s12.pkl"
+    if not (f.exists() and f2.exists()):
+        pytest.skip("run python run_coupled.py --seed 2 and --s2-only --runs 600 --seed 12")
+    res, big = pickle.load(open(f, "rb")), pickle.load(open(f2, "rb"))
+    for arm in S.ARMS:
+        o, d = (CR.pool(res[f"S2:{arm}"][nm], big[arm][nm], 200, 600) for nm in ("oligarchic_republic", "parliamentary_republic"))
+        assert o["irregular"] - d["irregular"] > 3 * np.hypot(o["irregular_se"], d["irregular_se"]), arm
