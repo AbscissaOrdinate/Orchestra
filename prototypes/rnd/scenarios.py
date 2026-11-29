@@ -279,15 +279,15 @@ def member_calibration(o, edges=(0.1, 0.3, 0.5, 0.7, 0.9), min_n=200, k=3.0, flo
     for st in STAGES:
         Pw = o[st]["p_works"][:, m]
         bins = np.digitize(Pw, edges)
-        worst = -1.0
+        worst = np.nan
         for j in range(len(edges) + 1):
             sel = bins == j
             if sel.sum() < min_n:
                 continue
             d = np.where(sel, W - Pw, 0.0)
             dev = d.sum() / sel.sum()
-            se = d.sum(1).std() * np.sqrt(d.shape[0]) / sel.sum()
-            worst = max(worst, abs(dev) - max(k * se, floor))
+            se = cluster_se(d.sum(1), sel.sum(1), dev)
+            worst = np.nanmax([worst, abs(dev) - max(k * se, floor)])
         out[st] = worst
     return out
 
@@ -296,7 +296,7 @@ def member_calibration(o, edges=(0.1, 0.3, 0.5, 0.7, 0.9), min_n=200, k=3.0, flo
 
 LOGIT_BINS = np.linspace(-12, 12, 481)                  # fine p_works bins for decile reliability
 MEMBER_EDGES = (0.1, 0.3, 0.5, 0.7, 0.9)               # RND-012 basis-member bins
-SIG_BINS, ERR_BINS = np.linspace(0, 1.5, 151), np.linspace(0, 1.0, 201)
+SIG_BINS, ERR_BINS = np.linspace(0, 1.5, 151), np.linspace(0, 1.0, 2001)   # 0.0005 bins: exact enough for medians ~ 0.007
 EFF_BINS = np.concatenate([[-1, 1e-9], np.logspace(-3, 3, 121)])   # cumulative money / base_dev (first bin: none yet)
 DECADES = np.arange(1950, 2070, 10)
 
@@ -318,11 +318,7 @@ def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None,
     Pol, Tn = len(arch), c.n_techs
     s = SC.new_state(c, tr, n_worlds, Pol)
     s.gate_evidence = float(gate_evidence)
-    for name, dt in (("u", float), ("g", float), ("z0", float), ("bac", float), ("e_base", float), ("t_true", float),
-                     ("f_req", float), ("prog", float), ("stage", np.int8), ("rework", float), ("hold", np.int16),
-                     ("first_int", bool), ("start_tick", np.int32)):
-        setattr(s, "p_" + name, np.zeros(s.status.shape, dt))
-    s.n_fail = np.zeros(s.status.shape, np.int16)
+    PR.alloc_projects(s)
     s.cross_fail = np.full(s.status.shape, 99, np.int16)             # failed tests when p_works first fell below 0.10
     s.cross_u = np.full(s.status.shape, np.nan)
     s.started = np.zeros(s.status.shape, bool)
@@ -346,8 +342,13 @@ def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None,
             e = np.broadcast_to(np.maximum(en[:, None, :, j], 0), s.status.shape)
             sat &= (en[:, None, :, j] < 0) | np.take_along_axis(proven, e, -1)
         # projects
+        seen = s.gate_event.copy()
         ev, tested, done, failed = PR.project_step(s, c, tr, sat, dfn, tick, draws, m_pause, st)
         SC.push_viability(s, c, ev)
+        new_event = s.gate_event & ~seen                               # gate-evidence row: p_works right at the event
+        if new_event.any():
+            pw_now = SC.p_works(s, c)[new_event]
+            st.gate_now += [len(pw_now), (np.broadcast_to(tr.works[:, None, :], new_event.shape)[new_event] - pw_now).sum()]
         SC.emit(s, tr, tested, draws, tick, 12)
         s.tested_ever |= tested
         pw = SC.p_works(s, c)
@@ -425,7 +426,7 @@ def new_stats(shape, n_worlds):
     z = lambda *sh: np.zeros(sh)
     return SimpleNamespace(
         spend_dev=z(*shape), spend_penalty=z(*shape), pause_penalty=np.zeros(shape, int), months_paused=np.zeros(shape, int),
-        kill_months=np.zeros(shape, int), n_kills=np.zeros(shape, int),
+        kill_months=np.zeros(shape, int), n_kills=np.zeros(shape, int), gate_now=np.zeros(2),
         sig_sci1=np.full(shape, np.nan), sig_proof=np.full(shape, np.nan), p_after_fail=np.full((5,) + shape, np.nan),
         cov=z(nd, 3),                                              # per decade: n, perf covered, cost covered
         rel=z(3, len(LOGIT_BINS) + 1), rel_open=z(3, len(LOGIT_BINS) + 1), rel_gate=z(3, len(LOGIT_BINS) + 1), rel_hint=z(3, len(LOGIT_BINS) + 1),
@@ -473,13 +474,13 @@ def b2_full_summary(st):
     n, cp, ck = st.cov.sum(0)
     rel, rel_open = decile_table(st.rel), decile_table(st.rel_open)
     W = st.member_d.shape[0]
-    member_worst = -1.0
+    member_worst = np.nan                                               # stays nan (a fail) if no bin has data
     for j in range(st.member_d.shape[1]):
         N = st.member_n[:, j].sum()
         if N >= 200:
             dev = st.member_d[:, j].sum() / N
-            se = st.member_d[:, j].std() * np.sqrt(W) / N
-            member_worst = max(member_worst, abs(dev) - max(3 * se, 0.02))
+            se = cluster_se(st.member_d[:, j], st.member_n[:, j], dev)
+            member_worst = np.nanmax([member_worst, abs(dev) - max(3 * se, 0.02)])
     hard = ~tr.works[:, None, :] & ~c.tech_hist
     rec = {}
     for label, sel in (("all", np.ones_like(hard)), ("u~2/3", s.p_u <= 0.70 + 1e-9), ("Fringe", np.broadcast_to(c.tech_cls == 3, hard.shape))):
@@ -491,7 +492,8 @@ def b2_full_summary(st):
     return dict(cov_perf=cp / n, cov_cost=ck / n, n_samples=int(n), cov_by_decade=st.cov[:, 1:] / np.maximum(st.cov[:, :1], 1),
                 rel=rel, rel_dev=100 * np.abs(rel[:, 0] - rel[:, 1]).max(), member_worst=member_worst,
                 rel_open=rel_open, rel_open_dev=100 * np.abs(rel_open[:, 0] - rel_open[:, 1]).max(),
-                gate=decile_table(st.rel_gate, 5), hint=decile_table(st.rel_hint, 5),
+                gate=decile_table(st.rel_gate, 30), hint=decile_table(st.rel_hint, 30),
+                gate_now=(100 * st.gate_now[1] / max(st.gate_now[0], 1), int(st.gate_now[0])),
                 sig_sci1=np.nanmedian(st.sig_sci1), sig_proof=np.nanmedian(st.sig_proof),
                 n_sci1=int(np.isfinite(st.sig_sci1).sum()), n_proof=int(np.isfinite(st.sig_proof).sum()),
                 eff_perf=eff[0], eff_cost=eff[1], recognized=rec, fan=fan_quantiles(st.fan),
@@ -538,6 +540,11 @@ def choose(arms, key):
     top = max(a["proven"] for a in arms)
     near = [a for a in arms if a["proven"] >= top * 0.995]
     return min(near, key=lambda a: a["sunk_dead"])[key]
+
+
+def cluster_se(d_w, n_w, dev):
+    """Cluster-robust SE of a ratio mean sum(d)/sum(n) with clusters (worlds): sqrt(sum (d_w - dev n_w)^2) / N."""
+    return np.sqrt(((d_w - dev * n_w) ** 2).sum()) / n_w.sum()
 
 
 def logit(p):

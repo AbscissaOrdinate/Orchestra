@@ -265,6 +265,50 @@ def rnd_012_full_loop_gate_events_are_calibrated(b2f):
     """Gate-evidence row: samples after a Blocked / FeasibilityFinding event are calibrated (they all work)."""
     g = b2f["gate"]
     assert g[:, 2].sum() >= 30 and np.abs(g[:, 0] - g[:, 1]).max() < 0.05
+    assert b2f["gate_now"][1] >= 30 and b2f["gate_now"][0] < 5
+
+
+def rnd_012_full_loop_gate_evidence_at_event():
+    """Right after a Blocked / FeasibilityFinding the tech is calibrated, and ignoring the event (v0.2) is never better.
+    In the full loop science has already pushed p_works near 1 before progress 0.4, so the v0.2 gap is small (FINDINGS
+    S-14); the exact push is checked by rnd_012_full_loop_gate_event_pushes_proof and the B2-lite gap by
+    rnd_012_gate_evidence_closes_mid_bin_gap."""
+    on = S.b2_full_summary(S.b2_full(20, seed=16, ticks=480))["gate_now"]
+    off = S.b2_full_summary(S.b2_full(20, seed=16, ticks=480, gate_evidence=False))["gate_now"]
+    assert on[1] >= 30 and off[1] >= 30
+    assert on[0] < 5 and off[0] >= on[0], (on, off)
+
+
+def rnd_012_full_loop_gate_event_pushes_proof():
+    """project_step raises FeasibilityFinding at 0.4 (Penalty) and Blocked at 0.7 (Requires), each pushing ln LR = ln 1e4 once."""
+    import science as SC
+    c = make_content(1)
+    tr = T.sample_truth(c, 1, np.arange(50))
+    tr.v_own = np.where(np.where(c.tech_basis >= 0, tr.own, tr.works), 1.0, -1.0)
+    s = SC.new_state(c, tr, 50, 1)
+    PR.alloc_projects(s)
+    s.gate_evidence = 1.0
+    pen = np.broadcast_to((tr.gated & ~tr.requires)[:, None, :], s.status.shape)
+    req = np.broadcast_to((tr.gated & tr.requires)[:, None, :], s.status.shape)
+    for mask, stage, prog in ((pen, 0, 0.4), (req, 1, 0.7)):
+        s.status[mask] = SC.DEV
+        s.p_stage[mask], s.p_prog[mask] = stage, prog - 1e-9
+        s.p_e_base[mask], s.p_t_true[mask], s.p_f_req[mask], s.p_g[mask], s.p_bac[mask] = 1.0, 48.0, 1.0, 1.0, 48.0
+    stats = SimpleNamespace(spend_dev=np.zeros(s.status.shape), spend_penalty=np.zeros(s.status.shape), pause_penalty=np.zeros(s.status.shape, int))
+    draws = SC.Draws(1, np.arange(50), 1, c)
+    sat = np.zeros(s.status.shape, bool)
+    p0 = SC.p_works(s, c)
+    ev, *_ = PR.project_step(s, c, tr, sat, np.full((50, 1), 1e6), 0, draws, np.inf, stats)
+    hit = (pen | req) & (s.status != SC.UNKNOWN) & (s.status != SC.PROVEN)
+    assert hit.any() and np.all(ev[hit] == np.log(1e4)) and np.all(ev[~hit] == 0)
+    assert np.all(s.gate_event[hit]) and np.all(s.status[req & hit] == SC.PAUSED)
+    plain = hit & (c.tech_basis < 0)[None, None]
+    bv0 = tuple(x[plain] for x in s.bv)
+    SC.push_viability(s, c, ev)
+    p = B.p_works(bv0)
+    assert np.abs(SC.p_works(s, c)[plain] - p * 1e4 / (p * 1e4 + 1 - p)).max() < 1e-9
+    ev2, *_ = PR.project_step(s, c, tr, sat, np.full((50, 1), 1e6), 1, draws, np.inf, stats)
+    assert np.all(ev2[req & hit] == 0)                              # blocked project is paused: no repeat evidence
 
 
 def rnd_013_full_loop_sigma_after_science_and_proof(b2f):

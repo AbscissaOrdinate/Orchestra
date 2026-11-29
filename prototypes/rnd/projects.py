@@ -74,8 +74,6 @@ def start_projects(s, c, tr, start, year, tick, draws):
     """New development projects at `start` (W, Pol, T): u from TRL = 1 + 3 m_sci, G and S, baseline (§4.5.3)."""
     if not start.any():
         return
-    u = immaturity(1 + 3 * s.m)
-    prem = np.exp(np.maximum(0.0, c.tech_D - year) / P["tau_p"])
     idx = np.nonzero(start)
     w, t = idx[0], idx[2]
     u = immaturity(1 + 3 * s.m[idx])
@@ -88,6 +86,15 @@ def start_projects(s, c, tr, start, year, tick, draws):
                       ("rework", 0.0), ("hold", 0), ("first_int", True), ("start_tick", tick)):
         getattr(s, "p_" + name)[idx] = val
     s.status[idx] = 2
+
+
+def alloc_projects(s):
+    """Project fields on the (W, Pol, T) grid: one development project per polity per tech."""
+    for name, dt in (("u", float), ("g", float), ("z0", float), ("bac", float), ("e_base", float), ("t_true", float),
+                     ("f_req", float), ("prog", float), ("stage", np.int8), ("rework", float), ("hold", np.int16),
+                     ("first_int", bool), ("start_tick", np.int32)):
+        setattr(s, "p_" + name, np.zeros(s.status.shape, dt))
+    s.n_fail = np.zeros(s.status.shape, np.int16)
 
 
 MS = np.array([0.4, 0.7, 0.7, 1.0, 1.0])          # milestone per stage: 0 design, 1 build, 2 integration test, 3 test phase, 4 acceptance
@@ -123,7 +130,7 @@ def project_step(s, c, tr, sat, budget_dev, tick, draws, m_pause, stats):
     # design review at 0.4: a Penalty gate's FeasibilityFinding proves viability (§4.4, S-3); AI pauses iff cost_mult > M_pause
     rev = reached & (st0 == 0)
     find = rev & penalty
-    ev += np.where(find & ~s.gate_event, s.gate_evidence * LN_PROOF, 0.0)
+    ev += np.where(find & ~s.gate_event, s.gate_evidence * LN_PROOF, 0.0)    # first event per (polity, tech) only: a repeat is no new evidence
     s.gate_event |= find
     s.factor |= find
     pause = find & (tr.cost_mult[:, None] > m_pause)
