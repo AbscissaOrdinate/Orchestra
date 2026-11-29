@@ -1,0 +1,56 @@
+// content/core/space/params.ron — WS-08b space parameters (spec §6; schema frozen at v0.5, values provisional where marked).
+// Every number the §4 formulas use that is not a physical constant lives here, so the code holds formulas only (ARC-010).
+// Tags: [V] checked, [R] recalled, [D] design choice. "provisional (X)" = value waits on X; changing it needs no schema change.
+SpaceParams(
+    // §4.2 delta-v graph
+    graph: GraphParams(
+        loss_atm: (airless: 0.14, thin: 0.16, thick: 0.60),   // ascent loss as a fraction of circular speed; airless fits Moon 1.87 km/s [R]
+        descent_aero_frac: 0.1,       // descent = 0.1 × v_circ where the body allows aerobraking [D]
+        aerocapture_trim_dv: 0.15,    // km/s replaces the arrival burn with cap.aerocapture [D]
+        plane_free_deg: 2.0,          // relative inclination absorbed by launch timing [D]
+        max_transfer_months: 240,     // longer heliocentric edges are not built; Neptune unreachable in the MVP [D]
+        time_weight: 0.02,            // km/s per transit month in plan_path [D]
+    ),
+    // §4.3 windows
+    windows: WindowParams(
+        half_width_months: 1,         // open months = optimum ± 1 [D]
+        penalty_k: 0.15,              // Δv × (1 + k·x²) at the window edge x = 1 [D]
+    ),
+    // §4.9.3 logistics and §4.9.4 facilities
+    logistics: LogisticsParams(
+        f_tug: 0.1,                   // tug dry-mass fraction in M = m·exp(Δv/v_e)/(1 − f_tug) [D]
+        propellant_per_water: 0.9,    // propellant mass per tonne of water extracted [D]
+    ),
+    facilities: FacilityParams(
+        supply_t_per_crew: 0.1,       // t per crew per month, added to upkeep_frac × mass [D/R]
+        supply_ema_alpha: 0.5,        // supply_fraction ← (1 − α)·supply_fraction + α·(met ÷ need) [D]
+        abandon_below: 0.25,          // supply_fraction threshold [D]
+        abandon_months: 6,            // consecutive ticks below the threshold [D]
+        repair_per_month: 0.02,       // strength regained per month × supply_fraction, in R6b after damage; none for a facility damaged that tick [D] provisional (M6 space scenarios)
+        stay_s0: 2.0,                 // staying power (standard hits) of a 10 t facility [D] provisional (M2(f) C-series)
+        stay_m0_t: 10.0,
+        stay_exp: 0.5,                // S_f = stay_s0 · (mass_full_t / stay_m0_t)^stay_exp
+        signature: 1.0,               // facility signature for WS-07 first-strike [D]
+    ),
+    // §4.9.7 debris. D_n is in tonne-equivalents of trackable fragments.
+    debris: DebrisParams(
+        k_debris: 0.2,                // fraction of destroyed mass that becomes trackable fragments [D] provisional (M6)
+        by_regime: [
+            DebrisRegime(regime: Low,         tau_months: 240.0,  beta: 1.0e-3),   // τ [D]; β = hazard per tonne-equivalent per tick [D] provisional (M6)
+            DebrisRegime(regime: Medium,      tau_months: 6000.0, beta: 2.0e-4),   // effectively permanent
+            DebrisRegime(regime: Synchronous, tau_months: 6000.0, beta: 2.0e-4),
+            DebrisRegime(regime: High,        tau_months: 6000.0, beta: 2.0e-4),
+            DebrisRegime(regime: Lagrange,    tau_months: 6000.0, beta: 1.0e-4),
+            DebrisRegime(regime: Surface,     tau_months: 6000.0, beta: 0.0),      // no orbital debris on a surface node
+        ],
+    ),
+    // P-08c skyhook: cap.skyhook lets a launch site lift payload to the body's Low node without a vehicle (§4.9.1).
+    lift: LiftParams(
+        capability: "cap.skyhook",
+        max_site_lat_deg: 5.0,        // anchor must be near the equator [D]
+        t_per_pad_month: 40.0,        // monthly lift capacity per pad level at an eligible site [D] provisional (WS-05 skyhook line)
+        max_order_t: 20.0,            // payload per Launch order [D]
+        cost_vs_vehicle: 0.1,         // cost per tonne = this × the polity's cheapest vehicle cost per tonne to LEO [D/R: elevator studies claim 1–2 orders cheaper]
+        reliability: 0.999,           // per lift [D]
+    ),
+)

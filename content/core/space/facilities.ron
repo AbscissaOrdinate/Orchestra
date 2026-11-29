@@ -1,0 +1,22 @@
+// content/core/space/facilities.ron — space facility templates (WS-08b §4.9.4; schema frozen at v0.5, values provisional [D]).
+// A facility is a template instance at a node; it is not a WS-05 slot design. mass_t = delivered construction mass needed;
+// monthly supply need = upkeep_frac × mass_t + params.facilities.supply_t_per_crew × crew (tonnes).
+// functions: Habitat(crew) · Extract(kind, rate_t = tonnes/month at strength 1 and supply 1) · Depot(capacity_t) · Resupply · Sensor(survey_class).
+// Regimes: Surface means the body's surface node (outposts, extractors); the rest are orbital nodes.
+[
+    FacilityTemplate(id: "fac.station_crewed", name: "Crewed station", regimes: [Low, Medium, Synchronous, High, Lagrange],
+                     mass_t: 20.0, crew: 6, upkeep_frac: 0.005,
+                     functions: [Habitat(crew: 6), Resupply, Sensor(survey_class: "orbital")]),
+    FacilityTemplate(id: "fac.depot", name: "Propellant and supply depot", regimes: [Low, Medium, Synchronous, High, Lagrange],
+                     mass_t: 10.0, crew: 0, upkeep_frac: 0.005,
+                     functions: [Depot(capacity_t: 200.0), Resupply]),
+    FacilityTemplate(id: "fac.outpost", name: "Surface outpost", regimes: [Surface],
+                     mass_t: 30.0, crew: 4, upkeep_frac: 0.005,
+                     functions: [Habitat(crew: 4), Depot(capacity_t: 50.0), Sensor(survey_class: "in_situ")]),
+    FacilityTemplate(id: "fac.extractor_volatiles", name: "Volatiles extractor", regimes: [Surface],
+                     mass_t: 15.0, crew: 2, upkeep_frac: 0.005,
+                     functions: [Extract(kind: "res.volatiles", rate_t: 500.0), Depot(capacity_t: 100.0)]),
+    FacilityTemplate(id: "fac.extractor_metals", name: "Metals extractor", regimes: [Surface],
+                     mass_t: 15.0, crew: 2, upkeep_frac: 0.005,
+                     functions: [Extract(kind: "res.metals", rate_t: 2000.0), Depot(capacity_t: 100.0)]),
+]

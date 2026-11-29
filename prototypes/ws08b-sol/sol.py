@@ -16,15 +16,12 @@ AU_KM = 149597870.7                # km [V: IAU 2012 definition]
 MEAN_MONTH_D = 365.2425 / 12       # days; Gregorian mean month
 JD_1955 = 2435108.5                # JD of 1955-01-01 00:00 (tick 0 start)
 JD_J2000 = 2451545.0
-MAX_TRANSFER_MONTHS = 240          # heliocentric edges with a longer Hohmann time are not built [D]
-INC_FREE_DEG = 2.0                 # relative inclination absorbed by launch timing [D]
-LOSS = {"Airless": 0.14, "Thin": 0.16, "Thick": 0.60}   # ascent losses as a fraction of v_circ [D; None calibrated to Moon 1.87]
-WINDOW_HALF = 1                    # months either side of the optimal month that are open [D]
-WINDOW_K = 0.15                    # Δv penalty at the window edge (fraction of Hohmann excess) [D]
-TIME_WEIGHT = 0.02                 # km/s-equivalent per transit month in the planner cost [D]
+# Graph and window parameters come from content/core/space/params.ron (single source, WS-08b §6); set by load_params().
+MAX_TRANSFER_MONTHS = INC_FREE_DEG = LOSS = WINDOW_HALF = WINDOW_K = TIME_WEIGHT = DESCENT_AERO = AERO_TRIM = None
 
 
 def main(content):
+    load_params(parse_ron((content / "core/space/params.ron").read_text()))
     bodies = parse_ron((content / "maps/sol/bodies.ron").read_text())
     overrides = parse_ron((content / "maps/sol/transfers.ron").read_text())
     rules = parse_ron((content / "maps/sol/gen_rules.ron").read_text())
@@ -49,6 +46,7 @@ def main(content):
     v_inf_dep, v_inf_arr, t_h = hohmann_vinf(MU_SUN, AU_KM * 1.00000261, AU_KM * 1.52371034)
     print(f"Earth-Mars Hohmann: v_inf dep {v_inf_dep:.3f}, arr {v_inf_arr:.3f}, T_H {t_h / 86400 / MEAN_MONTH_D:.2f} months")
     print(f"  LEO departure {oberth_dv(mu, leo, leo, v_inf_dep):.3f}; LMO capture {oberth_dv(42828.37362, 3396.19 + 300, 3396.19 + 300, v_inf_arr):.3f}")
+    print(f"  LEO->LMO with cap.aerocapture: {oberth_dv(mu, leo, leo, v_inf_dep) + AERO_TRIM:.3f} (departure + trim {AERO_TRIM})")
 
     print("\n== Launch-site latitude penalty to GEO (km/s, added to LEO->GEO) ==")
     for lat in (0.0, 5.2, 28.5, 45.9, 62.9):
@@ -124,7 +122,7 @@ def build_graph(bodies, by_id, overrides):
             if nd["regime"] == "Surface":
                 v = math.sqrt(b["gm"] / periapsis(b, hn))
                 up = nd.get("ascent_dv") or v * (1 + LOSS[b["atmosphere"]])
-                down = nd.get("descent_dv") or (0.1 * v if b.get("aerocapture") else up)
+                down = nd.get("descent_dv") or (DESCENT_AERO * v if b.get("aerocapture") else up)
                 edges[(nid, h)], edges[(h, nid)] = (up, 0), (down, 0)
             else:
                 dv = orbit_change_dv(b["gm"], node_orbit(b, hn), node_orbit(b, nd))
@@ -419,6 +417,16 @@ def choose(rng, weighted):
     names = [n for n, _ in weighted]
     w = np.array([p for _, p in weighted], dtype=float)
     return names[rng.choice(len(names), p=w / w.sum())]
+
+
+def load_params(p):
+    """Set the module constants from params.ron (graph, windows)."""
+    global MAX_TRANSFER_MONTHS, INC_FREE_DEG, LOSS, WINDOW_HALF, WINDOW_K, TIME_WEIGHT, DESCENT_AERO, AERO_TRIM
+    g, w = p["graph"], p["windows"]
+    MAX_TRANSFER_MONTHS, INC_FREE_DEG, TIME_WEIGHT = g["max_transfer_months"], g["plane_free_deg"], g["time_weight"]
+    DESCENT_AERO, AERO_TRIM = g["descent_aero_frac"], g["aerocapture_trim_dv"]
+    LOSS = {k.capitalize(): v for k, v in g["loss_atm"].items()}
+    WINDOW_HALF, WINDOW_K = w["half_width_months"], w["penalty_k"]
 
 
 def parse_ron(text):

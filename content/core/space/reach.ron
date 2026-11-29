@@ -1,0 +1,12 @@
+// content/core/space/reach.ron — space engagement reach vocabulary (WS-08b §4.9.8; schema frozen at v0.5).
+// WS-08b owns the vocabulary and adjacency; WS-07 owns legality and Pk per munition class (combat/munition_classes.ron, combat/pk.ron).
+// munition_class must name a row of WS-07 munition_classes.ron: the loader checks it once that file exists (M4d skips the check while it is absent).
+// SurfaceToOrbit: a land unit in a region of `body` may fire into that body's orbital nodes up to max_regime (order: Low < Medium < Synchronous < High < Lagrange).
+// Adjacent: a spacecraft may fire into a node one edge away if the edge Δv ≤ max_dv and its dv_stock covers it; the edge Δv is spent.
+// SameNode: both are at the same node. Class names and numbers are [D] drafts until WS-07 content exists.
+[
+    ReachRule(munition_class: "mun.da_asat",         rule: SurfaceToOrbit(body: "body.earth", max_regime: Low)),      // early direct ascent
+    ReachRule(munition_class: "mun.da_asat_high",    rule: SurfaceToOrbit(body: "body.earth", max_regime: Medium)),   // as tech allows
+    ReachRule(munition_class: "mun.co_orbital_kv",   rule: Adjacent(max_dv: 2.5)),
+    ReachRule(munition_class: "mun.co_orbital_gun",  rule: SameNode),
+]
