@@ -1,11 +1,42 @@
 //! RNG (WS-02 §3.4, ADR-0006): one fresh `ChaCha8Rng` per (world seed, tag, entity, tick,
-//! purpose), keyed by blake3 `derive_key`. World truth uses tick-free streams keyed by content
-//! string ID. This is the only file in sim-core that seeds an RNG (ARC-030).
+//! purpose), keyed by blake3 `derive_key`. World truth uses tick-free `WorldgenRng` streams keyed
+//! by (tag, content string ID, purpose). This is the only file in sim-core that seeds an RNG
+//! (ARC-030). Every tag is registered in `TAGS` (ARC-035).
 use crate::ids::Tick;
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
 const CONTEXT: &str = "orchestra rng v1";
+const WORLDGEN_CONTEXT: &str = "orchestra worldgen v1";
+
+/// Every RNG tag and its owning spec. A new subsystem adds its tag here by PR (§3.4).
+pub const TAGS: &[(&str, &str)] = &[
+    ("eco", "WS-03"),
+    ("gov", "WS-04"),
+    ("rnd", "WS-05"),
+    ("dip", "WS-06"),
+    ("cbt", "WS-07"),
+    ("wld", "WS-08b"),
+    ("spc", "WS-08b"),
+    ("frc", "WS-11"),
+];
+
+/// Test-only stub subsystem tags (registered under the `stubs` feature, §3.4).
+#[cfg(any(test, feature = "stubs"))]
+const STUB_TAGS: &[&str] = &["stub.trace", "stub.burn", "stub.unit"];
+
+/// Debug and test builds: panics on a tag that is not in `TAGS` (ARC-035).
+#[cfg(any(debug_assertions, test, feature = "stubs"))]
+fn assert_registered(tag: &str) {
+    #[cfg(any(test, feature = "stubs"))]
+    let stub = STUB_TAGS.contains(&tag);
+    #[cfg(not(any(test, feature = "stubs")))]
+    let stub = false;
+    assert!(
+        stub || TAGS.iter().any(|(t, _)| *t == tag),
+        "RNG tag {tag:?} is not registered in rng::TAGS"
+    );
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct StreamKey<'a> {
@@ -37,32 +68,75 @@ impl RngFactory {
     /// One fresh ChaCha8Rng per (world seed, tag, entity, tick, purpose).
     pub fn stream(&mut self, key: StreamKey) -> ChaCha8Rng {
         #[cfg(any(debug_assertions, test, feature = "stubs"))]
-        assert!(
-            self.issued
-                .insert((key.tag.to_string(), key.entity, key.purpose)),
-            "RNG stream {key:?} requested twice in tick {}",
-            self.tick.0
-        );
-        derive(self.seed, key.tag, key.entity, Some(self.tick), key.purpose)
+        {
+            assert_registered(key.tag);
+            assert!(
+                self.issued
+                    .insert((key.tag.to_string(), key.entity, key.purpose)),
+                "RNG stream {key:?} requested twice in tick {}",
+                self.tick.0
+            );
+        }
+        let mut m = Vec::with_capacity(32 + key.tag.len());
+        m.extend(self.seed.to_le_bytes());
+        m.extend(prefixed(key.tag));
+        m.extend(key.entity.to_le_bytes());
+        m.extend(self.tick.0.to_le_bytes());
+        m.extend(key.purpose.to_le_bytes());
+        ChaCha8Rng::from_seed(blake3::derive_key(CONTEXT, &m))
     }
 }
 
-/// Tick-free stream for world truth, keyed by content string ID (ARC-034).
-pub fn worldgen_stream(seed: u64, content_id: &str, purpose: u32) -> ChaCha8Rng {
-    derive(seed, content_id, 0, None, purpose)
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct WorldgenKey<'a> {
+    pub tag: &'a str,
+    pub id: &'a str,
+    pub purpose: u32,
 }
 
-/// Key material = seed u64 LE ‖ tag.len() u32 LE ‖ tag ‖ entity u64 LE ‖ tick u32 LE ‖ purpose
-/// u32 LE. Worldgen streams omit the tick (§3.4: "tick-free").
-fn derive(seed: u64, tag: &str, entity: u64, tick: Option<Tick>, purpose: u32) -> ChaCha8Rng {
-    let mut m = Vec::with_capacity(32 + tag.len());
-    m.extend(seed.to_le_bytes());
-    m.extend((tag.len() as u32).to_le_bytes());
-    m.extend(tag.as_bytes());
-    m.extend(entity.to_le_bytes());
-    if let Some(t) = tick {
-        m.extend(t.0.to_le_bytes());
+/// World-truth streams for one world generation (§3.4). Tick-free, keyed by subsystem tag and
+/// content string ID, so two subsystems that key truth by the same ID (WS-03 and WS-04 by polity
+/// ID) never share a stream. Panics on a repeated key in debug and test builds (ARC-035): a value
+/// meant to be shared is drawn once and copied.
+#[derive(Clone, Debug)]
+pub struct WorldgenRng {
+    seed: u64,
+    #[cfg(any(debug_assertions, test, feature = "stubs"))]
+    issued: std::collections::BTreeSet<(String, String, u32)>,
+}
+
+impl WorldgenRng {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            seed,
+            #[cfg(any(debug_assertions, test, feature = "stubs"))]
+            issued: Default::default(),
+        }
     }
-    m.extend(purpose.to_le_bytes());
-    ChaCha8Rng::from_seed(blake3::derive_key(CONTEXT, &m))
+
+    pub fn stream(&mut self, key: WorldgenKey) -> ChaCha8Rng {
+        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        {
+            assert_registered(key.tag);
+            assert!(
+                self.issued
+                    .insert((key.tag.to_string(), key.id.to_string(), key.purpose)),
+                "worldgen stream {key:?} requested twice"
+            );
+        }
+        let mut m = Vec::with_capacity(32 + key.tag.len() + key.id.len());
+        m.extend(self.seed.to_le_bytes());
+        m.extend(prefixed(key.tag));
+        m.extend(prefixed(key.id));
+        m.extend(key.purpose.to_le_bytes());
+        ChaCha8Rng::from_seed(blake3::derive_key(WORLDGEN_CONTEXT, &m))
+    }
+}
+
+/// `len u32 LE ‖ bytes`: length-prefixing keeps (tag, id) splits unambiguous.
+fn prefixed(s: &str) -> impl Iterator<Item = u8> {
+    (s.len() as u32)
+        .to_le_bytes()
+        .into_iter()
+        .chain(s.bytes().collect::<Vec<_>>())
 }

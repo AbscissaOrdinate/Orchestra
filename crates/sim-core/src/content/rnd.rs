@@ -27,6 +27,16 @@ impl<'de> Deserialize<'de> for Ident {
     }
 }
 
+fn default_ident() -> Ident {
+    Ident("Default".into())
+}
+
+/// Reads a plain value as `Some(value)`, so content writes `date: 1950` as in §6.2 (an absent
+/// field stays `None`).
+fn some<'de, T: Deserialize<'de>, D: Deserializer<'de>>(d: D) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Viability {
     #[default]
@@ -53,19 +63,19 @@ pub enum Effect {
     Econ(EconTarget, f64),
 }
 
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct RepeatableParams {
-    pub max_levels: u32,
-    pub g0: f64,
-    pub decay: f64,
-    pub gain_cv: f64,
-    pub cadence_years: u32,
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub enum LineKind {
-    Repeatable(RepeatableParams),
+    /// A line of generations (the default when `kind` is absent).
+    #[default]
+    Generations,
+    Repeatable {
+        max_levels: u32,
+        g0: f64,
+        decay: f64,
+        gain_cv: f64,
+        cadence_years: u32,
+    },
 }
 
 /// One entry of `core/rnd/lines/<domain>.ron`. Singleton `Tech`, generation `TechLine`
@@ -78,16 +88,16 @@ pub enum LineEntry {
         domain: String,
         #[serde(default)]
         fields: Vec<(String, f64)>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         date: Option<i32>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         base_dev: Option<f64>,
         #[serde(default)]
         viability: Viability,
-        #[serde(default)]
-        perf: Option<Ident>,
-        #[serde(default)]
-        cost_sigma: Option<Ident>,
+        #[serde(default = "default_ident")]
+        perf: Ident,
+        #[serde(default = "default_ident")]
+        cost_sigma: Ident,
         #[serde(default)]
         prereq: Vec<String>,
         #[serde(default)]
@@ -104,39 +114,39 @@ pub enum LineEntry {
         needs: Vec<Ident>,
         #[serde(default)]
         provides: Vec<Ident>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         precedent: Option<String>,
     },
     TechLine {
         id: String,
         domain: String,
         #[serde(default)]
-        kind: Option<LineKind>,
+        kind: LineKind,
         #[serde(default)]
         fields: Vec<(String, f64)>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         generations: Option<u32>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         first: Option<i32>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         step_years: Option<u32>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         base_dev: Option<f64>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         step_dev: Option<f64>,
         #[serde(default)]
         viability: Viability,
-        #[serde(default)]
-        perf: Option<Ident>,
-        #[serde(default)]
-        cost_sigma: Option<Ident>,
+        #[serde(default = "default_ident")]
+        perf: Ident,
+        #[serde(default = "default_ident")]
+        cost_sigma: Ident,
         #[serde(default)]
         gating: Vec<f64>,
         #[serde(default)]
         prereq: Vec<(String, u32)>,
         #[serde(default)]
         gate_candidates: Vec<String>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         basis: Option<String>,
         #[serde(default)]
         sci_boost: Vec<(String, Vec<f64>)>,
@@ -154,7 +164,7 @@ pub enum LineEntry {
         needs: Vec<Ident>,
         #[serde(default)]
         provides: Vec<Ident>,
-        #[serde(default)]
+        #[serde(default, deserialize_with = "some")]
         precedent: Option<String>,
     },
     Basis {
@@ -174,6 +184,12 @@ impl LineEntry {
 
     /// A repeatable line: one belief subject, level-bound (§3.2, RND-105).
     pub fn is_repeatable(&self) -> bool {
-        matches!(self, Self::TechLine { kind: Some(_), .. })
+        matches!(
+            self,
+            Self::TechLine {
+                kind: LineKind::Repeatable { .. },
+                ..
+            }
+        )
     }
 }

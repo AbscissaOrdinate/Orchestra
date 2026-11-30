@@ -435,19 +435,30 @@ fn arc_015_region_neighbors_and_path() {
 
 // ── ARC-016 ─────────────────────────────────────────────────────────────────
 
-/// ARC-016(a): ranges are WS-03, WS-05, WS-08b in that order, contiguous from 0, and identical
-/// (as is the whole world) across worldgens from shuffled content files.
+/// ARC-016(a): the five ranges are `eco.structural`, `rnd.tech`, `rnd.repeatable`,
+/// `wld.deposits`, `force.intel` in that order, contiguous from 0, with the §3.2 sizes, and
+/// identical (as is the whole world) across worldgens from shuffled content files.
 #[test]
-fn arc_016a_ranges_ordered_contiguous_shuffle_invariant() {
+fn arc_016a_five_ranges_in_order_shuffle_invariant() {
     let world = test_world();
     let r = &world.header.subject_ranges;
     let owners: Vec<&str> = r.iter().map(|r| r.owner.as_ref()).collect();
-    assert_eq!(owners, ["econ", "rnd", "resources"]); // WS-03, WS-05, WS-08b
+    assert_eq!(
+        owners,
+        [
+            "eco.structural",
+            "rnd.tech",
+            "rnd.repeatable",
+            "wld.deposits",
+            "force.intel"
+        ]
+    );
     assert_eq!(r[0].start, 0);
     assert!(r.windows(2).all(|w| w[1].start == w[0].start + w[0].len));
-    // 6 × 3 polities, 3 × 5 techs, 1 Earth + 2 × 1 off-Earth deposit.
+    // 6 × 3 polities; 3 × 5 techs; 1 repeatable line; 1 Earth + 2 × 1 off-Earth deposit;
+    // 6 × 3 observed polities.
     let lens: Vec<u32> = r.iter().map(|r| r.len).collect();
-    assert_eq!(lens, [18, 15, 3]);
+    assert_eq!(lens, [18, 15, 1, 3, 18]);
 
     let dir = shuffled_copy("arc_016a");
     let shuffled = load(&dir);
@@ -460,21 +471,28 @@ fn arc_016a_ranges_ordered_contiguous_shuffle_invariant() {
     assert_eq!(hash(&shuffled), hash(&world));
 }
 
-/// ARC-016(b): a macro polity's `get` is `None` for every WS-05 subject (the storage half is the
-/// unit test `arc_016b_macro_stores_no_tech_slice`).
+/// ARC-016(b): a macro polity's `get` is `None` for every `rnd.tech`, `rnd.repeatable` and
+/// `force.intel` subject and still reads its `eco.structural` ones (the storage half is the unit
+/// test `arc_016b_macro_stores_no_tech_slice`).
 #[test]
-fn arc_016b_macro_omits_tech_range() {
+fn arc_016b_macro_omits_tech_repeatable_and_intel_ranges() {
     let world = test_world();
-    let rnd = world
-        .header
-        .subject_ranges
-        .iter()
-        .find(|r| r.owner == "rnd")
-        .unwrap();
     let cedar = polity(&world, "polity.cedar");
     assert_eq!(world.polities[cedar.index()].tier, Tier::Macro);
     let beliefs = &world.beliefs()[cedar.index()];
-    assert!((rnd.start..rnd.start + rnd.len).all(|s| beliefs.get(SubjectIdx(s)).is_none()));
+    for name in ["rnd.tech", "rnd.repeatable", "force.intel"] {
+        let range = world
+            .header
+            .subject_ranges
+            .iter()
+            .find(|r| r.owner == name)
+            .unwrap();
+        assert!(range.len > 0, "{name} must have subjects to omit");
+        assert!(
+            (range.start..range.start + range.len).all(|s| beliefs.get(SubjectIdx(s)).is_none()),
+            "{name}"
+        );
+    }
     // Its WS-03 subjects (stub priors) are still readable.
     assert!(beliefs.get(SubjectIdx(0)).is_some());
 }
@@ -723,6 +741,10 @@ fn arc_024_combat_loss_same_tick() {
     assert_eq!(
         world.engagements,
         [EngagementRecord {
+            id: EngagementId(0),
+            war: WarId(0),
+            cell: Cell::Region(RegionId(0)),
+            control: vec![],
             polity: alder,
             unit: UnitId(2),
             destroyed: true

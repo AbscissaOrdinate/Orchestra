@@ -218,13 +218,25 @@ fn run_tick(
             }
             Stage::R6External => world.engagements = combat::engage(world, &mut ctx),
             Stage::R6bLosses => {
+                // WS-11, WS-08, then WS-07's `control` last (§3.3). Each reads the stage-start
+                // world, so the order fixes event order only (ARC-026).
+                #[cfg(any(test, feature = "stubs"))]
+                let control_first = world.stub.knobs.swap_r6b;
+                #[cfg(not(any(test, feature = "stubs")))]
+                let control_first = false;
+                let mut control = None;
+                if control_first {
+                    control = Some(combat::apply_control(world, &mut ctx));
+                }
                 let force = force::losses(world, &mut ctx);
                 let space = space::losses(world, &mut ctx);
+                let control = control.unwrap_or_else(|| combat::apply_control(world, &mut ctx));
                 world.force = force;
                 world.space = space;
+                world.control = control;
             }
             Stage::R7Tier => world.polities = tier::refresh(world, &mut ctx),
-            Stage::I1Observe => world.apply_observations(ctx.observations),
+            Stage::I1Observe => world.observe(&mut ctx),
             Stage::I2Report => world.events = std::mem::take(ctx.events),
         }
         #[cfg(any(test, feature = "stubs"))]

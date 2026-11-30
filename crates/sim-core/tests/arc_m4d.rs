@@ -544,8 +544,408 @@ fn wld_079_belief_subjects_within_budget() {
         .header
         .subject_ranges
         .iter()
-        .find(|r| r.owner == "resources")
+        .find(|r| r.owner == "wld.deposits")
         .unwrap();
     assert_eq!(r.len, 66 + 2 * 27);
     assert!(r.len <= 192);
+}
+
+// ── ARC-034 / ARC-035 (WorldgenRng and the tag registry) ────────────────────
+
+use rand::Rng;
+use sim_core::subsystems;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+
+fn panics(f: impl FnOnce()) -> bool {
+    catch_unwind(AssertUnwindSafe(f)).is_err()
+}
+
+/// ARC-034: truth for the same polity ID at equal purpose differs between subsystems (tags
+/// differ), and depends on nothing else: the same key gives the same draw in any order.
+#[test]
+fn arc_034_equal_ids_in_different_subsystems_differ() {
+    let draw = |tag: &str, id: &str, purpose: u32| {
+        WorldgenRng::new(42)
+            .stream(WorldgenKey { tag, id, purpose })
+            .next_u64()
+    };
+    assert_ne!(
+        draw("eco", "polity.alder", 0),
+        draw("gov", "polity.alder", 0)
+    );
+    assert_ne!(
+        draw("eco", "polity.alder", 0),
+        draw("eco", "polity.alder", 1)
+    );
+    assert_ne!(
+        draw("eco", "polity.alder", 0),
+        draw("eco", "polity.birch", 0)
+    );
+    assert_ne!(
+        draw("eco", "polity.alder", 0),
+        WorldgenRng::new(43)
+            .stream(WorldgenKey {
+                tag: "eco",
+                id: "polity.alder",
+                purpose: 0
+            })
+            .next_u64()
+    );
+    // Length prefixes: ("ab", "c") and ("a", "bc") are different keys.
+    assert_ne!(draw("rnd", "x", 0), draw("rnd", "y", 0));
+    // Draw order never matters: one stream per key, nothing shared.
+    let mut w = WorldgenRng::new(42);
+    let (a, b) = (
+        w.stream(WorldgenKey {
+            tag: "eco",
+            id: "polity.alder",
+            purpose: 0,
+        })
+        .next_u64(),
+        w.stream(WorldgenKey {
+            tag: "gov",
+            id: "polity.alder",
+            purpose: 0,
+        })
+        .next_u64(),
+    );
+    assert_eq!(
+        (a, b),
+        (
+            draw("eco", "polity.alder", 0),
+            draw("gov", "polity.alder", 0)
+        )
+    );
+}
+
+/// ARC-035(a): `TAGS` has no duplicate tag and names an owner for each.
+#[test]
+fn arc_035a_tags_unique() {
+    let tags: BTreeSet<&str> = TAGS.iter().map(|(t, _)| *t).collect();
+    assert_eq!(tags.len(), TAGS.len());
+    assert!(TAGS.iter().all(|(_, owner)| owner.starts_with("WS-")));
+    assert!(
+        ["eco", "gov", "rnd", "dip", "cbt", "wld", "spc", "frc"]
+            .iter()
+            .all(|t| tags.contains(t))
+    );
+}
+
+/// ARC-035(b): an unregistered tag panics in a debug build, for both factories.
+#[test]
+fn arc_035b_unregistered_tag_panics() {
+    if !cfg!(debug_assertions) {
+        return; // the registry check is a debug/test-build assertion (§3.4)
+    }
+    assert!(panics(|| {
+        RngFactory::new(1, Tick(0)).stream(StreamKey {
+            tag: "nope",
+            entity: 0,
+            purpose: 0,
+        });
+    }));
+    assert!(panics(|| {
+        WorldgenRng::new(1).stream(WorldgenKey {
+            tag: "nope",
+            id: "x",
+            purpose: 0,
+        });
+    }));
+    // Registered tags are fine.
+    RngFactory::new(1, Tick(0)).stream(StreamKey {
+        tag: "cbt",
+        entity: 0,
+        purpose: 0,
+    });
+    WorldgenRng::new(1).stream(WorldgenKey {
+        tag: "wld",
+        id: "x",
+        purpose: 0,
+    });
+}
+
+/// ARC-035(c): the same worldgen key twice from one `WorldgenRng` panics; a fresh one does not.
+#[test]
+fn arc_035c_duplicate_worldgen_key_panics() {
+    let key = WorldgenKey {
+        tag: "wld",
+        id: "deposit.vale.metals.major",
+        purpose: 0,
+    };
+    let mut w = WorldgenRng::new(9);
+    w.stream(key);
+    w.stream(WorldgenKey { purpose: 1, ..key });
+    w.stream(WorldgenKey { tag: "spc", ..key });
+    assert!(panics(|| {
+        w.stream(key);
+    }));
+    WorldgenRng::new(9).stream(key);
+}
+
+/// ARC-035(d): a full worldgen of the test setting (and the default one) completes without
+/// either panic.
+#[test]
+fn arc_035d_full_worldgen_has_no_duplicate_or_unregistered_draw() {
+    for root in [test_root(), real_root()] {
+        let c = load(&root).unwrap();
+        assert!(!worldgen(&c, 3).unwrap().truth().tech.is_empty() || c.tech_ids.is_empty());
+    }
+}
+
+// ── ARC-025 (I1 post-observation hooks) ─────────────────────────────────────
+
+fn stub_world() -> World {
+    worldgen(&load(&test_root()).unwrap(), 42).unwrap()
+}
+fn range_start(w: &World, name: &str) -> u32 {
+    w.header
+        .subject_ranges
+        .iter()
+        .find(|r| r.owner == name)
+        .unwrap()
+        .start
+}
+fn polity_id(w: &World, content_id: &str) -> PolityId {
+    w.polities
+        .iter()
+        .find(|p| p.content_id == content_id)
+        .unwrap()
+        .id
+}
+fn observation(polity: PolityId, subject: SubjectIdx) -> Observation {
+    Observation {
+        polity,
+        subject,
+        value: 5.0,
+        noise_sigma: 0.1,
+        source: "arc_025".into(),
+    }
+}
+
+/// ARC-025: a `rnd.repeatable` subject is observed and its line advances a level in the same
+/// tick; after I1 it equals the next level's prior, not the observed posterior.
+#[test]
+fn arc_025_hook_rebinds_to_next_level_prior() {
+    let next_prior = Belief::normal(Scale::Linear, 2.0, 3.0);
+    let run = |advance: bool| {
+        let mut world = stub_world();
+        let alder = polity_id(&world, "polity.alder");
+        let subject = SubjectIdx(range_start(&world, "rnd.repeatable"));
+        world.stub.knobs.observe = Some(observation(alder, subject));
+        if advance {
+            world.stub.knobs.advance = Some((Tick(0), alder, subject, next_prior));
+        }
+        step(&mut world, &[]);
+        *world.beliefs()[alder.index()]
+            .get(subject)
+            .expect("held and known")
+    };
+    // The same observation without an advance moves the belief toward 5.
+    let posterior = run(false);
+    assert!(posterior.mean() > 4.0, "{}", posterior.mean());
+    let rebound = run(true);
+    assert!((rebound.mean() - next_prior.mean()).abs() <= 1e-12);
+    assert!((rebound.sigma() - next_prior.sigma()).abs() <= 1e-12);
+}
+
+/// ARC-025: a hook that writes a subject outside its own range panics in a debug build.
+#[test]
+fn arc_025_hook_outside_its_range_panics() {
+    let mut world = stub_world();
+    let alder = polity_id(&world, "polity.alder");
+    world.stub.knobs.rogue = Some((alder, SubjectIdx(range_start(&world, "eco.structural"))));
+    let err = catch_unwind(AssertUnwindSafe(|| step(&mut world, &[]))).unwrap_err();
+    let msg = err.downcast_ref::<String>().unwrap();
+    assert!(msg.contains("outside its own ranges"), "{msg}");
+}
+
+// ── ARC-026 (control) ───────────────────────────────────────────────────────
+
+fn state_hash_without_events(w: &World) -> Hash {
+    let mut w = w.clone();
+    w.events.clear();
+    state_hash(&w)
+}
+
+/// ARC-026: a stub engagement record carrying one `ControlChange` sets `control[r]` after R6b of
+/// the same tick and emits exactly one `RegionControlChanged` naming the engagement.
+#[test]
+fn arc_026_control_change_same_tick() {
+    let mut world = stub_world();
+    let (alder, birch) = (
+        polity_id(&world, "polity.alder"),
+        polity_id(&world, "polity.birch"),
+    );
+    let region = RegionId(3);
+    assert_eq!(world.control.controller[3], None);
+    world.stub.knobs.control = Some((
+        Tick(0),
+        ControlChange {
+            region,
+            from: alder,
+            to: birch,
+        },
+    ));
+    step(&mut world, &[]);
+    assert_eq!(world.control.controller[3], Some(birch));
+    assert_eq!(
+        world
+            .control
+            .controller
+            .iter()
+            .filter(|c| c.is_some())
+            .count(),
+        1
+    );
+    let changed: Vec<_> = world
+        .events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::RegionControlChanged { .. }))
+        .collect();
+    assert_eq!(changed.len(), 1);
+    assert_eq!(
+        changed[0].kind,
+        EventKind::RegionControlChanged {
+            region,
+            from: alder,
+            to: birch,
+            engagement: world.engagements[0].id
+        }
+    );
+    // The change persists, and no further event fires on later ticks.
+    step(&mut world, &[]);
+    assert_eq!(world.control.controller[3], Some(birch));
+    assert!(
+        world
+            .events
+            .iter()
+            .all(|e| !matches!(e.kind, EventKind::RegionControlChanged { .. }))
+    );
+}
+
+/// ARC-026: swapping the R6b call order changes event order only, not any state hash. A unit kill
+/// in the same tick gives `control` another event to be ordered against.
+#[test]
+fn arc_026_r6b_call_order_changes_events_only() {
+    let build = |swap: bool| {
+        let mut world = stub_world();
+        let (alder, birch) = (
+            polity_id(&world, "polity.alder"),
+            polity_id(&world, "polity.birch"),
+        );
+        world.force[alder.index()].units = vec![subsystems::StubUnit {
+            id: UnitId(7),
+            strength: Lazy::init(Breakdown::sum(vec![Term {
+                label: "start".into(),
+                value: 0.5,
+                link: None,
+            }])),
+        }];
+        world.stub.knobs.kill = Some((Tick(0), alder, UnitId(7)));
+        world.stub.knobs.control = Some((
+            Tick(0),
+            ControlChange {
+                region: RegionId(2),
+                from: alder,
+                to: birch,
+            },
+        ));
+        world.stub.knobs.swap_r6b = swap;
+        step(&mut world, &[]);
+        world
+    };
+    let (plain, swapped) = (build(false), build(true));
+    assert_eq!(
+        state_hash_without_events(&plain),
+        state_hash_without_events(&swapped)
+    );
+    let kinds = |w: &World| -> Vec<&'static str> {
+        w.events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::UnitRemoved { .. } => Some("removed"),
+                EventKind::RegionControlChanged { .. } => Some("control"),
+                _ => None,
+            })
+            .collect()
+    };
+    assert_eq!(kinds(&plain), ["removed", "control"]);
+    assert_eq!(kinds(&swapped), ["control", "removed"]);
+}
+
+// ── WLD-005 (player choice and tiers) ───────────────────────────────────────
+
+/// WLD-005: for three player choices (one in `default_high`, two not) the tick-0 tiers follow the
+/// rule: the player and every `default_high` polity are High, the rest Macro, at most 6 High.
+#[test]
+fn wld_005_player_choice_sets_tick0_tiers() {
+    let c = real();
+    let high: BTreeSet<&str> = c.setting.default_high.iter().map(String::as_str).collect();
+    let outside: Vec<&str> = c
+        .polities
+        .iter()
+        .map(|p| p.id.as_str())
+        .filter(|id| !high.contains(id))
+        .take(2)
+        .collect();
+    let inside = *high.iter().next().unwrap();
+    for choice in [inside, outside[0], outside[1]] {
+        let player = c.polity_id(choice).unwrap();
+        let world = worldgen_for(&c, 7, Some(player)).unwrap();
+        assert_eq!(world.header.player, Some(player));
+        let got: BTreeSet<&str> = world
+            .polities
+            .iter()
+            .filter(|p| p.tier == Tier::High)
+            .map(|p| p.content_id.as_str())
+            .collect();
+        let want: BTreeSet<&str> = high.iter().copied().chain([choice]).collect();
+        assert_eq!(got, want, "player {choice}");
+        assert!(got.len() <= 6);
+        // The AI High set is default_high minus the player.
+        assert_eq!(
+            got.difference(&[choice].into()).count(),
+            high.len() - usize::from(high.contains(choice))
+        );
+    }
+    // No player: exactly the default set.
+    let world = worldgen(&c, 7).unwrap();
+    assert_eq!(world.header.player, None);
+    assert_eq!(
+        world
+            .polities
+            .iter()
+            .filter(|p| p.tier == Tier::High)
+            .count(),
+        high.len()
+    );
+    assert!(worldgen_for(&c, 7, Some(PolityId(9999))).is_err());
+}
+
+/// The player choice is in the state hash, and a replay rebuilds the start world from it: with
+/// the player, `Save::start_world` replays to a match; the no-player world diverges.
+#[test]
+fn wld_005_replay_rebuilds_tiers_from_the_saved_player() {
+    let c = load(&test_root()).unwrap();
+    let player = c.polity_id("polity.cedar").unwrap(); // Macro by default
+    let start = worldgen_for(&c, 3, Some(player)).unwrap();
+    assert_ne!(state_hash(&start), state_hash(&worldgen(&c, 3).unwrap()));
+    let mut hist = History::new(start, HistoryConfig::default())
+        .unwrap()
+        .with_checkpoints(6);
+    for _ in 0..24 {
+        hist.step(&[]);
+    }
+    let world = hist.current();
+    let save = Save {
+        header: SaveHeader::new(world),
+        world: world.clone(),
+        log: hist.input_log(),
+    };
+    assert_eq!(world.polities[player.index()].tier, Tier::High);
+    assert_eq!(replay(save.start_world(&c).unwrap(), &save), Replay::Match);
+    assert!(matches!(
+        replay(worldgen(&c, 3).unwrap(), &save),
+        Replay::Diverged { .. }
+    ));
 }

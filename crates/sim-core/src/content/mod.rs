@@ -91,6 +91,12 @@ pub struct Content {
 }
 
 impl Content {
+    /// The dense `PolityId` of a polity: its index among the polities sorted by ID.
+    pub fn polity_id(&self, content_id: &str) -> Option<crate::ids::PolityId> {
+        let i = self.polities.iter().position(|p| p.id == content_id)?;
+        Some(crate::ids::PolityId(i as u16))
+    }
+
     /// Load and validate a scenario. On failure returns every error found (ARC-051).
     pub fn load(root: &Path, scenario_id: &str) -> Result<Self, ContentError> {
         let mut errs = Vec::new();
@@ -337,7 +343,7 @@ fn tech_ids_of(l: &rnd::LineEntry) -> Vec<String> {
         rnd::LineEntry::Tech { id, .. } => vec![id.clone()],
         rnd::LineEntry::TechLine {
             id,
-            kind: None,
+            kind: rnd::LineKind::Generations,
             generations,
             ..
         } => (1..=generations.unwrap_or(1))

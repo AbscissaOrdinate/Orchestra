@@ -103,6 +103,15 @@ pub fn save_bytes(header: &SaveHeader, world: &World, log: &InputLog) -> Vec<u8>
 }
 
 impl Save {
+    /// The scenario-start world this save was played from, regenerated from its seed and
+    /// player choice (`replay` starts here).
+    pub fn start_world(
+        &self,
+        content: &crate::content::Content,
+    ) -> Result<World, crate::content::ContentError> {
+        crate::worldgen::worldgen_for(content, self.world.header.seed, self.world.header.player)
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         save_bytes(&self.header, &self.world, &self.log)
     }

@@ -1,5 +1,6 @@
-// Test singleton techs (WS-05 §6.2 `Tech` shape).
+// Test singleton techs and one repeatable line (WS-05 §6.2 `Tech` / `TechLine` shapes).
 [
     Tech(id: "tech.test_rocket", domain: "dom.space_systems"),
     Tech(id: "tech.test_satellite", domain: "dom.space_systems"),
+    TechLine(id: "line.rep.test_density", domain: "dom.space_systems", kind: Repeatable(max_levels: 5, g0: 0.05, decay: 0.9, gain_cv: 0.3, cadence_years: 2), first: 1960, base_dev: 100.0, step_dev: 1.3),
 ]
