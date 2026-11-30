@@ -124,6 +124,22 @@ fn arc_031_rng_golden() {
         s.random::<f64>().to_bits(),
         0.9772430632731485_f64.to_bits()
     );
+
+    // Worldgen streams (§3.4, v1.4): the tag is part of the key.
+    let mut w = WorldgenRng::new(42);
+    let key = WorldgenKey {
+        tag: "rnd",
+        id: "tech.x.g1",
+        purpose: 0,
+    };
+    let mut s = w.stream(key);
+    assert_eq!(s.next_u64(), 3836930447119007349);
+    assert_eq!(
+        s.random::<f64>().to_bits(),
+        0.22075548803030975_f64.to_bits()
+    );
+    let mut s = w.stream(WorldgenKey { tag: "gov", ..key });
+    assert_eq!(s.next_u64(), 17605137790745200010);
 }
 
 // ── ARC-032 ─────────────────────────────────────────────────────────────────
@@ -178,10 +194,17 @@ fn arc_033_streams_keyed_by_tick_and_id() {
     let a = RngFactory::new(42, Tick(0)).stream(key).next_u64();
     let b = RngFactory::new(42, Tick(1)).stream(key).next_u64();
     assert_ne!(a, b);
-    let c = worldgen_stream(42, "a", 0).next_u64();
-    let d = worldgen_stream(42, "b", 0).next_u64();
-    assert_ne!(c, d);
-    assert_eq!(c, worldgen_stream(42, "a", 0).next_u64());
+    let draw = |id: &str| {
+        WorldgenRng::new(42)
+            .stream(WorldgenKey {
+                tag: "rnd",
+                id,
+                purpose: 0,
+            })
+            .next_u64()
+    };
+    assert_ne!(draw("a"), draw("b"));
+    assert_eq!(draw("a"), draw("a"));
 }
 
 // ── ARC-034 ─────────────────────────────────────────────────────────────────

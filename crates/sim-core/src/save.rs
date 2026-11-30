@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 /// Bump whenever any serialized type changes (ARC-062); the fixture test enforces it.
-pub const SAVE_FORMAT_VERSION: u32 = 1;
+pub const SAVE_FORMAT_VERSION: u32 = 2;
 pub const SAVE_MAGIC: [u8; 4] = *b"ORCH";
 
 pub type Hash = [u8; 32];
@@ -103,6 +103,15 @@ pub fn save_bytes(header: &SaveHeader, world: &World, log: &InputLog) -> Vec<u8>
 }
 
 impl Save {
+    /// The scenario-start world this save was played from, regenerated from its seed and
+    /// player choice (`replay` starts here).
+    pub fn start_world(
+        &self,
+        content: &crate::content::Content,
+    ) -> Result<World, crate::content::ContentError> {
+        crate::worldgen::worldgen_for(content, self.world.header.seed, self.world.header.player)
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         save_bytes(&self.header, &self.world, &self.log)
     }

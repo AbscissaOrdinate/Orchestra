@@ -64,7 +64,10 @@ fn save_of(h: &History) -> Save {
     }
 }
 
-const NO_HASH: Hash = [0; 32];
+/// The test content's hash (`world.header.content_hash`, ARC-053), which loads must match.
+fn content_hash() -> Hash {
+    start(0).header.content_hash
+}
 
 // ── ARC-060 ─────────────────────────────────────────────────────────────────
 
@@ -97,7 +100,7 @@ fn arc_060_same_inputs_same_hash_every_tick() {
 fn arc_061_save_load_continue_equals_straight_run() {
     let straight = *hashes(start(42), 120).last().unwrap();
     let saved = save_of(&run_history(42, 60));
-    let loaded = Save::from_bytes(&saved.to_bytes(), &NO_HASH).unwrap();
+    let loaded = Save::from_bytes(&saved.to_bytes(), &content_hash()).unwrap();
     assert_eq!(loaded, saved, "load returns exactly what was saved");
     assert_eq!(loaded.header.tick, Tick(60));
     let mut world = loaded.world;
@@ -123,7 +126,7 @@ fn arc_062_wrong_magic() {
     let mut s = tick0_save();
     s.header.magic = *b"NOPE";
     assert_eq!(
-        Save::from_bytes(&s.to_bytes(), &NO_HASH),
+        Save::from_bytes(&s.to_bytes(), &content_hash()),
         Err(SaveError::BadMagic(*b"NOPE"))
     );
 }
@@ -133,7 +136,7 @@ fn arc_062_wrong_format_version() {
     let mut s = tick0_save();
     s.header.format = SAVE_FORMAT_VERSION + 1;
     assert_eq!(
-        Save::from_bytes(&s.to_bytes(), &NO_HASH),
+        Save::from_bytes(&s.to_bytes(), &content_hash()),
         Err(SaveError::FormatVersion {
             found: SAVE_FORMAT_VERSION + 1,
             expected: SAVE_FORMAT_VERSION
@@ -148,7 +151,7 @@ fn arc_062_wrong_content_hash() {
     assert_eq!(
         Save::from_bytes(&bytes, &other),
         Err(SaveError::ContentHash {
-            found: NO_HASH,
+            found: content_hash(),
             expected: other
         })
     );
@@ -157,7 +160,7 @@ fn arc_062_wrong_content_hash() {
 #[test]
 fn arc_062_non_save_file_is_bad_magic() {
     assert_eq!(
-        Save::from_bytes(b"hello world", &NO_HASH),
+        Save::from_bytes(b"hello world", &content_hash()),
         Err(SaveError::BadMagic(*b"hell"))
     );
 }
@@ -166,11 +169,11 @@ fn arc_062_non_save_file_is_bad_magic() {
 #[test]
 fn arc_062_format_checked_before_header() {
     let mut bytes = SAVE_MAGIC.to_vec();
-    bytes.extend([2, 0xff, 0xff, 0xff]);
+    bytes.extend([(SAVE_FORMAT_VERSION + 1) as u8, 0xff, 0xff, 0xff]); // a one-byte varint
     assert_eq!(
-        Save::from_bytes(&bytes, &NO_HASH),
+        Save::from_bytes(&bytes, &content_hash()),
         Err(SaveError::FormatVersion {
-            found: 2,
+            found: SAVE_FORMAT_VERSION + 1,
             expected: SAVE_FORMAT_VERSION
         })
     );
@@ -180,9 +183,9 @@ fn arc_062_format_checked_before_header() {
 #[test]
 fn arc_062_corrupt_bytes_are_decode_errors() {
     let bytes = tick0_save().to_bytes();
-    let cut = Save::from_bytes(&bytes[..bytes.len() - 1], &NO_HASH);
+    let cut = Save::from_bytes(&bytes[..bytes.len() - 1], &content_hash());
     assert!(matches!(cut, Err(SaveError::Decode(_))), "{cut:?}");
-    let padded = Save::from_bytes(&[bytes, vec![0]].concat(), &NO_HASH);
+    let padded = Save::from_bytes(&[bytes, vec![0]].concat(), &content_hash());
     assert!(matches!(padded, Err(SaveError::Decode(_))), "{padded:?}");
 }
 
@@ -191,7 +194,7 @@ fn arc_062_corrupt_bytes_are_decode_errors() {
 fn arc_062_other_platform_loads() {
     let mut s = tick0_save();
     s.header.platform = "plan9-mips".into();
-    let loaded = Save::from_bytes(&s.to_bytes(), &NO_HASH).unwrap();
+    let loaded = Save::from_bytes(&s.to_bytes(), &content_hash()).unwrap();
     assert_eq!(loaded.header.platform, "plan9-mips");
     assert_eq!(state_hash(&loaded.world), state_hash(&s.world));
 }
@@ -231,7 +234,7 @@ fn arc_062_fixture_matches_current_types() {
         fixture == bytes,
         "serialized types changed: bump SAVE_FORMAT_VERSION and re-run with ORCHESTRA_BLESS=1"
     );
-    let loaded = Save::from_bytes(&fixture, &NO_HASH).unwrap();
+    let loaded = Save::from_bytes(&fixture, &content_hash()).unwrap();
     assert_eq!((loaded.world, loaded.log), (world, log));
 }
 
@@ -270,7 +273,7 @@ fn arc_062_history_writes_saves_to_disk() {
         ]
     );
     let bytes = std::fs::read(dir.join("autosave_00000054.orch")).unwrap();
-    let save = Save::from_bytes(&bytes, &NO_HASH).unwrap();
+    let save = Save::from_bytes(&bytes, &content_hash()).unwrap();
     assert_eq!(save.header.tick, Tick(54));
     assert!(save.log.orders.iter().all(|o| o.tick < Tick(54)));
     let mut world = save.world;
@@ -331,5 +334,20 @@ fn arc_063_tampered_final_state_detected() {
             tick: Tick(60),
             platform_differs: false
         }
+    );
+}
+
+/// The committed v1 fixture (zero content hash, no player) is rejected by this build with a
+/// version error, not decoded (ARC-062; format 2 added the real content hash and the player).
+#[test]
+fn arc_062_v1_fixture_rejected() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/save_v1.bin");
+    let bytes = std::fs::read(path).unwrap();
+    assert_eq!(
+        Save::from_bytes(&bytes, &content_hash()),
+        Err(SaveError::FormatVersion {
+            found: 1,
+            expected: SAVE_FORMAT_VERSION
+        })
     );
 }

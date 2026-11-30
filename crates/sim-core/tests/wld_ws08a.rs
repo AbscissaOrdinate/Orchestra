@@ -1,8 +1,9 @@
-//! WS-08a acceptance tests, named after requirement IDs (CLAUDE.md workflow).
+//! WS-08a acceptance tests, ported from `prototypes/ws08a-content-check` with their names
+//! (WS-08a §3.6, POAM #17). Named after requirement IDs (CLAUDE.md workflow).
+use sim_core::content::*;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use ws08a_content_check::*;
 
 const SCENARIO: &str = "date_1955";
 
@@ -1192,6 +1193,10 @@ fn content() -> PathBuf {
 }
 fn real() -> Content {
     load(&content(), SCENARIO).unwrap_or_else(|e| panic!("default content fails: {e:#?}"))
+}
+/// `Content::load` with the error list the tests count (ARC-051).
+fn load(dir: &Path, scenario: &str) -> Result<Content, Vec<String>> {
+    Content::load(dir, scenario).map_err(|e| e.errors)
 }
 fn canon() -> String {
     fs::read_to_string(repo().join("docs/setting/date/canon.md")).expect("canon.md")

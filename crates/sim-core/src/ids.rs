@@ -25,6 +25,10 @@ id! {
     DepositId(u16);
     /// WS-08b space facility.
     FacilityId(u32);
+    /// WS-07 engagement record, dense within the tick in resolution order (WS-07 §3.4).
+    EngagementId(u32);
+    /// WS-06 war (WS-07 §3.4).
+    WarId(u32);
     /// Months since scenario start. No wall clock.
     Tick(u32);
 }

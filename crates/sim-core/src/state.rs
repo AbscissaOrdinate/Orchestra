@@ -1,8 +1,9 @@
 //! World state model (WS-02 §3.2, ADR-0004): plain structs of `Vec`s indexed by typed IDs.
-use crate::belief::{BeliefBlock, Observation, SubjectRange};
+use crate::belief::{BeliefBlock, BeliefsWriter, SubjectRange};
 use crate::explain::Tracked;
 use crate::graph::Graph;
-use crate::ids::{BodyId, PolityId, Tick, UnitId};
+use crate::ids::{BodyId, EngagementId, NodeId, PolityId, RegionId, Tick, UnitId, WarId};
+use crate::pipeline::TickCtx;
 use crate::subsystems::{EconBlock, ForceBlock, GovBlock, ResourceState, RndBlock, SpaceState};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -11,10 +12,13 @@ use std::borrow::Cow;
 pub struct WorldHeader {
     pub seed: u64,
     pub scenario: String,
-    /// blake3 over the loaded content files; filled in by M4d (ARC-053). Zero until then.
+    /// blake3 of the canonical parsed content (ARC-053).
     pub content_hash: [u8; 32],
     pub tick: Tick,
-    /// Subject ranges in fixed order: WS-03, WS-05, WS-08b (§3.2, ARC-016).
+    /// The player's polity (WLD-005); `None` for a headless run. Part of the state hash, so
+    /// replay from seed and scenario starts from the same tiers.
+    pub player: Option<PolityId>,
+    /// The five subject ranges in the fixed §3.2 order (ARC-016).
     pub subject_ranges: Vec<SubjectRange>,
 }
 
@@ -57,6 +61,8 @@ pub struct World {
     pub space: SpaceState,
     /// This tick only; written by WS-07 in R6, read by WS-11 in R6b.
     pub engagements: Vec<EngagementRecord>,
+    /// Military occupation per region; world-level, WS-07 writes it in R6b only (§3.2, ARC-026).
+    pub control: ControlState,
     /// Per polity; written only in stage I1 (ARC-014).
     beliefs: Vec<BeliefBlock>,
     /// This tick only.
@@ -76,6 +82,7 @@ impl World {
         beliefs: Vec<BeliefBlock>,
     ) -> Self {
         let n = polities.len();
+        let n_regions = map.nodes.len();
         Self {
             header,
             truth,
@@ -88,6 +95,7 @@ impl World {
             resources: ResourceState::default(),
             space: SpaceState::default(),
             engagements: Vec::new(),
+            control: ControlState::new(n_regions),
             beliefs,
             events: Vec::new(),
             #[cfg(any(test, feature = "stubs"))]
@@ -104,15 +112,33 @@ impl World {
         &self.beliefs
     }
 
-    /// The I1 writer: applies observations in push order (ARC-014).
-    pub(crate) fn apply_observations(&mut self, observations: &[Observation]) {
-        for o in observations {
-            if let Some(b) = self.beliefs.get_mut(o.polity.index()) {
-                b.apply(o);
-            }
+    /// Stage I1 (ARC-014, ARC-025): applies the tick's observations in push order through the
+    /// single `BeliefsWriter`, then runs the post-observation hooks. The beliefs are moved out
+    /// while the hooks run, so a hook reads everything else from the stage-start `&World` and
+    /// this tick's post-observation beliefs from its writer.
+    pub(crate) fn observe(&mut self, ctx: &mut TickCtx) {
+        let mut beliefs = std::mem::take(&mut self.beliefs);
+        let mut writer = BeliefsWriter::all(&mut beliefs);
+        for o in ctx.observations.iter() {
+            writer.observe(o);
         }
+        for (hook, own) in I1_HOOKS {
+            let mut w = BeliefsWriter::limited(&mut beliefs, &self.header.subject_ranges, own);
+            hook(self, &mut w, ctx);
+        }
+        self.beliefs = beliefs;
     }
 }
+
+/// An I1 post-observation hook (§3.2).
+pub(crate) type I1Hook = fn(&World, &mut BeliefsWriter, &mut TickCtx);
+
+/// The MVP hook list: fixed, hand-written, one entry per subsystem that needs one, each with the
+/// subject ranges it may write. WS-05's repeatable re-bind is the only one.
+pub(crate) const I1_HOOKS: &[(I1Hook, &[&str])] = &[(
+    crate::subsystems::rnd::rebind_repeatables,
+    &[crate::subsystems::rnd::REPEATABLE_RANGE],
+)];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PolityKind {
@@ -166,7 +192,7 @@ pub struct RegionEdge {
 }
 
 /// WS-08b §3.2.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum OrbitRegime {
     Surface,
     Low,
@@ -205,12 +231,50 @@ pub struct Sol {
     pub graph: Graph<SolNode, Transfer>,
 }
 
-/// One combat result (WS-07 writes these in R6; WS-11 applies them in R6b). Index = record ID.
+/// Where an engagement happens (WS-07 §3.4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Cell {
+    Region(RegionId),
+    Node(NodeId),
+}
+
+/// A region changing military hands (WS-07 §3.4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ControlChange {
+    pub region: RegionId,
+    pub from: PolityId,
+    pub to: PolityId,
+}
+
+/// One combat result (WS-07 writes these in R6; WS-11 and WS-08 apply them in R6b). `id` is the
+/// record's index in this tick's list. `polity`, `unit` and `destroyed` are the M4 stub's unit
+/// result, replaced by WS-07 §3.4's `units` when WS-07 and WS-11 land; the other fields use WS-07
+/// §3.4's names.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EngagementRecord {
+    pub id: EngagementId,
+    pub war: WarId,
+    pub cell: Cell,
+    /// Filled only on Ground records and Macro front records.
+    pub control: Vec<ControlChange>,
     pub polity: PolityId,
     pub unit: UnitId,
     pub destroyed: bool,
+}
+
+/// Military occupation (WS-07 §3.5): per region, `None` = the owner controls. WS-07 is the only
+/// writer, in R6b (`combat::apply_control`); every change emits `RegionControlChanged`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ControlState {
+    pub controller: Vec<Option<PolityId>>,
+}
+
+impl ControlState {
+    pub(crate) fn new(regions: usize) -> Self {
+        Self {
+            controller: vec![None; regions],
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -250,6 +314,14 @@ pub enum EventKind {
         polity: PolityId,
         unit: UnitId,
         engagement: u32,
+    },
+    /// WS-07 changed who holds a region in R6b; `engagement` is the record that caused it. This
+    /// event is the breakdown of the discrete `control` variable (SYS-004, WS-02 §3.3).
+    RegionControlChanged {
+        region: RegionId,
+        from: PolityId,
+        to: PolityId,
+        engagement: EngagementId,
     },
     /// Test stub trace: a stage ran (ARC-020).
     #[cfg(any(test, feature = "stubs"))]

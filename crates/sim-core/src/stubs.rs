@@ -2,12 +2,15 @@
 //! Each stage, the trace stub writes one `Tracked` per polity with a random-walk step drawn from
 //! `RngFactory`, and logs the stage as an event. In R5b the WS-11 stub walks every unit's `Lazy`
 //! strength. The knobs drive the ARC-014/020–024 and ARC-032 tests.
+use crate::belief::BeliefsWriter;
 use crate::belief::{Belief, Observation, Scale, SubjectRange};
 use crate::explain::{Breakdown, Owner, Term, Tracked, VarKey};
-use crate::ids::{PolityId, Tick, UnitId};
+use crate::ids::{EngagementId, PolityId, RegionId, SubjectIdx, Tick, UnitId, WarId};
 use crate::pipeline::{PolityView, STAGES, Stage, TickCtx};
 use crate::rng::StreamKey;
-use crate::state::{EngagementRecord, Event, EventKind, Order, OrderKind, World};
+use crate::state::{
+    Cell, ControlChange, EngagementRecord, Event, EventKind, Order, OrderKind, World,
+};
 use crate::subsystems::ForceBlock;
 use rand::RngExt;
 use serde::{Deserialize, Serialize};
@@ -45,6 +48,15 @@ pub struct Knobs {
     pub ai_order: Option<(PolityId, f64)>,
     /// An extra R2 stub draws 1,000 values each tick (ARC-032).
     pub burn: bool,
+    /// ARC-025: at this tick the stub line behind `subject` advances a level, so the I1 hook
+    /// resets that polity's subject to `next_prior`.
+    pub advance: Option<(Tick, PolityId, SubjectIdx, Belief)>,
+    /// ARC-026: at this tick the stub combat emits a record carrying this `ControlChange`.
+    pub control: Option<(Tick, ControlChange)>,
+    /// ARC-026: R6b runs WS-07's `control` function before WS-11's and WS-08's.
+    pub swap_r6b: bool,
+    /// ARC-025: the hook also writes this subject, which is outside its own range.
+    pub rogue: Option<(PolityId, SubjectIdx)>,
 }
 
 impl StubBlock {
@@ -120,7 +132,22 @@ pub(crate) fn trace(world: &World, ctx: &mut TickCtx, stage: Stage) -> Traced {
 /// Start prior for every subject of a range: N(0, 1) on the WS-03 range so ARC-014 can observe
 /// a known subject; every other subject starts unknown.
 pub(crate) fn initial_prior(range: &SubjectRange) -> Option<Belief> {
-    (range.owner == "econ").then(|| Belief::normal(Scale::Linear, 0.0, 1.0))
+    (range.owner == crate::subsystems::econ::RANGE
+        || range.owner == crate::subsystems::rnd::REPEATABLE_RANGE)
+        .then(|| Belief::normal(Scale::Linear, 0.0, 1.0))
+}
+
+/// ARC-025: the stub `rnd.repeatable` hook.
+pub(crate) fn rebind(world: &World, beliefs: &mut BeliefsWriter) {
+    let k = &world.stub.knobs;
+    if let Some((tick, polity, subject, next_prior)) = &k.advance
+        && *tick == world.header.tick
+    {
+        beliefs.set(*polity, *subject, Some(*next_prior));
+    }
+    if let Some((polity, subject)) = k.rogue {
+        beliefs.set(polity, subject, None);
+    }
 }
 
 /// Stub AI (D2): emits the `ai_order` knob's order for its polity.
@@ -147,15 +174,36 @@ pub(crate) fn pair(world: &World, _ctx: &mut TickCtx) -> (Vec<f64>, Vec<f64>) {
     }
 }
 
+/// The stub WS-07: a unit kill (ARC-024) and a control change (ARC-026), each as its own record.
 pub(crate) fn combat(world: &World) -> Vec<EngagementRecord> {
-    match world.stub.knobs.kill {
-        Some((tick, polity, unit)) if tick == world.header.tick => vec![EngagementRecord {
-            polity,
-            unit,
-            destroyed: true,
-        }],
-        _ => Vec::new(),
+    let k = &world.stub.knobs;
+    let mut records = Vec::new();
+    let record = |id: usize, polity, unit, destroyed, control| EngagementRecord {
+        id: EngagementId(id as u32),
+        war: WarId(0),
+        cell: Cell::Region(RegionId(0)),
+        control,
+        polity,
+        unit,
+        destroyed,
+    };
+    if let Some((tick, polity, unit)) = k.kill
+        && tick == world.header.tick
+    {
+        records.push(record(records.len(), polity, unit, true, Vec::new()));
     }
+    if let Some((tick, change)) = k.control
+        && tick == world.header.tick
+    {
+        records.push(record(
+            records.len(),
+            change.to,
+            UnitId(0),
+            false,
+            vec![change],
+        ));
+    }
+    records
 }
 
 pub(crate) fn validate(value: f64) -> Option<Cow<'static, str>> {

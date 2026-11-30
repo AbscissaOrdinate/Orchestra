@@ -222,9 +222,85 @@ impl BeliefBlock {
         }
     }
 
+    /// Replaces the entry of `s` (I1 hooks re-bind subjects of their own ranges, §3.2). Ignored if
+    /// the polity doesn't hold that range.
+    #[cfg_attr(not(any(test, feature = "stubs")), allow(dead_code))]
+    pub(crate) fn set(&mut self, s: SubjectIdx, belief: Option<Belief>) {
+        let Some((slice, offset)) = self.locate(s) else {
+            return;
+        };
+        if let Some(entry) = self.ranges[slice].as_mut().and_then(|v| v.get_mut(offset)) {
+            *entry = belief;
+        }
+    }
+
     /// Whether range `i` is stored (test-only introspection for ARC-016(b)).
     #[cfg(test)]
     pub(crate) fn holds(&self, i: usize) -> bool {
         self.ranges[i].is_some()
+    }
+}
+
+/// The one writer of `World.beliefs` (ARC-014): stage I1 applies the tick's observations through
+/// it, then hands each post-observation hook a writer limited to that hook's own subject ranges
+/// (§3.2). `pub(crate)`: nothing outside sim-core can write beliefs.
+pub(crate) struct BeliefsWriter<'a> {
+    beliefs: &'a mut [BeliefBlock],
+    /// `[start, end)` subject ranges a hook may write; `None` = unrestricted (observations).
+    /// Checked in debug and test builds only.
+    #[allow(dead_code)]
+    own: Option<Vec<(u32, u32)>>,
+}
+
+impl<'a> BeliefsWriter<'a> {
+    pub(crate) fn all(beliefs: &'a mut [BeliefBlock]) -> Self {
+        Self { beliefs, own: None }
+    }
+
+    /// A writer that may only change subjects in the named ranges.
+    pub(crate) fn limited(
+        beliefs: &'a mut [BeliefBlock],
+        ranges: &[SubjectRange],
+        names: &[&str],
+    ) -> Self {
+        let own = ranges
+            .iter()
+            .filter(|r| names.contains(&r.owner.as_ref()))
+            .map(|r| (r.start, r.start + r.len))
+            .collect();
+        Self {
+            beliefs,
+            own: Some(own),
+        }
+    }
+
+    /// Applies one observation (observations of unknown subjects are ignored).
+    pub(crate) fn observe(&mut self, o: &Observation) {
+        if let Some(b) = self.beliefs.get_mut(o.polity.index()) {
+            b.apply(o);
+        }
+    }
+
+    /// This tick's post-observation belief (hooks read it here; WS-05's arrives in M5).
+    #[allow(dead_code)]
+    pub(crate) fn get(&self, polity: PolityId, s: SubjectIdx) -> Option<&Belief> {
+        self.beliefs.get(polity.index())?.get(s)
+    }
+
+    /// Re-binds a subject. A hook writing outside its own ranges panics in debug and test
+    /// builds (ARC-025). WS-05's hook arrives in M5; until then only the test stub calls it.
+    #[cfg_attr(not(any(test, feature = "stubs")), allow(dead_code))]
+    pub(crate) fn set(&mut self, polity: PolityId, s: SubjectIdx, belief: Option<Belief>) {
+        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        if let Some(own) = &self.own {
+            assert!(
+                own.iter().any(|&(lo, hi)| (lo..hi).contains(&s.0)),
+                "an I1 hook wrote subject {} outside its own ranges {own:?}",
+                s.0
+            );
+        }
+        if let Some(b) = self.beliefs.get_mut(polity.index()) {
+            b.set(s, belief);
+        }
     }
 }
