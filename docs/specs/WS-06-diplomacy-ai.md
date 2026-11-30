@@ -1,7 +1,19 @@
 # WS-06 — Diplomacy, Intelligence & AI
-Status: Draft v0.2 · Parent: ConOps §3 (AI polities, diplomacy rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8), §6 (diplomacy & AI, intelligence, strategic forces, ISR rows), SYS-002, SYS-004, SYS-006, SYS-007, SYS-008 · Depends on: WS-02 v1.4, WS-03 Draft v0.7, WS-04 Draft v0.5, WS-05 Draft v0.4.2, WS-07 Approved v1.0.1, WS-08a Draft v0.4, WS-08b Draft v0.5, WS-11 Draft v0.4 · Last updated: 2026-11-29
+Status: Draft v0.3 (revises Approved v0.2, D-13, 2026-11-30; re-approval pending for the new rows) · Parent: ConOps v0.6 §2, §3 (AI polities, player automation, nonstate and proxy, diplomacy rows), §5 (P-1–P-4, P-6–P-8, P-11, P-12), §6 (Diplomacy & AI: Medium; intelligence, strategic forces, ISR, notifications rows), SYS-002, SYS-004, SYS-006–SYS-008, SYS-010–SYS-012 · Depends on: WS-02 v1.4, WS-03 Draft v0.7, WS-04 Draft v0.5, WS-05 Approved v0.4.2, WS-07 Approved v1.0.1, WS-08a Approved v0.4, WS-08b Approved v0.5, WS-11 Approved v0.4 · Last updated: 2026-11-30
+Tiering: Core 75 SHALL · Full 5 SHOULD · annex: `docs/specs/full/WS-06-full.md`
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(g) prototype, `prototypes/ai/PLAN.md`).
+
+**v0.3 changes (owner revision, 2026-11-30; prompts/WS-06.md, decisions D-2, D-4, D-9, D-13, D-16–D-18):**
+- **Player delegation is Core (P-06-R1, accepted with changes; OQ-D5 reopened and closed by D-2).** Manual / Advisor / Auto per subsystem (§3.8). Whenever anything is delegated, WS-06 computes the player's `Strategy` from the player's own `PolityView` on the AI cadence. Auto runs the subsystem's `AiPolicy` in D2 as the player's orders (recomputed on replay, not logged; only `SetDelegation` is logged, D-18(f)). Advisor is a pure query that returns proposed orders and writes nothing. With every subsystem on Auto the player is an AI polity on the same code path (P-12, SYS-011). New DIP-110–113 (Core), DIP-114 (Full: player `Strategy` overrides).
+- **Thin proxy support is Core (P-06-R2, accepted with changes; D-4).** `SetRebelSupport { target, level }` (§4.14) mirrors `patron_support`: capped by reach, paid out of the supporter's `intelligence` line, detected by the target through a third compliance family (`Subversion`) on the §4.4 evidence machinery, and judged by the same allegation and reputation rules. Colonial administrations are valid targets; success there is WS-04's independence path. WS-04 reads `rebel_support(world, j)` (P-04-R1; form proposed in P-04-D6). New DIP-120–123 (Core).
+- **Batches restated (P-06-R3, applied with WS-10 via P-10-D1).** §7.2 gives each band's unit (world-runs, dyad-years, triggers), N, the live subsystem set, runtime at the SYS-008 ceiling, and smoke (CI) vs. nightly.
+- **M2(b) S-12 accepted.** θ_kill and M_pause are defaults of the R&D `AiPolicy` (`rnd::ai_orders`, hosted by WS-05): §4.9.4 states the rule; values and their tuning live with WS-05 (P-05-D2).
+- **Notifications (P-02-R3, P-02-R4, OQ-11).** §3.9 maps every WS-06 warning to a notification kind and names the always-on interrupt kinds WS-06 needs (P-02-D4).
+- **Tiering pass.** Tier column; Core rows SHALL, Full rows SHOULD. First pass confirmed with these changes: DIP-060 narrowed to Core steps (alert, demonstration, retaliation); AI-initiated counterforce split out as DIP-085 (Full); macro treaty joining/leaving and macro `Align` aims split out as DIP-086 (Full); DIP-032 stays Full but the allegation trigger it relied on moves into DIP-033 (Core), since reputation and DIP-121 need it; Core scale per D-17 (player + 3 high-fidelity AI, ≤ 55 polities) in DIP-083, DIP-091, DIP-092. No merges; no ID reused. Nuclear taboo stays Core (one scalar).
+- **Annex** `docs/specs/full/WS-06-full.md`: the Full nuclear step (AI-initiated counterforce) and the Full macro detail (treaty joining/leaving, `Align` aims).
+- Stale inbound rows closed: P-06a (WS-05), P-06a (WS-08b), P-06b, P-06c, P-06-C1 were applied in v0.2 (§8.1).
+
 **v0.2 changes (Sean's decisions on OQ-D2 and OQ-D3, 2026-11-29):**
 - **War aims are typed (§4.6.1).** Besides regions they can be resources (extraction rights over deposits), alignment (neutralize, join a bloc, puppet), regime change (impose a regime, or liberate a client by restoring its prior one) and annexation. Divisible aims can be partly conceded; regime change and annexation can't, so Fearon's indivisibility now matters.
 - **Regime change and puppets (§4.7.8).** There's a contract with WS-04: WS-06 publishes `regime_changes` and WS-04 applies them as forced reforms with a collaborator coalition and a counterswing window (P-04-D4). A puppet keeps its constitution but signs a locked `Suzerainty` bundle. A forced bloc entry is a locked bloc treaty.
@@ -22,9 +34,11 @@ WS-06 is the layer that makes the world move. It is thin on purpose: few state v
 
 ## 1. Purpose & scope
 
-**In scope (MVP):** pairwise relations (affinity, alignment, threat), spheres and the trade access matrix; treaties as clause objects, including overlapping alliances of three kinds; compliance monitoring with probabilistic detection and a repeated-game reputation; intelligence (public baseline, collection effort, espionage, counterintelligence) as `Observation` generators on other subsystems' subjects; crises, war declaration, alliance joining, surprise, war assessment, war termination, peace terms and runtime ownership; escalation to nuclear use; the AI framework (archetype × strength tier strategy, delegated subsystem policies) producing every D2 order; the macro-tier reduced form; whole-polity tier promotion.
+**In scope (MVP):** pairwise relations (affinity, alignment, threat), spheres and the trade access matrix; treaties as clause objects, including overlapping alliances of three kinds; compliance monitoring with probabilistic detection and a repeated-game reputation; intelligence (public baseline, collection effort, espionage, counterintelligence) as `Observation` generators on other subsystems' subjects; crises, war declaration, alliance joining, surprise, war assessment, war termination, peace terms and runtime ownership; escalation to nuclear use; the AI framework (archetype × strength tier strategy, delegated subsystem policies) producing every D2 order; player delegation (Manual / Advisor / Auto per subsystem, §3.8); thin proxy support (`rebel_support`, §4.14); WS-06's notification kinds (§3.9); the macro-tier reduced form; whole-polity tier promotion.
 
-**Out of scope:** covert operations beyond espionage (subversion, sabotage, coups abroad; regime change happens only through war or crisis, §4.7.8); leaders and personalities; detailed trade negotiation (tariff schedules are WS-03's); international organizations beyond a lender-of-last-resort stub; restoring an absorbed polity (OQ-D7); civil war.
+**Core vs. Full.** Everything above is Core except: AI-initiated counterforce (§4.8 step 3), macro treaty joining/leaving and macro `Align` aims (§4.10.1), player `Strategy` overrides (§3.8), and two verification rows (DIP-032 false-alarm band, DIP-104 ablations). Full behavior text sits in the annex; every row stays in §5.
+
+**Out of scope:** covert operations beyond espionage and `rebel_support` (sabotage, coups abroad, insurgency, civil war: WS-12, Full; regime change happens only through war, crisis, or a revolution that rebel support helped, §4.7.8, §4.14); leaders and personalities; detailed trade negotiation (tariff schedules are WS-03's); international organizations beyond a lender-of-last-resort stub; restoring an absorbed polity (OQ-D7); civil war.
 
 ## 2. Decisions
 
@@ -38,7 +52,7 @@ WS-06 is the layer that makes the world move. It is thin on purpose: few state v
 
 ### 2.1 Options and trade-offs (condensed)
 
-**D1 — AI architecture.** (a) A central utility AI that issues every order needs WS-06 to know every subsystem's order semantics and validity rules, which duplicates five specs (P-8 says avoid parallel models). (b) Fully independent subsystem AIs can't coordinate: the budget wouldn't know a war is coming, and forces wouldn't know which neighbor is the threat. (c) Hybrid: WS-06 owns *intent* (who is a threat, how much to spend on defense, which domains, what not to do because of treaties), each subsystem owns *execution*. → (c). The interface is one struct, so a subsystem's rules can be replaced without touching WS-06. The player could later delegate any subsystem to the same policy (post-MVP; OQ-D5).
+**D1 — AI architecture.** (a) A central utility AI that issues every order needs WS-06 to know every subsystem's order semantics and validity rules, which duplicates five specs (P-8 says avoid parallel models). (b) Fully independent subsystem AIs can't coordinate: the budget wouldn't know a war is coming, and forces wouldn't know which neighbor is the threat. (c) Hybrid: WS-06 owns *intent* (who is a threat, how much to spend on defense, which domains, what not to do because of treaties), each subsystem owns *execution*. → (c). The interface is one struct, so a subsystem's rules can be replaced without touching WS-06. The player delegates any subsystem to the same policy (Core since v0.3, D-2; §3.8), so delegation, AI-only batches and simulated starts share one path (P-12).
 
 **D2 — Treaty schema.** (a) Fixed treaty types (alliance, NAP, arms control) are simple but can't express overlaps (a defense pact that also grants basing). (b) Clause lists compose. (c) Scripted treaties are out of scope. → (b). The permission/obligation split is the key simplification: a permission is a capability check (no clause → order rejected), so it never needs monitoring; an obligation is a promise, so it can be broken, which is where detection and reputation matter. Enforcing obligations by order rejection would remove the interesting choice (cheat or comply) and make detection pointless.
 
@@ -54,8 +68,9 @@ WS-06 is the layer that makes the world move. It is thin on purpose: few state v
 
 | Stage | WS-06 function | Writes | Reads (stage-start unless noted) |
 |---|---|---|---|
-| D2 AiDecide | `ai::decide(view) -> Vec<Order>` per AI polity: strategy refresh, then the §3.7 policy list | `orders` queue | `PolityView` only (ARC-012) |
-| R1 ApplyOrders | `dip::apply_order` for WS-06 variants (§3.3) | `dip` | all; WS-04 `gate_orders` for `DeclareWar` (P-04-D3) |
+| D2 AiDecide | `ai::decide(view) -> Vec<Order>` per AI polity, and for the player when any subsystem is delegated (§3.8): strategy refresh, then the §3.7 policy list | `orders` queue | `PolityView` only (ARC-012) |
+| (between ticks) | `ai::advise(view, subsystem) -> Vec<OrderKind>` for the player's Advisor subsystems (§3.8); pure, outside the pipeline | nothing | the player's `PolityView` |
+| R1 ApplyOrders | `dip::apply_order` for WS-06 variants (§3.3) and `SetDelegation` (P-02-D4) | `dip` | all; WS-04 `gate_orders` for `DeclareWar` (P-04-D3) |
 | R6 External | `dip::update` (§4.1–4.8 mechanics: relations, reputation, compliance evidence, intel, espionage, war accounting, independence) | `dip`; `Observation`s; events | R5b-committed `force`, `gov`, `econ`; `engagements` of the **previous** tick (this tick's are written by WS-07 in the same stage) |
 | R6b | none; WS-07 `apply_control` reads `dip.settlements` and `dip.transfers` | — | — |
 
@@ -78,8 +93,10 @@ pub struct DipState {
     pub absorbed: Vec<(PolityId, PolityId)>,        // this tick: (absorbed, by); R7 sets alive = false (P-02-D3)
     pub rep: Vec<Reputation>,             // per polity: kept, broken, ρ (Tracked)
     pub intel: Vec<IntelState>,           // per polity: priority weights, espionage ops, Q row (Tracked, HF)
-    pub strategy: Vec<Option<Strategy>>,  // per AI polity (§3.7)
-    pub tier: Vec<StrengthTier>, pub archetype: Vec<ArchetypeIdx>,
+    pub strategy: Vec<Option<Strategy>>,  // per AI polity, and the player while anything is delegated (§3.7, §3.8)
+    pub delegation: [DelegationMode; 6],  // the player's mode per AI_POLICIES entry; Manual at start (§3.8)
+    pub rebel: Vec<RebelOp>,              // standing rebel support, sorted by (supporter, target) (§4.14)
+    pub tier: Vec<StrengthTier>, pub archetype: Vec<ArchetypeIdx>,   // every polity, the player included
     pub macro_est: Vec<[f32; 2]>,         // per (macro observer, target): (Î, Ĉ) noisy estimates (§4.10)
     pub centrality: Vec<(f64, u16)>,      // promotion score and months held (§4.11)
     pub taboo: f64,                       // nuclear taboo T ∈ [0, 1] (§4.8)
@@ -102,9 +119,11 @@ pub struct Treaty { pub id: TreatyId, pub name: String, pub kind: TreatyKind, pu
                     pub status: TreatyStatus /* Active | Notice { ends } | Lapsed */ }
 pub struct RegimeChange { pub polity: PolityId, pub kind: RegimeChangeKind /* Impose { preset } | Restore */, pub by: PolityId }
 pub enum TreatyKind { Alliance(AllianceKind /* WS-08a: Defense | Bloc | Association */), Bilateral, Peace, Arms, Space }
+pub enum DelegationMode { Manual, Advisor, Auto }
+pub struct RebelOp { pub supporter: PolityId, pub target: PolityId, pub level: f64, pub since: Tick, pub funded: f64 }   // §4.14
 ```
 
-`War` carries WS-07's four fields (`id`, `sides`, `started`, `surprise`) exactly; the rest is WS-06's own. Memory ≈ 0.10 MB at 47 polities (aff, memory, trade policy ≈ 38 KB; `macro_est` ≈ 18 KB; treaties, wars, crises, strategies ≈ 50 KB) [D: arithmetic]; pair-level breakdowns are `Lazy`, rebuilt by one-tick replay (WS-02 §3.5), so they add no snapshot size.
+`War` carries WS-07's four fields (`id`, `sides`, `started`, `surprise`) exactly; the rest is WS-06's own. Memory ≈ 0.13 MB at 55 polities (aff, memory, trade policy ≈ 51 KB; `macro_est` ≈ 24 KB; treaties, wars, crises, strategies, rebel ops ≈ 55 KB) [D: arithmetic]; pair-level breakdowns are `Lazy`, rebuilt by one-tick replay (WS-02 §3.5), so they add no snapshot size.
 
 ### 3.3 Orders (WS-06 variants of `OrderKind`)
 
@@ -120,7 +139,9 @@ pub enum TreatyKind { Alliance(AllianceKind /* WS-08a: Defense | Bloc | Associat
 | `WithdrawTreaty { treaty }` | Status `Notice`; lapses after `notice_months` (content per kind) | Not a party |
 | `SetTradePolicy { target, level }` | Sets `trade_policy` | — |
 | `SetIntelPriority { weights }` / `SetEspionage { target, scope: Option<EspScope> }` | §4.5 | Weight < 0; scope requires a range the issuer omits |
-| `SetStrategy { strategy }` | Stores the polity's `Strategy` (AI cache, §3.7) | — |
+| `SetStrategy { strategy }` | Stores the polity's `Strategy` (AI cache, §3.7; the player's when delegated, §3.8) | Issued by the player from the input log (Core: player overrides are Full, DIP-114; reason `NotInCore`) |
+| `SetRebelSupport { target, level }` | Sets or ends (level 0) the standing `RebelOp` (§4.14) | Target is the issuer, dead, or the issuer's own client under `Patronage`; level ∉ [0, 1] |
+| `SetDelegation { subsystem, mode }` (WS-02 variant, P-02-R3; applied here, P-02-D4) | Sets `dip.delegation[subsystem]`; takes effect in the next tick's D2 | Issuer is not the player |
 
 Other subsystems' orders that WS-06's own policy emits: WS-05 `SetExportPolicy`, `OfferAcquisition`, `RespondOffer` (P-06a); WS-11 `NuclearRelease` (§4.8) and, for force-promoted macro polities, `Deploy` (§4.10.2); WS-03 `DrawBailout` is WS-03's own policy. WS-02 `SetTier` (§4.11).
 
@@ -132,7 +153,9 @@ Other subsystems' orders that WS-06's own policy emits: WS-05 `SetExportPolicy`,
 | WS-07, WS-11, WS-08b, WS-09 | `owner(world, r) -> Option<PolityId>` (runtime ownership); `settlements`, `transfers` | pure; §4.7.5 |
 | WS-11, WS-08b | `has_clause(world, host, guest, ClauseKind) -> Option<&Clause>` for `Basing`, `Transit`, `Access`, `SurveyAccess`; `extraction_rights(world, deposit) -> Option<PolityId>` | pure |
 | WS-03 | `access(world, i, j) -> f64` (a_ij); `bailout_offer(world, i) -> Option<BailoutOffer>`; `sphere_anchor(world, i) -> Option<PolityId>`; `macro_posture(world, i)` for macro `def_share`; reparations flows (P-03-D1) | pure; previous tick |
-| WS-04 | `alignment(world, i, j)`, `threat(world, i, j)`, `war_burden(world, i)`, `war_started_tick(world, i)`, `patron_support(world, i)` (P-04-D1); `regime_changes` and `absorbed` (this tick, P-04-D4, P-04-D5) | pure; previous tick (WS-04 R5 reads stage start), except this-tick lists |
+| WS-04 | `alignment(world, i, j)`, `threat(world, i, j)`, `war_burden(world, i)`, `war_started_tick(world, i)`, `patron_support(world, i)` (P-04-D1), `rebel_support(world, j) -> f64 ∈ [0, 1]` (§4.14, P-04-R1, P-04-D6); `regime_changes` and `absorbed` (this tick, P-04-D4, P-04-D5) | pure; previous tick (WS-04 R5 reads stage start), except this-tick lists |
+| WS-02 notifications | §3.9 kinds, emitted in R1 and R6 through the WS-02 contract (P-02-R4) | this tick |
+| Client (WS-09) | `ai::advise(view, subsystem)` (§3.8) | pure query |
 | WS-05 | export tiers via `SetExportPolicy`; `intel_q(world, i, j) = Q_ij` (§4.5.2); espionage calls to `rnd::espionage_yield` | §4.5 |
 | All AI policies | `Strategy` (§3.7) | in memory in D2; stored via `SetStrategy` |
 | UI | treaties, crises, wars, reputation, access, relations with breakdowns; `AiDecision` events (§4.12) | — |
@@ -157,9 +180,9 @@ Two new WS-02 subject ranges, after `force.intel`, both **omitted by macro obser
 | Range | Subjects per observed polity | Scale | Truth | Sources |
 |---|---|---|---|---|
 | `dip.polity` | 3: legitimacy L, unrest R (Logit), net support Σ (Linear) | as listed | WS-04 `GovSummary` | public baseline, HUMINT, espionage (§4.5) |
-| `dip.compliance` | 2: "violating a Strategic obligation", "violating a Presence obligation" | WS-05 §4.2.3 binary mixture (works ↔ violating) | §4.4.1 | §4.4.2 evidence |
+| `dip.compliance` | 3: "violating a Strategic obligation", "violating a Presence obligation", "supporting rebels against me or my client" (`Subversion`, §4.14; observed only by the target and its patron) | WS-05 §4.2.3 binary mixture (works ↔ violating) | §4.4.1, §4.14 | §4.4.2 evidence |
 
-Memory ≈ 6 HF observers × 47 × 5 × ~80 B ≈ 0.11 MB, taken from WS-02's unassigned belief reserve (≈ 1.2 MB) [D: arithmetic]. ADR-0008 already names "does polity X violate clause Y" as a logit-scale belief [V: repo `docs/adr/0008-belief-representation.md`].
+Memory ≈ 6 HF observers × 55 × 6 × ~80 B ≈ 0.16 MB at the Full scale; ≈ 0.11 MB at Core scale (4 HF observers: player + 3, D-17), taken from WS-02's unassigned belief reserve [D: arithmetic]. ADR-0008 already names "does polity X violate clause Y" as a logit-scale belief [V: repo `docs/adr/0008-belief-representation.md`].
 
 ### 3.7 AI framework interface (decision 1)
 
@@ -187,7 +210,7 @@ pub const AI_POLICIES: &[(&str, AiPolicy)] = &[          // fixed order; owners 
 ];
 ```
 
-`ai::decide(view)`: if the strategy is due (every 3 ticks, staggered by `PolityId mod 3`, or on a trigger in §4.9.3), recompute it and emit `SetStrategy`; then call each policy in order with the fresh strategy in memory, wrapping every `OrderKind` in an `Order` for this polity and tick. Macro polities run only `dip` (§4.10). The player runs none.
+`ai::decide(view)`: if the strategy is due (every 3 ticks, staggered by `PolityId mod 3`, or on a trigger in §4.9.3), recompute it and emit `SetStrategy`; then call each policy in order with the fresh strategy in memory, wrapping every `OrderKind` in an `Order` for this polity and tick. Macro polities run only `dip` (§4.10). The player runs only its Auto entries, on its own strategy (§3.8).
 
 **D2 order generation, every subsystem** (default rules in §4.9.4; each owner hosts and may refine its rule, P-03-D2, P-04-D3, P-05-D1, P-08b-D1, P-11-D1):
 
@@ -199,6 +222,48 @@ pub const AI_POLICIES: &[(&str, AiPolicy)] = &[          // fixed order; owners 
 | WS-05 `rnd` | `StartDevelopment`, `StartDesign` (`auto_design`), `Procure`, `RequestAcquisition`, `ReverseEngineer`, `SetProjectFunding`, `CancelProject` | `rnd_split`, `domain_weights`, threats | monthly, slot-driven |
 | WS-11 `frc` | `RaiseUnit`, `RefitUnit`, `SetUnitStatus`, `Decommission`, `Deploy`, `Mobilize`, `SetWarheadProduction`, `BuildBase`, `Rebase`, `TransferMunitions` | `stance`, `alert`, `fronts`, `war_aims`, `domain_weights`, `warhead_target`, constraints | monthly; force plan yearly |
 | WS-08b `spc` | `Launch`, `Survey`, `DevelopDeposit`, `BuildFacility` | `space_priority`, `domain_weights[Space]` | quarterly |
+
+### 3.8 Player delegation (P-06-R1, D-2, D-18(f)(h), SYS-011, P-12)
+
+The player sets a mode per `AI_POLICIES` entry with `SetDelegation { subsystem, mode }` (a WS-02 order, logged in the input log; applied by WS-06 in R1 to `dip.delegation`, effective from the next D2). All entries start `Manual`.
+
+| Mode | D2 for that subsystem | Orders | In the input log |
+|---|---|---|---|
+| `Manual` | nothing | the player's own | yes (player orders) |
+| `Advisor` | nothing; the client calls `ai::advise(view, subsystem)` between ticks | proposals only; the ones the player keeps (as is or edited) are submitted as ordinary player orders | the kept orders, as player orders |
+| `Auto` | the subsystem's `AiPolicy` runs for the player | issued as the player's orders, through the same gate (ARC-022) | no: recomputed on replay from state (D-18(f)) |
+
+Rules:
+1. **Strategy from the player's beliefs.** While any entry is `Advisor` or `Auto`, `ai::decide` runs for the player exactly as for a high-fidelity AI polity: the same `PolityView` (the player's beliefs, ARC-012), the same cadence, stagger and triggers (§4.9.3), its archetype and tier (the rule table assigns the player one like everyone else), and it emits the player's `SetStrategy`. When every entry is `Manual`, no strategy is computed and `dip.strategy[player]` is `None` (no cost).
+2. **Auto.** Policies run in `AI_POLICIES` order, and only the `Auto` ones emit. `dip` on `Auto` covers every §3.3 decision, including casus foederis, demands to the player and peace offers; with `dip` not on `Auto`, the player answers those (silence counts as refusal, §4.7.2).
+3. **Advisor.** `ai::advise(view, subsystem)` takes the player's view at the current tick and the stored player strategy (refreshed in memory first if it is due), runs that one policy, and returns its `OrderKind`s. It writes no state and draws from RNG purpose ADVISE (§4.12), so it can never collide with a sim stream: calling it any number of times leaves the state hash unchanged. Up to the softmax draw it proposes what `Auto` would issue.
+4. **All Auto = AI polity.** With every entry `Auto`, the player's D2 is the same call an AI polity gets, so a run is an AI-only run (SYS-011) and AI-only batches and simulated starts use this path (P-12, D-18(h)).
+5. **Full (DIP-114):** player-edited intent (a player `SetStrategy` that pins chosen fields until the player clears them). Core rejects a player `SetStrategy` (§3.3); the field shape is unchanged.
+
+Cost: the player adds one high-fidelity strategy refresh, inside the §4.13 D2 budget (Core scale: player + 3 HF AI, D-17).
+
+### 3.9 Notifications (P-02-R4, SYS-012; interrupts P-02-R3, OQ-11)
+
+WS-06 emits through the WS-02 notification contract (kind, severity, subject, tick, source, breakdown link). Notifications go to the polities named (the player sees its own); `AiDecision` is an explain record, not a notification. Kinds, proposed to WS-02 in P-02-D4:
+
+| Kind | Raised when (for polity x) | Severity | Breakdown link | Interrupt |
+|---|---|---|---|---|
+| `dip.war_declared` | a `War` starts with x or an ally of x on a side (R1) | Critical | war aims; the declarer's `AiDecision` if public cause | **always on** if x is a principal |
+| `dip.casus_foederis` | an ally of x is attacked and x must decide within 3 ticks (§4.7.2) | Critical | treaty, U_join vs U_stay (if delegated) | **always on** unless `dip` is `Auto` |
+| `dip.crisis_demand` | x is the target of `IssueDemand` (deadline in the payload) | Critical | aims and their V_y | **always on** unless `dip` is `Auto` |
+| `dip.peace_offered` | x's side leader receives an `OfferPeace` (lapses after 3 ticks) | Warning | terms and their V_y | **always on** unless `dip` is `Auto` |
+| `dip.nuclear_use` | any `NuclearUse` in the world | Critical | user, target, escalation step | **always on** |
+| `dip.surprise_warning` | x's warning score w against a rival first exceeds 0.5 (§4.7.3) | Warning | w components | selectable |
+| `dip.crisis` | a crisis opens or closes between other polities that x is allied to or threatened by | Info | — | selectable (with "war or crisis") |
+| `dip.violation_alleged` | an allegation names x as accuser or accused (§4.4.3; `Subversion` included, §4.14) | Warning | evidence posterior, treaties | selectable |
+| `dip.treaty_violation_suspected` | x's p(i violating F) crosses 0.5 upward, before allegation | Info | evidence posterior | selectable |
+| `dip.treaty_proposed` | x receives a `ProposeTreaty` (lapses after 6 ticks) | Info | clauses | selectable |
+| `dip.treaty_lapsed` | a treaty of x enters `Notice` or lapses | Info | cause | selectable |
+| `dip.spy_exposed` | an operation by or against x is exposed (§4.5.3) | Info | — | selectable |
+| `dip.regime_imposed` / `dip.polity_absorbed` | a regime change or absorption anywhere | Info (Critical if x is the target) | terms | always on if x is the target |
+| `dip.tier_changed` | x's strength tier changes | Info | score | — |
+
+Always-on kinds WS-06 needs (OQ-11, P-02-D4): `dip.war_declared` (x a principal), `dip.nuclear_use`, `dip.regime_imposed` and `dip.polity_absorbed` when x is the target, and, while `dip` is not `Auto`, the three deadline kinds `dip.casus_foederis`, `dip.crisis_demand`, `dip.peace_offered`, because the player's silence decides them. Every warning band in this spec maps to a kind above (DIP-130).
 
 ## 4. Model
 
@@ -288,7 +353,7 @@ reach_ij  = 1 if they share a Land or Strait edge, or j is a Superpower, or j ha
 
 ### 4.4 Compliance, detection and reputation
 
-**4.4.1 Truth.** For each polity i and obligation family F ∈ {Strategic, Presence}: the violation magnitude m_iF = max over i's active F-clauses of the clause's excess: ArmsLimit (quantity − cap)/max(cap, 1); TestBan, NonProliferation, NoOrbitalWeapons 1 while the breach persists (12 months after a test); Demilitarized (Σ I_u of i's units in the regions + base levels) / (0.05·I_i,Land + 1). Violating iff m_iF > 0. Commitment-family clauses are judged on public actions (a declaration, a refusal, a trade policy), so they need no detection: the event is the evidence.
+**4.4.1 Truth.** For each polity i and obligation family F ∈ {Strategic, Presence}: the violation magnitude m_iF = max over i's active F-clauses of the clause's excess: ArmsLimit (quantity − cap)/max(cap, 1); TestBan, NonProliferation, NoOrbitalWeapons 1 while the breach persists (12 months after a test); Demilitarized (Σ I_u of i's units in the regions + base levels) / (0.05·I_i,Land + 1). Violating iff m_iF > 0. A third family, `Subversion`, is directed: m_i→j = level of i's `RebelOp` against j, whether or not a treaty exists (§4.14). Commitment-family clauses are judged on public actions (a declaration, a refusal, a trade policy), so they need no detection: the event is the evidence.
 
 **4.4.2 Evidence (P-2).** For each HF observer j that is party to a treaty with i containing an F-clause, every tick, one draw (stream DETECT):
 
@@ -300,14 +365,15 @@ hit     → binary evidence with LR = p̂_d / p_fp
 no hit  → binary evidence with LR = (1 − p̂_d) / (1 − p_fp)
 ```
 
-k0 = 0.02 (Strategic), 0.05 (Presence); k1 = 0.1; k2 = 0.05 [D]; c_ji is WS-11 ISR coverage (§4.14.1 there). Evidence is pushed as WS-05 §4.2.3 binary observations on `dip.compliance` subject (i, F), so the posterior is exact under j's model. A public `NuclearTest` under TestBan is LR 10⁴ to every HF observer. Prior p = 0.05 for every subject at worldgen [D].
+k0 = 0.02 (Strategic), 0.05 (Presence); k1 = 0.1; k2 = 0.05 [D]; c_ji is WS-11 ISR coverage (§4.14.1 there). For `Subversion` (§4.14) the observers are the target j and, if j is a client under `Patronage`, its patron; every polity i is monitored, and the rate uses j's counterintelligence in place of collection: (k0_S + k_ci·CI_j)·min(m, 3), k0_S = 0.03, k_ci = 0.1 [D]. A macro observer has no belief range, so it alleges at its first hit (no false alarms). Evidence is pushed as WS-05 §4.2.3 binary observations on `dip.compliance` subject (i, F), so the posterior is exact under j's model. A public `NuclearTest` under TestBan is LR 10⁴ to every HF observer. Prior p = 0.05 for every subject at worldgen [D].
 
 **4.4.3 Allegation and reputation.** When j's p(i violating F) first reaches 0.9 (re-armed below 0.5), j alleges: public `ViolationAlleged { accuser, accused, family, treaties }`. False alarms are possible by design (misperception crises). Reputation is a public Beta mean [D]:
 
 ```
 ρ_i = (α0 + K_i) / (α0 + β0 + K_i + B_i),    α0 = 4, β0 = 1 (prior 0.8); K, B decay with half-life 240 months
 K_i += 1 per casus foederis honored; += 0.1 per active obligation treaty-year with no allegation
-B_i += 1 per allegation by ≥ 2 accusers or on public evidence, 0.5 per single-accuser allegation;
+B_i += 1 per allegation by ≥ 2 accusers or on public evidence, 0.5 per single-accuser allegation
+       (a Subversion allegation counts 1 if i and j share a NonAggression, Consultation or MutualDefense clause);
        += 1 per casus foederis refused; += 2 per war declared on a NonAggression, MutualDefense or Consultation partner;
        += 1 per Reparations arrears year; += 2 per NuclearUse
 ```
@@ -400,7 +466,7 @@ While a crisis is open, both sides receive crisis-signaling observations (§4.5.
 
 **4.7.1 Declaration.** `DeclareWar` in R1 creates the `War` (sides [declarer], [target]; aims; leaders) and the war fights in this tick's R6 (CBT-020). The declarer's MutualDefense partners have no obligation; the target's partners do (casus foederis) when the target is in scope.
 
-**4.7.2 Joining.** Each AI casus-foederis ally k decides in D2 within 3 ticks (an event `CasusFoederis` tells the player, whose silence counts as refusal):
+**4.7.2 Joining.** Each AI casus-foederis ally k decides in D2 within 3 ticks (the player gets `dip.casus_foederis`, §3.9; with `dip` on `Auto` the player's AI decides by this rule, otherwise the player's silence counts as refusal):
 
 ```
 U_join_k = p_k·aff_k,t·V_k(Z_t) − c_k        U_stay_k = −ΔU_rep·Δρ_k(B + 1)·honor_a
@@ -472,11 +538,11 @@ The unification rule is data, not a list: in DATE at 1955 it covers Olvana ↔ R
 
 Each war tracks an escalation level 0–4 (conventional, strategic alert, demonstration, counterforce, countervalue). The AI ladder [D], for a polity with warheads whose WS-04 gate allows release (P-04f):
 
-| Step | Condition | Order |
+| Step (Core unless marked) | Condition | Order |
 |---|---|---|
 | Alert (1) | at war with a nuclear power | strategic units to Deter, `alert` |
 | Demonstration (2) | existential loss (capital controlled by an enemy, or occ ≥ 0.3), p < 0.15·(1 + (1 − T)), archetype `nuclear_threshold` met | `NuclearRelease { Demonstration, 1 }` |
-| Counterforce (3) | still existential 3 ticks after a demonstration with no peace offer | `NuclearRelease { Counterforce, min(5, warheads) }` on enemy units in occupied core regions |
+| Counterforce (3) — **Full** (annex §A1; DIP-085) | still existential 3 ticks after a demonstration with no peace offer | `NuclearRelease { Counterforce, min(5, warheads) }` on enemy units in occupied core regions. Core default: the AI stays at level 2 |
 | Countervalue (4) | only in retaliation for counterforce on the homeland or countervalue; probability = posture law's a (0.8 / 1.0) | `NuclearRelease { Countervalue, … }` |
 
 After a demonstration, the opponent's c_nuc term is multiplied by 3 for 12 months (demonstrated resolve), which usually opens a bargaining range. `NuclearUse` (any) triggers: M impulses (§4.1.2), B += 2 for the user, casus foederis anew for the target's MutualDefense partners, an immediate strategy refresh for every polity, and taboo T ← 0.5·T (recovering 0.02 per year toward 1). `MobilizationDeclared { General }` adds M −0.1 toward the mobilizer for neighbors and rivals and triggers their strategy refresh. Only WS-06's policy emits `NuclearRelease`; WS-11's policy never does.
@@ -511,26 +577,26 @@ Discrete diplomatic options (propose or accept a treaty, withdraw, sanction, dem
 
 **4.9.4 Default subsystem rules** (the contract each owner hosts, §3.7; owners may refine without changing WS-06):
 
-- **WS-03 (budget).** Once a year, two months before the fiscal year: last year's draft with the defense lines set to `def_share_target` × projected GDP (Supplemental in War), the `intelligence` line at 3% of defense [R], and the existing Bohn primary-balance rule for the rest (prototype `model.py` AI rule); one `econ::project` call to check no warning band is forecast, otherwise scale non-defense lines down 5% and retry once. Monthly `AdjustTax` within band toward the deficit target; `SetMonetary` Taylor rule if CBI < 0.5; `DrawBailout` when reserves < 2 months of imports and `bailout_offer` exists.
+- **WS-03 (budget).** Once a year, two months before the fiscal year: last year's draft with the defense lines set to `def_share_target` × projected GDP (Supplemental in War), the `intelligence` line at 3% of defense [R] plus the planned rebel-support spend (§4.14.2), and the existing Bohn primary-balance rule for the rest (prototype `model.py` AI rule); one `econ::project` call to check no warning band is forecast, otherwise scale non-defense lines down 5% and retry once. Monthly `AdjustTax` within band toward the deficit target; `SetMonetary` Taylor rule if CBI < 0.5; `DrawBailout` when reserves < 2 months of imports and `bailout_offer` exists.
 - **WS-04 (politics).** `FormCoalition`: minimal winning by ideology distance after each election; conscription law: universal if stance ≥ War, selective if Tension and the services are under-manned, else archetype default; nuclear-posture law to `minimal deterrence` if warhead_target > 0; `SetUnity` 0.5 if L < 0.4; no `ProposeReform` in the MVP beyond hazard-driven extrication (WS-04 §4.6).
-- **WS-05 (R&D and procurement).** Split science funding by `rnd_split`; fill free development slots with the `Known` tech of highest p_works × perf mean per cost in the highest-weight domains; `StartDesign` with `auto_design` when the best fielded design in a weighted domain uses components a generation behind the best `Proven` ones; contract type `Arsenal` for state bureaus, `FixedPrice` when the draft's immaturity u < 0.3 and the contractor accepts, else `CostPlus`; `Procure` to meet WS-11's equipment demand; `RequestAcquisition` from the cheapest quote among sellers with aff ≥ 0 when no domestic design meets a need; `ReverseEngineer` when a held foreign design beats the domestic best.
-- **WS-06 (export and aid, P-06a).** Export tier per buyer: aff ≥ 0.8 `License`, ≥ 0.5 `Sensitive`, ≥ 0 `Standard`, ≥ −0.2 `Surplus`, else `None` (WS-05's suggestion), raised to at least `Sensitive` for MutualDefense partners and to an `ExportPreference` floor, with 0.1 hysteresis; `Embargo` trade policy → `None`. `RespondOffer`: accept iff the item meets a WS-11 need and the price ≤ the best alternative quote, or it is grant aid from a polity with aff ≥ −0.2. Military aid offers (`OfferAcquisition` at price_factor 0): Influence-weighted, to clients and to friends threatened by a rival, ≤ 0.2% of own GDP per year.
+- **WS-05 (R&D and procurement).** Split science funding by `rnd_split`; fill free development slots with the `Known` tech of highest p_works × perf mean per cost in the highest-weight domains; `StartDesign` with `auto_design` when the best fielded design in a weighted domain uses components a generation behind the best `Proven` ones; contract type `Arsenal` for state bureaus, `FixedPrice` when the draft's immaturity u < 0.3 and the contractor accepts, else `CostPlus`; `Procure` to meet WS-11's equipment demand; `RequestAcquisition` from the cheapest quote among sellers with aff ≥ 0 when no domestic design meets a need; `ReverseEngineer` when a held foreign design beats the domestic best. Project triage (M2(b) S-12, accepted v0.3): `CancelProject` when the project's p_works falls below θ_kill; on an unsatisfied `Penalty` gate (`FeasibilityFinding`), pause (funding 0) until the enablers are proven (M_pause = 2, i.e. always pause), with the paused project releasing its slot (WS-05 S-13); start development at m_sci ≥ 0.67, highest p_works × perf first. θ_kill = 0.30 [D, tuned M2(b) B4; weakly determined: sweep edge, flat response] and M_pause = 2 [D, M2(b) B4] are parameters of `rnd::ai_orders` and live in WS-05's content (P-05-D2).
+- **WS-06 (export and aid, P-06a).** Export tier per buyer: aff ≥ 0.8 `License`, ≥ 0.5 `Sensitive`, ≥ 0 `Standard`, ≥ −0.2 `Surplus`, else `None` (WS-05's suggestion), raised to at least `Sensitive` for MutualDefense partners and to an `ExportPreference` floor, with 0.1 hysteresis; `Embargo` trade policy → `None`. `RespondOffer`: accept iff the item meets a WS-11 need and the price ≤ the best alternative quote, or it is grant aid from a polity with aff ≥ −0.2. Military aid offers (`OfferAcquisition` at price_factor 0): Influence-weighted, to clients and to friends threatened by a rival, ≤ 0.2% of own GDP per year. Rebel support: the §4.14.4 option rule.
 - **WS-08b (space).** Keep ISR and early-warning constellations sized to `domain_weights[Space]` × space budget; a geological `Survey` of each own region once per 10 years; `DevelopDeposit` when the believed NPV (WS-08b pure function) > 0; deep-space missions only if `space_priority` ≥ 0.5.
 - **WS-11 (forces).** Yearly force plan: per-domain target potential ∝ `domain_weights` × procurement budget; `RaiseUnit` from era presets to fill shortfalls, `Decommission` the oldest units over budget; Active share by stance (Peace 0.6, Tension 0.8, War 1.0) via `SetUnitStatus`. Monthly deployment: front units Defend when `alert` or stance ≥ Tension; Attack into war-aim regions where the as-seen forecast gives p_win > 0.6; ships Patrol adjacent sea zones; air Defend over fronts; strategic units Deter; Recon on the top threat. `Mobilize { General }` at stance War with war_burden > 0.2 or the enemy mobilized; `SetWarheadProduction` toward `warhead_target` unless an ArmsLimit or NonProliferation constraint binds; `BuildBase` only where a `Basing` clause allows.
 
 ### 4.10 Macro tier (P-7)
 
-**4.10.1 Decisions.** Macro polities run §4.1 relations like everyone (all pairs, monthly, ≈ 2,200 pairs × ~20 flops). Their `dip::ai_orders` runs every 3 ticks (staggered), only over at most 5 dyads (claims, neighbors with aff < −0.3, war opponents), with: p = p⁰ on `macro_est`; the §4.6 and §4.7 formulas; treaty options limited to joining or leaving existing alliances (join if U > 0.05 on Security and Ideology only; leave if aff with the leader < −0.2 for 24 months); no espionage, no aid, no export policy (WS-05 macro buyers already use alignment, §4.8.8 there). Macro aims are limited to `Regions`, `Align` and, for unification pairs only, `Annex`; `Resources` and `Regime` aims need HF beliefs. `macro_est[i][j]` = (truth × exp(ε₁), truth × exp(ε₂)) for (Î_j, C_ji), ε ~ N(0, 0.5²), redrawn each January in R6 (stream MACRO_EST): a stored noisy estimate standing in for beliefs, so macro AI stays inside `PolityView` [D].
+**4.10.1 Decisions.** Macro polities run §4.1 relations like everyone (all pairs, monthly, ≈ 2,200 pairs × ~20 flops). Their `dip::ai_orders` runs every 3 ticks (staggered), only over at most 5 dyads (claims, neighbors with aff < −0.3, war opponents), with: p = p⁰ on `macro_est`; the §4.6 and §4.7 formulas; treaty options: Core keeps every treaty a macro polity holds until it lapses (§4.3.3) or a peace or alignment bundle changes it, and macro polities answer proposals made to them by §4.9.3 (accept iff U > 0); joining or leaving existing alliances on their own initiative is **Full** (annex §A2, DIP-086); no espionage, no rebel support, no aid, no export policy (WS-05 macro buyers already use alignment, §4.8.8 there). Macro aims are limited to `Regions` and, for unification pairs only, `Annex` (Core); macro `Align` aims are **Full** (annex §A2, DIP-086); `Resources` and `Regime` aims need HF beliefs. A macro polity can still be the *target* of any aim. `macro_est[i][j]` = (truth × exp(ε₁), truth × exp(ε₂)) for (Î_j, C_ji), ε ~ N(0, 0.5²), redrawn each January in R6 (stream MACRO_EST): a stored noisy estimate standing in for beliefs, so macro AI stays inside `PolityView` [D].
 
 **4.10.2 Posture.** `macro_posture(i)` ∈ {Peace, Tension, War} from the same stance rule feeds WS-03's macro `def_share` (base × {1, 1.3, 2.0}, P-03-D1). **Macro force posture rule** for force-promoted polities (WS-07 §4.10.1): the WS-07 stub, adopted with one change: Attack only into regions in the war's aims or held by the enemy side adjacent to aims, where the as-seen forecast gives p_win > 0.6. It emits WS-11 `Deploy` orders.
 
 ### 4.11 Whole-polity promotion
 
-Centrality z_i = Σ wars with a high-fidelity enemy (1 each) + open crises with a high-fidelity polity (0.5) + alliance leadership (0.5) + tier ≥ Great (1). R6 updates months-held counters; D2 emits `SetTier { High }` for the macro polity with the largest z ≥ 2 held for 6 months while high-fidelity polities number fewer than `n_high_max` = 6 (WS-02 bench; the player counts) [D], and `SetTier { Macro }` for a promoted AI polity whose z < 1 for 24 months. Never the player; never a setting `default_high` polity. At most one tier order per tick. Force-only promotion stays WS-07/WS-11's automatic mechanism; whole-polity promotion is for polities that matter beyond one front.
+Centrality z_i = Σ wars with a high-fidelity enemy (1 each) + open crises with a high-fidelity polity (0.5) + alliance leadership (0.5) + tier ≥ Great (1). R6 updates months-held counters; D2 emits `SetTier { High }` for the macro polity with the largest z ≥ 2 held for 6 months while high-fidelity polities number fewer than `n_high_max` (the player counts): 4 in Core content (player + 3 HF AI, D-17), 6 in Full content (OQ-D4, WS-02 bench) [D], and `SetTier { Macro }` for a promoted AI polity whose z < 1 for 24 months. Never the player; never a setting `default_high` polity. At most one tier order per tick. Force-only promotion stays WS-07/WS-11's automatic mechanism; whole-polity promotion is for polities that matter beyond one front.
 
 ### 4.12 RNG, determinism, explainability
 
-- Tag `"dip"`. Purposes: DECIDE 1, SURPRISE 2, DETECT 3, ESPIONAGE 4, EXPOSE 5, PUBLIC 6, HUMINT 7, MACRO_EST 8. Entity = polity id, or i·65,536 + j for pairs, or 2³² + war id for wars. Draws within a stream in sorted order of subject or option index.
+- Tag `"dip"`. Purposes: DECIDE 1, SURPRISE 2, DETECT 3, ESPIONAGE 4, EXPOSE 5, PUBLIC 6, HUMINT 7, MACRO_EST 8, ADVISE 9 (used only by `ai::advise`, never inside the tick pipeline, §3.8). Entity = polity id, or i·65,536 + j for pairs, or 2³² + war id for wars. Draws within a stream in sorted order of subject or option index.
 - D2 AI orders are recomputed on replay (WS-02 §3.3); no wall clock, no `HashMap` iteration; option lists are sorted by (kind, target `PolityId`, region id) before softmax.
 - `Lazy` breakdowns: aff_ij (one term per §4.1.1 term, the memory impulses by event, and the adjustment step). `Tracked` (HF): threat, reputation (kept, broken by event), Q_ij, CI_j, war_burden, a_ij (min-of: the binding term is named).
 - Every WS-06 AI choice emits `AiDecision { polity, choice, utility: Breakdown, runner_up: Option<(choice, f64)> }` with one term per goal (or per §4.6 term: p·V, cost terms, preventive, audience), so the UI can answer "why did Krasnovia declare war?" (SYS-004, P-3).
@@ -539,93 +605,125 @@ Centrality z_i = Σ wars with a high-fidelity enemy (1 each) + open crises with 
 
 | Part | Budget (ms) [D] | Estimate |
 |---|---|---|
-| R6 `dip::update` (relations, evidence, intel ≈ 850 observations/tick, wars) | 3 | ≈ 2.2k pairs × ~50 flops + 1k draws × 0.3 µs ≪ 1 ms |
-| D2 WS-06 strategy and diplomacy (≈ 2 HF refreshes/tick, ≤ 30 `forecast` calls; macro ≈ 14 polities/tick × 5 dyads) | 6 | 30 forecasts × ≤ 0.1 ms [D, WS-07 C-series to confirm] |
+| R6 `dip::update` (relations, evidence incl. `Subversion`, intel ≈ 850 observations/tick, rebel ops, wars) | 3 | ≈ 3.0k pairs (55 polities) × ~50 flops + 1k draws × 0.3 µs ≪ 1 ms |
+| D2 WS-06 strategy and diplomacy (≈ 2 HF refreshes/tick incl. a delegating player, ≤ 30 `forecast` calls; macro ≈ 17 polities/tick × 5 dyads) | 6 | 30 forecasts × ≤ 0.1 ms [D, WS-07 C-series to confirm]; Core scale (4 HF) ≈ 1.3 refreshes/tick |
 | D2 WS-03 policy (≤ 2 `econ::project` calls per tick, budgets staggered across months) | 5 | — |
 | D2 WS-11 / WS-05 / WS-04 / WS-08b policies | 3 / 2 / 0.5 / 0.5 | — |
 
+### 4.14 Thin proxy support: `rebel_support` (P-06-R2, D-4; ConOps §3 nonstate row)
+
+Mirrors `patron_support` (P-04-D1) on the other side: a patron props a regime, a supporter backs its opposition. Insurgency, civil war and covert action stay Full (WS-12).
+
+**4.14.1 Order, targets, cap.** `SetRebelSupport { target j, level s ∈ [0, 1] }` sets a standing `RebelOp` (0 ends it). Valid targets: any live polity other than the supporter and the supporter's own clients under `Patronage`. **Colonial administrations** (latent subject polities, D-5, WS-08a P-08a-R1; macro tier, WS-04 §4.12) are valid targets, and a revolution there is WS-04's independence path (`IndependenceDeclared`, §4.7.7). A directly held `Colonial` region with no polity of its own (DATE `region.new_guinea_west`, D-15) is not a target in Core; its owner is. Effective support e_ij = s_ij · reach_ij · f_ij, with reach from §4.1.3 (1, 0.5, 0.2: the cap) and f the funded fraction (§4.14.2). WS-04 reads
+
+```
+rebel_support(world, j) = min(1, Σ_i e_ij)        (previous tick; Tracked, one term per supporter)
+```
+
+**4.14.2 Cost.** Annual spend = k_reb · s_ij · GDP_j, k_reb = 0.02 [D; R, unchecked: U.S. aid to the Afghan mujahideen in the late 1980s was of the order of 0.1 × Afghanistan's GDP, so 0.02 is a moderate program], paid monthly out of the supporter's `intelligence` paid amount (P-03-D1) before collection effort: E for §4.5.1 is what remains, and f_ij = min(1, paid_intel_i / Σ_j spend_ij). Cheap for a great power against a small target, unaffordable against a peer, which is the intended cap. The AI budget rule adds the planned spend to the `intelligence` line (§4.9.4).
+
+**4.14.3 Detection, allegation, reputation.** Through the §4.4 machinery with family `Subversion`: the target j (and j's patron, if j is a client) monitors every polity i; magnitude m = s_ij; rate (k0_S + k_ci·CI_j)·min(m, 3), so at CI 0.5 and s = 1 about 8% a month (a program is usually exposed within a year or two) [D]. At p ≥ 0.9 the observer alleges publicly (`ViolationAlleged { family: Subversion }`, kind `dip.violation_alleged`): M_ji −0.3 (§4.1.2), B_i += 0.5, or 1 if i and j share a NonAggression, Consultation or MutualDefense clause (§4.4.3); while an alleged op continues, B_i += 0.5 per year. The level itself stays secret; the allegation is public. Detection never blocks the order (DIP-024's principle).
+
+**4.14.4 AI option (HF AI and the player's `dip` on `Auto`).** Scored with the §4.9.3 options, at most 2 standing ops. Candidates: rivals j with aff_ij ≤ −0.4, and clients or colonial administrations of a rival, with believed unrest R̂_j ≥ 0.3 (`dip.polity`). For each, ΔP = p̂_rev,5y(e) − p̂_rev,5y(0) from WS-04's pure `revolution_odds` on i's beliefs about j (P-04-D6); U = w_Ideology·ΔP·0.1·A_j·(1 + d_ij)/gdp_i + w_Influence·ΔP·0.1·A_j/gdp_i − w_Wealth·5·spend/gdp_i − w_Reputation·p̂_d,5y·0.5·ΔU_rep·honor_a [D]. Started at s = 1 when chosen; stopped (level 0) when U < 0 at a refresh. Macro polities issue no rebel support (no `dip.polity` beliefs) but can be targets.
+
+**4.14.5 Outcome.** A revolution in j that succeeds while rebel_support_j > 0 is a WS-04 regime change; WS-06 re-derives j's archetype (§4.9.2), adds M +0.3 between j's new regime and each supporter with e_ij > 0, and ends those ops. For a colonial administration the success is independence (§4.7.7).
+
 ## 5. Requirements
 
-| ID | Requirement | Acceptance criterion (testable) | Trace |
-|---|---|---|---|
-| DIP-001 | `dip` is world-level, owned by WS-06, written only in R1 and R6. | Grader grep: no other module writes `dip`; a test calling every stage asserts `dip` changes only after R1 and R6. | P-02-D1, ARC-021 |
-| DIP-002 | `wars(world)` returns active wars with WS-07's fields; hostility is opposite sides of an active war. | Fixture: A declares on B with C joining B: `hostile(A,C)` true, `hostile(B,C)` false; after peace, `wars` is empty and `hostile` false for all. | WS-07 §3.2, P-06-C1 |
-| DIP-003 | Runtime ownership is WS-06's; tick 0 equals `ownership.ron`. | At tick 0 `owner(r)` matches the file for every region; only `Cession`/independence change it (grep: one writer). | WS-07 §3.5, CBT-064 |
-| DIP-004 | Settlements and transfers follow WS-07 §3.5 and are this tick's only. | Fixture: a peace with one `Cession` and one `Withdrawal`: `transfers` and `settlements` hold exactly those entries this tick and are empty next tick; WS-07 `apply_control` then shows CBT-063/064 behavior. | P-06-C1 |
-| DIP-005 | No AI decision outside D2; WS-06 starts no war in R6. | Grader grep: `dip::update` emits no `War` creation; alliance joins arrive as `JoinWar` orders; a casus foederis triggered at t yields AI-ally records from t + 1. | §3.1 |
-| DIP-006 | D2 code uses `PolityView` only. | `ai::decide` signature takes `&PolityView`; compile-fail doc test for `&Truth` access. | ARC-012 |
-| DIP-007 | Invalid AI orders are rejected like player orders. | Batch (§7): AI `OrderRejected { ai: true }` ≤ 1% of AI orders; each rejection names the order. | ARC-022 |
-| DIP-010 | Affinity follows §4.1.1–4.1.2. | Two-polity fixture with A* = 0.5 constant: after 24 ticks aff = 0.5·(1 − (23/24)²⁴) within 1e-9; a war impulse moves M by −0.8 and decays by e^(−1/120) per tick. | §4.1 |
-| DIP-011 | Affinity breakdown terms sum to the value. | `explain(aff_ij)` terms sum to aff_ij within 1e-9 for every pair in a 24-tick run. | SYS-004 |
-| DIP-012 | Threat uses beliefs, not truth. | Two worlds identical except j's true potential (×2): i's threat_ij is identical until i receives an observation. | P-2 |
-| DIP-013 | Sphere anchor rules and hysteresis. | Fixtures for each of the four rules; a new candidate replaces the anchor only after 12 consecutive ticks. | §4.2 |
-| DIP-014 | Access matrix rules. | Embargo by j → a_ij = 0 and WS-05 `DeliveryHalted`; war → 0; opposed blocs → 0.4; TradePreference overrides the bloc term to ≥ 0.9; breakdown names the binding term. | WS-03 ECO-070, WS-05 §4.8.3 |
-| DIP-015 | Bailout availability. | Anchor with aff 0.4 and 8 months of reserves → that lender; aff 0.2 → `Fund` (after 1956); before 1956 and no anchor → none, and WS-03's `DrawBailout` is rejected (ECO-094). | §4.2 |
-| DIP-020 | Treaty clauses follow §4.3.1. | One fixture per clause kind checks its semantics (permission lookup, obligation magnitude, one-shot execution). | §4.3 |
-| DIP-021 | Tick-0 treaties are legal and complete. | DATE setting at tick 0: 11 alliance treaties with clause sets by kind; one `Basing` clause per overseas start base; one `Patronage` per subject relation; WS-11 accepts every start base (no rehoming event). | §4.3.1, WLD-015 |
-| DIP-022 | Permission clauses gate other subsystems' orders. | `BuildBase` abroad without `Basing` is rejected, with it accepted up to `max_level`; `Survey` in a foreign region needs `SurveyAccess`; a second extractor on a deposit under `ExtractionRights` of another polity is rejected. | WS-11 §4.10.3, WS-08b §3.4 |
-| DIP-023 | Treaty lifecycle. | A proposal accepted by all parties is Active next R1; withdrawal sets Notice and lapses after `notice_months`; a treaty whose parties go to war lapses that tick. | §4.3.3 |
-| DIP-024 | Obligations are never enforced by order rejection. | With `TestBan` active, `NuclearTest` succeeds; with `ArmsLimit` cap 10, warhead production above 10 succeeds; both raise m > 0. | §4.4 |
-| DIP-030 | Compliance evidence is exact under the observer's model. | Fixture with fixed p̂_d and p_fp: after a sequence of hits and quiet months, p(violating) equals the Bernoulli posterior within 1e-9 (same check as WS-05 RND-011). | §4.4.2, P-2 |
-| DIP-031 | Detection rises with effort and magnitude. | 10,000 draws: hit rate at Q = 4 > Q = 0 and at m = 2 > m = 0.5, both within 3 SE of the formula. | §4.4.2 |
-| DIP-032 | Allegations and false alarms. | A compliant target monitored for 600 months at p_fp = 0.002 produces allegations at the rate implied by the posterior (prototype-computed band); a violating one at Q = 1 is alleged within 24 months in ≥ 90% of 1,000 seeds. | §4.4.3 |
-| DIP-033 | Reputation is a decaying Beta mean. | Unit: ρ from (K, B) per formula within 1e-12; half-life 240 months for both counts; each listed event adds its weight once. | §4.4.3 |
-| DIP-034 | AI breach is deliberate and explained. | Fixture: high-threat AI under an ArmsLimit lifts the constraint only when Δ_security exceeds the expected reputation cost; the `AiDecision` event shows both terms. | §4.4.4 |
-| DIP-040 | Intel quality and counterintelligence follow §4.5.1. | Unit values for Q and CI within 1e-12; Q = 0 with zero effort; breakdowns sum. | §4.5 |
-| DIP-041 | Observation noise follows §4.5.2. | 10,000 draws per source: sample σ of (value − truth) on the subject's scale within 3% of the formula. | P-2 |
-| DIP-042 | Beliefs converge with effort. | 120 ticks at Q = 4 leave σ of i's belief on j's land potential below the public-only run's σ by ≥ 40%. | SYS-005 analog |
-| DIP-043 | Espionage uses WS-05 and its hazards. | Success and exposure rates within 3 SE over 10,000 months; a `Tech` success calls `espionage_yield` and RND-092 holds; exposure suspends the op 12 months. | WS-05 §3.5 |
-| DIP-044 | `intel_q` for WS-05 is Q_ij. | RND-015 fixture with Q = 1 gives the fielding observation σ = 0.25/2. | WS-05 §4.2.4 |
-| DIP-050 | Win probability blends screen and forecast on as-seen views. | Fixture: p equals 0.5·matchup_odds + 0.5·mean forecast p_win within 1e-12; changing only the target's true readiness leaves p unchanged (as-seen views fix r = 1). | §4.6.2, P-06-C1 |
-| DIP-051 | Costs follow §4.6.3. | Unit values for each term within 1e-12; Ĉ_yx = 0.3 gives a cost > 10 × gdp. | §4.6.3 |
-| DIP-052 | Crisis protocol over typed aims. | Fixtures: a regional demand, a resource demand, an `Align(Puppet)` demand countered with `Bloc`, a rejection followed by war, and a back-down each reach their state in the specified ticks; a missed deadline backs down; an `Annex` demand is rejected as an order. | §4.6.4 |
-| DIP-053 | Mutual optimism drives war. | Two-polity fixture with equal true forces: war probability over 100 seeds rises monotonically with the observers' belief σ (σ = 0, 0.3, 0.6). | Fearon, P-2 |
-| DIP-054 | Preventive term. | A declining polity facing a rival growing 8%/yr in believed potential declares with the term and not without it (fixed beliefs fixture). | §4.6.4 |
-| DIP-055 | Surprise follows the warning rule. | Fixtures: crisis open → P(surprise) = 0.3 within 3 SE; general mobilization → 0.2; no signals and no ISR → 1.0; joiners never get surprise. | P-06-C1, WS-07 §4.2.8 |
-| DIP-056 | Casus foederis joining. | Ally with U_join < U_stay refuses and B += 1; the player's silence for 3 ticks counts as refusal. | §4.7.2 |
-| DIP-057 | War termination and terms. | Fixture where the attacker occupies one claimed and one unclaimed region and p = 0.9: the peace cedes the claimed region, withdraws the other, adds reparations; transfer and settlement reach WS-07 the same tick. A `Resources` aim at p = 0.75 adds `ExtractionRights` and WS-08b rejects the former holder's new extractor. | §4.7.5 |
-| DIP-063 | Aim values follow §4.6.1. | Unit values per row within 1e-12; V_y > V_x for every non-regional aim at d_xy = 0. | §4.6.1 |
-| DIP-064 | Indivisible aims raise war odds. | Two-polity fixture with equal beliefs and equal V_x: over 1,000 seeds an `Impose` demand ends in war more often than a regional demand of the same V_x (one-sided binomial test, p < 0.01). | Fearon, §4.6.1 |
-| DIP-065 | Alignment bundles and locks. | Each §4.7.8 outcome produces exactly its clause set and lock; an early withdrawal from a locked treaty succeeds, adds B += 1 and gives the patron a `CasusBelli` cause. | §4.7.8 |
-| DIP-066 | Regime-change contract with WS-04. | `Impose` → in the same tick's R5 WS-04 shows the preset, L = 0.2, a collaborator coalition and a saved `prior`; a counterswing coup in the window restores `prior`; `Restore` with no snapshot is rejected as a peace term. Macro variant: Σ = −0.3. | P-04-D4 |
-| DIP-067 | Annexation difficulty. | An `Annex` peace term is rejected until its control condition has held for the path's months (6 or 12); debellatio applies only after 12 or 24 months of full control; the costs in §4.7.9 apply once. | §4.7.9 |
-| DIP-068 | Unification pairs are data. | DATE at tick 0: exactly the pairs (Olvana, Republic of Olvana), (North Torbia, South Torbia), (Westmark, Bothnia) in both directions qualify, plus (Sunda Baru → Patani Baru) after P-08a-D2; a fixture setting with a new capital claim qualifies with no code change. | SYS-007 |
-| DIP-069 | Absorption. | After an annexation: every region of y is owned by x; y is in no war or treaty; `alive = false` after R7; WS-03 population and capital totals are conserved across x + y within 1e-9; y's units are gone and x's depot holds their designs. | P-02-D3, P-03-D4, P-11-D1 |
-| DIP-058 | Frozen conflicts end. | A war with no control change for 24 months after month 36 ends by armistice at month 60. | §4.7.5 |
-| DIP-059 | War burden for WS-04. | Unit: formula within 1e-12; 0 in peace. | WS-04 §3.3 |
-| DIP-060 | Nuclear ladder. | Fixtures: demonstration only when existential and p below threshold; counterforce only after 3 ticks without a peace offer; countervalue only in retaliation; WS-11's policy never emits `NuclearRelease` (grep). | §4.8, P-06c |
-| DIP-061 | Reactions to `NuclearUse` and `MobilizationDeclared`. | After a use: every observer's M toward the user drops by the listed amount, B += 2, taboo halves, every polity's strategy refreshes that tick; after a mobilization, neighbors' M drops 0.1. | P-06c |
-| DIP-062 | Nuclear dyads rarely fight. | Batch (§7.2): direct war onsets between pairs with mutual believed C ≥ 0.3 below the band. | §4.6.3 |
-| DIP-070 | Strategy cadence and triggers. | Strategy recomputed every 3 ticks per polity in staggered groups, and immediately on each listed trigger (one fixture each). | §4.9.3 |
-| DIP-071 | Every AI-relevant subsystem gets orders from its policy. | A 120-tick run with 4 HF AI polities: each policy in `AI_POLICIES` emits at least one valid order of each kind listed in §3.7 that its conditions reach; no other code path emits AI orders. | §3.7, decision 1 |
-| DIP-072 | Archetype weights are content and rule-assigned. | Changing `archetypes.ron` weights changes decisions with no code change; the DATE rule table assigns every polity; `ai.ron` overrides win. | P-6, SYS-007 |
-| DIP-073 | Strength tiers and hysteresis. | Fixture shares crossing a threshold by 10% don't change tier; by 25% do; evaluated in January only. | §4.9.1 |
-| DIP-074 | Choice determinism and explanation. | Same seed and inputs → identical orders; every WS-06 choice has an `AiDecision` whose terms sum to U within 1e-9. | P-3, P-4 |
-| DIP-075 | Export tiers per P-06a. | aff 0.85 → License; MutualDefense partner at aff 0.1 → Sensitive; Embargo → None; hysteresis 0.1. | WS-05 P-06a |
-| DIP-076 | Default subsystem rules. | One fixture per §4.9.4 bullet checks the rule's main branch (e.g., `def_share_target` reaches the enacted defense line within 1%). | §4.9.4 |
-| DIP-080 | Macro AI is reduced and cheap. | Macro polities run only `dip`; ≤ 5 dyads each; no `forecast` calls; `macro_est` redrawn each January only. | P-7 |
-| DIP-081 | Macro posture feeds WS-03. | A macro polity at war has `def_share` = 2 × base (WS-03 §3.13). | P-03-D1 |
-| DIP-082 | Macro force posture rule. | Force-promoted fixture: Attack orders only into aims-adjacent enemy regions with as-seen p_win > 0.6; otherwise the WS-07 stub's Defend/Patrol/Deter layout. | WS-07 §4.10.1 |
-| DIP-083 | Whole-polity promotion. | Fixture: z ≥ 2 for 6 months with 5 HF polities → `SetTier High` emitted once; at 6 HF none; demotion after 24 months below 1; never the player. | WS-02 §3.8 |
-| DIP-090 | Determinism. | Two batch runs with the same seed give byte-identical `dip` blocks and order lists (SYS-002). | P-4 |
-| DIP-091 | Performance. | ARC-090 bench with 6 HF + 41 macro polities at war: D2 + R6 WS-06 share ≤ 20 ms median on the reference machine; per-part medians reported against §4.13. | SYS-008 |
-| DIP-092 | Memory. | `dip` postcard size ≤ 0.12 MB at 47 polities; the two belief ranges ≤ 0.12 MB. | WS-02 §5 |
-| DIP-100 | War frequency band. | §7.2 band holds in M2(g) and in the Rust batch. | §7.2 |
-| DIP-101 | Alliance reliability band. | §7.2 band. | §7.2 |
-| DIP-102 | Alliance structure is stable but not frozen. | §7.2 bands for count and persistence. | §7.2 |
-| DIP-103 | Nuclear-use frequency band. | §7.2 band. | §7.2 |
-| DIP-105 | Regime-change and annexation frequency bands. | §7.2 bands. | §7.2 |
-| DIP-104 | Information mechanisms are load-bearing. | Ablations in §7.2: no crisis signaling raises war onsets ≥ 20%; perfect beliefs (all σ → 0) lower them ≥ 30%. | P-2, Fearon |
+Core rows SHALL; Full rows SHOULD or MAY (docs/specs/README.md § Tiering). Core 75 · Full 5.
+
+| ID | Requirement | Acceptance criterion (testable) | Trace | Tier |
+|---|---|---|---|---|
+| DIP-001 | `dip` SHALL be world-level, owned by WS-06 and written only in R1 and R6. | Grader grep: no other module writes `dip`; a test calling every stage asserts `dip` changes only after R1 and R6. | P-02-D1, ARC-021 | Core |
+| DIP-002 | `wars(world)` SHALL return the active wars with WS-07's fields; hostility SHALL mean opposite sides of an active war. | Fixture: A declares on B with C joining B: `hostile(A,C)` true, `hostile(B,C)` false; after peace, `wars` is empty and `hostile` false for all. | WS-07 §3.2, P-06-C1 | Core |
+| DIP-003 | Runtime ownership SHALL be WS-06's, equal to `ownership.ron` at tick 0. | At tick 0 `owner(r)` matches the file for every region; only `Cession`/independence change it (grep: one writer). | WS-07 §3.5, CBT-064 | Core |
+| DIP-004 | Settlements and transfers SHALL follow WS-07 §3.5 and hold this tick's entries only. | Fixture: a peace with one `Cession` and one `Withdrawal`: `transfers` and `settlements` hold exactly those entries this tick and are empty next tick; WS-07 `apply_control` then shows CBT-063/064 behavior. | P-06-C1 | Core |
+| DIP-005 | WS-06 SHALL make no AI decision outside D2 and start no war in R6. | Grader grep: `dip::update` emits no `War` creation; alliance joins arrive as `JoinWar` orders; a casus foederis triggered at t yields AI-ally records from t + 1. | §3.1 | Core |
+| DIP-006 | D2 code SHALL read only `PolityView`. | `ai::decide` signature takes `&PolityView`; compile-fail doc test for `&Truth` access. | ARC-012 | Core |
+| DIP-007 | Invalid AI orders SHALL be rejected like player orders. | Batch (§7): AI `OrderRejected { ai: true }` ≤ 1% of AI orders; each rejection names the order. | ARC-022 | Core |
+| DIP-010 | Affinity SHALL follow §4.1.1–4.1.2. | Two-polity fixture with A* = 0.5 constant: after 24 ticks aff = 0.5·(1 − (23/24)²⁴) within 1e-9; a war impulse moves M by −0.8 and decays by e^(−1/120) per tick. | §4.1 | Core |
+| DIP-011 | Affinity breakdown terms SHALL sum to the value. | `explain(aff_ij)` terms sum to aff_ij within 1e-9 for every pair in a 24-tick run. | SYS-004 | Core |
+| DIP-012 | Threat SHALL use beliefs, not truth. | Two worlds identical except j's true potential (×2): i's threat_ij is identical until i receives an observation. | P-2 | Core |
+| DIP-013 | The sphere anchor SHALL follow the §4.2 rules with hysteresis. | Fixtures for each of the four rules; a new candidate replaces the anchor only after 12 consecutive ticks. | §4.2 | Core |
+| DIP-014 | The access matrix SHALL follow §4.2. | Embargo by j → a_ij = 0 and WS-05 `DeliveryHalted`; war → 0; opposed blocs → 0.4; TradePreference overrides the bloc term to ≥ 0.9; breakdown names the binding term. | WS-03 ECO-070, WS-05 §4.8.3 | Core |
+| DIP-015 | Bailout availability SHALL follow §4.2. | Anchor with aff 0.4 and 8 months of reserves → that lender; aff 0.2 → `Fund` (after 1956); before 1956 and no anchor → none, and WS-03's `DrawBailout` is rejected (ECO-094). | §4.2 | Core |
+| DIP-020 | Treaty clauses SHALL follow §4.3.1. | One fixture per clause kind checks its semantics (permission lookup, obligation magnitude, one-shot execution). | §4.3 | Core |
+| DIP-021 | Tick-0 treaties SHALL be legal and complete. | DATE setting at tick 0: 11 alliance treaties with clause sets by kind; one `Basing` clause per overseas start base; one `Patronage` per subject relation; WS-11 accepts every start base (no rehoming event). | §4.3.1, WLD-015 | Core |
+| DIP-022 | Permission clauses SHALL gate other subsystems' orders. | `BuildBase` abroad without `Basing` is rejected, with it accepted up to `max_level`; `Survey` in a foreign region needs `SurveyAccess`; a second extractor on a deposit under `ExtractionRights` of another polity is rejected. | WS-11 §4.10.3, WS-08b §3.4 | Core |
+| DIP-023 | Treaties SHALL follow the §4.3.3 lifecycle. | A proposal accepted by all parties is Active next R1; withdrawal sets Notice and lapses after `notice_months`; a treaty whose parties go to war lapses that tick. | §4.3.3 | Core |
+| DIP-024 | Obligations SHALL never be enforced by order rejection. | With `TestBan` active, `NuclearTest` succeeds; with `ArmsLimit` cap 10, warhead production above 10 succeeds; both raise m > 0. | §4.4 | Core |
+| DIP-030 | Compliance evidence SHALL be exact under the observer's model. | Fixture with fixed p̂_d and p_fp: after a sequence of hits and quiet months, p(violating) equals the Bernoulli posterior within 1e-9 (same check as WS-05 RND-011). | §4.4.2, P-2 | Core |
+| DIP-031 | Detection SHALL rise with effort and magnitude. | 10,000 draws: hit rate at Q = 4 > Q = 0 and at m = 2 > m = 0.5, both within 3 SE of the formula. | §4.4.2 | Core |
+| DIP-032 | Allegation and false-alarm rates SHOULD match the posterior-implied band. | A compliant target monitored for 600 months at p_fp = 0.002 produces allegations at the rate implied by the posterior (prototype-computed band); a violating one at Q = 1 is alleged within 24 months in ≥ 90% of 1,000 seeds. (The allegation trigger itself is tested in DIP-033.) | §4.4.3 | Full |
+| DIP-033 | Reputation SHALL be a decaying Beta mean, moved by allegations that fire at the §4.4.3 threshold. | Unit: ρ from (K, B) per formula within 1e-12; half-life 240 months for both counts; each listed event adds its weight once; an allegation fires when p first reaches 0.9 and re-arms only after p < 0.5 (scripted evidence fixture). | §4.4.3 | Core |
+| DIP-034 | AI breaches SHALL be deliberate and explained. | Fixture: high-threat AI under an ArmsLimit lifts the constraint only when Δ_security exceeds the expected reputation cost; the `AiDecision` event shows both terms. | §4.4.4 | Core |
+| DIP-040 | Intel quality and counterintelligence SHALL follow §4.5.1. | Unit values for Q and CI within 1e-12; Q = 0 with zero effort; breakdowns sum. | §4.5 | Core |
+| DIP-041 | Observation noise SHALL follow §4.5.2. | 10,000 draws per source: sample σ of (value − truth) on the subject's scale within 3% of the formula. | P-2 | Core |
+| DIP-042 | Beliefs SHALL converge with collection effort. | 120 ticks at Q = 4 leave σ of i's belief on j's land potential below the public-only run's σ by ≥ 40%. | SYS-005 analog | Core |
+| DIP-043 | Espionage SHALL use WS-05's yield and the §4.5.3 hazards. | Success and exposure rates within 3 SE over 10,000 months; a `Tech` success calls `espionage_yield` and RND-092 holds; exposure suspends the op 12 months. | WS-05 §3.5 | Core |
+| DIP-044 | `intel_q` for WS-05 SHALL equal Q_ij. | RND-015 fixture with Q = 1 gives the fielding observation σ = 0.25/2. | WS-05 §4.2.4 | Core |
+| DIP-050 | Win probability SHALL blend the screen and the forecast on as-seen views. | Fixture: p equals 0.5·matchup_odds + 0.5·mean forecast p_win within 1e-12; changing only the target's true readiness leaves p unchanged (as-seen views fix r = 1). | §4.6.2, P-06-C1 | Core |
+| DIP-051 | War costs SHALL follow §4.6.3. | Unit values for each term within 1e-12; Ĉ_yx = 0.3 gives a cost > 10 × gdp. | §4.6.3 | Core |
+| DIP-052 | The crisis protocol SHALL run over typed aims. | Fixtures: a regional demand, a resource demand, an `Align(Puppet)` demand countered with `Bloc`, a rejection followed by war, and a back-down each reach their state in the specified ticks; a missed deadline backs down; an `Annex` demand is rejected as an order. | §4.6.4 | Core |
+| DIP-053 | Mutual optimism SHALL drive war. | Two-polity fixture with equal true forces: war probability over 100 seeds rises monotonically with the observers' belief σ (σ = 0, 0.3, 0.6). | Fearon, P-2 | Core |
+| DIP-054 | The preventive term SHALL act on believed shifts in power. | A declining polity facing a rival growing 8%/yr in believed potential declares with the term and not without it (fixed beliefs fixture). | §4.6.4 | Core |
+| DIP-055 | Surprise SHALL follow the warning rule. | Fixtures: crisis open → P(surprise) = 0.3 within 3 SE; general mobilization → 0.2; no signals and no ISR → 1.0; joiners never get surprise. | P-06-C1, WS-07 §4.2.8 | Core |
+| DIP-056 | Casus foederis joining SHALL follow §4.7.2. | Ally with U_join < U_stay refuses and B += 1; the player's silence for 3 ticks counts as refusal when `dip` is not `Auto`; with `dip` on `Auto` the player's AI decides by the same rule. | §4.7.2, §3.8 | Core |
+| DIP-057 | War termination and peace terms SHALL follow §4.7.5. | Fixture where the attacker occupies one claimed and one unclaimed region and p = 0.9: the peace cedes the claimed region, withdraws the other, adds reparations; transfer and settlement reach WS-07 the same tick. A `Resources` aim at p = 0.75 adds `ExtractionRights` and WS-08b rejects the former holder's new extractor. | §4.7.5 | Core |
+| DIP-058 | Frozen conflicts SHALL end by armistice. | A war with no control change for 24 months after month 36 ends by armistice at month 60. | §4.7.5 | Core |
+| DIP-059 | War burden for WS-04 SHALL follow §4.7.4. | Unit: formula within 1e-12; 0 in peace. | WS-04 §3.3 | Core |
+| DIP-060 | The AI nuclear ladder SHALL use the Core steps (alert, demonstration, retaliation) and only WS-06's policy SHALL emit `NuclearRelease`. | Fixtures: demonstration only when existential and p below threshold; countervalue only in retaliation for counterforce on the homeland or countervalue; with step 3 off (Core) an AI stays at level 2 after a demonstration; WS-11's policy never emits `NuclearRelease` (grep). | §4.8, P-06c | Core |
+| DIP-061 | WS-06 SHALL react to `NuclearUse` and `MobilizationDeclared` as in §4.8. | After a use: every observer's M toward the user drops by the listed amount, B += 2, taboo halves, every polity's strategy refreshes that tick; after a mobilization, neighbors' M drops 0.1. | P-06c | Core |
+| DIP-062 | Nuclear dyads SHALL rarely fight directly. | Batch (§7.2): direct war onsets between pairs with mutual believed C ≥ 0.3 below the band. | §4.6.3 | Core |
+| DIP-063 | Aim values SHALL follow §4.6.1. | Unit values per row within 1e-12; V_y > V_x for every non-regional aim at d_xy = 0. | §4.6.1 | Core |
+| DIP-064 | Indivisible aims SHALL raise war odds. | Two-polity fixture with equal beliefs and equal V_x: over 1,000 seeds an `Impose` demand ends in war more often than a regional demand of the same V_x (one-sided binomial test, p < 0.01). | Fearon, §4.6.1 | Core |
+| DIP-065 | Alignment bundles and locks SHALL follow §4.7.8. | Each §4.7.8 outcome produces exactly its clause set and lock; an early withdrawal from a locked treaty succeeds, adds B += 1 and gives the patron a `CasusBelli` cause. | §4.7.8 | Core |
+| DIP-066 | The regime-change contract with WS-04 SHALL hold. | `Impose` → in the same tick's R5 WS-04 shows the preset, L = 0.2, a collaborator coalition and a saved `prior`; a counterswing coup in the window restores `prior`; `Restore` with no snapshot is rejected as a peace term. Macro variant: Σ = −0.3. | P-04-D4 | Core |
+| DIP-067 | Annexation SHALL meet the §4.7.9 conditions. | An `Annex` peace term is rejected until its control condition has held for the path's months (6 or 12); debellatio applies only after 12 or 24 months of full control; the costs in §4.7.9 apply once. | §4.7.9 | Core |
+| DIP-068 | Unification pairs SHALL be derived from data. | DATE at tick 0: exactly the pairs (Olvana, Republic of Olvana), (North Torbia, South Torbia), (Westmark, Bothnia) in both directions qualify, plus (Sunda Baru → Patani Baru) after P-08a-D2; a fixture setting with a new capital claim qualifies with no code change. | SYS-007 | Core |
+| DIP-069 | Absorption SHALL transfer everything and end the polity. | After an annexation: every region of y is owned by x; y is in no war or treaty; `alive = false` after R7; WS-03 population and capital totals are conserved across x + y within 1e-9; y's units are gone and x's depot holds their designs. | P-02-D3, P-03-D4, P-11-D1 | Core |
+| DIP-070 | Strategy SHALL refresh on cadence and on the §4.9.3 triggers. | Strategy recomputed every 3 ticks per polity in staggered groups, and immediately on each listed trigger (one fixture each). | §4.9.3 | Core |
+| DIP-071 | Every AI-relevant subsystem SHALL get its orders from its policy. | A 120-tick run with 4 HF AI polities: each policy in `AI_POLICIES` emits at least one valid order of each kind listed in §3.7 that its conditions reach; no other code path emits AI orders. | §3.7, decision 1 | Core |
+| DIP-072 | Archetype weights SHALL be content, assigned by rules. | Changing `archetypes.ron` weights changes decisions with no code change; the DATE rule table assigns every polity; `ai.ron` overrides win. | P-6, SYS-007 | Core |
+| DIP-073 | Strength tiers SHALL follow §4.9.1 with hysteresis. | Fixture shares crossing a threshold by 10% don't change tier; by 25% do; evaluated in January only. | §4.9.1 | Core |
+| DIP-074 | AI choices SHALL be deterministic and explained. | Same seed and inputs → identical orders; every WS-06 choice has an `AiDecision` whose terms sum to U within 1e-9. | P-3, P-4 | Core |
+| DIP-075 | Export tiers SHALL follow P-06a. | aff 0.85 → License; MutualDefense partner at aff 0.1 → Sensitive; Embargo → None; hysteresis 0.1. | WS-05 P-06a | Core |
+| DIP-076 | The default subsystem rules SHALL follow §4.9.4. | One fixture per §4.9.4 bullet checks the rule's main branch (e.g., `def_share_target` reaches the enacted defense line within 1%; the R&D bullet cancels a project at p_works 0.29 and keeps one at 0.31 with θ_kill = 0.30, and pauses on an unsatisfied Penalty gate). | §4.9.4, M2(b) S-12 | Core |
+| DIP-080 | Macro AI SHALL be reduced and cheap. | Macro polities run only `dip`; ≤ 5 dyads each; no `forecast` calls; `macro_est` redrawn each January only; Core macro aims are `Regions` and unification `Annex` only, and macro polities initiate no treaty joins or exits (DIP-086 is Full). | P-7, §4.10.1 | Core |
+| DIP-081 | Macro posture SHALL feed WS-03. | A macro polity at war has `def_share` = 2 × base (WS-03 §3.13). | P-03-D1 | Core |
+| DIP-082 | Force-promoted macro polities SHALL use the macro force posture rule. | Force-promoted fixture: Attack orders only into aims-adjacent enemy regions with as-seen p_win > 0.6; otherwise the WS-07 stub's Defend/Patrol/Deter layout. | WS-07 §4.10.1 | Core |
+| DIP-083 | Whole-polity promotion SHALL follow §4.11. | Fixture: z ≥ 2 for 6 months with HF polities below `n_high_max` → `SetTier High` emitted once; at `n_high_max` (4 in Core content, 6 in Full) none; demotion after 24 months below 1; never the player. | WS-02 §3.8, D-17 | Core |
+| DIP-085 | AI-initiated counterforce (ladder step 3) SHOULD follow annex §A1. | Fixture: still existential 3 ticks after a demonstration with no peace offer → `NuclearRelease { Counterforce, min(5, warheads) }` on enemy units in occupied core regions; never before. | §4.8, annex §A1 | Full |
+| DIP-086 | Macro polities SHOULD join and leave alliances and pursue `Align` aims per annex §A2. | Fixture: a macro polity joins an alliance when U > 0.05 on Security and Ideology only, leaves after 24 months of aff < −0.2 with the leader; a macro `Align(Neutralize)` demand is generated only where §4.6.4 allows. | §4.10.1, annex §A2 | Full |
+| DIP-090 | WS-06 SHALL be deterministic. | Two batch runs with the same seed give byte-identical `dip` blocks and order lists (SYS-002). | P-4 | Core |
+| DIP-091 | WS-06 SHALL fit its §4.13 time budget. | ARC-090 bench at Core scale (player + 3 HF AI + macro, ≤ 55 polities) at war: D2 + R6 WS-06 share ≤ 20 ms median on the reference machine; per-part medians reported against §4.13. The 6-HF variant is reported, not gated (Full content). | SYS-008, D-17 | Core |
+| DIP-092 | WS-06 SHALL fit its memory budget. | `dip` postcard size ≤ 0.15 MB at 55 polities; the two belief ranges ≤ 0.12 MB at Core scale (4 HF observers) and ≤ 0.17 MB at 6. | WS-02 §5, P-02-D1 | Core |
+| DIP-100 | Interstate war frequency SHALL fall in its §7.2 band. | §7.2 band holds in M2(g) and in the G2 nightly batch. | §7.2, SYS-010 (G2) | Core |
+| DIP-101 | Alliance reliability SHALL fall in its §7.2 band. | §7.2 band (G2 nightly). | §7.2, SYS-010 (G2) | Core |
+| DIP-102 | Alliance structure SHALL be stable but not frozen. | §7.2 bands for count and persistence (G2 nightly). | §7.2 | Core |
+| DIP-103 | Nuclear-use frequency SHALL fall in its §7.2 band. | §7.2 band (G2 nightly). | §7.2 | Core |
+| DIP-104 | The information mechanisms SHOULD be shown load-bearing by ablation. | Ablations in §7.2: no crisis signaling raises war onsets ≥ 20%; perfect beliefs (all σ → 0) lower them ≥ 30%. | P-2, Fearon | Full |
+| DIP-105 | Regime-change and annexation frequencies SHALL fall in their §7.2 bands. | §7.2 bands (G2 nightly). | §7.2, SYS-010 (G2) | Core |
+| DIP-110 | The player SHALL be able to set Manual, Advisor or Auto per `AI_POLICIES` entry, effective from the next D2. | `SetDelegation` from the player sets `dip.delegation` in R1 and is rejected from anyone else; the mode applies in the next tick's D2; replay of an input log with delegation changes reproduces the state hash (SYS-011). | §3.8, P-06-R1, SYS-011 | Core |
+| DIP-111 | While any entry is delegated, WS-06 SHALL compute the player's `Strategy` from the player's `PolityView` on the AI cadence, and SHALL compute none when all entries are Manual. | Two worlds differing only in a true value the player hasn't observed give the same player strategy (P-2); all-Manual runs have `dip.strategy[player] = None` and call no policy for the player; with one entry on Advisor the strategy refreshes on the §4.9.3 cadence and triggers. | §3.8, D-18(f), P-2 | Core |
+| DIP-112 | Advisor SHALL be a pure query returning the policy's proposed orders and changing no state. | Calling `ai::advise` 100 times between ticks leaves the state hash unchanged; for a policy with no softmax draw its proposals equal the orders `Auto` issues in the next D2 (identical inputs). | §3.8, SYS-011 | Core |
+| DIP-113 | With every entry on Auto, the player SHALL act exactly as an AI polity would. | Same seed and content: a run with the player all-Auto and a run with that polity as a `default_high` AI polity give identical order lists and identical subsystem blocks for 120 ticks (only `header.player` differs), and pass SYS-002. | §3.8, P-12, SYS-011 | Core |
+| DIP-114 | The player MAY pin fields of its `Strategy` (player-edited intent). | A player `SetStrategy` pins the set fields until cleared; delegated policies read the pinned values. Core rejects a player `SetStrategy` (§3.3). | ConOps §3 player automation (Full) | Full |
+| DIP-120 | `SetRebelSupport` SHALL set a standing op on valid targets, capped by reach and paid from the supporter's intelligence line. | Fixtures: a colonial administration is a valid target and the supporter's own client is not; e_ij = s·reach·f within 1e-12; an underfunded intelligence line gives f < 1 and reduces collection effort E by the spend; `rebel_support(world, j)` = min(1, Σ e) with one breakdown term per supporter. | §4.14.1–4.14.2, D-4 | Core |
+| DIP-121 | Rebel support SHALL be detected and judged through the §4.4 machinery (`Subversion`). | 10,000 months: hit rate within 3 SE of the §4.4.2 Subversion rate at CI 0 and 0.5; an allegation at p ≥ 0.9 is public, moves M by −0.3 and B by 0.5 (1 with a shared NonAggression, Consultation or MutualDefense clause); an alleged op that continues adds B 0.5 per year; the level is never public; a macro target alleges at its first hit. | §4.14.3, §4.4 | Core |
+| DIP-122 | WS-04 SHALL be able to read `rebel_support(world, j)` from the previous tick; a revolution that succeeds with support > 0 SHALL be credited to the supporters. | Two-polity fixture: support set at t is visible to WS-04 R5 at t + 1; a forced successful revolution with support > 0 gives M +0.3 between the new regime and the supporter and ends the op; in a colonial administration it emits `IndependenceDeclared` (WS-04 GOV-055). | §4.14.1, §4.14.5, P-04-R1, P-04-D6 | Core |
+| DIP-123 | HF AI SHALL choose rebel support by the §4.14.4 option rule. | Fixture: a rival with believed unrest 0.5 and aff −0.6 draws an op when U ≥ 0.05; the same rival at unrest 0.1 does not; at most 2 ops per polity; macro polities issue none; the `AiDecision` shows the ΔP, cost and reputation terms. | §4.14.4 | Core |
+| DIP-130 | Every WS-06 warning SHALL map to a §3.9 notification kind, and the always-on kinds SHALL interrupt advance. | A test raises each §3.9 kind once and finds it in the tick's notification list with its breakdown link (SYS-012); with `dip` not on `Auto`, a demand to the player stops advance on that tick even if the player selected no kinds. | §3.9, SYS-011, SYS-012, P-02-R3, P-02-R4 | Core |
 
 ## 6. Content/data
 
 | File | Schema | Owner |
 |---|---|---|
-| `content/core/dip/params.ron` | every [D] constant of §4 by section (relations weights and τ, access levels, lender rules, notice months, detection k, reputation α0/β0/half-life, intel constants, bargaining constants, ladder thresholds, tier thresholds, cadence, n_high_max) | WS-06 |
+| `content/core/dip/params.ron` | every [D] constant of §4 by section (relations weights and τ, access levels, lender rules, notice months, detection k, reputation α0/β0/half-life, intel constants, bargaining constants, ladder thresholds, tier thresholds, cadence, rebel support k_reb, k0_S, k_ci (§4.14)) | WS-06 |
 | `content/core/dip/archetypes.ron` | `[Archetype { id, weights: [f64; 6], risk, honor, tau, nuclear_threshold, def_share_base, domain_prior: [f64; 5], rnd_split: [f64; 3], space_priority }]` | WS-06 |
 | `content/core/dip/archetype_rules.ron` | ordered `[Rule { if: { subject, government, stance, tier, claims }, archetype }]`, first match wins | WS-06 |
 | `content/core/dip/clauses_by_kind.ron` | default clause sets per `AllianceKind` and per subject kind (§4.3.1) | WS-06 |
-| `content/settings/<s>/ai.ron` (optional) | `[(PolityId, archetype)]` overrides | WS-06 |
+| `content/settings/<s>/ai.ron` (optional) | `[(PolityId, archetype)]` overrides; `n_high_max` (Core content 4, Full 6) | WS-06 |
 | `content/settings/<s>/treaties.ron` (optional) | extra tick-0 treaties as `Treaty` drafts | WS-06 |
 | WS-08a `alliances.ron`, `claims.ron`, `subjects.ron`, `start.ron` `stance` | read (tick-0 treaties, claims, patronage, stance prior) | WS-08a |
 
@@ -634,9 +732,20 @@ Validation (ARC-051 style): weights sum to 1 (± 1e-9); every archetype referenc
 ## 7. Verification
 
 ### 7.1 Tests and stubs
-Unit tests per DIP- ID, named `dip_0NN_*`. Stubs until the owners host their policies: each `AI_POLICIES` entry defaults to `|_, _| vec![]` (WS-03/05/11 stability tests already run with their own rule-based stand-ins). WS-07's `wars.ron` scenario stub is retired when DIP-002 passes.
+Unit tests per DIP- ID, named `dip_NNN_*` (e.g. `dip_110_delegation_effective_next_d2`). Stubs until the owners host their policies: each `AI_POLICIES` entry defaults to `|_, _| vec![]` (WS-03/05/11 stability tests already run with their own rule-based stand-ins). WS-07's `wars.ron` scenario stub is retired when DIP-002 passes.
 
-### 7.2 Batch bands (M2(g) and later the Rust batch; N = 200 runs, DATE setting, 1955–2060) [D, anchored as tagged]
+### 7.2 Batch bands (P-06-R3, with WS-10 via P-10-D1) [D, anchored as tagged]
+
+**Batches.** Every band below is a G2 band (SYS-010, D-16) unless marked; WS-10's gate plan owns the final N and runtime (P-10-R1, OQ-9).
+
+| Batch | Where | Live subsystems | N and unit | Runtime [D] |
+|---|---|---|---|---|
+| M2(g) prototype | `prototypes/ai/` | WS-06 at full rule depth; stubbed neighbors | 200 world-runs × 3 base seeds, DATE 1955–2060 | minutes (NumPy, vectorized over runs) |
+| Smoke | CI, every PR | everything built so far (G1 time: triad live, `dip` stubs; after M6: all) | 8 world-runs, DATE 1955–1975 (240 ticks), player all-Auto | ≤ 8 × 240 × 100 ms ≈ 3.2 min serial at the SYS-008 ceiling; < 1 min on 4 cores. Checks only: no non-finite values, DIP-007 rejection rate, relations health, determinism (DIP-090) |
+| Nightly (G2 bands) | dev machine | everything, DATE, ≤ 55 polities, Core content (player all-Auto + 3 HF AI + macro, D-17) | 200 world-runs × 1,260 ticks (1955–2060) ≈ 10,000 polity-runs | ≤ 200 × 126 s ≈ 7 h serial at the ceiling; ≈ 1 h on 8 cores (runs are independent) |
+
+Units per band: world-level counts (war onsets, crises, nuclear use, regime changes, annexations, Defense treaties, duration) are per world-run, N = 200; dyad rates (nuclear dyads, democratic dyads) are per dyad-year, ≈ 1,100–1,500 dyads (47–55 polities) × 105 years × 200 runs; casus foederis honored is per trigger, pooled over runs (a few hundred triggers expected [D]). Ablations (DIP-104, Full) run in M2(g) only until after M8.
+
 
 | Metric | Band | Anchor |
 |---|---|---|
@@ -661,11 +770,15 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 
 | ID | From | Answer |
 |---|---|---|
-| P-06-C1 | WS-07 §8 | **Accepted with modifications.** `wars(world)` with two sides, `started`, `surprise` (§3.2), updated in R1 from orders; joiners enter by `JoinWar` in R1 and fight that tick, and never carry surprise. Surprise/warning rule: §4.7.3 (warning from public mobilization, deployments, open crises and ISR; probabilistic). Runtime ownership, settlements and transfers: §3.2, §4.7.5, per WS-07 §3.5, with this-tick lists written in R1 and R6. Macro force posture: the WS-07 stub adopted with aims-limited Attack (§4.10.2). Whole-polity promotion: §4.11. `forecast` on `combat_view_as_seen` views (§4.6.2). Modification: WS-06 starts no war in R6 (DIP-005); WS-07's R6-started-war rule stays valid but unused. Also: `owner(world, r)` comes from WS-06 (P-07-D1) |
-| P-06b | WS-11 §8 | **Accepted.** `Basing`, `Transit`, `Access` clauses (§4.3.1) read through `has_clause`; hostility via `wars`/`hostile`; runtime ownership; espionage and the public baseline on `force.intel` (§4.5); `believed_deterrence` in costs and threat (§4.1.3, §4.6.3); `potential`/`matchup_odds` as the screen (§4.6.2); macro posture orders (§4.10.2). Occupation stays WS-07's. Needs `force_intel_truth` (P-11-D1) |
-| P-06c | WS-11 §8 | **Accepted** as §4.8 (`NuclearUse`: relations, reputation, cascades, taboo, strategy refresh) and §4.1.2/§4.8 (`MobilizationDeclared`: threat, warning, refresh) |
-| P-06a | WS-05 §8 | **Accepted with one modification.** `espionage_yield` (§4.5.3); export tiers as suggested plus an ally floor (`Sensitive`), `ExportPreference` floors and 0.1 hysteresis (§4.9.4); `intel_q` = Q_ij (§4.5.2); AI `RespondOffer` and aid offers (§4.9.4). Modification: AI contract types and `auto_design` use are **delegated** to WS-05's own policy under the §4.9.4 rule (P-05-D1), because the rules depend on WS-05 internals. Events read: §3.5 |
-| P-06a | WS-08b §8 | **Accepted with modifications.** `SurveyAccess`, `Access` (resupply facilities), `ExtractionRights`, `SharedDiscovery` clauses (§4.3.1). "Intel observations of others' missions and facilities": launches and facilities are already public in WS-08b; WS-06 adds no space-specific intel model in the MVP (P-08b-D1) |
+| P-06-R1 | WS-01 (D-2, D-18(f)) | **Accepted with changes (v0.3).** §3.8, DIP-110–113. Changes: Advisor is a pure between-ticks query (`ai::advise`, RNG purpose ADVISE) rather than a D2 output, so it can never perturb state; `SetDelegation` is applied by WS-06 into `dip.delegation` (P-02-D4); the player gets an archetype and tier like any polity; player `Strategy` overrides are Full (DIP-114) |
+| P-06-R2 | WS-01 (D-4) | **Accepted with changes (v0.3).** §4.14, DIP-120–123. Changes: the cap is reach (1 / 0.5 / 0.2), not a treaty cap; cost is paid out of the `intelligence` line (no new WS-03 line); detection is a third compliance family, `Subversion`, observed by the target and its patron (macro observers allege at the first hit); directly held `Colonial` regions without a polity are not targets in Core. WS-04's form is proposed in P-04-D6 |
+| P-06-R3 | WS-01 (D-9), with WS-10 | **Accepted (v0.3).** §7.2 batch table: units, N, live set, runtime, smoke vs. nightly; handed to WS-10 as P-10-D1 |
+| S-12 | WS-05 M2(b) (`prototypes/rnd/FINDINGS.md`, POAM #34 item 3) | **Accepted (v0.3)**, home in the R&D `AiPolicy` (`rnd::ai_orders`, hosted by WS-05): §4.9.4 rule, DIP-076; θ_kill 0.30 (weakly determined) and M_pause 2 live in WS-05 content (P-05-D2) |
+| P-06-C1 | WS-07 §8 | **Applied v0.2** (accepted with modifications). `wars(world)` with two sides, `started`, `surprise` (§3.2), updated in R1 from orders; joiners enter by `JoinWar` in R1 and fight that tick, and never carry surprise. Surprise/warning rule: §4.7.3 (warning from public mobilization, deployments, open crises and ISR; probabilistic). Runtime ownership, settlements and transfers: §3.2, §4.7.5, per WS-07 §3.5, with this-tick lists written in R1 and R6. Macro force posture: the WS-07 stub adopted with aims-limited Attack (§4.10.2). Whole-polity promotion: §4.11. `forecast` on `combat_view_as_seen` views (§4.6.2). Modification: WS-06 starts no war in R6 (DIP-005); WS-07's R6-started-war rule stays valid but unused. Also: `owner(world, r)` comes from WS-06 (P-07-D1) |
+| P-06b | WS-11 §8 | **Applied v0.2** (accepted). `Basing`, `Transit`, `Access` clauses (§4.3.1) read through `has_clause`; hostility via `wars`/`hostile`; runtime ownership; espionage and the public baseline on `force.intel` (§4.5); `believed_deterrence` in costs and threat (§4.1.3, §4.6.3); `potential`/`matchup_odds` as the screen (§4.6.2); macro posture orders (§4.10.2). Occupation stays WS-07's. Needs `force_intel_truth` (P-11-D1) |
+| P-06c | WS-11 §8 | **Applied v0.2** (accepted) as §4.8 (`NuclearUse`: relations, reputation, cascades, taboo, strategy refresh) and §4.1.2/§4.8 (`MobilizationDeclared`: threat, warning, refresh) |
+| P-06a | WS-05 §8 | **Applied v0.2** (accepted with one modification). `espionage_yield` (§4.5.3); export tiers as suggested plus an ally floor (`Sensitive`), `ExportPreference` floors and 0.1 hysteresis (§4.9.4); `intel_q` = Q_ij (§4.5.2); AI `RespondOffer` and aid offers (§4.9.4). Modification: AI contract types and `auto_design` use are **delegated** to WS-05's own policy under the §4.9.4 rule (P-05-D1), because the rules depend on WS-05 internals. Events read: §3.5 |
+| P-06a | WS-08b §8 | **Applied v0.2** (accepted with modifications). `SurveyAccess`, `Access` (resupply facilities), `ExtractionRights`, `SharedDiscovery` clauses (§4.3.1). "Intel observations of others' missions and facilities": launches and facilities are already public in WS-08b; WS-06 adds no space-specific intel model in the MVP (P-08b-D1) |
 | OQ-G12 | WS-04 | **Yes**, with a cap and a cost: P-04-D1 |
 | OQ-G13 | WS-04 | **Close for the MVP on the provisional rule** (economic status only; no faction tie-in). WS-06 has no communal channel: foreign support for communal factions is covert action, out of scope. P-04-D2 |
 | OQ-S6 | WS-08b | **None in the MVP** (default kept). Post-MVP path: a `Concession { deposit, holder, share }` clause plus a `Nationalize` order (P-08b-D1 note) |
@@ -678,7 +791,7 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 
 | ID | Owner | Document | Edit | Why |
 |---|---|---|---|---|
-| P-02-D1 | WS-02 | §3.2, §3.3, §3.4, §5 | Add world-level `dip: DipState` (owner WS-06; written in R1 and R6), `TreatyId(u32)`, `CrisisId(u32)`; WS-06 `OrderKind` variants (§3.3) and events (`CrisisOpened`, `CrisisClosed`, `WarDeclared`, `WarEnded`, `CasusFoederis`, `TreatySigned`, `TreatyLapsed`, `ViolationAlleged`, `SpyExposed`, `AiDecision`); subject ranges `dip.polity` (3 per polity) and `dip.compliance` (2, WS-05 binary encoding) after `force.intel`, both omitted by macro observers; `owner(world, r)` reads `dip.owner`; D2 runs `ai::decide` per AI polity with the fixed `AI_POLICIES` list (§3.7); `PolityView` exposes all of `dip` except other polities' `strategy`, `intel` rows and `macro_est` rows; the D2 + R6 budget split of §4.13; memory: `dip` ≈ 0.10 MB (pair breakdowns `Lazy`), beliefs ≈ 0.11 MB from the unassigned reserve (wartime ≈ 7.9 MB of 8) | §3.1–3.7 |
+| P-02-D1 | WS-02 | §3.2, §3.3, §3.4, §5 | Add world-level `dip: DipState` (owner WS-06; written in R1 and R6), `TreatyId(u32)`, `CrisisId(u32)`; WS-06 `OrderKind` variants (§3.3) and events (`CrisisOpened`, `CrisisClosed`, `WarDeclared`, `WarEnded`, `CasusFoederis`, `TreatySigned`, `TreatyLapsed`, `ViolationAlleged`, `SpyExposed`, `AiDecision`); subject ranges `dip.polity` (3 per polity) and `dip.compliance` (3 since v0.3: Strategic, Presence, Subversion; WS-05 binary encoding) after `force.intel`, both omitted by macro observers; `owner(world, r)` reads `dip.owner`; D2 runs `ai::decide` per AI polity with the fixed `AI_POLICIES` list (§3.7); `PolityView` exposes all of `dip` except other polities' `strategy`, `intel` rows and `macro_est` rows; the D2 + R6 budget split of §4.13; memory (v0.3, ≤ 55 polities): `dip` ≈ 0.13 MB (pair breakdowns `Lazy`), beliefs ≈ 0.11 MB at Core scale (4 HF observers) and ≈ 0.16 MB at 6, from the unassigned reserve; v0.3 adds `dip.delegation`, `dip.rebel` and the `SetRebelSupport` order | §3.1–3.7 |
 | P-02-D3 | WS-02 | §3.2, §3.3 R7, §3.8 | Polity death: R7 sets `alive = false` for every polity in `dip.absorbed` this tick and drops its detail blocks; dead polities issue no orders (D1/D2 reject them, already ARC-022), are skipped by every stage, and keep their ID slot; `PolityAbsorbed` event | §4.7.9 |
 | P-02-D2 | WS-02 | §3.8, ARC-012 | `PolityView` exposes other polities' `gdp`, `population`, `gov_debt`, `treasury` but **not** their `military_power` or `orbital_assets` (beliefs carry those: `force.intel`); own values stay visible. As built, `PolityView::polities()` returns every polity's full `Aggregates`, which would let AI read true military power and bypass P-2 | P-2 |
 | P-03-D1 | WS-03 | §2.2, §2.3, §3.6, §3.13 | New `intelligence` budget line (paid amount published); macro `def_share` = base × {1, 1.3, 2.0} by `macro_posture`; `Reparations` as an FX primary-income transfer payer → payee with arrears published; `Fund` lender at the world mean policy rate; pure `structural_truth(truth, j)` for intel observations | §4.2, §4.5, §4.7.5, §4.10 |
@@ -695,6 +808,10 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 | P-08a-D2 | WS-08a | `settings/date/claims.ron`, canon §160 claims list, WLD-012 | Add `("region.malay_north", "polity.sunda_baru", Irredentist)`: Sunda calls Patani Baru illegitimate (canon F-3 [V: DATE]), and the claim makes Sunda → Patani a unification pair (§4.7.9). Content only; the claim count goes 19 → 20 | §4.7.9 |
 | P-08b-D1 | WS-08b | §3.4, §4.8, §4.9.5–4.9.6, §8 | `Survey` abroad needs `SurveyAccess`; `ExtractionRights` overrides first-extractor; `SharedDiscovery` publishes at once to parties; resupply "access clause" = `Access`; host `space::ai_orders` (§4.9.4); OQ-S6 stays None with the post-MVP `Concession` path | P-06a |
 | P-11-D1 | WS-11 | §3.8, §4.10.3, §4.11, §4.8 | On absorption, remove the absorbed polity's units as captures (one of each design to the annexer's depot, the rest destroyed), return its personnel to WS-03 population and its bases in annexed regions to the annexer; expose pure `force_intel_truth(world, j) -> [f64; 6]`; read clauses through `dip::has_clause`; tick-0 overseas bases imply `Basing` (WS-06 generates them); never reject `SetWarheadProduction`, `NuclearTest`, `Deploy` or `BuildBase` on obligation grounds (DIP-024); host `force::ai_orders` (§4.9.4); WS-11's policy never emits `NuclearRelease` | P-06b, §4.4 |
+| P-02-D4 | WS-02 | §3.3 D2/R1, §3.4 orders, notification contract (P-02-R3, P-02-R4) | (a) `SetDelegation` is applied in R1 by WS-06 into `dip.delegation` (effective next D2); D2 calls `ai::decide` for the player when any entry is not Manual, and the player's Auto orders are recomputed on replay, not logged (D-18(f)). (b) `ai::advise` is a client query outside the pipeline; RNG purpose ADVISE (9) under tag `"dip"` is never created inside a tick. (c) Order variant `SetRebelSupport { target, level }`. (d) Add the §3.9 `dip.*` notification kinds; always-on interrupt kinds from WS-06 (OQ-11): `dip.war_declared` (principal), `dip.nuclear_use`, `dip.regime_imposed`/`dip.polity_absorbed` (target), and, while `dip` is not Auto, `dip.casus_foederis`, `dip.crisis_demand`, `dip.peace_offered`. The tick cap is WS-02/WS-09's | §3.8, §3.9, §4.14 |
+| P-04-D6 | WS-04 | §4.6, §4.12, §3.3 (form for P-04-R1) | Read `rebel_support_j` ∈ [0, 1] (WS-06, previous tick). Suggested form, mirroring P-04-D1: revolution logit ℓ_rev += 2·rebel_support; R* += 0.1·rebel_support before the clamp; macro revolution success × (1 + 0.5·rebel_support), capped at 1; colonial administrations included (success = `IndependenceDeclared`). Expose a pure `revolution_odds(summary_belief, rebel_support) -> f64` (monthly probability on an observer's believed L, R, Σ) for the WS-06 AI option rule (§4.14.4); emit the regime-change event with a `backed: bool` flag | §4.14 |
+| P-05-D2 | WS-05 | §4.5.5 (AI defaults), `rnd::ai_orders` content | Host the S-12 triage rule in `rnd::ai_orders`: cancel when p_works < θ_kill = 0.30 [D, M2(b) B4, weakly determined]; always pause on an unsatisfied Penalty gate (M_pause = 2); start development at m_sci ≥ 0.67, highest p_works × perf first; values in WS-05 AI content. Cross-reference WS-06 §4.9.4. (S-13's slot release is WS-05's own) | §4.9.4, S-12 |
+| P-10-D1 | WS-10 | gate plan (P-10-R1, #132) | WS-06's batch table (§7.2): G2 nightly 200 world-runs × 1,260 ticks at Core content with the player all-Auto (≈ 10,000 polity-runs, ≤ 7 h serial at the 100 ms ceiling); CI smoke 8 × 240 ticks; per-band units (world-run, dyad-year, trigger); DIP-104 ablations stay in M2(g) | §7.2 |
 
 ## 9. Open questions
 
@@ -703,8 +820,8 @@ The prototype plan is `prototypes/ai/PLAN.md` (M2(g)).
 | OQ-D1 | Is affinity public (as here), or a belief subject per pair? | **Closed (Sean, 2026-11-29): default accepted.** Public. A per-pair belief would cost 47² subjects per observer |
 | OQ-D2 | Non-territorial war aims in the MVP? | **Closed (Sean, 2026-11-29): yes.** Regime change (impose, liberate), puppets and forced sphere entry, with a WS-04 contract (§4.7.8, P-04-D4); resource rights count as territorial aims (§4.6.1) |
 | OQ-D3 | May polities be conquered? | **Closed (Sean, 2026-11-29): possible but very hard** (§4.7.9), with an easier unification path for mutual-capital claims; puppets and forced sphere entry are the usual outcome instead |
-| OQ-D4 | `n_high_max` = 6 including the player (WS-02 bench) | **Closed (Sean, 2026-11-29): default accepted.** 6 |
-| OQ-D5 | Player delegation: run any subsystem's AI policy for the player as an advisor or autopilot? | **Closed (Sean, 2026-11-29): default accepted.** Post-MVP; the interface allows it |
+| OQ-D4 | `n_high_max` = 6 including the player (WS-02 bench) | **Closed (Sean, 2026-11-29): default accepted.** 6 in Full content; Core content uses 4 (player + 3, D-17, v0.3) |
+| OQ-D5 | Player delegation: run any subsystem's AI policy for the player as an advisor or autopilot? | **Reopened and closed by D-2 (Sean, 2026-11-29/30): Core.** §3.8, DIP-110–113 (P-06-R1); player `Strategy` overrides are Full (DIP-114) |
 | OQ-D6 | Nuclear taboo dynamics (§4.8) in the MVP? | **Closed (Sean, 2026-11-29): default accepted.** In; one scalar |
 | OQ-D7 | Restoring an absorbed polity (a government in exile, liberation of its former regions)? | **Closed (Sean, 2026-11-29): default accepted.** Post-MVP. Dead polities keep their slot, so it can be added later without a format change |
 | OQ-D8 | The capital-claim rule also makes Westmark ↔ Bothnia a unification pair (the divided-Germany analog). Intended? | **Closed (Sean, 2026-11-29): default accepted.** Yes; it follows from the data |
