@@ -304,35 +304,70 @@ impl Content {
 
     /// blake3 over postcard of the canonical parsed content, under a domain-separation context.
     fn canonical_hash(&self) -> [u8; 32] {
+        // Exhaustive on purpose: a new `Content` field must be hashed or listed as derived here.
+        let Content {
+            scenario,
+            regions,
+            edges,
+            resources,
+            setting,
+            polities,
+            ownership,
+            status,
+            claims,
+            subjects,
+            alliances,
+            start,
+            region_names,
+            deposit_start,
+            unparsed_polities: _,
+            setting_parsed: _,
+            bodies,
+            transfers,
+            gen_rules,
+            kinds,
+            size_classes,
+            body_deposits,
+            surveys,
+            facilities,
+            reach,
+            space_params,
+            lines,
+            tech_ids: _,
+            repeatable_ids: _,
+            earth_deposits: _,
+            off_earth_deposits: _,
+            hash: _,
+        } = self;
         let mut h = blake3::Hasher::new_derive_key("orchestra content v1");
         fn put(h: &mut blake3::Hasher, v: &impl Serialize) {
             h.update(&postcard::to_stdvec(v).expect("content serializes"));
         }
-        put(&mut h, &self.scenario);
-        put(&mut h, &self.regions);
-        put(&mut h, &self.edges);
-        put(&mut h, &self.resources);
-        put(&mut h, &self.setting);
-        put(&mut h, &self.polities);
-        put(&mut h, &self.ownership);
-        put(&mut h, &self.status);
-        put(&mut h, &self.claims);
-        put(&mut h, &self.subjects);
-        put(&mut h, &self.alliances);
-        put(&mut h, &self.start);
-        put(&mut h, &self.region_names);
-        put(&mut h, &self.deposit_start);
-        put(&mut h, &self.bodies);
-        put(&mut h, &self.transfers);
-        put(&mut h, &self.gen_rules);
-        put(&mut h, &self.kinds);
-        put(&mut h, &self.size_classes);
-        put(&mut h, &self.body_deposits);
-        put(&mut h, &self.surveys);
-        put(&mut h, &self.facilities);
-        put(&mut h, &self.reach);
-        put(&mut h, &self.space_params);
-        put(&mut h, &self.lines);
+        put(&mut h, scenario);
+        put(&mut h, regions);
+        put(&mut h, edges);
+        put(&mut h, resources);
+        put(&mut h, setting);
+        put(&mut h, polities);
+        put(&mut h, ownership);
+        put(&mut h, status);
+        put(&mut h, claims);
+        put(&mut h, subjects);
+        put(&mut h, alliances);
+        put(&mut h, start);
+        put(&mut h, region_names);
+        put(&mut h, deposit_start);
+        put(&mut h, bodies);
+        put(&mut h, transfers);
+        put(&mut h, gen_rules);
+        put(&mut h, kinds);
+        put(&mut h, size_classes);
+        put(&mut h, body_deposits);
+        put(&mut h, surveys);
+        put(&mut h, facilities);
+        put(&mut h, reach);
+        put(&mut h, space_params);
+        put(&mut h, lines);
         *h.finalize().as_bytes()
     }
 }
