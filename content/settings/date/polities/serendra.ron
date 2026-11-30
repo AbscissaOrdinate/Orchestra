@@ -1,0 +1,14 @@
+// content/settings/date/polities/serendra.ron — polity Serendra (WLD-003; latent colonial polity, WLD-026)
+// Expanded DATE setting (WS-08a). Provenance tags: Date | DateLegacy | Orchestra (docs/setting/date/canon.md).
+// Orchestra uses material adapted from the U.S. Army Decisive Action Training Environment (DATE), a public-domain U.S. Government work. Orchestra is not affiliated with, sponsored by, or endorsed by the U.S. Army, the Department of Defense, or the U.S. Government.
+Polity(
+    id: "polity.serendra",
+    name: "Crown Colony of Serendra",
+    short_name: "Serendra",
+    adjective: "Serendran",
+    provenance: Orchestra,
+    analog_role: "Hesperian island colony on the Indian Ocean route",
+    kind: NationState,
+    capital: "region.ceylon",
+    hf_candidate: false,
+)

@@ -1,5 +1,7 @@
 # Expanded DATE World — Canon, 1945–1955 back-history and 1955 start
-Status: Draft v0.1 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-11-27
+Status: Draft v0.2 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-11-30
+
+**v0.2 (WS-08a v0.5):** eight latent colonial polities (§4.1, §4.2; D-5, D-15); Sunda's claim on Patani (§4.4, P-08a-D2); event hooks are documentation and calibration targets, with a G2 column (§6, P-08a-R2).
 
 > Orchestra uses material adapted from the U.S. Army Decisive Action Training Environment (DATE), a public-domain U.S. Government work. Orchestra is not affiliated with, sponsored by, or endorsed by the U.S. Army, the Department of Defense, or the U.S. Government.
 
@@ -32,7 +34,7 @@ An event hook (§6) is tagged [DATE] only if DATE itself gives its date (F-2, F-
 
 The DATE source is the Australian Army's DATE site (date.army.gov.au) and its published country studies and operation orders. The TRADOC ODIN knowledge base could not be reached when this was written (OQ-C1).
 
-**Projection rule.** DATE describes a near-present world, which is treated as *one plausible 2020s outcome* of the game. In 1955 many DATE polities are not yet sovereign. They exist from tick 0 as **subjects**: constituent republics, colonies, protectorates, trust territories, a condominium or a commonwealth. Independence changes a relation and creates no new polity (WS-08a D2). DATE events dated after 1955 are **event hooks** (§6), not start state.
+**Projection rule.** DATE describes a near-present world, which is treated as *one plausible 2020s outcome* of the game. In 1955 many DATE polities are not yet sovereign. They exist from tick 0 as **subjects**: constituent republics, colonies, protectorates, trust territories, a condominium or a commonwealth. Independence changes a relation and creates no new polity (WS-08a D2). The same holds for colonies that were directly held in the first draft: they start as **latent colonial polities**, subjects of their metropole (§4.2; D-5). DATE events dated after 1955 are **event hooks** (§6), not start state.
 
 ## 2. The world in January 1955
 
@@ -41,7 +43,7 @@ The World War ended ten years ago. Two victors now lead rival blocs:
 - **The Atlantican side.** The United Provinces of Atlantica holds a nuclear arsenal and the world's largest economy and navy. It leads the Northern Compact in the Atlantic and Mediterranean, the Pacific Compact in Asia, and a ring of bilateral treaties around Olvana.
 - **The Donovian side.** The Union of Donovian Republics holds the second nuclear arsenal, and its constituent republics include Atropia, Gorgas, Limaria and Pirtuni. Through the Union Bloc it controls Krasnovia and Bothnia. It is allied with revolutionary Olvana, which has just fought Atlantica to a standstill in the Torbian War.
 
-Hesperia and Lorande still hold large empires, but both are exhausted and facing insurgencies. Himaldesh, Sunda, Ellisia and Bagansait lead a new nonaligned current. The defeated industrial powers, Westmark and Hinode, are rebuilding under Atlantican protection. Westmark is about to rearm.
+Hesperia and Lorande still hold large empires, but both are exhausted and facing insurgencies, in Temasir, Tamazra and Amari above all. Himaldesh, Sunda, Ellisia and Bagansait lead a new nonaligned current. The defeated industrial powers, Westmark and Hinode, are rebuilding under Atlantican protection. Westmark is about to rearm.
 
 ## 3. Timeline 1945–1955
 
@@ -79,9 +81,9 @@ Hesperia and Lorande still hold large empires, but both are exhausted and facing
 
 ## 4. Polities, subjects and alliances at the start
 
-### 4.1 Roster (47)
+### 4.1 Roster (55)
 
-The high-fidelity candidates are marked ★; Atlantica, Donovia, Himaldesh and Olvana are the default AI high-fidelity set. Every polity is a playable nation-state. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
+The high-fidelity candidates are marked ★. The default AI high-fidelity list, in priority order, is Atlantica, Donovia, Olvana and Himaldesh; the first three that are not the player start at high fidelity (WS-08a WLD-005, ConOps D-17). Every polity is a playable nation-state. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
 
 | ID | 1955 name | 1955 state | DATE present / trajectory | Prov |
 |---|---|---|---|---|
@@ -132,6 +134,14 @@ The high-fidelity candidates are marked ★; Atlantica, Donovia, Himaldesh and O
 | `polity.meridia` | Commonwealth of Meridia | Southern dominion; trustee of Volcani Tura | — | [ORIG] |
 | `polity.guaranda` | Guarandan Republic | Large developing South American federation | — | [ORIG] |
 | `polity.drakensia` | Union of Drakensia | Minority-ruled southern dominion | — | [ORIG] |
+| `polity.temasir` | Federated Territories of Temasir | Hesperian colonial federation of the southern peninsula and North Borneo, under emergency rule against a communist insurgency | — | [ORIG] |
+| `polity.serendra` | Crown Colony of Serendra | Hesperian island colony on the Indian Ocean route | — | [ORIG] |
+| `polity.akwapa` | Akwapa Colony and Protectorate | Populous West African colony nearing self-government | — | [ORIG] |
+| `polity.kordana` | Kordana | Hesperian-ruled Upper Nile, claimed by Ellisia, divided north and south | — | [ORIG] |
+| `polity.mwenela` | Mwenela Federation | Settler-led federation of the Zambezi copper and farming belt | — | [ORIG] |
+| `polity.tamazra` | Tamazra | Lorandese settler colony in the Maghreb, in open revolt since late 1954 | — | [ORIG] |
+| `polity.outremer` | Outremer Community | Lorandese confederal grouping of the Sahara-Sahel territories and Madagascar | — | [ORIG] |
+| `polity.kasaira` | Kasaira | Mineral-rich Lorandese colony of the Congo Basin and Bie Plateau | — | [ORIG] |
 
 ### 4.2 Subject relations
 
@@ -149,7 +159,17 @@ The high-fidelity candidates are marked ★; Atlantica, Donovia, Himaldesh and O
 - `polity.fanu_rai` → `polity.lusora`: colony. [ORIG]
 - `polity.volcani_tura` → `polity.meridia`: trust territory. [ORIG]
 
-Directly held colonial regions, which have no polity of their own in the MVP, are listed in `status.ron`. Hesperia holds the Guinea Coast, the Upper Nile, the Zambezi Basin, Ceylon, the Southern Malay Peninsula and North Borneo. Lorande holds the Maghreb, the Sahara and Sahel, the Congo Basin and Bie Plateau, Madagascar and Western New Guinea. Atlantica occupies the Ryukyus and holds the Marianas and Carolines as a trust. Antarctica is unowned.
+Latent colonial polities (D-5, D-15). Each is a colony of the region's metropole, grouped where history suggests a federation or where a territory is expected to be quiet. [ORIG]
+- `polity.temasir` → `polity.hesperia`: colony; the Southern Malay Peninsula and North Borneo as one federation (a peninsula-and-Borneo federation [R]). Sunda claims both regions (HK-13). [ORIG]
+- `polity.serendra` → `polity.hesperia`: colony (Ceylon). [ORIG]
+- `polity.akwapa` → `polity.hesperia`: colony (the Guinea Coast). [ORIG]
+- `polity.kordana` → `polity.hesperia`: colony (the Upper Nile), claimed by Ellisia. [ORIG]
+- `polity.mwenela` → `polity.hesperia`: colony (the Zambezi Basin), a settler-led federation. [ORIG]
+- `polity.tamazra` → `polity.lorande`: colony (the Maghreb), at war with Lorande since late 1954. [ORIG]
+- `polity.outremer` → `polity.lorande`: colony; the Sahara and Sahel and Madagascar as one confederal community, expected to be quiet. [ORIG]
+- `polity.kasaira` → `polity.lorande`: colony (the Congo Basin and Bie Plateau). [ORIG]
+
+Directly held regions are listed in `status.ron`. Lorande holds Western New Guinea as a colony; it stays directly held because Sunda contests it, and it changes hands by cession (HK-09). Atlantica occupies the Ryukyus and holds the Marianas and Carolines as a trust. Antarctica is unowned.
 
 ### 4.3 Alliances in force
 
@@ -157,7 +177,7 @@ Directly held colonial regions, which have no polity of their own in the MVP, ar
 
 ### 4.4 Territorial claims
 
-Contested claims: Kashmir (Daryastan), the Eastern Lesser Caucasus (Limaria), Formosa (Olvana), Southern Luzon (North Torbia), Northern Luzon (South Torbia) and Western New Guinea (Sunda). Irredentist claims: all six mainland regions (Republic of Olvana), the Southern Malay Peninsula and North Borneo (Sunda), the Elbe Plain (Westmark), the Rhine Basin (Bothnia), the Urmia Basin (Atropia), the Upper Nile (Ellisia) and the Ryukyus (Hinode).
+Contested claims: Kashmir (Daryastan), the Eastern Lesser Caucasus (Limaria), Formosa (Olvana), Southern Luzon (North Torbia), Northern Luzon (South Torbia) and Western New Guinea (Sunda). Irredentist claims: all six mainland regions (Republic of Olvana), the Southern Malay Peninsula and North Borneo (Sunda), the Northern Malay Peninsula, Patani Baru's capital (Sunda; F-3), the Elbe Plain (Westmark), the Rhine Basin (Bothnia), the Urmia Basin (Atropia), the Upper Nile (Ellisia) and the Ryukyus (Hinode).
 
 ## 5. DATE footprint adaptations
 
@@ -174,37 +194,39 @@ DATE's geography is mapped onto real Earth with these deliberate choices [D]:
 
 ## 6. Event hooks (for later event workstreams)
 
-Hooks are content for a future event system. In the MVP they are documentation only. The windows are soft.
+Hooks are **documentation and calibration targets, not runtime events** (ConOps D-3; WS-08a P-08a-R2). No hook fires in the MVP: each outcome has to emerge from the model (revolution, war, peace terms, R&D), and a later Full event framework may read them. The windows are soft.
 
-| ID | Window | Hook | Effect if it fires | Prov (basis) |
-|---|---|---|---|---|
-| HK-01 | 1955-05 | Westmark joins the Northern Compact and begins rearming | Membership change; Westmark forces grow | [ORIG] |
-| HK-02 | 1955-05 | The Union Bloc becomes a formal multilateral pact | Alliance kind Bloc → Defense | [ORIG] |
-| HK-03 | 1955-04 | Conference of nonaligned states (Himaldesh, Sunda, Ellisia, Bagansait) | Creates a nonaligned association | [ORIG] |
-| HK-04 | 1956–1960 | Ellisia nationalizes the Suez canal company | Access crisis at the Suez chokepoint | [ORIG] |
-| HK-05 | 1957–1965 | Decolonization wave: Patani Baru, Amari, Kujenga, Ziwa, Puller Islands | Subject relations end | [ORIG] |
-| HK-06 | 1957–1962 | First artificial satellite opens the space race | Unlocks WS-08b space content | [ORIG] |
-| HK-07 | 1959–1965 | Olvanan–Donovian split | Treaty of Friendship lapses | [ORIG] |
-| HK-08 | 1960–1970 | Olvana tests a fission device | Nuclear status changes | [ORIG] |
-| HK-09 | 1962–1969 | Lorande transfers Western New Guinea to Sunda | Ownership change; claim cleared | [ORIG] |
-| HK-10 | 1958–1975 | Belesia becomes the Federated States of Belesia, independent amid post-colonial turbulence | Subject relation ends; rename | [ORIG] (F-5) |
-| HK-11 | 1977 | Gabal becomes independent from the condominium | Subject relations end; rename to Republic of Gabal | [DATE] (F-2) |
-| HK-12 | 1965–1990 | Ariana's monarchy falls to a revolutionary state | Government archetype and stance change | [ORIG] (F-8) |
-| HK-13 | 1985 | Sunda Baru Federation: Sunda unites with the Malayan provinces | Rename; the Southern Malay Peninsula and North Borneo change owner | [DATE] (F-3) |
-| HK-14 | 1985–2005 | Sunda Baru becomes an expansionist regional power and rejects Patani Baru's legitimacy | Claims harden; military growth | [ORIG] (F-3) |
-| HK-15 | 1985–1995 | The Donovian Union dissolves and its four constituent republics become independent | Subject relations end; Donovia declines | [ORIG] (F-1) |
-| HK-16 | after HK-15 | Atropia–Limaria war over the Eastern Lesser Caucasus | Contested claim becomes a war | [ORIG] (F-8) |
-| HK-17 | after HK-15 | Separatist regions in Gorgas, backed by Donovia | Internal instability; Donovian pressure | [ORIG] (F-8) |
-| HK-18 | 2000–2030 | Donovia resurges and pressures Pirtuni and Gorgas | Stance and force posture shift | [ORIG] (F-1) |
-| HK-19 | 1958–1965 | A military junta takes power in Bagansait | Government archetype changes | [ORIG] (F-6) |
-| HK-20 | 1985–2000 | Nyumba collapses into a fractured state with an Islamist government | Stability collapse; government change | [ORIG] (F-8) |
-| HK-21 | 1960–1970 | Kujenga becomes independent as a dominant-party state | Subject relation ends; government set | [ORIG] (F-8) |
-| HK-22 | 1960–1975 | Himaldesh tests a fission device | Nuclear status changes | [ORIG] (F-6) |
-| HK-23 | 1970–2000 | South Torbia rises to rank among the wealthiest economies | Economic development grows | [ORIG] (F-8) |
-| HK-24 | 2000–2030 | Olvana pursues regional hegemony and disputes territory with South Torbia | New claims; naval growth | [ORIG] (F-7) |
-| HK-25 | 1974–2005 | Fanu Rai becomes independent and develops its offshore oil and gas | Subject relation ends | [ORIG] (F-8) |
-| HK-26 | 1958–1962 | Lorande tests a fission device and seeks its own deterrent | Nuclear status; Compact friction | [ORIG] |
-| HK-27 | 1968–1975 | Daryastan's eastern wing secedes | Bengal changes owner (needs runtime polity creation, so post-MVP) | [ORIG] |
+The **G2** column marks hooks that WS-10 can use as gate-G2 calibration targets (SYS-010): **band** = an aggregate over polities that a G2 band can bound (decolonization timing, nuclear club size, first satellite); **freq** = a single event whose frequency within its window, across seeds, WS-10 reports as a diagnostic, not a pass/fail band; **—** = documentation only. The band rows feed three aggregates: decolonization timing (HK-05, HK-10, HK-21, HK-25), the nuclear club (HK-08, HK-22, HK-26) and the first satellite (HK-06). WS-10 sets the band widths (P-10-W1).
+
+| ID | Window | Hook | Effect if it fires | Prov (basis) | G2 |
+|---|---|---|---|---|---|
+| HK-01 | 1955-05 | Westmark joins the Northern Compact and begins rearming | Membership change; Westmark forces grow | [ORIG] | — |
+| HK-02 | 1955-05 | The Union Bloc becomes a formal multilateral pact | Alliance kind Bloc → Defense | [ORIG] | — |
+| HK-03 | 1955-04 | Conference of nonaligned states (Himaldesh, Sunda, Ellisia, Bagansait) | Creates a nonaligned association | [ORIG] | — |
+| HK-04 | 1956–1960 | Ellisia nationalizes the Suez canal company | Access crisis at the Suez chokepoint | [ORIG] | — |
+| HK-05 | 1956–1968 | Decolonization wave: Patani Baru, Amari, Kujenga, Ziwa, Puller Islands and the eight latent colonial polities (Kordana and Akwapa first, Tamazra after a long war) | Subject relations end (`IndependenceDeclared`, WS-04) | [ORIG] | band |
+| HK-06 | 1957–1962 | First artificial satellite opens the space race | Unlocks WS-08b space content | [ORIG] | band |
+| HK-07 | 1959–1965 | Olvanan–Donovian split | Treaty of Friendship lapses | [ORIG] | — |
+| HK-08 | 1960–1970 | Olvana tests a fission device | Nuclear status changes | [ORIG] | band |
+| HK-09 | 1962–1969 | Lorande transfers Western New Guinea to Sunda | Ownership change; claim cleared | [ORIG] | freq |
+| HK-10 | 1958–1975 | Belesia becomes the Federated States of Belesia, independent amid post-colonial turbulence | Subject relation ends; rename | [ORIG] (F-5) | band |
+| HK-11 | 1977 | Gabal becomes independent from the condominium | Subject relations end; rename to Republic of Gabal | [DATE] (F-2) | freq |
+| HK-12 | 1965–1990 | Ariana's monarchy falls to a revolutionary state | Government archetype and stance change | [ORIG] (F-8) | — |
+| HK-13 | 1985 | Sunda Baru Federation: Sunda unites with the Malayan provinces | Rename; Temasir (the Southern Malay Peninsula and North Borneo) joins Sunda by union or unification (WS-06 §4.7.9) | [DATE] (F-3) | freq |
+| HK-14 | 1985–2005 | Sunda Baru becomes an expansionist regional power and rejects Patani Baru's legitimacy | Claims harden; military growth | [ORIG] (F-3) | — |
+| HK-15 | 1985–1995 | The Donovian Union dissolves and its four constituent republics become independent | Subject relations end; Donovia declines | [ORIG] (F-1) | freq |
+| HK-16 | after HK-15 | Atropia–Limaria war over the Eastern Lesser Caucasus | Contested claim becomes a war | [ORIG] (F-8) | — |
+| HK-17 | after HK-15 | Separatist regions in Gorgas, backed by Donovia | Internal instability; Donovian pressure | [ORIG] (F-8) | — |
+| HK-18 | 2000–2030 | Donovia resurges and pressures Pirtuni and Gorgas | Stance and force posture shift | [ORIG] (F-1) | — |
+| HK-19 | 1958–1965 | A military junta takes power in Bagansait | Government archetype changes | [ORIG] (F-6) | — |
+| HK-20 | 1985–2000 | Nyumba collapses into a fractured state with an Islamist government | Stability collapse; government change | [ORIG] (F-8) | — |
+| HK-21 | 1960–1970 | Kujenga becomes independent as a dominant-party state | Subject relation ends; government set | [ORIG] (F-8) | band |
+| HK-22 | 1960–1975 | Himaldesh tests a fission device | Nuclear status changes | [ORIG] (F-6) | band |
+| HK-23 | 1970–2000 | South Torbia rises to rank among the wealthiest economies | Economic development grows | [ORIG] (F-8) | — |
+| HK-24 | 2000–2030 | Olvana pursues regional hegemony and disputes territory with South Torbia | New claims; naval growth | [ORIG] (F-7) | — |
+| HK-25 | 1974–2005 | Fanu Rai becomes independent and develops its offshore oil and gas | Subject relation ends | [ORIG] (F-8) | band |
+| HK-26 | 1958–1962 | Lorande tests a fission device and seeks its own deterrent | Nuclear status; Compact friction | [ORIG] | band |
+| HK-27 | 1968–1975 | Daryastan's eastern wing secedes | Bengal changes owner (needs runtime polity creation, so post-MVP) | [ORIG] | — |
 
 ## 7. Naming and lore conventions
 

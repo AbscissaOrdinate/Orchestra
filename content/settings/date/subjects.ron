@@ -16,4 +16,13 @@
     ("polity.ziwa", "polity.lorande", Colony),
     ("polity.fanu_rai", "polity.lusora", Colony),
     ("polity.volcani_tura", "polity.meridia", TrustTerritory),
+    // Latent colonial polities (D-5, D-15; WLD-026): patron = the region's 1955 owner
+    ("polity.temasir", "polity.hesperia", Colony),
+    ("polity.serendra", "polity.hesperia", Colony),
+    ("polity.akwapa", "polity.hesperia", Colony),
+    ("polity.kordana", "polity.hesperia", Colony),
+    ("polity.mwenela", "polity.hesperia", Colony),
+    ("polity.tamazra", "polity.lorande", Colony),
+    ("polity.outremer", "polity.lorande", Colony),
+    ("polity.kasaira", "polity.lorande", Colony),
 ]

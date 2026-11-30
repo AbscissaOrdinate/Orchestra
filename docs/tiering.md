@@ -10,7 +10,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
-| WS-08a | 41 | 41 | 0 | first pass |
+| WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
@@ -521,25 +521,26 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-08a
 
-41 rows.
+42 rows listed, 41 active. **Confirmed v0.5** (2026-11-30): all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
 | WLD-001 | 5. Requirements | The default scenario `date_1955` selects map `earth` and setting `date`, runs 1955-01 to 2060-12, an | Core |  |
-| WLD-002 | 5. Requirements | The roster has 40–50 polities and includes all 29 DATE OE polities under their DATE names with prove | Core | Roster count rises to ≤ 55 (P-08a-R1) |
+| WLD-002 | 5. Requirements | The roster has 40–50 polities and includes all 29 DATE OE polities under their DATE names with prove | Core | Range 40–55 (v0.5); absorbs WLD-038's DATE spelling |
 | WLD-003 | 5. Requirements | Each polity is one file, `polities/<stem>.ron`, with `id = "polity.<stem>"` and every §3.3 field. | Core |  |
-| WLD-004 | 5. Requirements | Exactly the nine user-chosen polities are high-fidelity candidates. `default_high` is Atlantica, Don | Core |  |
+| WLD-004 | 5. Requirements | Exactly the nine user-chosen polities are high-fidelity candidates. `default_high` is Atlantica, Don | Core | Priority order; `ai_high` = 3 (D-17, v0.5) |
 | WLD-005 | 5. Requirements | Every nation-state is playable. The player's chosen polity starts at High tier; the AI High set is ` | Core |  |
 | WLD-006 | 5. Requirements | No polity `name` or `short_name` contains the name of a real sovereign state as a whole word or phra | Core |  |
 | WLD-007 | 5. Requirements | Each polity's capital is a land region it owns, and each polity owns at least one region. | Core |  |
 | WLD-010 | 5. Requirements | Every land region has exactly one owner or is `Unowned`; sea zones have no owner; all references res | Core |  |
-| WLD-011 | 5. Requirements | `Colonial`, `Occupied` and `Trust` apply only to regions held directly by a non-subject polity; `Uno | Core | Revise for latent colonial polities (P-08a-R1) |
+| WLD-011 | 5. Requirements | `Colonial`, `Occupied` and `Trust` apply only to regions held directly by a non-subject polity; `Uno | Core | Unchanged: latent polities are subjects, so only Western New Guinea stays `Colonial` (WLD-026) |
 | WLD-012 | 5. Requirements | Claims reference known land regions and polities, never claim one's own region, and are unique. The  | Core |  |
 | WLD-013 | 5. Requirements | Subject relations obey §4 rule 3. | Core |  |
 | WLD-014 | 5. Requirements | The default setting makes Atropia, Gorgas, Limaria and Pirtuni constituent republics of Donovia, has | Core |  |
 | WLD-015 | 5. Requirements | Alliances have unique `alliance.<snake>` IDs and ≥ 2 distinct known members, and use the `AllianceKi | Core |  |
 | WLD-016 | 5. Requirements | The default setting has the 11 alliances in canon §4.3, including the Northern Compact, the Union Bl | Core |  |
 | WLD-017 | 5. Requirements | `deposit_start.ron` is optional; a deposit not listed starts at dev 0. Each entry names an Earth dep | Core |  |
+| WLD-026 | 5. Requirements | In the default setting, colonies SHALL start as latent colonial polities (§4 rule 6): at most 8, each | Core | New in v0.5 (P-08a-R1) |
 | WLD-020 | 5. Requirements | Each polity has exactly one `StartState`, and there are no entries for unknown polities. | Core |  |
 | WLD-021 | 5. Requirements | `StartState` has exactly the §3.4 fields and holds enums only: no numeric values. | Core |  |
 | WLD-022 | 5. Requirements | Each start-state field has exactly one primary owning workstream that maps it to numbers (§3.5). | Core |  |
@@ -549,12 +550,12 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-030 | 5. Requirements | Every timeline item (canon §3) and event hook (§6) carries exactly one of [DATE], [DATE-legacy] or [ | Core |  |
 | WLD-031 | 5. Requirements | Canon has an entry for every polity in the setting, keyed by its ID. | Core |  |
 | WLD-032 | 5. Requirements | Canon explains every alliance and every subject relation. | Core |  |
-| WLD-033 | 5. Requirements | Canon §6 lists ≥ 15 event hooks, each with a non-empty window, hook text, effect and provenance tag. | Core | Hooks are documentation and G2 calibration targets (P-08a-R2) |
+| WLD-033 | 5. Requirements | Canon §6 lists ≥ 15 event hooks, each with a non-empty window, hook text, effect and provenance tag. | Core | Hooks are documentation and G2 calibration targets (P-08a-R2, applied v0.5) |
 | WLD-034 | 5. Requirements | Every polity and alliance entry carries a `provenance` value from the vocabulary. | Core |  |
 | WLD-035 | 5. Requirements | Every file of a setting begins (within its first 6 lines) with a comment header that contains the se | Core |  |
 | WLD-036 | 5. Requirements | `setting.disclaimer` equals the ADR-0003 text exactly; the README carries the same text; the WS-09 c | Core |  |
 | WLD-037 | 5. Requirements | IDs follow `region.<snake>`, `polity.<snake>` and `alliance.<snake>`. Default region names and IDs a | Core |  |
-| WLD-038 | 5. Requirements | DATE polity names are spelled as DATE spells them; original names are provisional and changeable by  | Core |  |
+| WLD-038 | 5. Requirements | Merged in v0.5 into WLD-002 (DATE spelling) and WLD-048 (renaming by data); ID retired | — | Merged (v0.5) |
 | WLD-039 | 5. Requirements | Every region has `area_km2` (u32, km²): land area for land regions, water area for sea zones. Each i | Core |  |
 | WLD-040 | 5. Requirements | The map has 100 ± 12 land regions and 18–26 sea zones. | Core |  |
 | WLD-041 | 5. Requirements | Terrain uses the §3.2 vocabulary; sea terrain marks sea zones; sea zones are never islands. | Core |  |

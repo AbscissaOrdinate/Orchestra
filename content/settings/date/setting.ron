@@ -7,5 +7,5 @@ Setting(
     version: "0.1.0",
     map: "earth",
     disclaimer: "Orchestra uses material adapted from the U.S. Army Decisive Action Training Environment (DATE), a public-domain U.S. Government work. Orchestra is not affiliated with, sponsored by, or endorsed by the U.S. Army, the Department of Defense, or the U.S. Government.",
-    default_high: ["polity.atlantica", "polity.donovia", "polity.himaldesh", "polity.olvana"],
+    default_high: ["polity.atlantica", "polity.donovia", "polity.olvana", "polity.himaldesh"],  // file order is priority (WLD-005)
 )
