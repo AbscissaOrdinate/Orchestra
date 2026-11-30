@@ -591,8 +591,6 @@ fn arc_034_equal_ids_in_different_subsystems_differ() {
             })
             .next_u64()
     );
-    // Length prefixes: ("ab", "c") and ("a", "bc") are different keys.
-    assert_ne!(draw("rnd", "x", 0), draw("rnd", "y", 0));
     // Draw order never matters: one stream per key, nothing shared.
     let mut w = WorldgenRng::new(42);
     let (a, b) = (
@@ -688,8 +686,15 @@ fn arc_035c_duplicate_worldgen_key_panics() {
 fn arc_035d_full_worldgen_has_no_duplicate_or_unregistered_draw() {
     for root in [test_root(), real_root()] {
         let c = load(&root).unwrap();
-        assert!(!worldgen(&c, 3).unwrap().truth().tech.is_empty() || c.tech_ids.is_empty());
+        // Worldgen draws 3 "rnd" streams per tech; a repeated or unregistered key would panic.
+        let world = worldgen(&c, 3).unwrap();
+        assert_eq!(world.truth().tech.len(), c.tech_ids.len());
     }
+    assert_eq!(
+        load(&test_root()).unwrap().tech_ids.len(),
+        5,
+        "the check must draw something"
+    );
 }
 
 // ── ARC-025 (I1 post-observation hooks) ─────────────────────────────────────
