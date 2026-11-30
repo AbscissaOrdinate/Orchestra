@@ -26,7 +26,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-07a | WS-05 | WS-07, salvo note §8 | Define target classes and kernels for rotary hulls | accepted | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-05 header v0.4.2 (closed by WS-07 v1.0) |  |
 | P-08c | WS-05 | WS-08b | Skyhook tech grants cap.skyhook; WS-08b owns its launch-cost effect | applied | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-08b header v0.5, §8 status line |  |
 | P-11b | WS-05 | WS-11 | Track rotary units as squadrons or flights; add craft.rotary required-stat rows | accepted | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-11 §8 inbound proposals closed |  |
-| P-CON | WS-05 | ConOps §6 R&D row | Update ConOps §6 R&D row to match WS-05 design | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
+| P-CON | WS-05 | ConOps §6 R&D row | Update ConOps §6 R&D row to match WS-05 design | applied (ConOps v0.6) | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
 | P-02-D1 | WS-06 | WS-02 §3.2, §3.3, §3.4, §5 | Add world-level dip: DipState, TreatyId, CrisisId and WS-06 order kinds | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-02-D3 | WS-06 | WS-02 §3.2, §3.3 R7, §3.8 | Polity death: R7 sets alive = false for absorbed polities | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-02-D2 | WS-06 | WS-02 §3.8, ARC-012 | PolityView exposes other polities' economics but not military_power or orbital assets | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
@@ -97,7 +97,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-08a1 | WS-08b | WS-08a §3.2, WLD-047 | resource_tags uses WS-08b vocabulary; reserved field removable if OQ-S1 accepted | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-08a2 | WS-08b | WS-08a content | Add settings/date/deposit_start.ron (1955 development levels) | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-SAL | WS-08b | salvo note §8.1, §7.2, §11 | orbit_regime is WS-08b OrbitRegime; spacecraft refill per §4.9.6 | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-CON | WS-08b | ConOps §6 space row | Update ConOps §6 space row to the Δv-graph and resource model | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-CON | WS-08b | ConOps §6 space row | Update ConOps §6 space row to the Δv-graph and resource model | applied (ConOps v0.6) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-CON-F1 | WS-11 | ConOps §5 P-10, §6 Combat row | Reword ConOps P-10: tracked units expose a few aggregates | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #58 |
 | P-CON-F2 | WS-11 | ConOps §3 Munitions row | ConOps §3 Munitions row: aggregate classes held per unit or base, ≤ 2 lots | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #58 |
 | P-02h | WS-11 | WS-02 §3.2, §5 | New force.intel subject range, 6 subjects per polity | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) | #51, #59, #76 |
@@ -127,6 +127,41 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-WS11-FPI | Project doc "Bounded force-potential index" | WS-11, ConOps P-10 via P-CON-F1 | Bounded, opponent-independent force-potential index replaces opponent-dependent military power | applied | Project doc `claude/P-xx_ws11_force_potential_index.md`; applied in WS-11 §4.13 |  |
 
 ## Reform proposals (2026-11-30)
+
+From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in ConOps v0.6.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-CON-R1 | WS-01 | ConOps | Core/Full tiering (P-11), scope table with Core/Full/Out columns, depth per row | applied | ConOps v0.6 §1, §3, §5, §6 |  |
+| P-CON-R2 | WS-01 | ConOps | Delegation and advance-to-interrupt in the core loop; P-12 one order path; SYS-011 | applied | ConOps v0.6 §2, §5, §9 |  |
+| P-CON-R3 | WS-01 | ConOps | No scripted events in Core; one notification contract; SYS-012 | applied | ConOps v0.6 §2, §3, §6, §9 |  |
+| P-CON-R4 | WS-01 | ConOps | Thin proxy support (rebel_support) in Core; nonstate actors Full in WS-12 | applied | ConOps v0.6 §3, §6, §10 |  |
+| P-CON-R5 | WS-01 | ConOps | Decolonization: ≤ 8 latent colonial polities, total ≤ 55 | applied | ConOps v0.6 §3, §4 |  |
+| P-CON-R6 | WS-01 | ConOps | Standing rules of engagement per grouping; subgrid and altitude bands stay Core | applied | ConOps v0.6 §3, §6, §6.1 |  |
+| P-CON-R7 | WS-01 | ConOps | 1955 only Core start; no hard-coded start date (SYS-007 acceptance) | applied | ConOps v0.6 §3, §4, §9 |  |
+| P-CON-R8 | WS-01 | ConOps | Integration gates G1 (after M5) and G2 (after M6); SYS-010 | applied | ConOps v0.6 §8, §9 |  |
+| P-CON-R9 | WS-01 | ConOps | Workstream map: WS-08a/b/c, WS-12 placeholder; order from here | applied | ConOps v0.6 §10 |  |
+| P-CON-R10 | WS-01 | ConOps | Risks R-1–R-4 mitigations updated; new R-7 to R-9 | applied | ConOps v0.6 §8 |  |
+| P-02-R1 | WS-01 | WS-02 | Snapshot budget 8 → 16 MB; memory table and bench at ≤ 55 polities, 3 high-fidelity AI | proposed | prompts/WS-01-reform.md §3.5, §6 | #122 |
+| P-02-R2 | WS-01 | WS-02 | Compressed disk saves via allowlisted pure-Rust codec; hash on uncompressed bytes | proposed | prompts/WS-01-reform.md §3.5 | #122 |
+| P-02-R3 | WS-01 | WS-02 | SetDelegation/SetInterrupts orders; log only SetDelegation; D2 runs delegated player subsystems | proposed | prompts/WS-01-reform.md §3.6, §6.2 D-18(f) | #122 |
+| P-02-R4 | WS-01 | WS-02 | Notification contract for every subsystem; drop scripted events from R2 | proposed | ConOps SYS-012, D-3 | #122 |
+| P-02-R5 | WS-01 | WS-02 | Start year from content; CI check against hard-coded years in sim code | proposed | ConOps SYS-007, D-11 | #122 |
+| P-03-R1 | WS-01 | WS-03, WS-10 | §6.1 batch N restated in polity-runs with live subsystems and runtime | proposed | prompts/WS-01-reform.md §6.1 | #123 |
+| P-03-R2 | WS-01 | WS-03 | Structural-belief memory at ≤ 55 polities; lazy beliefs for latent colonies if cheaper | proposed | ConOps §4, D-15 | #123 |
+| P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
+| P-03-G2 | WS-04 (M2(c)) | WS-03 | Pass tau_e/tau_w from ctrl to wealth_groups.step (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
+| P-04-R1 | WS-01 | WS-04 | rebel_support into revolution hazard and unrest; colonial path covers latent and grouped polities | proposed | D-4, D-5, D-15 | #124 |
+| P-06-R1 | WS-01 | WS-06 | Player delegation in Core (reopens OQ-D5); player Strategy from player beliefs | proposed | D-2, D-18(f) | #126 |
+| P-06-R2 | WS-01 | WS-06 | rebel_support order mirroring patron_support; detection and reputation via compliance | proposed | D-4 | #126 |
+| P-06-R3 | WS-01 | WS-06, WS-10 | §7.2 batch N in polity-runs with live subsystems and runtime | proposed | D-9 | #126 |
+| P-07-R1 | WS-01 | WS-07 | Standing ROE semantics (Engage, EvadeIf, WithdrawIf) and decline-engagement rule | proposed | D-8, D-18(e) | #127 |
+| P-08a-R1 | WS-01 | WS-08a | ≤ 8 latent colonial polities, total ≤ 55; grouping; close OQ-W5 | proposed | D-5, D-15 | #128 |
+| P-08a-R2 | WS-01 | WS-08a | Canon §6 hooks as documentation and G2 calibration targets, not runtime events | proposed | D-3, D-16 | #128 |
+| P-08b-R1 | WS-01 | WS-08b | Split resources (§4.4–4.8) into WS-08c; debris, facility damage, skyhook Full | proposed | D-18(c), §3.1 | #129 |
+| P-11-R1 | WS-01 | WS-11 | ROE field on groupings/postures with doctrine defaults; SetRoe order | proposed | D-8, D-18(e) | #130 |
+| P-10-R1 | WS-01 | WS-10 | Batch budget (smoke vs nightly, N in polity-runs) and gate bands for G1, G2 | proposed | D-6, D-9, D-16 | #132 |
+| P-CON-E1 | WS-03 | ConOps | OQ-E5 ConOps §6 edits (single-year cohorts, payroll tax, IS-curve gap) | proposed — apply on WS-03 approval | docs/specs/WS-03-economy.md §9 OQ-E5 | #14 |
 
 ## Conflicts
 
