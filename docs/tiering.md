@@ -11,7 +11,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-06 | 68 | 66 | 2 | first pass |
 | WS-07 | 61 | 60 | 1 | first pass |
 | WS-08a | 41 | 41 | 0 | first pass |
-| WS-08b | 56 | 49 | 7 | first pass |
+| WS-08b | 35 | 28 | 7 | confirmed v0.6 |
+| WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
 | **Total** | **600** | **577** | **23** | |
 
@@ -23,7 +24,7 @@ Why the Full share is small: most rows are interface, conservation, determinism 
 
 Prunes applied here: WS-02 export; WS-03 historical wealth calibrations (kept as prototype checks); WS-05 special-access, commercial-milestone, private-venture contracts, contractor capital and reverse engineering; WS-06 allegations and the ablation test; WS-07 theater missile-defense overlay; WS-08b space facility damage, debris and skyhook; WS-11 training programs, schools, accession detail and doctrine × program terms.
 
-Merge candidates: GOV-063 + GOV-076; FRC-018 + FRC-039. WS-08c: WLD-058, WLD-074–092 move with the split (P-08b-R1), keeping their IDs.
+Merge candidates: GOV-063 + GOV-076; FRC-018 + FRC-039. WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
 
 Owners: change Tier/Note freely in your revision, then set Status to "confirmed vX.Y" in the table below.
 
@@ -546,7 +547,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-08b
 
-56 rows.
+35 rows. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -555,10 +556,8 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-052 | 5. Requirements | The same seed gives an identical Sol variant, independent of unrelated content. | Core |  |
 | WLD-053 | 5. Requirements | Generated-body counts follow content. | Core |  |
 | WLD-054 | 5. Requirements | Generated moons are plausible. | Core |  |
-| WLD-055 | 5. Requirements | Generated asteroids are plausible and follow the real populations. | Core | Owner check: generated asteroid populations could be Full |
+| WLD-055 | 5. Requirements | Generated asteroids are plausible and follow the real populations. | Core | Kept Core: the class rules are the generator |
 | WLD-056 | 5. Requirements | Graph size stays within the bench. | Core |  |
-| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core |  |
-| WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core | → WS-08c. |
 | WLD-060 | 5. Requirements | One `OrbitRegime` enum (Surface, Low, Medium, Synchronous, High, Lagrange, Transit) serves nodes, po | Core |  |
 | WLD-061 | 5. Requirements | Orbit-change edges are Hohmann (circular) or one periapsis burn (ellipse). | Core |  |
 | WLD-062 | 5. Requirements | Heliocentric edges use Hohmann v∞ with Oberth burns at both ends. | Core |  |
@@ -573,31 +572,12 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-071 | 5. Requirements | The window penalty is quadratic, and departures wait outside windows. | Core |  |
 | WLD-072 | 5. Requirements | Transit time is ⌈T_H⌉ months; planetocentric legs finish in the tick. | Core |  |
 | WLD-073 | 5. Requirements | Windows are a pure function of truth and tick. | Core |  |
-| WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core | → WS-08c. |
-| WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core | → WS-08c. |
-| WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core | → WS-08c. |
-| WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core | → WS-08c. |
-| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core | → WS-08c. |
-| WLD-079 | 5. Requirements | Belief subjects stay within budget. | Core | → WS-08c. |
-| WLD-080 | 5. Requirements | Start beliefs follow knowledge qualifiers. | Core | → WS-08c. |
-| WLD-081 | 5. Requirements | The price follows §4.5, with breakdown base + global factor + scarcity summing exactly. | Core | → WS-08c. |
-| WLD-082 | 5. Requirements | Production obeys capacity, shut-in and depletion. | Core | → WS-08c. |
-| WLD-083 | 5. Requirements | Rent per deposit and per polity is q·margin, with breakdowns. | Core | → WS-08c. |
-| WLD-084 | 5. Requirements | The rent split is exact. | Core | → WS-08c. |
-| WLD-085 | 5. Requirements | A positive f_g is a windfall for exporters and a loss for importers. | Core | → WS-08c. |
-| WLD-086 | 5. Requirements | Commodity flows conserve and reach WS-03. | Core | → WS-08c. |
-| WLD-087 | 5. Requirements | Development ramps after capex, priced on belief, gated by capability. | Core | → WS-08c. |
-| WLD-088 | 5. Requirements | Ownership changes and capital-loss shocks move rents and capacity. | Core | → WS-08c. |
-| WLD-089 | 5. Requirements | WS-03 stability holds with resources on. | Core | → WS-08c. |
-| WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core | → WS-08c. |
-| WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core | → WS-08c. |
-| WLD-092 | 5. Requirements | Space surveys run by presence. | Core | → WS-08c. |
 | WLD-093 | 5. Requirements | Launches are limited by pads, cadence and stock. | Core |  |
 | WLD-094 | 5. Requirements | Missions are feasible, wait for windows, and draw failures. | Core |  |
-| WLD-095 | 5. Requirements | Logistics follows the mass ratio, and depots split the path. | Core | Depots may be Full; owner decides |
+| WLD-095 | 5. Requirements | Logistics follows the mass ratio, and depots split the path. | Core | Kept Core: depots reuse the mass-ratio formula |
 | WLD-096 | 5. Requirements | Facilities build, need supply, and are abandoned when unsupplied. | Core |  |
 | WLD-097 | 5. Requirements | The spacecraft resupply rule holds, with one writer per block. | Core |  |
-| WLD-098 | 5. Requirements | Engagement inputs, debris and the macro tier follow §4.9.8, §4.9.7 and §4.10. | Core | Core for engagement inputs and macro tier; debris part Full |
+| WLD-098 | 5. Requirements | Engagement inputs, debris and the macro tier follow §4.9.8, §4.9.7 and §4.10. | Core | Debris clause (b) merged into WLD-104 (v0.6) |
 | WLD-099 | 5. Requirements | WS-08b is deterministic, explainable and within budget. | Core |  |
 | WLD-100 | 5. Requirements | `facility_view` is pure and follows §4.9.9. | Full | Space facility damage (with WLD-101–105) |
 | WLD-101 | 5. Requirements | Facility results apply in record order, and WS-08b has one R6b input path. | Full | Facility damage path |
@@ -606,6 +586,34 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-104 | 5. Requirements | Debris follows §4.9.7. | Full | Debris |
 | WLD-105 | 5. Requirements | Hazards hit units and facilities, and debris kills feed debris. | Full | Debris hazards |
 | WLD-106 | 5. Requirements | The skyhook lift follows §4.9.1. | Full | Skyhook |
+
+## WS-08c
+
+21 rows, split from WS-08b v0.5 with their IDs. Confirmed v0.1 (2026-11-30): all Core.
+
+| ID | Section | Requirement (first 100 chars) | Tier | Note |
+|---|---|---|---|---|
+| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core |  |
+| WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core |  |
+| WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core |  |
+| WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core |  |
+| WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core |  |
+| WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core |  |
+| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core |  |
+| WLD-079 | 5. Requirements | Belief subjects stay within budget. | Core |  |
+| WLD-080 | 5. Requirements | Start beliefs follow knowledge qualifiers. | Core |  |
+| WLD-081 | 5. Requirements | The price follows §4.5, with breakdown base + global factor + scarcity summing exactly. | Core |  |
+| WLD-082 | 5. Requirements | Production obeys capacity, shut-in and depletion. | Core |  |
+| WLD-083 | 5. Requirements | Rent per deposit and per polity is q·margin, with breakdowns. | Core |  |
+| WLD-084 | 5. Requirements | The rent split is exact. | Core |  |
+| WLD-085 | 5. Requirements | A positive f_g is a windfall for exporters and a loss for importers. | Core |  |
+| WLD-086 | 5. Requirements | Commodity flows conserve and reach WS-03. | Core |  |
+| WLD-087 | 5. Requirements | Development ramps after capex, priced on belief, gated by capability. | Core |  |
+| WLD-088 | 5. Requirements | Ownership changes and capital-loss shocks move rents and capacity. | Core |  |
+| WLD-089 | 5. Requirements | WS-03 stability holds with resources on. | Core |  |
+| WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core |  |
+| WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core |  |
+| WLD-092 | 5. Requirements | Space surveys run by presence. | Core |  |
 
 ## WS-11
 
