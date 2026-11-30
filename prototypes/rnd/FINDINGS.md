@@ -67,7 +67,7 @@ New modules: `stubs.py` (PLAN §3 only), `science.py` (§4.2.2 pooled quarterly 
 
 | S-14 | §0 (gates paragraph), RND-012 | §0 cites the B2-lite result as [V]: ignoring gate events leaves a 29 pp gap. In the full loop the AI starts development only at m_sci ≥ 0.67, and science keeps accruing while a tech waits for a slot, so by progress 0.4 or 0.7 a gated (hence working) tech already has p_works ≈ 0.9999. Ignoring the event then misses by only 0.05 pp at the event and 0.4–0.9 pp over later samples (RESULTS rows "gate events ignored"). The rule is still right, and still exact (`rnd_012_full_loop_gate_event_pushes_proof`), but it matters mainly for a player who develops early. | Restate the §0 evidence: "M2(b) B2-lite: 29 pp gap at the event when development follows a single science phase; in the 1955–2060 loop with the AI policy, science has usually settled viability first (gap < 1 pp)". Keep the rule. |
 
-**Choices for owner sign-off (implementation, not spec):**
+**Implementation choices (signed off by Sean, 2026-11-30):**
 - AI science funding (`science_leftover`): defense R&D the running projects leave unused goes to science, split equally over fields. PLAN §4's AI policy does not say where it goes. B4 runs both ways: techs proven by 2060 are the same (slots bind), dead-end spending roughly doubles with civil science only. The RND-012/013 rows use the default.
 - Project funding is the engineering point estimate per month (BAC/T̂, belief mean of κ), not P50. In B2 the budget level only paces work; PLAN's "budget at P50" belongs to the estimate shown at approval (RND-038, B3) and the overrun reports of B5.
 - Gate evidence is pushed once per (polity, tech), at the first event; a repeat after a resume is no new evidence.
