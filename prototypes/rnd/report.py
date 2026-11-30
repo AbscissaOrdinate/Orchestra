@@ -1,9 +1,15 @@
-"""Run B1, B2-lite and B3 for three base seeds, write plots and RESULTS.md (pass/fail vs the spec criteria)."""
+"""Run B1, B2-lite, B3, B2 full and B4 for three base seeds, write plots and RESULTS.md (pass/fail vs the spec criteria).
+Full-loop arms are cached in out/full_*.pkl (not committed). The cache key holds only the arm settings, not the code:
+delete out/full_*.pkl after any change to the loop or its statistics."""
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pathlib
+import pickle
+from multiprocessing import Pool
 import scenarios as S
+import stubs as STUBS
 from params import P
 
 SEEDS = (101, 202, 303)
@@ -21,8 +27,12 @@ def main():
         rows += checks(seed, b1, S.b2_summary(b2), S.b2_summary(b2_spec), S.b2_summary(b2_nogate), S.b3_summary(b3), b3, b2, b2_nogate, S.b2_summary(b2_beta))
         keep[seed] = (b1, b2, b3)
         open(f"out/gate_report_s{seed}.txt", "w").write(b1["gate_report"] + "\n")
+    full = full_runs()
+    for seed in SEEDS:
+        rows += full_rows(seed, full)
     plots(*keep[SEEDS[0]])
-    write(rows, keep)
+    full_plots(full)
+    write(rows, keep, full)
 
 
 _M2K = {}
@@ -154,11 +164,143 @@ def plots(b1, b2, b3):
     fig.tight_layout(); fig.savefig("out/b3_growth.png", dpi=110); plt.close(fig)
 
 
-def write(rows, keep):
+# ------------------------------------------------------------------ B2 full and B4 (time loop)
+
+FULL_W, MEMBER_W = 200, 2000
+THETAS = (0.02, 0.05, 0.10, 0.15, 0.20, 0.30)
+M_PAUSES = (2.0, 4.0, 8.0)
+MEMBER_ARCH = (0, 1, 2)                       # 2,000 worlds x one polity of each archetype (Sean, 2026-11-29)
+
+
+def arm(args):
+    """One cached B2-full run: (seed, theta_kill, M_pause, gate_evidence, worlds, archetypes) -> (B4 metrics, B2 summary)."""
+    seed, theta, m, gate, worlds, arch, left = args
+    path = pathlib.Path(f"out/full_s{seed}_t{theta}_m{m}_g{int(gate)}_w{worlds}_p{len(arch)}_l{int(left)}.pkl")
+    if path.exists():
+        return pickle.load(open(path, "rb"))
+    st = S.b2_full(worlds, seed, archetypes=arch, theta_kill=theta, m_pause=m, gate_evidence=gate, leftover=left)
+    res = (S.b4_metrics(st), S.b2_full_summary(st))
+    pickle.dump(res, open(path, "wb"))
+    return res
+
+
+def pooled_choice(arms, key, values):
+    """Apply scenarios.choose to the seed-averaged metrics of each value of `key`."""
+    avg = [dict(arms[0][0], **{key: v, "proven": np.mean([a[0]["proven"] for a in arms if a[0][key] == v]),
+                               "sunk_dead": np.mean([a[0]["sunk_dead"] for a in arms if a[0][key] == v])}) for v in values]
+    return S.choose(avg, key)
+
+
+def full_runs():
+    """B4 theta sweep (M_pause inf), pooled choice; M_pause sweep at that theta, pooled choice; then the final B2 runs
+    at the chosen defaults: 200 x 6 with and without gate evidence, and 2,000 x 3 for basis members."""
+    pathlib.Path("out").mkdir(exist_ok=True)
+    with Pool(4) as pool:
+        t_arms = pool.map(arm, [(s, th, np.inf, True, FULL_W, STUBS.B2_POLITIES, True) for s in SEEDS for th in THETAS])
+        t_lean = pool.map(arm, [(s, th, np.inf, True, FULL_W, STUBS.B2_POLITIES, False) for s in SEEDS for th in THETAS])
+        theta = pooled_choice(t_arms + t_lean, "theta", THETAS)       # pooled over both science-funding policies
+        m_arms = pool.map(arm, [(s, theta, m, True, FULL_W, STUBS.B2_POLITIES, True) for s in SEEDS for m in M_PAUSES])
+        m_arms += [a for a in t_arms if a[0]["theta"] == theta]
+        m_pause = pooled_choice(m_arms, "m_pause", M_PAUSES + (np.inf,))
+        final = pool.map(arm, [(s, theta, m_pause, g, w, a, True) for s in SEEDS for g, w, a in
+                               ((True, FULL_W, STUBS.B2_POLITIES), (False, FULL_W, STUBS.B2_POLITIES), (True, MEMBER_W, MEMBER_ARCH))])
+    out = dict(theta=theta, m_pause=m_pause, seeds={})
+    for i, seed in enumerate(SEEDS):
+        out["seeds"][seed] = dict(t_arms=t_arms[i * len(THETAS):(i + 1) * len(THETAS)], t_lean=t_lean[i * len(THETAS):(i + 1) * len(THETAS)],
+                                  m_arms=m_arms[i * len(M_PAUSES):(i + 1) * len(M_PAUSES)] + [m_arms[len(SEEDS) * len(M_PAUSES) + i]],
+                                  final=final[3 * i], nogate=final[3 * i + 1], members=final[3 * i + 2])
+    return out
+
+
+def full_rows(seed, full):
+    r = lambda req, name, val, crit, ok: (seed, req, name, val, crit, None if ok is None else bool(ok))
+    d = full["seeds"][seed]
+    _, f = d["final"]
+    _, ng = d["nogate"]
+    th_rec = full["theta"] if full["theta"] <= 0.10 else 0.10           # uncensored at the 0.10 threshold (Sean, 2026-11-29)
+    rec = next(sm for m, sm in d["t_arms"] if m["theta"] == th_rec)["recognized"]
+    gdev = lambda t: 100 * np.abs(t[:, 0] - t[:, 1]).max() if len(t) else np.nan
+    mono = lambda e: bool(np.all(np.diff(e) <= 1e-9))
+    rows = [
+        r("RND-012", f"B2 full: 80% interval coverage perf / cost, all (polity, tech, quarter) samples (n = {f['n_samples']:,})",
+          f"{f['cov_perf']:.3f} / {f['cov_cost']:.3f}", "0.77..0.83", abs(f["cov_perf"] - .8) < .03 and abs(f["cov_cost"] - .8) < .03),
+        r("RND-012", "B2 full: coverage min..max over decades (perf, cost)", f"{np.nanmin(f['cov_by_decade'][:-1]):.3f}..{np.nanmax(f['cov_by_decade'][:-1]):.3f}", "0.77..0.83",
+          0.77 <= np.nanmin(f["cov_by_decade"][:-1]) and np.nanmax(f["cov_by_decade"][:-1]) <= 0.83),
+        r("RND-012", f"B2 full: p_works decile reliability max |dev| (pp), non-members, all samples ({len(f['rel'])} groups; ties at p ~ 1 merge deciles)", f["rel_dev"], "< 5", f["rel_dev"] < 5),
+        r("RND-012", f"same, samples not yet Proven ({len(f['rel_open'])} groups)", f["rel_open_dev"], "< 5", f["rel_open_dev"] < 5),
+        r("RND-012", f"B2 full basis members, {MEMBER_W:,} worlds x 3 polities: worst |dev| - max(3 SE, 2 pp)", d["members"][1]["member_worst"], "<= 0", d["members"][1]["member_worst"] <= 0),
+        r("RND-012", f"gate-evidence row: samples after a Blocked / FeasibilityFinding event, max |dev| (pp) over deciles with n >= 30 (n = {int(f['gate'][:, 2].sum()):,})",
+          gdev(f["gate"]), "< 5", len(f["gate"]) and gdev(f["gate"]) < 5),
+        r("v0.2 cmp", f"same with gate events ignored (n = {int(ng['gate'][:, 2].sum()):,})", gdev(ng["gate"]), "< 5", None),
+        r("RND-012", f"gate-evidence row at the event: |observed working share - mean p_works| (pp) of techs right after their Blocked / FeasibilityFinding (n = {f['gate_now'][1]:,})",
+          f["gate_now"][0], "< 5", f["gate_now"][0] < 5),
+        r("v0.2 cmp", f"same with gate events ignored (n = {ng['gate_now'][1]:,})", ng["gate_now"][0], "report (S-14: small in the full loop)", None),
+        r("S-11", f"samples with a science-revealed hint and no gate event: max |dev| (pp) (n = {int(f['hint'][:, 2].sum()):,})", gdev(f["hint"]), "report", None),
+        r("RND-013", f"B2 full: median perf sigma ratio after one science phase (n = {f['n_sci1']:,}) / at proof (n = {f['n_proof']:,})",
+          f"{f['sig_sci1']:.3f} / {f['sig_proof']:.3f}", "<= 0.80 / <= 0.45", f["sig_sci1"] <= .8 and f["sig_proof"] <= .45),
+        r("RND-013", "B2 full: median |ln(mean/truth)| by cumulative-effort decile, perf", " ".join(f"{x:.3f}" for x in f["eff_perf"]), "monotone non-increasing", mono(f["eff_perf"])),
+        r("RND-013", "same, cost", " ".join(f"{x:.3f}" for x in f["eff_cost"]), "monotone non-increasing", mono(f["eff_cost"])),
+        r("RND-013", f"B2 full (theta_kill {th_rec} arm): hard-dead below 0.10 within 4 failed tests at u ~ 2/3 (n = {rec['u~2/3_n'][3]}); Fringe within 2 (n = {rec['Fringe_n'][1]})",
+          f"{rec['u~2/3'][3]:.2f} / {rec['Fringe'][1]:.2f}", "[D] >= 0.80 / >= 0.70", rec["u~2/3"][3] >= .8 and rec["Fringe"][1] >= .7),
+        r("RND-013", "same, all u: within 1..5 failed tests", " ".join(f"{x:.2f}" for x in rec["all"]), "report", None),
+    ]
+    for m, _ in d["t_arms"] + d["t_lean"]:
+        rows.append(r("B4", f"theta_kill {m['theta']} (M_pause inf, {'leftover defense R&D to science' if m['leftover'] else 'civil science only'}): sunk in hard dead ends / working abandoned / months to kill / proven by 2060",
+                      f"{m['sunk_dead']:.4f} / {m['type2']:.4f} / {m['months_to_kill']:.1f} / {m['proven']:.1f}", "ROC; most proven", None))
+    for m, _ in d["m_arms"]:
+        rows.append(r("B4", f"M_pause {m['m_pause']} (theta_kill {m['theta']}): penalty share of dev spend / tech-years paused per polity / proven by 2060",
+                      f"{m['penalty_share']:.3f} / {m['years_waited_penalty']:.2f} / {m['proven']:.1f}", "most proven", None))
+    rows.append(r("B4", "chosen AI defaults (pooled over seeds): theta_kill / M_pause", f"{full['theta']} / {full['m_pause']}", "most proven; ties to lower sunk cost", None))
+    return rows
+
+
+def full_plots(full):
+    d = full["seeds"][SEEDS[0]]
+    f = d["final"][1]
+    dec = S.DECADES + 5
+    fig, ax = plt.subplots(1, 4, figsize=(15, 3.4))
+    for k, (title, ylab) in enumerate((("perf σ / prior σ", "ratio"), ("perf |ln(mean/truth)|", "log error"), ("cost σ / prior σ", "ratio"), ("cost |ln(mean/truth)|", "log error"))):
+        q = f["fan"][k]
+        ax[k].fill_between(dec, q[:, 0], q[:, 2], alpha=.3, label="p10-p90")
+        ax[k].plot(dec, q[:, 1], "o-", label="median")
+        ax[k].set(title=f"B2 full: {title}", xlabel="decade", ylabel=ylab, xlim=(1955, 2060)); ax[k].legend()
+    fig.tight_layout(); fig.savefig("out/b2_fans.png", dpi=110); plt.close(fig)
+
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
+    for key, lab in (("rel", "all samples"), ("rel_open", "not yet Proven")):
+        t = f[key]; ax[0].plot(t[:, 0], t[:, 1], "o-", label=lab)
+    ax[0].plot([0, 1], [0, 1], "k", lw=.6); ax[0].set(xlabel="mean p_works in group", ylabel="observed working share", title="B2 full reliability (deciles)"); ax[0].legend()
+    for key, lab in (("eff_perf", "perf"), ("eff_cost", "cost")):
+        ax[1].plot(range(1, len(f[key]) + 1), f[key], "o-", label=lab)
+    ax[1].set(xlabel="cumulative-effort decile group", ylabel="median |ln(mean/truth)|", title="Error falls with effort"); ax[1].legend()
+    th_rec = full["theta"] if full["theta"] <= 0.10 else 0.10
+    rec = next(sm for m, sm in d["t_arms"] if m["theta"] == th_rec)["recognized"]
+    for key in ("all", "u~2/3", "Fringe"):
+        ax[2].plot(range(1, 6), rec[key], "o-", label=key)
+    ax[2].axhline(.8, c="k", lw=.7); ax[2].set(xlabel="failed tests", ylabel="share below p_works 0.10", title=f"Recognizing hard dead ends (theta_kill {th_rec})", ylim=(0, 1.05)); ax[2].legend()
+    fig.tight_layout(); fig.savefig("out/b2_full_reliability.png", dpi=110); plt.close(fig)
+
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
+    for seed in SEEDS:
+        for key, mk in (("t_arms", "o-"), ("t_lean", "^--")):
+            a = [m for m, _ in full["seeds"][seed][key]]
+            ax[0].plot([m["type2"] for m in a], [m["sunk_dead"] for m in a], mk, label=f"seed {seed}" + ("" if key == "t_arms" else ", civil science only"))
+            for m in a:
+                ax[0].annotate(f"{m['theta']}", (m["type2"], m["sunk_dead"]), fontsize=7)
+        b = sorted((m for m, _ in full["seeds"][seed]["m_arms"]), key=lambda m: m["m_pause"])
+        ax[1].plot([m["years_waited_penalty"] for m in b], [m["penalty_share"] for m in b], "s-", label=f"seed {seed}")
+        for m in b:
+            ax[1].annotate(f"{m['m_pause']}", (m["years_waited_penalty"], m["penalty_share"]), fontsize=7)
+    ax[0].set(xlabel="working techs abandoned (share of started)", ylabel="dev spend in hard dead ends (share)", title="B4 kill-threshold ROC (labels: theta_kill)"); ax[0].legend()
+    ax[1].set(xlabel="tech-years paused on Penalty findings per polity", ylabel="penalty premium (share of dev spend)", title=f"B4 gate response (labels: M_pause; theta {full['theta']})"); ax[1].legend()
+    fig.tight_layout(); fig.savefig("out/b4_roc.png", dpi=110); plt.close(fig)
+
+
+def write(rows, keep, full):
     b1, b2, b3 = keep[SEEDS[0]]
     c = b1["content"]
-    L = ["# M2(b) results: B1 truth, B2-lite beliefs, B3 growth (spec v0.4.1, tranche-1 content)", "",
-         f"Generated by `python report.py` (seeds {SEEDS}, 10,000 worlds for B1 and B3 projects, 200 worlds for B2). Synthetic content: {c.n_lines} lines "
+    L = ["# M2(b) results: B1 truth, B2-lite and B2 full beliefs, B3 growth, B4 kill policy (spec v0.4.2, tranche-1 content)", "",
+         f"Generated by `python report.py` (seeds {SEEDS}, 10,000 worlds for B1 and B3 projects, 200 worlds for B2-lite; B2 full and B4 at 200 worlds x 6 polities x 1,260 months, basis members at 2,000 worlds x 3 polities). Synthetic content: {c.n_lines} lines "
          f"(incl. {(c.ngen == 1).sum()} singletons), {c.n_techs} techs, {int(c.tech_hist.sum())} historical, tranche 1 of spec v0.4 "
          f"(class mix of non-historical techs {[int(((c.tech_cls == k) & ~c.tech_hist).sum()) for k in range(5)]}, bases {list(c.basis_id)}, "
          f"VTOL gating schedule). Gate reports: `out/gate_report_s<seed>.txt` (synthetic lines have no `needs`/`provides` tags, so enablers are not plausible yet).", "",
@@ -167,7 +309,9 @@ def write(rows, keep):
         v = f"{val:.3f}" if isinstance(val, (float, np.floating)) else val
         L.append(f"| {seed} | {req} | {name} | {v} | {crit} | {'N/A' if str(val).startswith('n/a') else ('INFO' if ok is None else ('PASS' if ok else 'FAIL'))} |")
     L += ["", "## Figures", "", "![dead ends](out/b1_dead_ends.png)", "", "![convergence](out/b2_convergence.png)", "",
-          "![reliability](out/b2_reliability.png)", "", "![growth](out/b3_growth.png)", ""]
+          "![reliability](out/b2_reliability.png)", "", "![growth](out/b3_growth.png)", "",
+          f"B2 full (seed {SEEDS[0]}, {FULL_W} worlds x 6 polities, 1955-2060, theta_kill {full['theta']}, M_pause {full['m_pause']}):", "",
+          "![fans](out/b2_fans.png)", "", "![full reliability](out/b2_full_reliability.png)", "", "![B4](out/b4_roc.png)", ""]
     L += open("FINDINGS.md").read().splitlines()
     open("RESULTS.md", "w").write("\n".join(L))
 

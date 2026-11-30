@@ -225,3 +225,120 @@ def rnd_038_estimate_s1_candidates_pass_20_seeds(stream):
     for seed in range(20):
         (c50, c80), _ = PR.estimate(b, u, seed=seed, stream=stream)
         assert abs((ratio > c50).mean() - 0.5) < 0.05 and abs((ratio > c80).mean() - 0.2) < 0.04
+
+
+# ------------------------------------------------------------------ B2 full time loop (1955-2060), M2b-1
+
+@pytest.fixture(scope="session")
+def b2f():
+    """B2 full at the RND-012 batch size: 200 worlds x 6 polities x 1,260 months, AI defaults from params."""
+    return S.b2_full_summary(S.b2_full(200, seed=14))
+
+
+@pytest.fixture(scope="session")
+def b2f_rec(b2f):
+    """Dead-end recognition is read from an arm with theta_kill <= 0.10, so kills never censor the 0.10 crossing."""
+    return b2f if P["theta_kill"] <= 0.10 else S.b2_full_summary(S.b2_full(200, seed=14, theta_kill=0.10))
+
+
+def rnd_012_full_loop_interval_coverage(b2f):
+    assert abs(b2f["cov_perf"] - 0.80) < 0.03 and abs(b2f["cov_cost"] - 0.80) < 0.03
+    by_decade = b2f["cov_by_decade"][:-1]                         # last decade (2060s) has no samples
+    assert np.abs(by_decade - 0.80).max() < 0.03
+
+
+def rnd_012_full_loop_p_works_deciles(b2f):
+    assert b2f["rel_dev"] < 5 and b2f["rel_open_dev"] < 5          # all samples, and samples not yet Proven
+
+
+def rnd_012_full_loop_basis_members(b2f):
+    """Clustered-SE member check at 200 worlds; report.py runs the spec's 2,000-world batch (RND_FULL=1 runs it here)."""
+    assert b2f["member_worst"] <= 0
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("RND_FULL"), reason="2,000 worlds x 3 polities (~30 min); set RND_FULL=1")
+def rnd_012_full_loop_basis_members_2000_worlds():
+    assert S.b2_full_summary(S.b2_full(2000, seed=15, archetypes=(0, 1, 2)))["member_worst"] <= 0
+
+
+def rnd_012_full_loop_gate_events_are_calibrated(b2f):
+    """Gate-evidence row: samples after a Blocked / FeasibilityFinding event are calibrated (they all work)."""
+    g = b2f["gate"]
+    assert g[:, 2].sum() >= 30 and np.abs(g[:, 0] - g[:, 1]).max() < 0.05
+    assert b2f["gate_now"][1] >= 30 and b2f["gate_now"][0] < 5
+
+
+def rnd_012_full_loop_gate_evidence_at_event():
+    """Right after a Blocked / FeasibilityFinding the tech is calibrated, and ignoring the event (v0.2) is never better.
+    In the full loop science has already pushed p_works near 1 before progress 0.4, so the v0.2 gap is small (FINDINGS
+    S-14); the exact push is checked by rnd_012_full_loop_gate_event_pushes_proof and the B2-lite gap by
+    rnd_012_gate_evidence_closes_mid_bin_gap."""
+    on = S.b2_full_summary(S.b2_full(20, seed=16, ticks=480))["gate_now"]
+    off = S.b2_full_summary(S.b2_full(20, seed=16, ticks=480, gate_evidence=False))["gate_now"]
+    assert on[1] >= 30 and off[1] >= 30
+    assert on[0] < 5 and off[0] >= on[0], (on, off)
+
+
+def rnd_012_full_loop_gate_event_pushes_proof():
+    """project_step raises FeasibilityFinding at 0.4 (Penalty) and Blocked at 0.7 (Requires), each pushing ln LR = ln 1e4 once."""
+    import science as SC
+    c = make_content(1)
+    tr = T.sample_truth(c, 1, np.arange(50))
+    tr.v_own = np.where(np.where(c.tech_basis >= 0, tr.own, tr.works), 1.0, -1.0)
+    s = SC.new_state(c, tr, 50, 1)
+    PR.alloc_projects(s)
+    s.gate_evidence = 1.0
+    pen = np.broadcast_to((tr.gated & ~tr.requires)[:, None, :], s.status.shape)
+    req = np.broadcast_to((tr.gated & tr.requires)[:, None, :], s.status.shape)
+    for mask, stage, prog in ((pen, 0, 0.4), (req, 1, 0.7)):
+        s.status[mask] = SC.DEV
+        s.p_stage[mask], s.p_prog[mask] = stage, prog - 1e-9
+        s.p_e_base[mask], s.p_t_true[mask], s.p_f_req[mask], s.p_g[mask], s.p_bac[mask] = 1.0, 48.0, 1.0, 1.0, 48.0
+    stats = SimpleNamespace(spend_dev=np.zeros(s.status.shape), spend_penalty=np.zeros(s.status.shape), pause_penalty=np.zeros(s.status.shape, int))
+    draws = SC.Draws(1, np.arange(50), 1, c)
+    sat = np.zeros(s.status.shape, bool)
+    p0 = SC.p_works(s, c)
+    ev, *_ = PR.project_step(s, c, tr, sat, np.full((50, 1), 1e6), 0, draws, np.inf, stats)
+    hit = (pen | req) & (s.status != SC.UNKNOWN) & (s.status != SC.PROVEN)
+    assert hit.any() and np.all(ev[hit] == np.log(1e4)) and np.all(ev[~hit] == 0)
+    assert np.all(s.gate_event[hit]) and np.all(s.status[req & hit] == SC.PAUSED)
+    plain = hit & (c.tech_basis < 0)[None, None]
+    bv0 = tuple(x[plain] for x in s.bv)
+    SC.push_viability(s, c, ev)
+    p = B.p_works(bv0)
+    assert np.abs(SC.p_works(s, c)[plain] - p * 1e4 / (p * 1e4 + 1 - p)).max() < 1e-9
+    ev2, *_ = PR.project_step(s, c, tr, sat, np.full((50, 1), 1e6), 1, draws, np.inf, stats)
+    assert np.all(ev2[req & hit] == 0)                              # blocked project is paused: no repeat evidence
+
+
+def rnd_013_full_loop_sigma_after_science_and_proof(b2f):
+    assert b2f["sig_sci1"] <= 0.80 and b2f["sig_proof"] <= 0.45
+
+
+def rnd_013_full_loop_error_falls_with_effort(b2f):
+    for k in ("eff_perf", "eff_cost"):
+        assert np.all(np.diff(b2f[k]) <= 1e-9), (k, b2f[k])
+
+
+def rnd_013_full_loop_dead_end_recognition(b2f_rec):
+    rec = b2f_rec["recognized"]
+    assert rec["u~2/3"][3] >= 0.80 and rec["Fringe"][1] >= 0.70, rec
+
+
+def rnd_014_emission_pooled_per_quarter():
+    """Accrual 5, 7, 11 over a quarter is emitted once with noise 1/sqrt(23) (pooling, §4.2.2)."""
+    import science as SC
+    c = make_content(1)
+    tr = T.sample_truth(c, 1, np.arange(1))
+    tr.v_own = np.where(tr.works, 1.0, -1.0)
+    s = SC.new_state(c, tr, 1, 1)
+    t = int(np.flatnonzero(s.status[0, 0] == SC.KNOWN)[0])
+    s.acc[0, 0, t, 1] = 5 + 7 + 11
+    b0 = tuple(x[0, 0, t].copy() for x in s.bp)
+    mask = np.zeros(s.status.shape, bool); mask[0, 0, t] = True
+    draws = SC.Draws(1, np.arange(1), 1, c)
+    SC.emit(s, tr, mask, draws, 0, 0)
+    from scipy.special import ndtri
+    y = tr.ln_perf[0, t] + ndtri(draws.u(1, 0, (np.array([0]), np.array([0]), np.array([t])))) / np.sqrt(23)
+    ref = B.observe(b0, y[0], 1 / np.sqrt(23))
+    assert all(np.allclose(x[0, 0, t], r, atol=1e-12) for x, r in zip(s.bp, ref)) and s.acc[0, 0, t].max() == 0

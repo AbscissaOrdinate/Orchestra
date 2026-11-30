@@ -1,7 +1,12 @@
-"""M2(b) scenarios B1 (truth), B2-lite (belief calibration and convergence), B3 (growth). Each returns a dict."""
+"""M2(b) scenarios B1 (truth), B2-lite and B2 full (belief calibration and convergence), B3 (growth), B4 (kill policy).
+Each returns a dict or a statistics namespace."""
+from types import SimpleNamespace
 import numpy as np
+from scipy.special import ndtr
 import belief as B
 import projects as PR
+import science as SC
+import stubs as STUBS
 import truth as T
 from content_gen import make_content
 from params import P, immaturity, rep_bound
@@ -274,16 +279,315 @@ def member_calibration(o, edges=(0.1, 0.3, 0.5, 0.7, 0.9), min_n=200, k=3.0, flo
     for st in STAGES:
         Pw = o[st]["p_works"][:, m]
         bins = np.digitize(Pw, edges)
-        worst = -1.0
+        worst = np.nan
         for j in range(len(edges) + 1):
             sel = bins == j
             if sel.sum() < min_n:
                 continue
             d = np.where(sel, W - Pw, 0.0)
             dev = d.sum() / sel.sum()
-            se = d.sum(1).std() * np.sqrt(d.shape[0]) / sel.sum()
-            worst = max(worst, abs(dev) - max(k * se, floor))
+            se = cluster_se(d.sum(1), sel.sum(1), dev)
+            worst = np.nanmax([worst, abs(dev) - max(k * se, floor)])
         out[st] = worst
+    return out
+
+
+# ------------------------------------------------------------------ B2 full: 1955-2060 time loop (RND-012/013), B4 kill sweep
+
+LOGIT_BINS = np.linspace(-12, 12, 481)                  # fine p_works bins for decile reliability
+MEMBER_EDGES = (0.1, 0.3, 0.5, 0.7, 0.9)               # RND-012 basis-member bins
+SIG_BINS, ERR_BINS = np.linspace(0, 1.5, 151), np.linspace(0, 1.0, 2001)   # 0.0005 bins: exact enough for medians ~ 0.007
+EFF_BINS = np.concatenate([[-1, 1e-9], np.logspace(-3, 3, 121)])   # cumulative money / base_dev (first bin: none yet)
+DECADES = np.arange(1950, 2070, 10)
+
+
+def b2_full(n_worlds=200, seed=1, archetypes=STUBS.B2_POLITIES, theta_kill=None, m_pause=None, gate_evidence=True,
+            info=None, content_seed=1, ticks=None, leftover=None):
+    """B2 full: 6 polities (2 superpower, 2 middle, 2 developing), AI policy, 1955-2060 monthly (PLAN §4).
+    Publication, observing others, espionage, Boost edges and repeatables are off (they are B5). Polities are
+    independent, so a world gives len(archetypes) samples that share truth. Returns accumulated statistics."""
+    theta = P["theta_kill"] if theta_kill is None else theta_kill
+    m_pause = P["m_pause"] if m_pause is None else m_pause
+    leftover = P["science_leftover"] if leftover is None else leftover
+    ticks = ticks or 12 * (2060 - P["start_year"])
+    c = make_content(content_seed)
+    tr = T.sample_truth(c, seed, np.arange(n_worlds))
+    member = c.tech_basis >= 0
+    tr.v_own = np.where(np.where(member, tr.own, tr.works), 1.0, -1.0)
+    arch = np.asarray(archetypes)
+    Pol, Tn = len(arch), c.n_techs
+    s = SC.new_state(c, tr, n_worlds, Pol)
+    s.gate_evidence = float(gate_evidence)
+    PR.alloc_projects(s)
+    s.cross_fail = np.full(s.status.shape, 99, np.int16)             # failed tests when p_works first fell below 0.10
+    s.cross_u = np.full(s.status.shape, np.nan)
+    s.started = np.zeros(s.status.shape, bool)
+    s.tested_ever = np.zeros(s.status.shape, bool)
+    s.sci_prec = np.zeros(s.status.shape)
+    draws = SC.Draws(seed, np.arange(n_worlds), Pol, c)
+    st = new_stats(s.status.shape, n_worlds)
+    nh = ~c.tech_hist
+    prior_sig = (B.sigma(B.prior_perf()), P["sigma_kappa"])
+    civ0, def0 = STUBS.budgets(P["start_year"], 0)
+    e_ref = (civ0 + def0) / P["n_fields"]                            # a 1955 major power's field effort (§4.4)
+    s.ema[:] = e_ref * STUBS.GDP_LEVEL[arch][None, :, None]
+    for tick in range(ticks):
+        year = P["start_year"] + tick / 12
+        civ, dfn = STUBS.budgets(year, arch)
+        civ, dfn = civ[None, :] * STUBS.RND_MORALE, dfn[None, :] * STUBS.RND_MORALE
+        proven = s.status == SC.PROVEN
+        en = tr.enabler                                                # (W, T, 3)
+        sat = np.ones(s.status.shape, bool)
+        for j in range(en.shape[-1]):
+            e = np.broadcast_to(np.maximum(en[:, None, :, j], 0), s.status.shape)
+            sat &= (en[:, None, :, j] < 0) | np.take_along_axis(proven, e, -1)
+        # projects
+        seen = s.gate_event.copy()
+        ev, tested, done, failed = PR.project_step(s, c, tr, sat, dfn, tick, draws, m_pause, st)
+        SC.push_viability(s, c, ev)
+        new_event = s.gate_event & ~seen                               # gate-evidence row: p_works right at the event
+        if new_event.any():
+            pw_now = SC.p_works(s, c)[new_event]
+            st.gate_now += [len(pw_now), (np.broadcast_to(tr.works[:, None, :], new_event.shape)[new_event] - pw_now).sum()]
+        SC.emit(s, tr, tested, draws, tick, 12)
+        s.tested_ever |= tested
+        pw = SC.p_works(s, c)
+        cross = (pw < 0.10) & (s.cross_fail == 99) & s.started
+        s.cross_fail[cross], s.cross_u[cross] = s.n_fail[cross], s.p_u[cross]
+        for k in range(5):
+            first = failed & (s.n_fail == k + 1)
+            st.p_after_fail[k][first] = pw[first]
+        s.status[done] = SC.PROVEN
+        st.sig_proof[done] = (B.sigma(s.bp) / prior_sig[0])[done]
+        nxt = np.zeros(s.status.shape, bool)
+        g_next = c.line_tech[c.tech_line, np.minimum(c.tech_gen, c.line_tech.shape[1] - 1)]
+        has_next = (c.tech_gen < c.ngen[c.tech_line])
+        wi, pi, ti = np.nonzero(done & has_next)
+        nxt[wi, pi, g_next[ti]] = True
+        SC.make_known(s, c, nxt & (s.status == SC.UNKNOWN))
+        own = B.p_works(s.bv)
+        s.dead_counted |= (own < P["p_dead_count"]) & (s.status >= SC.KNOWN)
+        kill = np.isin(s.status, (SC.DEV, SC.PAUSED)) & (pw < theta)
+        s.status[kill] = SC.KNOWN
+        s.killed |= kill
+        st.kill_months += np.where(kill, tick - s.p_start_tick, 0)
+        st.n_kills += kill
+        # science: civil lines plus defense money the projects did not use, equally over fields (AI policy)
+        spent = np.where(s.status == SC.DEV, s.p_f_req, 0).sum(-1)
+        e_field = np.broadcast_to(((civ + leftover * np.maximum(dfn - spent, 0)) / P["n_fields"])[..., None], s.ema.shape)
+        s.ema += (e_field - s.ema) / P["ema_months"]
+        SC.science_step(s, c, tr, e_field, year, tick, draws, info)
+        SC.discovery_step(s, c, year, tick, draws, e_ref)
+        quarter = ((tick + c.tech_field) % 3 == 0)[None, None] & (s.status >= SC.KNOWN)
+        s.sci_prec += np.where(quarter, s.acc[..., 1], 0.0)            # science-only perf precision emitted so far
+        SC.emit(s, tr, quarter, draws, tick, 0)
+        full = quarter & ~s.tested_ever & np.isnan(st.sig_sci1) & (s.sci_prec >= (info or P["info"])["perf"] - 1e-9)
+        st.sig_sci1[full] = (B.sigma(tuple(x[full] for x in s.bp)) / prior_sig[0])
+        if tick % 3 == 0:
+            SC.emit_basis(s, tr, draws, tick)
+        # AI: resume paused projects whose gate is now satisfied, then start new ones (slots and budget allow)
+        ai_start(s, c, tr, sat, dfn, year, tick, draws, theta)
+        st.months_paused += s.status == SC.PAUSED
+        if tick % 3 == 2:
+            sample(st, s, c, tr, year, prior_sig)
+    st.proven = ((s.status == SC.PROVEN) & nh).sum(-1)
+    st.final = s
+    st.content, st.truth, st.arch, st.theta, st.m_pause, st.leftover = c, tr, arch, theta, m_pause, leftover
+    return st
+
+
+def ai_start(s, c, tr, sat, budget_dev, year, tick, draws, theta):
+    """AI policy (PLAN §4): resume satisfied paused projects first, then start Known techs with m_sci >= 0.67 and
+    p_works >= theta, highest p_works x perf first, while slots and the project budget allow."""
+    pw = SC.p_works(s, c)
+    resume = (s.status == SC.PAUSED) & sat
+    new = (s.status == SC.KNOWN) & (s.m >= P["m_sci_start"]) & (pw >= theta)
+    prem = np.exp(np.maximum(0.0, c.tech_D - year) / P["tau_p"])
+    f_new = c.tech_base_dev * B.mean(s.bk, log=True) * prem / P["t_nominal"]
+    f_cand = np.where(resume, s.p_f_req, f_new)
+    score = np.where(resume, 10 + pw, np.where(new, pw * B.mean(s.bp, log=True), -np.inf))
+    running = s.status == SC.DEV
+    free = (PR.n_slots(budget_dev) - running.sum(-1))[..., None]
+    room = (budget_dev - np.where(running, s.p_f_req, 0).sum(-1))[..., None]
+    order = np.argsort(-score, -1, kind="stable")
+    ok = np.isfinite(np.take_along_axis(score, order, -1))
+    cum = np.cumsum(np.where(ok, np.take_along_axis(f_cand, order, -1), 0), -1)
+    pick_sorted = ok & (np.arange(order.shape[-1]) < free) & (cum <= room)
+    pick = np.zeros_like(pick_sorted)
+    np.put_along_axis(pick, order, pick_sorted, -1)
+    s.status[pick & resume] = SC.DEV
+    start = pick & new
+    s.started |= start
+    PR.start_projects(s, c, tr, start, year, tick, draws)
+
+
+def new_stats(shape, n_worlds):
+    nd, nb = len(DECADES), len(MEMBER_EDGES) + 1
+    z = lambda *sh: np.zeros(sh)
+    return SimpleNamespace(
+        spend_dev=z(*shape), spend_penalty=z(*shape), pause_penalty=np.zeros(shape, int), months_paused=np.zeros(shape, int),
+        kill_months=np.zeros(shape, int), n_kills=np.zeros(shape, int), gate_now=np.zeros(2),
+        sig_sci1=np.full(shape, np.nan), sig_proof=np.full(shape, np.nan), p_after_fail=np.full((5,) + shape, np.nan),
+        cov=z(nd, 3),                                              # per decade: n, perf covered, cost covered
+        rel=z(3, len(LOGIT_BINS) + 1), rel_open=z(3, len(LOGIT_BINS) + 1), rel_gate=z(3, len(LOGIT_BINS) + 1), rel_hint=z(3, len(LOGIT_BINS) + 1),
+        member_d=z(n_worlds, nb), member_n=z(n_worlds, nb),
+        fan=z(4, nd, len(ERR_BINS) + 1),                           # perf sigma ratio, perf |err|, cost sigma ratio, cost |err|
+        eff=z(2, len(EFF_BINS) + 1, len(ERR_BINS) + 1))            # perf / cost |err| by cumulative effort
+
+
+def sample(st, s, c, tr, year, prior_sig):
+    """One quarter of (polity, tech) samples over known non-historical techs (RND-012/013)."""
+    known = (s.status >= SC.KNOWN) & ~c.tech_hist
+    idx = np.nonzero(known)
+    w, t = idx[0], idx[2]
+    d = np.searchsorted(DECADES, year, side="right") - 1
+    covs = []
+    for b, truth in ((s.bp, tr.ln_perf), (s.bk, tr.ln_kappa)):
+        wt, mu, sd = (x[idx] for x in b)
+        F = (wt * ndtr((truth[w, t][:, None] - mu) / sd)).sum(-1)
+        covs.append(((F >= 0.1) & (F <= 0.9)).sum())
+    st.cov[d] += [len(w), *covs]
+    pw = SC.p_works(s, c)[idx]
+    works = tr.works[w, t].astype(float)
+    mem = c.tech_basis[t] >= 0
+    open_ = s.status[idx] != SC.PROVEN
+    for acc, m in ((st.rel, ~mem), (st.rel_open, ~mem & open_), (st.rel_gate, s.gate_event[idx]),
+                   (st.rel_hint, s.hint[idx] & ~s.gate_event[idx])):
+        b = np.digitize(logit(pw[m]), LOGIT_BINS)
+        for k, v in enumerate((pw[m], works[m], np.ones(m.sum()))):
+            acc[k] += np.bincount(b, v, minlength=acc.shape[1])
+    bm = np.digitize(pw[mem], MEMBER_EDGES)
+    np.add.at(st.member_d, (w[mem], bm), works[mem] - pw[mem])
+    np.add.at(st.member_n, (w[mem], bm), 1)
+    sig = (B.sigma(tuple(x[idx] for x in s.bp)) / prior_sig[0], B.sigma(tuple(x[idx] for x in s.bk)) / prior_sig[1])
+    err = (np.abs(B.mean(tuple(x[idx] for x in s.bp)) - tr.ln_perf[w, t]), np.abs(B.mean(tuple(x[idx] for x in s.bk)) - tr.ln_kappa[w, t]))
+    for k, (v, bins) in enumerate(((sig[0], SIG_BINS), (err[0], ERR_BINS), (sig[1], SIG_BINS), (err[1], ERR_BINS))):
+        st.fan[k, d, :len(bins) + 1] += np.bincount(np.digitize(v, bins), minlength=len(bins) + 1)[:st.fan.shape[2]]
+    eb = np.digitize(s.cum_effort[idx], EFF_BINS)
+    for k in range(2):
+        np.add.at(st.eff[k], (eb, np.digitize(err[k], ERR_BINS)), 1)
+
+
+def b2_full_summary(st):
+    """RND-012 / RND-013 numbers from b2_full statistics."""
+    c, tr, s = st.content, st.truth, st.final
+    n, cp, ck = st.cov.sum(0)
+    rel, rel_open = decile_table(st.rel), decile_table(st.rel_open)
+    W = st.member_d.shape[0]
+    member_worst = np.nan                                               # stays nan (a fail) if no bin has data
+    for j in range(st.member_d.shape[1]):
+        N = st.member_n[:, j].sum()
+        if N >= 200:
+            dev = st.member_d[:, j].sum() / N
+            se = cluster_se(st.member_d[:, j], st.member_n[:, j], dev)
+            member_worst = np.nanmax([member_worst, abs(dev) - max(3 * se, 0.02)])
+    hard = ~tr.works[:, None, :] & ~c.tech_hist
+    rec = {}
+    for label, sel in (("all", np.ones_like(hard)), ("u~2/3", s.p_u <= 0.70 + 1e-9), ("Fringe", np.broadcast_to(c.tech_cls == 3, hard.shape))):
+        base = hard & s.started & sel
+        rec[label] = [float(((s.cross_fail <= k) & base & ((s.n_fail >= k) | (s.cross_fail < k))).sum() /
+                            max((base & ((s.n_fail >= k) | (s.cross_fail < k))).sum(), 1)) for k in range(1, 6)]
+        rec[label + "_n"] = [int((base & ((s.n_fail >= k) | (s.cross_fail < k))).sum()) for k in range(1, 6)]
+    eff = [decile_medians(st.eff[k]) for k in range(2)]
+    return dict(cov_perf=cp / n, cov_cost=ck / n, n_samples=int(n), cov_by_decade=st.cov[:, 1:] / np.maximum(st.cov[:, :1], 1),
+                rel=rel, rel_dev=100 * np.abs(rel[:, 0] - rel[:, 1]).max(), member_worst=member_worst,
+                rel_open=rel_open, rel_open_dev=100 * np.abs(rel_open[:, 0] - rel_open[:, 1]).max(),
+                gate=decile_table(st.rel_gate, 30), hint=decile_table(st.rel_hint, 30),
+                gate_now=(100 * st.gate_now[1] / max(st.gate_now[0], 1), int(st.gate_now[0])),
+                sig_sci1=np.nanmedian(st.sig_sci1), sig_proof=np.nanmedian(st.sig_proof),
+                n_sci1=int(np.isfinite(st.sig_sci1).sum()), n_proof=int(np.isfinite(st.sig_proof).sum()),
+                eff_perf=eff[0], eff_cost=eff[1], recognized=rec, fan=fan_quantiles(st.fan),
+                proven=st.proven.mean(0))
+
+
+def b4_metrics(st):
+    """Kill-policy and gate-response metrics for one arm (PLAN B4)."""
+    c, tr, s = st.content, st.truth, st.final
+    nh = ~c.tech_hist
+    works = tr.works[:, None, :]
+    hard = np.broadcast_to(~works & nh, s.status.shape)
+    rows = st.arch < 2                                                       # developing polities run no projects
+    spend = st.spend_dev.sum()
+    started_working = s.started & works & nh
+    abandoned = s.killed & works & (s.status != SC.PROVEN) & nh
+    dead_kills = s.killed & hard
+    return dict(theta=st.theta, m_pause=st.m_pause, leftover=st.leftover, sunk_dead=st.spend_dev[hard].sum() / spend,
+                type2=abandoned.sum() / max(started_working.sum(), 1),
+                months_to_kill=st.kill_months[dead_kills].sum() / max(st.n_kills[dead_kills].sum(), 1),
+                dead_killed=dead_kills.sum() / max((s.started & hard).sum(), 1),
+                penalty_share=st.spend_penalty.sum() / spend,
+                years_waited_penalty=(st.months_paused * (tr.gated & ~tr.requires)[:, None, :]).sum() / 12 / (rows.sum() * len(works)),
+                proven=st.proven[:, rows].mean(), proven_by_arch=st.proven.mean(0))
+
+
+def b4_sweep(n_worlds=200, seed=1, thetas=(0.02, 0.05, 0.10, 0.15, 0.20, 0.30), m_pauses=(2, 4, 8), theta_for_m=None):
+    """theta_kill sweep at M_pause = inf, then M_pause sweep at the chosen theta (PLAN B4). Same truth and keyed
+    draws in every arm (common random numbers). Returns (theta arms, M_pause arms, b2 summaries of theta arms)."""
+    arms_t, summ = [], {}
+    for th in thetas:
+        st = b2_full(n_worlds, seed, theta_kill=th, m_pause=np.inf)
+        arms_t.append(b4_metrics(st))
+        summ[th] = b2_full_summary(st)
+    best = theta_for_m if theta_for_m is not None else choose(arms_t, "theta")
+    arms_m = [b4_metrics(b2_full(n_worlds, seed, theta_kill=best, m_pause=m)) for m in m_pauses]
+    arms_m.append(next(a for a in arms_t if a["theta"] == best))
+    return arms_t, arms_m, summ
+
+
+def choose(arms, key):
+    """Decision rule: most non-historical techs proven by 2060 per project-running polity; ties (within 0.5%)
+    go to the lower sunk cost in hard dead ends."""
+    top = max(a["proven"] for a in arms)
+    near = [a for a in arms if a["proven"] >= top * 0.995]
+    return min(near, key=lambda a: a["sunk_dead"])[key]
+
+
+def cluster_se(d_w, n_w, dev):
+    """Cluster-robust SE of a ratio mean sum(d)/sum(n) with clusters (worlds): sqrt(sum (d_w - dev n_w)^2) / N."""
+    return np.sqrt(((d_w - dev * n_w) ** 2).sum()) / n_w.sum()
+
+
+def logit(p):
+    p = np.clip(p, 1e-12, 1 - 1e-12)
+    return np.log(p / (1 - p))
+
+
+def decile_table(acc, min_n=1):
+    """Group fine p_works bins into deciles of the sample: rows (mean p, observed share, n). Bins with ties are
+    kept whole, so heavily tied regions (p ~ 0.99) give fewer, larger groups."""
+    sp, sw, n = acc
+    cum = np.cumsum(n) / max(n.sum(), 1)
+    grp = np.minimum((cum * 10 - 1e-9).astype(int), 9)
+    out = []
+    for g in range(10):
+        m = (grp == g) & (n > 0)
+        if n[m].sum() >= min_n:
+            out.append([sp[m].sum() / n[m].sum(), sw[m].sum() / n[m].sum(), n[m].sum()])
+    return np.array(out).reshape(-1, 3)
+
+
+def decile_medians(h):
+    """Median |err| per decile of cumulative effort from a 2-D (effort bin, err bin) histogram."""
+    n_e = h.sum(1)
+    cum = np.cumsum(n_e) / n_e.sum()
+    grp = np.minimum((cum * 10 - 1e-9).astype(int), 9)
+    mids = np.concatenate([[0], (ERR_BINS[1:] + ERR_BINS[:-1]) / 2, [ERR_BINS[-1]]])
+    out = []
+    for g in np.unique(grp[n_e > 0]):
+        col = h[grp == g].sum(0)
+        out.append(mids[np.searchsorted(np.cumsum(col), col.sum() / 2)])
+    return np.array(out)
+
+
+def fan_quantiles(fan, qs=(0.1, 0.5, 0.9)):
+    """(4 metrics, decades, quantiles) from per-decade histograms; nan where a decade has no samples."""
+    out = np.full(fan.shape[:2] + (len(qs),), np.nan)
+    for k, bins in enumerate((SIG_BINS, ERR_BINS, SIG_BINS, ERR_BINS)):
+        mids = np.concatenate([[bins[0]], (bins[1:] + bins[:-1]) / 2, [bins[-1]]])
+        for d in range(fan.shape[1]):
+            h = fan[k, d, :len(bins) + 1]
+            if h.sum():
+                out[k, d] = mids[np.searchsorted(np.cumsum(h) / h.sum(), qs)]
     return out
 
 

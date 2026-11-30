@@ -68,6 +68,8 @@ def make_content(seed=1, tranche=1):
         base_dev=base_dev, step_dev=step_dev, cands=cands, basis=basis, gating=gating,
         basis_id=np.array([b[0] for b in BASES]), basis_p=np.array([b[1] for b in BASES]),
         tech_basis=basis[tech_line], tech_gating=gating[tech_line, tech_gen - 1],
+        tech_field=(dom % P["n_fields"])[tech_line],                       # one science field per line (domain stand-in)
+        tech_base_dev=base_dev[tech_line] * step_dev[tech_line] ** (tech_gen - 1),
         line_id=np.array(names),
         tech_id=np.array([f"tech.{names[tech_line[t]]}.g{tech_gen[t]}" for t in range(len(tech_line))]),
     )
