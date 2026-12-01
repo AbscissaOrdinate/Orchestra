@@ -5,7 +5,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
-| WS-03 | 87 | 84 | 3 | first pass |
+| WS-03 | 99 | 94 | 5 | confirmed v0.8 |
 | WS-04 | 85 | 83 | 2 | confirmed v0.6 |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
@@ -14,7 +14,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **633** | **599** | **34** | |
+| **Total** | **645** | **609** | **36** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -92,7 +92,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-03
 
-87 rows.
+99 rows. **Confirmed v0.8** (2026-12-01): 12 new rows (ECO-024, 086, 087, 095–097, 104, 123, 148, 160–162); ECO-143 split (housing and pension channels → ECO-148, Full); no merges, no IDs retired. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -112,6 +112,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ECO-021 | 4. Requirements | Shock distributions match spec. | Core |  |
 | ECO-022 | 4. Requirements | Polity shocks share the non-commodity world factor with loading λ_w (v0.4). | Core |  |
 | ECO-023 | 4. Requirements | `f_g` reaches economies only through WS-08b channels. | Core |  |
+| ECO-024 | 4. Requirements | Destruction applies once per source, including countervalue nuclear use (§3.3). | Core | New v0.8 (P-03n) |
 | ECO-030 | 4. Requirements | The IS gap responds to discretionary spending with multiplier m_G. | Core |  |
 | ECO-031 | 4. Requirements | Expectations anchoring depends on CBI and monetary credibility. | Core |  |
 | ECO-032 | 4. Requirements | The policy rate follows the blended Taylor rule with smoothing and the floor. | Core |  |
@@ -141,7 +142,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ECO-063 | 4. Requirements | The rating is a monotone map of the spread. | Core |  |
 | ECO-064 | 4. Requirements | Issuance beyond market capacity raises the marginal yield continuously. | Core |  |
 | ECO-065 | 4. Requirements | Financing gaps resolve continuously with no hard default. | Core |  |
-| ECO-066 | 4. Requirements | Warning bands emit events with hysteresis and never change equations. | Core | Map bands to notification kinds (P-02-R4) |
+| ECO-066 | 4. Requirements | Warning bands emit events with hysteresis and never change equations. | Core | v0.8: bands mapped to `eco.*` kinds (§3.8) |
 | ECO-067 | 4. Requirements | The bailout facility raises conditionality continuously. | Core |  |
 | ECO-070 | 4. Requirements | Trade flows use the WS-06 access matrix. | Core |  |
 | ECO-071 | 4. Requirements | FX rates follow PPP plus a spread term; foreign purchases are paid from FX reserves. | Core |  |
@@ -151,14 +152,17 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ECO-083 | 4. Requirements | Fertility is bounded and falls with income. | Core |  |
 | ECO-084 | 4. Requirements | The recruitment pool goes to WS-11 and the manpower draw comes back. | Core |  |
 | ECO-085 | 4. Requirements | Aging raises mandatory spending. | Core |  |
+| ECO-086 | 4. Requirements | Captured personnel stay in the population, leave the labor force, and return when their war ends. | Core | New v0.8 (P-03n) |
+| ECO-087 | 4. Requirements | Educational attainment by sex and band: cohort-embodied, driven by education spending per student. | Full | New v0.8 (P-03o); Core = content table; reader FRC-027 is Full |
 | ECO-140 | 4. Requirements | Group wealth follows the stock-flow identity and the national-accounts anchor. | Core |  |
 | ECO-141 | 4. Requirements | Group means stay ordered and shares stay bounded. | Core |  |
 | ECO-142 | 4. Requirements | The wealth marginal reproduces the five group means exactly. | Core |  |
-| ECO-143 | 4. Requirements | Each policy channel moves wealth in the documented direction. | Core |  |
+| ECO-143 | 4. Requirements | Each policy channel moves wealth in the documented direction. | Core | v0.8: housing and pension channels moved to ECO-148 |
 | ECO-144 | 4. Requirements | The US and UK paths reproduce the direction and size of the historical change. | Full | Historical-path calibration (US/UK); keep as M2(a) prototype check |
 | ECO-145 | 4. Requirements | The same tax-transfer system yields NL-like and BE-like wealth outcomes from pensions and housing al | Full | NL/BE calibration; prototype check |
 | ECO-146 | 4. Requirements | Measured and true wealth diverge under high estate taxes. | Full | Measured vs true wealth under estate tax; prototype check |
 | ECO-147 | 4. Requirements | Transitions take decades, not centuries. | Core |  |
+| ECO-148 | 4. Requirements | Housing and pension instruments move wealth in the documented direction. | Full | New v0.8, split from ECO-143; Core holds own and f_p at archetype values |
 | ECO-150 | 4. Requirements | Rents enter agriculture & extraction output additively, with a per-kind breakdown. | Core |  |
 | ECO-151 | 4. Requirements | The rent split is booked once and only once. | Core |  |
 | ECO-152 | 4. Requirements | Resource equity enters wealth without double counting. | Core |  |
@@ -170,19 +174,27 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ECO-092 | 4. Requirements | The WS-05 interface is complete in both directions. | Core |  |
 | ECO-093 | 4. Requirements | WS-11 upkeep is funded up to appropriation. | Core |  |
 | ECO-094 | 4. Requirements | WS-06 receives the public rating, RER and trade dependence; WS-06 bailout availability gates `DrawBa | Core |  |
+| ECO-095 | 4. Requirements | The `intelligence` line publishes its paid amount; `structural_truth` is a pure accessor. | Core | New v0.8 (P-03-D1) |
+| ECO-096 | 4. Requirements | Reparations move FX from payer to payee monthly, with public arrears. | Core | New v0.8 (P-03-D1) |
+| ECO-097 | 4. Requirements | Bailout draws priced at lender rate + 100 bp; Fund rate = HF mean policy rate. | Core | New v0.8 (P-03-D1) |
 | ECO-100 | 4. Requirements | Structural parameters are per-polity truth with polity beliefs that narrow with observation. | Core |  |
 | ECO-101 | 4. Requirements | `project()` uses only `PolityView`. | Core |  |
 | ECO-102 | 4. Requirements | The projection is exact when beliefs equal truth and shocks are off, and degrades with belief error. | Core |  |
 | ECO-103 | 4. Requirements | Official statistics carry bias and noise. | Core |  |
+| ECO-104 | 4. Requirements | The decide-stage economic view carries official statistics only; the CB rule uses belief r*. | Core | New v0.8 (F-37) |
 | ECO-110 | 4. Requirements | The summary view exposes rounded headline numbers; the detail view exposes the incidence table; both | Core |  |
 | ECO-111 | 4. Requirements | Every WS-03 displayed variable is `Tracked` with a breakdown. | Core |  |
 | ECO-120 | 4. Requirements | Macro polities run the §3.13 reduced form. | Core |  |
 | ECO-121 | 4. Requirements | Tier switches conserve gdp, population, gov_debt and treasury. | Core |  |
 | ECO-122 | 4. Requirements | Macro and high-fidelity versions of the same polity agree statistically. | Core |  |
-| ECO-130 | 4. Requirements | Baseline batch runs meet every §6.1 criterion. | Core | Restate N in polity-runs (P-03-R1) |
+| ECO-123 | 4. Requirements | Macro `def_share` scales with WS-06 `macro_posture`. | Core | New v0.8 (P-03-D1) |
+| ECO-130 | 4. Requirements | Baseline batch runs meet every §6.1 criterion. | Core | v0.8: §6.0 batch table (P-03-R1) |
 | ECO-131 | 4. Requirements | Each failure mode is reachable by policy, on a plausible timescale. | Core |  |
 | ECO-132 | 4. Requirements | WS-03 stays within its time budget. | Core |  |
 | ECO-133 | 4. Requirements | WS-03 is deterministic. | Core |  |
+| ECO-160 | 4. Requirements | `econ::ai_orders` follows §3.17. | Core | New v0.8 (P-03-D2) |
+| ECO-161 | 4. Requirements | A territory transfer moves the region's share of population, capital and wealth. | Core | New v0.8 (P-03-D4) |
+| ECO-162 | 4. Requirements | Absorption merges the absorbed economy and repudiates its debt. | Core | New v0.8 (P-03-D4) |
 
 ## WS-04
 
