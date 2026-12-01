@@ -115,19 +115,24 @@ What separates Orchestra from other grand strategy games visually:
 
 - **Symbols:** APP-6 through `milsymbol` (MIT; supports APP-6 B/D/E and 2525 C/D/E [V: m1-findings §5]). ConOps names MIL-STD-2525; P-CON-U1 changes it to APP-6. Believed-but-unconfirmed contacts use the anticipated/suspect forms [R].
 - **Map:** a stylized region map in the manner of Web Diplomacy: flat region fills, bold borders, supply-style markers, unit symbols on region centers. Higher fidelity than `map-1955.svg`. Geometry from Natural Earth admin-1, merged to the WS-08a regions; Natural Earth is public domain [V: [Natural Earth terms of use](https://www.naturalearthdata.com/about/terms-of-use/)]. Owned by WS-08a (P-08a-U1(a)).
-- **Craft:** recognition-manual plates. A left-side profile per hull-class preset with high-contrast outlines on a dark plate, callouts for key components drawn from the design's slot fills (gun, powerplant, armor, sensors), and a stats block. Own designs show achieved values; foreign designs show believed values with intervals. Placement is cosmetic only (OQ-3). Style reference: recognition-sheet fan art of tank profiles (Sean's TNO example); Orchestra draws its own.
+- **Craft:** recognition-manual plates, pixel-rendered (1-bit-style outline on a dark plate, crisp edges), living in the Design bureau; Procurement and the order of battle show small pixel thumbnails. A left-side profile per hull-class preset with high-contrast outlines, callouts for key components drawn from the design's slot fills (gun, powerplant, armor, sensors), and a stats block. Own designs show achieved values; foreign designs show believed values with intervals. Placement is cosmetic only (OQ-3). Style reference: recognition-sheet fan art of tank profiles (Sean's TNO example); Orchestra draws its own.
 
-## 9. Mockups (canvas boards)
+## 9. Mockups (canvas boards, v1)
 
 | Board | Shows |
 |---|---|
-| 1 · The Desk | Frame and rail; cable traffic by precedence; Treasury memo with seal and Times letterhead; footnotes to annexes; Concur / Non-concur |
-| 2 · R&D Register | Domain × generation register; maturity classes from belief; redacted unknowns; Annex C with viability band, mixture histogram, change since last month, evidence on file, link to the statistical basis |
-| 3 · Treasury | Statistical bulletin (white paper): principal indicators with basis, federal accounts, income distribution by vigintile; draft directive with the "+ Add order" menu |
-| 4 · Government | Political situation report: stability, legitimacy, coup estimate; coalition bar against θ; faction × institution control matrix with faction color and glyph; eight policy axes with faction ideals and constitutional limits |
-| 5 · Forces | Order of battle with APP-6 symbols; brigade card with organization tree and fill by role; recognition plate with callouts |
+| 1 · The Desk | Frame, headline strip, glyph rail; cable traffic by precedence; Treasury memo with seal and Times letterhead; footnotes to annexes; Concur / Non-concur |
+| 2 · R&D Register | Domain × generation register; classes from belief; redacted unknowns; Annex C (viability band, mixture histogram, change since last month, evidence, statistical basis) |
+| 3 · Treasury | Bulletin with totals in currency and % GDP, 36-month small multiples, warning bands, income and wealth by vigintile; budget order open for editing with sliders and number fields (interactive); directive tray |
+| 4 · Government | Coalition donut (clout, coalition pulled out); factions by clout with approval bars; institutions by weight with veto scopes, effects, control bars and verdicts on pending orders; policy axes |
+| 5 · Forces | Order of battle with APP-6 symbols; brigade card; equipment in role with pixel thumbnails |
+| 6 · Design bureau | Pixel recognition plate with callouts; slots with assessed component performance; derived characteristics with intervals; development estimate P50/P80 |
+| 7 · Procurement | Deliveries in progress; catalogue by domain and hull class with thumbnails, assessed stats, price, lead time, dependency, purchase paths (War Footing reference) |
+| 8 · Foreign affairs | Bloc and relations table; country study with interval boxes; treaty clauses with compliance judgments |
+| 9 · Intelligence | Estimate with key judgments, estimative words and confidence, collection reliability, statistical basis annex |
+| 10 · Map | Stylized region map (Natural Earth style study), APP-6 units, bases, chokepoints, layers; collapsed rail |
 
-Tech tree representation is settled as the register (board 2). Diplomacy (treaties as clause documents, country studies, bloc table) and the map are not yet drawn; they come with Draft v0.1 wireframes.
+Structure and interaction patterns: `WS-09-ui-structure.md`.
 
 ## 10. Core / Full summary
 
