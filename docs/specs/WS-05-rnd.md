@@ -805,7 +805,7 @@ A player judges a tech tree by whether each requirement has a reason they can na
 - Unit and integration tests named `rnd_NNN_*`, one or more per requirement.
 - **M2(b) prototype** (`prototypes/rnd/PLAN.md`): Python + NumPy, vectorized over worlds and polities. Scenarios B1–B8 produce the three required outputs over 1955–2060 (belief convergence, dead-end frequency, cost-overrun distributions) and evaluate RND-004/005/006/012/013/033/038/104 at full batch size, plus the AI kill-threshold sweep that sets the default AI policy and a contracting/venture scenario (B9).
 - **Batch stability (WS-10):** in ≥ 600 polity-runs over 1955–2060 (D-9; e.g. 200 worlds × 3 high-fidelity AI polities, WS-05 live, batch budget per WS-10 P-10-R1) with the B5 portfolio policy on the Core tranche: every WS-05 `f64` finite; ≥ 60% of non-dead-end techs with D ≤ 2040 proven by some polity by 2060; median proof date of funded Established techs within ±6 years of D [D]; no polity's dead-end spending exceeds 25% of its cumulative R&D [D].
-- **Core tranche:** M2(b) tuned against tranche 1. The B1 (RND-004/006) and B2 (RND-012/013) checks are rerun on the Core tranche before #35 freezes it; any class-mix change follows OQ-R6's order (POAM #136).
+- **Core tranche:** M2(b) tuned against tranche 1. The B1 (RND-004/006) and B2 (RND-012/013) checks are rerun on the Core tranche before #35 freezes it; any class-mix change follows OQ-R6's order (POAM #146).
 - **M2(b) part 1 (exists):** `python prototypes/rnd/report.py` reproduces B1, B2-lite and B3 and writes `RESULTS.md`; `pytest` in `prototypes/rnd/` runs the requirement-named tests.
 
 ## 8. Edits to other documents
