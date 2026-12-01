@@ -4,16 +4,17 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
-| WS-02 | 49 | 48 | 1 | first pass |
+| WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
 | WS-04 | 74 | 74 | 0 | first pass |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
-| WS-06 | 68 | 66 | 2 | first pass |
+| WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
 | WS-08a | 41 | 41 | 0 | first pass |
-| WS-08b | 56 | 49 | 7 | first pass |
+| WS-08b | 35 | 28 | 7 | confirmed v0.6 |
+| WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **604** | **576** | **28** | |
+| **Total** | **622** | **590** | **32** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -23,13 +24,13 @@ Why the Full share is small: most rows are interface, conservation, determinism 
 
 Prunes applied here: WS-02 export; WS-03 historical wealth calibrations (kept as prototype checks); WS-05 special-access, commercial-milestone, private-venture contracts, contractor capital and reverse engineering; WS-06 allegations and the ablation test; WS-07 theater missile-defense overlay; WS-08b space facility damage, debris and skyhook; WS-11 training programs, schools, accession detail and doctrine × program terms.
 
-Merge candidates: GOV-063 + GOV-076; FRC-018 + FRC-039. WS-08c: WLD-058, WLD-074–092 move with the split (P-08b-R1), keeping their IDs.
+Merge candidates: GOV-063 + GOV-076; FRC-018 + FRC-039. WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
 
 Owners: change Tier/Note freely in your revision, then set Status to "confirmed vX.Y" in the table below.
 
 ## WS-02
 
-49 rows.
+55 rows. Confirmed v1.5 (2026-11-30): first-pass tiers kept; six rows added (ARC-027, 028, 029, 054, 084 Core; ARC-064 Full); no merges.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -51,6 +52,9 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-024 | 4. Requirements | Combat losses reach `force` and aggregates in the same tick, and only WS-11 functions write `force`. | Core |  |
 | ARC-025 | 4. Requirements | I1 runs post-observation hooks after all of the tick's observations, and hooks touch only their own  | Core |  |
 | ARC-026 | 4. Requirements | Only WS-07 writes `control`, only in R6b, and every change emits `RegionControlChanged`. | Core |  |
+| ARC-027 | 4. Requirements | Every subsystem's warnings and reports SHALL be `Notification`s of a registered kind (v1.5) | Core | SYS-012 |
+| ARC-028 | 4. Requirements | The player SHALL be able to set each subsystem to Manual, Advisor or Auto (v1.5) | Core | SYS-011 |
+| ARC-029 | 4. Requirements | `History::advance` SHALL stop on a selected or always-on interrupt, or at the cap (v1.5) | Core | SYS-011 |
 | ARC-030 | 4. Requirements | All randomness comes from `RngFactory::stream` or `WorldgenRng::stream`, as specified in §3.4. | Core |  |
 | ARC-031 | 4. Requirements | RNG golden values are pinned. | Core |  |
 | ARC-032 | 4. Requirements | Streams are independent of other subsystems' draw counts. | Core |  |
@@ -68,17 +72,20 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-051 | 4. Requirements | Validation reports all errors in one pass. | Core |  |
 | ARC-052 | 4. Requirements | Setting and map are separate; a polity can be added with data only. | Core |  |
 | ARC-053 | 4. Requirements | Content indices are deterministic. | Core |  |
+| ARC-054 | 4. Requirements | The scenario start date SHALL come from content; no calendar year in sim code (v1.5) | Core | SYS-007 |
 | ARC-060 | 4. Requirements | Two runs with the same seed, scenario and input log produce identical state hashes at every tick. | Core |  |
 | ARC-061 | 4. Requirements | Save → load → continue equals an uninterrupted run. | Core |  |
 | ARC-062 | 4. Requirements | Saves carry a versioned header and are rejected on mismatch. | Core |  |
 | ARC-063 | 4. Requirements | Replay detects divergence. | Core |  |
+| ARC-064 | 4. Requirements | Disk saves SHOULD be compressed with `Codec::Lz4` (v1.5) | Full | D-10; slice passes without it; `codec` header field is Core shape |
 | ARC-070 | 4. Requirements | `orchestra run` and `validate` work as in §3.9. | Core |  |
 | ARC-071 | 4. Requirements | `orchestra batch` emits the summary statistics of §3.9 as JSON, and the result doesn't depend on thr | Core |  |
-| ARC-072 | 4. Requirements | `export` writes valid JSON of the world or of selected variables with breakdowns. | Full | Export for external tools; not needed for the slice (keep Core if M4f already built it) |
+| ARC-072 | 4. Requirements | `export` writes valid JSON of the world or of selected variables with breakdowns. | Full | Export for external tools; not needed for the slice; M4f has not built it (confirmed v1.5) |
 | ARC-080 | 4. Requirements | Every polity exposes `Aggregates` regardless of tier. | Core |  |
 | ARC-081 | 4. Requirements | A tier switch conserves aggregates. | Core |  |
 | ARC-082 | 4. Requirements | Tier switches happen only in R7 and only by order. | Core |  |
 | ARC-083 | 4. Requirements | A macro polity's `force` block can be promoted and demoted alone, in R7, conserving each domain pote | Core |  |
+| ARC-084 | 4. Requirements | A polity absorbed this tick SHALL be dead from R7 on (v1.5) | Core | WS-06 P-02-D3, DIP-069 |
 | ARC-090 | 4. Requirements | Pipeline overhead (stubs that touch every tracked variable) is ≤ 5 ms/tick at MVP scale. | Core |  |
 | ARC-091 | 4. Requirements | Per-subsystem budgets sum to the SYS-008 total. | Core |  |
 | ARC-100 | 4. Requirements | The Tauri app builds and calls sim-core. | Core |  |
@@ -359,7 +366,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-06
 
-68 rows.
+**Confirmed v0.3** (2026-11-30): 80 rows, Core 75, Full 5; annex `docs/specs/full/WS-06-full.md`. The spec is the source of truth from here; this list is kept for the record. Changes from the first pass: DIP-060 narrowed to the Core ladder steps; DIP-033 absorbs the allegation trigger (DIP-032 stays Full as a rate band); new DIP-085, 086, 114 (Full) and DIP-110–113, 120–123, 130 (Core). No merges.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -384,7 +391,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-030 | 5. Requirements | Compliance evidence is exact under the observer's model. | Core |  |
 | DIP-031 | 5. Requirements | Detection rises with effort and magnitude. | Core |  |
 | DIP-032 | 5. Requirements | Allegations and false alarms. | Full | Allegations and false alarms; Core keeps detection and reputation |
-| DIP-033 | 5. Requirements | Reputation is a decaying Beta mean. | Core |  |
+| DIP-033 | 5. Requirements | Reputation is a decaying Beta mean. | Core | Includes the allegation trigger (moved from DIP-032 v0.3) |
 | DIP-034 | 5. Requirements | AI breach is deliberate and explained. | Core |  |
 | DIP-040 | 5. Requirements | Intel quality and counterintelligence follow §4.5.1. | Core |  |
 | DIP-041 | 5. Requirements | Observation noise follows §4.5.2. | Core |  |
@@ -408,7 +415,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-069 | 5. Requirements | Absorption. | Core | Core but low priority |
 | DIP-058 | 5. Requirements | Frozen conflicts end. | Core |  |
 | DIP-059 | 5. Requirements | War burden for WS-04. | Core |  |
-| DIP-060 | 5. Requirements | Nuclear ladder. | Core |  |
+| DIP-060 | 5. Requirements | Nuclear ladder. | Core | Core steps: alert, demonstration, retaliation; step 3 split to DIP-085 (v0.3) |
 | DIP-061 | 5. Requirements | Reactions to `NuclearUse` and `MobilizationDeclared`. | Core |  |
 | DIP-062 | 5. Requirements | Nuclear dyads rarely fight. | Core |  |
 | DIP-070 | 5. Requirements | Strategy cadence and triggers. | Core |  |
@@ -418,12 +425,12 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-074 | 5. Requirements | Choice determinism and explanation. | Core |  |
 | DIP-075 | 5. Requirements | Export tiers per P-06a. | Core |  |
 | DIP-076 | 5. Requirements | Default subsystem rules. | Core |  |
-| DIP-080 | 5. Requirements | Macro AI is reduced and cheap. | Core |  |
+| DIP-080 | 5. Requirements | Macro AI is reduced and cheap. | Core | Core macro aims Regions + unification Annex; treaty initiative and Align split to DIP-086 (v0.3) |
 | DIP-081 | 5. Requirements | Macro posture feeds WS-03. | Core |  |
 | DIP-082 | 5. Requirements | Macro force posture rule. | Core |  |
-| DIP-083 | 5. Requirements | Whole-polity promotion. | Core |  |
+| DIP-083 | 5. Requirements | Whole-polity promotion. | Core | n_high_max 4 in Core content (D-17), 6 Full |
 | DIP-090 | 5. Requirements | Determinism. | Core |  |
-| DIP-091 | 5. Requirements | Performance. | Core |  |
+| DIP-091 | 5. Requirements | Performance. | Core | Bench at Core scale (player + 3 HF, ≤ 55 polities); 6-HF variant reported only |
 | DIP-092 | 5. Requirements | Memory. | Core |  |
 | DIP-100 | 5. Requirements | War frequency band. | Core | G2 band (SYS-010); N in polity-runs (P-06-R3) |
 | DIP-101 | 5. Requirements | Alliance reliability band. | Core | G2 band |
@@ -431,6 +438,18 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-103 | 5. Requirements | Nuclear-use frequency band. | Core |  |
 | DIP-105 | 5. Requirements | Regime-change and annexation frequency bands. | Core | G2 band |
 | DIP-104 | 5. Requirements | Information mechanisms are load-bearing. | Full | Ablation test; Full-tier verification |
+| DIP-085 | 5. Requirements | AI-initiated counterforce (ladder step 3) SHOULD follow annex §A1. | Full | New v0.3; annex §A1 |
+| DIP-086 | 5. Requirements | Macro polities SHOULD join and leave alliances and pursue `Align` aims per annex §A2. | Full | New v0.3; annex §A2; move back to Core if DIP-102 misses |
+| DIP-110 | 5. Requirements | Delegation modes per subsystem, effective next D2. | Core | New v0.3; SYS-011 (P-06-R1) |
+| DIP-111 | 5. Requirements | Player Strategy from the player's beliefs while delegated. | Core | New v0.3; D-18(f) |
+| DIP-112 | 5. Requirements | Advisor is a pure query. | Core | New v0.3; SYS-011 |
+| DIP-113 | 5. Requirements | All Auto = AI polity. | Core | New v0.3; P-12, SYS-011 |
+| DIP-114 | 5. Requirements | Player Strategy overrides. | Full | New v0.3; ConOps §3 Full |
+| DIP-120 | 5. Requirements | SetRebelSupport: targets, cap, cost. | Core | New v0.3; D-4 (P-06-R2) |
+| DIP-121 | 5. Requirements | Rebel support detection and reputation (Subversion). | Core | New v0.3; D-4 |
+| DIP-122 | 5. Requirements | rebel_support to WS-04; credited revolutions. | Core | New v0.3; P-04-R1, P-04-D6 |
+| DIP-123 | 5. Requirements | AI rebel-support option rule. | Core | New v0.3; G2 decolonization and regime-change bands |
+| DIP-130 | 5. Requirements | Notification kinds and always-on interrupts. | Core | New v0.3; SYS-011, SYS-012 |
 
 ## WS-07
 
@@ -550,7 +569,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-08b
 
-56 rows.
+35 rows. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -559,10 +578,8 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-052 | 5. Requirements | The same seed gives an identical Sol variant, independent of unrelated content. | Core |  |
 | WLD-053 | 5. Requirements | Generated-body counts follow content. | Core |  |
 | WLD-054 | 5. Requirements | Generated moons are plausible. | Core |  |
-| WLD-055 | 5. Requirements | Generated asteroids are plausible and follow the real populations. | Core | Owner check: generated asteroid populations could be Full |
+| WLD-055 | 5. Requirements | Generated asteroids are plausible and follow the real populations. | Core | Kept Core: the class rules are the generator |
 | WLD-056 | 5. Requirements | Graph size stays within the bench. | Core |  |
-| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core |  |
-| WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core | → WS-08c. |
 | WLD-060 | 5. Requirements | One `OrbitRegime` enum (Surface, Low, Medium, Synchronous, High, Lagrange, Transit) serves nodes, po | Core |  |
 | WLD-061 | 5. Requirements | Orbit-change edges are Hohmann (circular) or one periapsis burn (ellipse). | Core |  |
 | WLD-062 | 5. Requirements | Heliocentric edges use Hohmann v∞ with Oberth burns at both ends. | Core |  |
@@ -577,31 +594,12 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-071 | 5. Requirements | The window penalty is quadratic, and departures wait outside windows. | Core |  |
 | WLD-072 | 5. Requirements | Transit time is ⌈T_H⌉ months; planetocentric legs finish in the tick. | Core |  |
 | WLD-073 | 5. Requirements | Windows are a pure function of truth and tick. | Core |  |
-| WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core | → WS-08c. |
-| WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core | → WS-08c. |
-| WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core | → WS-08c. |
-| WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core | → WS-08c. |
-| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core | → WS-08c. |
-| WLD-079 | 5. Requirements | Belief subjects stay within budget. | Core | → WS-08c. |
-| WLD-080 | 5. Requirements | Start beliefs follow knowledge qualifiers. | Core | → WS-08c. |
-| WLD-081 | 5. Requirements | The price follows §4.5, with breakdown base + global factor + scarcity summing exactly. | Core | → WS-08c. |
-| WLD-082 | 5. Requirements | Production obeys capacity, shut-in and depletion. | Core | → WS-08c. |
-| WLD-083 | 5. Requirements | Rent per deposit and per polity is q·margin, with breakdowns. | Core | → WS-08c. |
-| WLD-084 | 5. Requirements | The rent split is exact. | Core | → WS-08c. |
-| WLD-085 | 5. Requirements | A positive f_g is a windfall for exporters and a loss for importers. | Core | → WS-08c. |
-| WLD-086 | 5. Requirements | Commodity flows conserve and reach WS-03. | Core | → WS-08c. |
-| WLD-087 | 5. Requirements | Development ramps after capex, priced on belief, gated by capability. | Core | → WS-08c. |
-| WLD-088 | 5. Requirements | Ownership changes and capital-loss shocks move rents and capacity. | Core | → WS-08c. |
-| WLD-089 | 5. Requirements | WS-03 stability holds with resources on. | Core | → WS-08c. |
-| WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core | → WS-08c. |
-| WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core | → WS-08c. |
-| WLD-092 | 5. Requirements | Space surveys run by presence. | Core | → WS-08c. |
 | WLD-093 | 5. Requirements | Launches are limited by pads, cadence and stock. | Core |  |
 | WLD-094 | 5. Requirements | Missions are feasible, wait for windows, and draw failures. | Core |  |
-| WLD-095 | 5. Requirements | Logistics follows the mass ratio, and depots split the path. | Core | Depots may be Full; owner decides |
+| WLD-095 | 5. Requirements | Logistics follows the mass ratio, and depots split the path. | Core | Kept Core: depots reuse the mass-ratio formula |
 | WLD-096 | 5. Requirements | Facilities build, need supply, and are abandoned when unsupplied. | Core |  |
 | WLD-097 | 5. Requirements | The spacecraft resupply rule holds, with one writer per block. | Core |  |
-| WLD-098 | 5. Requirements | Engagement inputs, debris and the macro tier follow §4.9.8, §4.9.7 and §4.10. | Core | Core for engagement inputs and macro tier; debris part Full |
+| WLD-098 | 5. Requirements | Engagement inputs, debris and the macro tier follow §4.9.8, §4.9.7 and §4.10. | Core | Debris clause (b) merged into WLD-104 (v0.6) |
 | WLD-099 | 5. Requirements | WS-08b is deterministic, explainable and within budget. | Core |  |
 | WLD-100 | 5. Requirements | `facility_view` is pure and follows §4.9.9. | Full | Space facility damage (with WLD-101–105) |
 | WLD-101 | 5. Requirements | Facility results apply in record order, and WS-08b has one R6b input path. | Full | Facility damage path |
@@ -610,6 +608,34 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | WLD-104 | 5. Requirements | Debris follows §4.9.7. | Full | Debris |
 | WLD-105 | 5. Requirements | Hazards hit units and facilities, and debris kills feed debris. | Full | Debris hazards |
 | WLD-106 | 5. Requirements | The skyhook lift follows §4.9.1. | Full | Skyhook |
+
+## WS-08c
+
+21 rows, split from WS-08b v0.5 with their IDs. Confirmed v0.1 (2026-11-30): all Core.
+
+| ID | Section | Requirement (first 100 chars) | Tier | Note |
+|---|---|---|---|---|
+| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core |  |
+| WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core |  |
+| WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core |  |
+| WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core |  |
+| WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core |  |
+| WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core |  |
+| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core |  |
+| WLD-079 | 5. Requirements | Belief subjects stay within budget. | Core |  |
+| WLD-080 | 5. Requirements | Start beliefs follow knowledge qualifiers. | Core |  |
+| WLD-081 | 5. Requirements | The price follows §4.5, with breakdown base + global factor + scarcity summing exactly. | Core |  |
+| WLD-082 | 5. Requirements | Production obeys capacity, shut-in and depletion. | Core |  |
+| WLD-083 | 5. Requirements | Rent per deposit and per polity is q·margin, with breakdowns. | Core |  |
+| WLD-084 | 5. Requirements | The rent split is exact. | Core |  |
+| WLD-085 | 5. Requirements | A positive f_g is a windfall for exporters and a loss for importers. | Core |  |
+| WLD-086 | 5. Requirements | Commodity flows conserve and reach WS-03. | Core |  |
+| WLD-087 | 5. Requirements | Development ramps after capex, priced on belief, gated by capability. | Core |  |
+| WLD-088 | 5. Requirements | Ownership changes and capital-loss shocks move rents and capacity. | Core |  |
+| WLD-089 | 5. Requirements | WS-03 stability holds with resources on. | Core |  |
+| WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core |  |
+| WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core |  |
+| WLD-092 | 5. Requirements | Space surveys run by presence. | Core |  |
 
 ## WS-11
 
