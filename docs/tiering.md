@@ -13,8 +13,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
-| WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **645** | **609** | **36** | |
+| WS-11 | 81 | 76 | 5 | confirmed v0.5 |
+| **Total** | **650** | **613** | **37** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -24,7 +24,7 @@ Why the Full share is small: most rows are interface, conservation, determinism 
 
 Prunes applied here: WS-02 export; WS-03 historical wealth calibrations (kept as prototype checks); WS-05 special-access, commercial-milestone, private-venture contracts, contractor capital and reverse engineering; WS-06 allegations and the ablation test; WS-07 theater missile-defense overlay; WS-08b space facility damage, debris and skyhook; WS-11 training programs, schools, accession detail and doctrine × program terms.
 
-Merge candidates: GOV-063 + GOV-076 (merged, WS-04 v0.6); FRC-018 + FRC-039. WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
+Merge candidates: GOV-063 + GOV-076 (merged, WS-04 v0.6); FRC-018 + FRC-039 (merged, WS-11 v0.5). WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
 
 Owners: change Tier/Note freely in your revision, then set Status to "confirmed vX.Y" in the table below.
 
@@ -664,7 +664,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 
 ## WS-11
 
-76 rows.
+81 rows, confirmed v0.5 (Core 76 · Full 5). FRC-039 merged into FRC-018 (ID retired); FRC-023 split (sales → new FRC-029, Full); new FRC-066, 073, 092, 111, 143 (Core). The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -683,12 +683,12 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | FRC-015 | 5. Requirements | Ship staying power follows the cube-root anchor. | Core |  |
 | FRC-016 | 5. Requirements | Headline scalars follow §4.3.3 and link to the structured fields. | Core |  |
 | FRC-017 | 5. Requirements | `UnitCombatView` fills every WS-07 §3.2 field (and `ground` for land units) with no NaN. | Core |  |
-| FRC-018 | 5. Requirements | s is the minimum of value-weighted equipment fill and softmin manning. | Core | Merge candidate with FRC-039 (both define softmin manning) |
-| FRC-019 | 5. Requirements | `GroundStats` follows P-11-L1. | Core |  |
+| FRC-018 | 5. Requirements | s is the minimum of value-weighted equipment fill and softmin manning. | Core | FRC-039 merged in (v0.5) |
+| FRC-019 | 5. Requirements | `GroundStats` follows P-11-L1. | Core | Per-class firepower (P-11-T1) |
 | FRC-020 | 5. Requirements | `RaiseUnit` creates an empty unit that replacement fills. | Core |  |
 | FRC-021 | 5. Requirements | Each delivered ship hull or spacecraft becomes one tracked unit the same tick; vehicles and aircraft | Core |  |
 | FRC-022 | 5. Requirements | Refit swaps designs, returns old equipment and partially resets experience. | Core |  |
-| FRC-023 | 5. Requirements | Decommission and sale remove the unit and route personnel and equipment. | Core |  |
+| FRC-023 | 5. Requirements | Decommission and sale remove the unit and route personnel and equipment. | Core | Decommission only; sales split to FRC-029 (Full) |
 | FRC-024 | 5. Requirements | Training programs change lag, yield, cost and graduate experience for new intake only. | Full | Training programs (Core: one program per class) |
 | FRC-025 | 5. Requirements | Schools cap pipeline seats per class. | Full | Schools |
 | FRC-026 | 5. Requirements | Deployed units neither train nor recover. | Core |  |
@@ -697,13 +697,13 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | FRC-030 | 5. Requirements | The pool, per-class eligibility and ceiling follow §4.5.2. | Core |  |
 | FRC-031 | 5. Requirements | Volunteer intake follows the elasticity formula and is allocated by need. | Core |  |
 | FRC-032 | 5. Requirements | Conscription follows the law and term and never fills a non-conscript class. | Core |  |
-| FRC-033 | 5. Requirements | Pipelines delay qualification by class lag and scale it by yield, per channel. | Core | Core: one channel per class; officer channel mix Full |
+| FRC-033 | 5. Requirements | Pipelines delay qualification by class lag and scale it by yield, per channel. | Core | Content channel shares; policy officer mix Full (FRC-027) |
 | FRC-034 | 5. Requirements | Manpower draws and casualties reach WS-03 by sex and band, conserving counts. | Core |  |
 | FRC-035 | 5. Requirements | Status transitions follow §4.5.5. | Core |  |
 | FRC-036 | 5. Requirements | General mobilization activates reserves within the lag, per class, and is public. | Core |  |
 | FRC-037 | 5. Requirements | Class stocks are conserved, and a class can be added by content alone. | Core |  |
 | FRC-038 | 5. Requirements | Transfer classes draw from eligible donor stock and stop when the donor is short. | Core |  |
-| FRC-039 | 5. Requirements | Manning follows the softmin over critical classes. | Core | Merge candidate with FRC-018 |
+| FRC-039 | 5. Requirements | Manning follows the softmin over critical classes. | — | Merged into FRC-018 (v0.5); ID retired |
 | FRC-040 | 5. Requirements | O&S and personnel demand follow §4.6.1 and §4.5.7, billed to the right lines. | Core |  |
 | FRC-041 | 5. Requirements | Readiness moves toward its funded target with asymmetric time constants. | Core |  |
 | FRC-042 | 5. Requirements | An embargo unfunds the foreign O&S share. | Core |  |
@@ -723,7 +723,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | FRC-065 | 5. Requirements | Records apply in order, with the `s_before` check, withdrawal and capture. | Core |  |
 | FRC-070 | 5. Requirements | Movement follows passability by control and reach. | Core |  |
 | FRC-071 | 5. Requirements | Postures are checked for legality per domain. | Core |  |
-| FRC-072 | 5. Requirements | Group orders reach every member. | Core | Add ROE on groupings (P-11-R1) |
+| FRC-072 | 5. Requirements | Group orders reach every member. | Core | ROE in FRC-073 (P-11-R1) |
 | FRC-080 | 5. Requirements | Supply follows §4.9 over controlled regions and saturates. | Core |  |
 | FRC-081 | 5. Requirements | Blockades interdict sea lanes. | Core |  |
 | FRC-090 | 5. Requirements | ISR coverage generates observations whose noise falls with coverage. | Core |  |
@@ -742,6 +742,11 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | FRC-125 | 5. Requirements | Force-only promotion and demotion conserve the domain potential. | Core |  |
 | FRC-130 | 5. Requirements | Start state follows the WS-08a bands (§6.3). | Core |  |
 | FRC-140 | 5. Requirements | Determinism and RNG streams. | Core |  |
-| FRC-141 | 5. Requirements | WS-11 meets its share of the tick and memory budgets. | Core | Bench at ≤ 55 polities (P-02-R1) |
+| FRC-141 | 5. Requirements | WS-11 meets its share of the tick and memory budgets. | Core | Wartime variant added (P-11-A1); 3.3 MB |
 | FRC-142 | 5. Requirements | Unit-level variables are `Lazy` and explainable on query. | Core |  |
-
+| FRC-029 | 5. Requirements | `SellUnit` and `SellEquipment` list units and depot stock on the WS-05 market (new v0.5) | Full | WS-05 sale side Full (RND-096) |
+| FRC-066 | 5. Requirements | Absorption removes the absorbed polity's forces (new v0.5) | Core | P-11-D1, DIP-069 |
+| FRC-073 | 5. Requirements | Standing ROE on groups and posture defaults, never on units (new v0.5) | Core | P-11-R1, D-18(e) |
+| FRC-092 | 5. Requirements | `force_intel_truth` for WS-06 I1 (new v0.5) | Core | P-11-D1 |
+| FRC-111 | 5. Requirements | `force::ai_orders` (new v0.5) | Core | P-11-D1, SYS-011 |
+| FRC-143 | 5. Requirements | `frc.*` notifications (new v0.5) | Core | P-02-R4, ARC-027 |
