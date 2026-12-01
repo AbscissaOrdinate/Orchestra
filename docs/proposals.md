@@ -43,8 +43,8 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-04-D5 | WS-06 | WS-04 §4.6 | Annexation unrest raises the absorbing polity's unrest, decaying over time | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-05-D1 | WS-06 | WS-05 §3.10, §4.8 | Host rnd::ai_orders; confirm intel_q is per observer and fielder | applied (WS-05 v0.5, with changes) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; applied: WS-05 v0.5 §3.1, §3.5, RND-092, RND-108; ReverseEngineer branch Full |  |
 | P-07-D1 | WS-06 | WS-07 §3.2, §3.5 | controller() reads WS-06 ownership; joiners enter in R1 and fight that tick | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-08a-D1 | WS-06 | WS-08a §3.6 | Note alliance-to-treaty conversion, dynamic claims and optional settings files | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-08a-D2 | WS-06 | WS-08a settings/date/claims.ron, canon §160 claims list, WLD-012 | Add Sunda Baru irredentist claim on Patani to claims.ron | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
+| P-08a-D1 | WS-06 | WS-08a §3.6 | Note alliance-to-treaty conversion, dynamic claims and optional settings files | applied (WS-08a v0.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-08a §3.6, §8.2 (v0.5) | #108 |
+| P-08a-D2 | WS-06 | WS-08a settings/date/claims.ron, canon §160 claims list, WLD-012 | Add Sunda Baru irredentist claim on Patani to claims.ron | applied (WS-08a v0.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-08a §8.2, claims.ron (v0.5) | #108 |
 | P-08b-D1 | WS-06 | WS-08b §3.4, §4.9.5–4.9.6, §8; WS-08c §3.4, §3.6, §4.6, §4.8 | Survey abroad needs SurveyAccess; ExtractionRights override first-extractor; SharedDiscovery publishes | applied (WS-08b v0.6 space part; WS-08c v0.1 resource part: Earth ExtractionRights make the holder the owner, OQ-RC1) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-11-D1 | WS-06 | WS-11 §3.8, §4.10.3, §4.11, §4.8 | On absorption, remove absorbed polity's units as captures | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-02-D4 | WS-06 | WS-02 §3.3, §3.4, notification contract | SetDelegation applied by WS-06 into dip.delegation; ai::advise outside the pipeline (purpose ADVISE); SetRebelSupport order; dip.* notification kinds and WS-06's always-on interrupt kinds (OQ-11) | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.3) | #122 |
@@ -61,7 +61,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-08-C1 | WS-07 | WS-08b §4.9.8, §3.5 | New pure facility_view(world, f) and FacilityResult for facility targets | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-08b header v0.5 |  |
 | P-06-C1 | WS-07 | WS-06 (kickoff, prompts/WS-06.md) | Provide wars(world) with sides, started and surprise; own surprise rule | applied (WS-06 v0.2) | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 |  |
 | P-05-C2 | WS-07 | WS-05 §3.6, §6.3, RND-106 | Make target_class optional; None exactly for munition designs | applied (WS-05 v0.5) | `docs/specs/WS-07-combat.md` §8 Edits to other documents; applied: WS-05 v0.5 §3.6, §6.3, RND-106 |  |
-| P-08a-C1 | WS-07 | WS-08a §3.2, regions.ron | Add region attribute area_km2, written once by the content tool | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-08a header v0.4 |  |
+| P-08a-C1 | WS-07 | WS-08a §3.2, regions.ron | Add region attribute area_km2, written once by the content tool | applied (WS-08a v0.4) | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-08a header v0.4 |  |
 | P-11-C6 | WS-07 | WS-11 §3.2, §3.3 | Optional Base.subcell and aew flag in combat view | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
 | P-02-C2 | WS-07 | WS-02 §3.8 | Allow force-only promotion of a macro polity's force block | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) |  |
 | P-11-C5 | WS-07 | WS-11 §4.12 | Expose promotion and demotion as a force-only operation | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
@@ -69,7 +69,10 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-LAN-C1 | WS-07 | Lanchester note §10 | Mark Lanchester note OQ-L1–L5 closed per WS-07 §3.7 | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: docs/research/lanchester-ground.md status line |  |
 | P-07-W1 | WS-08a | WS-07 §4.2.9, CBT-015 | Update WS-07 region and sub-cell counts to generated areas | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals |  |
 | P-07-W2 | WS-08a | WS-07 §4.4 | frontage(r) uses region attribute when set, else terrain default | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals |  |
-| P-11-W1 | WS-08a | WS-11 §8 | Mark P-08e accepted; frontage optional, km, land regions only | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals |  |
+| P-11-W1 | WS-08a | WS-11 §8 | Mark P-08e accepted; frontage optional, km, land regions only | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals | #91 |
+| P-04-W1 | WS-08a | WS-04 §6.1b, gov_start.ron | independence_constitution (and `federal` overlay for Temasir, Outremer) for the 8 latent colonial polities; colonial count 8 → 16 | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals (v0.5) | #151 |
+| P-06-W1 | WS-08a | WS-06 DIP-068, §4.7.7, §4.7.9 | Unification pairs gain Sunda → Temasir and Ellisia → Kordana; latent polities covered by independence and Patronage | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals (v0.5) | #152 |
+| P-10-W1 | WS-08a | WS-10 gate plan (G2) | Canon §6 G2 column: three `band` aggregates and four `freq` hooks as G2 calibration targets | proposed | `docs/specs/WS-08a-setting-map.md` §8.1 Outbound proposals (v0.5) | #132 |
 | P-02a | WS-08b | WS-02 §3.2 | sol becomes Sol { bodies, graph }; add NodeId | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-02b | WS-08b | WS-02 §3.2 | World gains world-level resources and space state | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-02c | WS-08b | WS-02 §3.3 | Pipeline: R2 adds resources; R5b and R6b add space | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
@@ -102,7 +105,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-11c | WS-08b | WS-11 | Spacecraft reload at depot via shared resupply_flows | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line; WS-11 §3.9 and §8 inbound closed |  |
 | P-11d | WS-08b | WS-11 | Macro promotion creates stub constellations; R6b applies space.hazards | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line; WS-11 §3.9 and §8 inbound closed |  |
 | P-11e | WS-08b | WS-11 | Expose staying_power in combat_view for debris hazard hits | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-08a1 | WS-08b | WS-08a §3.2, WLD-047 | resource_tags uses WS-08b vocabulary; reserved field removable if OQ-S1 accepted | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-08a1 | WS-08b | WS-08a §3.2, WLD-047 | resource_tags uses WS-08b vocabulary; reserved field removable if OQ-S1 accepted | applied (WS-08a v0.3) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-08a2 | WS-08b | WS-08a content | Add settings/date/deposit_start.ron (1955 development levels) | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-SAL | WS-08b | salvo note §8.1, §7.2, §11 | orbit_regime is WS-08b OrbitRegime; spacecraft refill per §4.9.6 | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-CON | WS-08b | ConOps §6 space row | Update ConOps §6 space row to the Δv-graph and resource model | applied (ConOps v0.6) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
@@ -127,7 +130,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-07-F1 | WS-11 | WS-07; salvo note §8.1; Lanchester note §4.1 | Parameter-level readiness, supply and experience hooks in the kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
 | P-07-F2 | WS-11 | WS-07 | Provide deterministic expected-value forecast mode for both kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
 | P-08d | WS-11 | WS-08b §8 | Mark P-11a–d accepted with the §3.9 forms | applied (WS-08b v0.6; Launch checks max_class) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
-| P-08e | WS-11 | WS-08a §3.2 | Optional region frontage (km), defaulted by terrain | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-08a header v0.4 (WLD-047, D10) | #51, #59 |
+| P-08e | WS-11 | WS-08a §3.2 | Optional region frontage (km), defaulted by terrain | applied (WS-08a v0.4) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-08a header v0.4 (WLD-047, D10); WS-08a §8.2 (v0.5) | #51, #59, #91 |
 | P-05g | WS-11 | WS-05 §3.6 DesignStats.flags | Design flag aew, read by WS-11 for the combat view | applied (WS-05 v0.5) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-05 v0.5 §3.6, RND-057 | #51 |
 | P-11-L1 | Lanchester note | WS-11 §3.5 GroundStats, §4.3.2–4.3.3 | GroundStats: firepower to o[w], protection to c[t], add frontage | accepted | `docs/research/lanchester-ground.md` §11 Proposals |  |
 | P-07-L1 | Lanchester note | WS-07 kickoff (prompts/WS-07.md, POAM #52) | WS-07 reads this note; WS-07 owns K, λ, q, f_acq, π | accepted | `docs/research/lanchester-ground.md` §11 Proposals | #52 |
@@ -166,8 +169,8 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-06-R2 | WS-01 | WS-06 | rebel_support order mirroring patron_support; detection and reputation via compliance | applied (WS-06 v0.3, accepted with changes: §4.14, DIP-120–123) | D-4; WS-06 v0.3 §8.1 | #126 |
 | P-06-R3 | WS-01 | WS-06, WS-10 | §7.2 batch N in polity-runs with live subsystems and runtime | applied (WS-06 v0.3 §7.2); WS-10 part via P-10-D1 | D-9; WS-06 v0.3 §8.1 | #126, #132 |
 | P-07-R1 | WS-01 | WS-07 | Standing ROE semantics (Engage, EvadeIf, WithdrawIf) and decline-engagement rule | proposed | D-8, D-18(e) | #127 |
-| P-08a-R1 | WS-01 | WS-08a | ≤ 8 latent colonial polities, total ≤ 55; grouping; close OQ-W5 | proposed | D-5, D-15 | #128 |
-| P-08a-R2 | WS-01 | WS-08a | Canon §6 hooks as documentation and G2 calibration targets, not runtime events | proposed | D-3, D-16 | #128 |
+| P-08a-R1 | WS-01 | WS-08a | ≤ 8 latent colonial polities, total ≤ 55; grouping; close OQ-W5 | applied with changes (WS-08a v0.5: 8 polities, Sahel + Madagascar also merged; D11, WLD-026) | D-5, D-15; WS-08a §8.2 | #128 |
+| P-08a-R2 | WS-01 | WS-08a | Canon §6 hooks as documentation and G2 calibration targets, not runtime events | applied (WS-08a v0.5, D12, WLD-033, canon §6 G2 column) | D-3, D-16; WS-08a §8.2 | #128 |
 | P-08b-R1 | WS-01 | WS-08b | Split resources (§4.4–4.8) into WS-08c; debris, facility damage, skyhook Full | applied (WS-08b v0.6, WS-08c v0.1; WLD-057 moved too; Full text in docs/specs/full/WS-08b-full.md) | D-18(c), §3.1 | #129 |
 | P-11-R1 | WS-01 | WS-11 | ROE field on groupings/postures with doctrine defaults; SetRoe order | proposed | D-8, D-18(e) | #130 |
 | P-10-R1 | WS-01 | WS-10 | Batch budget (smoke vs nightly, N in polity-runs) and gate bands for G1, G2 | proposed | D-6, D-9, D-16 | #132 |
@@ -177,7 +180,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-04-S1 | WS-08b | WS-04 | Resource references (diverted rents, extraction_share source, OQ-G8 note) read WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #124 |
 | P-05-S1 | WS-08b | WS-05 §3.7, §8 | Resource capability flags, fissile index and the deposit subject range cite WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #125 |
 | P-06-S1 | WS-08b | WS-06 §3.4, §4.7.5, §4.9.4 | extraction_rights/SurveyAccess consumers WS-08c (and WS-08b for extractors); believed NPV = WS-08c deposit_npv; "spc" policy hosted by WS-08b calls WS-08c's rule; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #126 |
-| P-08a-S1 | WS-08b | WS-08a §3.2, WLD-017, WLD-047 | Resource layer, deposit IDs and deposit_start.ron cite WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #128 |
+| P-08a-S1 | WS-08b | WS-08a §3.2, WLD-017, WLD-047 | Resource layer, deposit IDs and deposit_start.ron cite WS-08c; text only | applied (WS-08a v0.5, text only) | `docs/specs/WS-08b-space.md` §8 (v0.6); status also: WS-08a §8.2 (v0.5) | #128 |
 | P-11-S1 | WS-08b | WS-11 §3.9, §4.11 | Fissile index cites WS-08c §4.6; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #130 |
 | P-CON-S1 | WS-08b | ConOps §3 space map row | Move "prospecting" from the space map row to the resources row (WS-08c) | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #134 |
 
@@ -213,7 +216,7 @@ Status used is the most advanced. Rows whose own source still says proposed lag 
 | P-02i | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
 | P-06b | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
 | P-06c | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
-| P-08e | WS-11 | accepted | proposed (WS-11 §8 Edits to other documents); accepted (WS-08a header v0.4 (WLD-047, D10)) |
+| P-08e | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-08a header v0.4 (WLD-047, D10)); applied (WS-08a v0.4, recorded v0.5 §8.2) |
 
 ### ID reuse (same ID, different issuers; kept as separate rows)
 

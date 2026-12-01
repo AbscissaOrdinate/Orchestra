@@ -52,7 +52,7 @@ fn wld_001_default_scenario_loads() {
 fn wld_002_roster_size_and_date_coverage() {
     let c = real();
     assert!(
-        (40..=50).contains(&c.polities.len()),
+        (40..=55).contains(&c.polities.len()),
         "{} polities",
         c.polities.len()
     );
@@ -178,6 +178,56 @@ fn wld_011_status_rules() {
     assert!(has(&errs, "region.antarctica is Unowned but has an owner"));
 }
 
+/// WLD-026 (v0.5, D-5, D-15): colonies start as latent colonial polities; only a region that a
+/// neighbor contests stays directly held as `Colonial`.
+#[test]
+fn wld_026_latent_colonial_polities() {
+    let c = real();
+    assert!(c.polities.len() <= 55, "{} polities", c.polities.len());
+    let colonial: Vec<&str> = c
+        .status
+        .iter()
+        .filter(|(_, s)| *s == RegionStatus::Colonial)
+        .map(|(r, _)| r.as_str())
+        .collect();
+    assert_eq!(colonial, ["region.new_guinea_west"]);
+    for r in &colonial {
+        assert!(
+            c.claims.iter().any(|(cr, _, _)| cr == r),
+            "{r} is unclaimed"
+        );
+    }
+    let latent: [(&str, &str, &[&str]); 8] = [
+        ("temasir", "hesperia", &["malay_south", "borneo_north"]),
+        ("serendra", "hesperia", &["ceylon"]),
+        ("akwapa", "hesperia", &["guinea_coast"]),
+        ("kordana", "hesperia", &["nile_upper"]),
+        ("mwenela", "hesperia", &["zambezi"]),
+        ("tamazra", "lorande", &["maghreb"]),
+        ("outremer", "lorande", &["sahara_sahel", "madagascar"]),
+        ("kasaira", "lorande", &["congo_basin"]),
+    ];
+    for (p, o, regions) in latent {
+        let (p, o) = (format!("polity.{p}"), format!("polity.{o}"));
+        let overlords: Vec<_> = c.subjects.iter().filter(|(s, _, _)| *s == p).collect();
+        assert_eq!(overlords.len(), 1, "{p}");
+        assert_eq!(
+            (&overlords[0].1, overlords[0].2),
+            (&o, SubjectKind::Colony),
+            "{p}"
+        );
+        let st = c.start.iter().find(|s| s.polity == p).expect("start entry");
+        assert_eq!(st.government, Government::ColonialAdministration, "{p}");
+        let owned: BTreeSet<&str> = c
+            .ownership
+            .iter()
+            .filter(|(_, q)| *q == p)
+            .map(|(r, _)| short(r))
+            .collect();
+        assert_eq!(owned, regions.iter().copied().collect(), "{p}");
+    }
+}
+
 #[test]
 fn wld_012_claims() {
     let c = real();
@@ -193,6 +243,7 @@ fn wld_012_claims() {
         ("formosa", "olvana"),
         ("luzon_south", "north_torbia"),
         ("luzon_north", "south_torbia"),
+        ("malay_north", "sunda_baru"), // P-08a-D2 (v0.5)
     ] {
         assert!(have.contains(&want), "missing claim {want:?}");
     }
@@ -460,7 +511,8 @@ fn wld_033_event_hooks() {
             .find(|(x, _)| x == r)
             .map(|(_, p)| p.as_str())
     };
-    assert_eq!(owner("region.malay_south"), Some("polity.hesperia"));
+    // The 1985 union is not in the start state: Temasir, not Sunda, holds the Malay regions (v0.5).
+    assert_eq!(owner("region.malay_south"), Some("polity.temasir"));
 }
 
 #[test]
@@ -805,7 +857,7 @@ fn wld_049_swap_setting_on_same_map() {
     .unwrap();
     fs::write(
         dir.join("scenarios/testworld.ron"),
-        "// Test World disclaimer.\nScenario(id: \"testworld\", map: \"earth\", setting: \"testworld\", start: (1955, 1), end: (2060, 12))\n",
+        "// Test World disclaimer.\nScenario(id: \"testworld\", map: \"earth\", setting: \"testworld\", start: (1970, 1), end: (2060, 12))\n",
     )
     .unwrap();
     let c = load(&dir, "testworld").unwrap_or_else(|e| panic!("{e:?}"));
@@ -882,8 +934,8 @@ fn wld_004_default_high_rules() {
     edit(
         &dir,
         "settings/date/setting.ron",
-        "\"polity.olvana\"]",
-        "\"polity.olvana\", \"polity.otso\", \"polity.hesperia\"]",
+        "\"polity.himaldesh\"]",
+        "\"polity.himaldesh\", \"polity.otso\", \"polity.hesperia\"]",
     );
     let errs = errors(&dir);
     assert!(has(

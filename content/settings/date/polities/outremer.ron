@@ -1,0 +1,14 @@
+// content/settings/date/polities/outremer.ron — polity Outremer (WLD-003; latent colonial polity, WLD-026)
+// Expanded DATE setting (WS-08a). Provenance tags: Date | DateLegacy | Orchestra (docs/setting/date/canon.md).
+// Orchestra uses material adapted from the U.S. Army Decisive Action Training Environment (DATE), a public-domain U.S. Government work. Orchestra is not affiliated with, sponsored by, or endorsed by the U.S. Army, the Department of Defense, or the U.S. Government.
+Polity(
+    id: "polity.outremer",
+    name: "Outremer Community",
+    short_name: "Outremer",
+    adjective: "Outremerine",
+    provenance: Orchestra,
+    analog_role: "Lorandese confederal grouping of the Sahara-Sahel territories and Madagascar",
+    kind: NationState,
+    capital: "region.sahara_sahel",
+    hf_candidate: false,
+)

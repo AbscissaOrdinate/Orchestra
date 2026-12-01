@@ -21,4 +21,5 @@
     ("region.urmia_basin", "polity.atropia", Irredentist),
     ("region.nile_upper", "polity.ellisia", Irredentist),
     ("region.ryukyu", "polity.hinode", Irredentist),
+    ("region.malay_north", "polity.sunda_baru", Irredentist),
 ]
