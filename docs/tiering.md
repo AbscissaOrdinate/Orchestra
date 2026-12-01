@@ -6,7 +6,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 |---|---|---|---|---|
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
-| WS-04 | 74 | 74 | 0 | first pass |
+| WS-04 | 85 | 83 | 2 | confirmed v0.6 |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
@@ -14,7 +14,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **622** | **590** | **32** | |
+| **Total** | **633** | **599** | **34** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -24,7 +24,7 @@ Why the Full share is small: most rows are interface, conservation, determinism 
 
 Prunes applied here: WS-02 export; WS-03 historical wealth calibrations (kept as prototype checks); WS-05 special-access, commercial-milestone, private-venture contracts, contractor capital and reverse engineering; WS-06 allegations and the ablation test; WS-07 theater missile-defense overlay; WS-08b space facility damage, debris and skyhook; WS-11 training programs, schools, accession detail and doctrine × program terms.
 
-Merge candidates: GOV-063 + GOV-076; FRC-018 + FRC-039. WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
+Merge candidates: GOV-063 + GOV-076 (merged, WS-04 v0.6); FRC-018 + FRC-039. WS-08c: WLD-057, WLD-058, WLD-074–092 moved with the split (P-08b-R1, WS-08b v0.6), keeping their IDs.
 
 Owners: change Tier/Note freely in your revision, then set Status to "confirmed vX.Y" in the table below.
 
@@ -186,84 +186,96 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-04
 
-74 rows.
+Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; GOV-063 merged into GOV-076 (ID retired). The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
-| GOV-001 | 5. Requirements | A government type is the §4.1 parameter set, loaded from content; presets are data. | Core |  |
-| GOV-002 | 5. Requirements | Institution parameters are validated for range and consistency, all errors in one pass. | Core |  |
-| GOV-003 | 5. Requirements | Any valid parameter set is playable. | Core |  |
-| GOV-004 | 5. Requirements | S_people, W_people and ρ are derived and displayed. | Core |  |
-| GOV-005 | 5. Requirements | `cbi` changes only through reform, coup or revolution, and reaches WS-03 the next tick. | Core |  |
-| GOV-006 | 5. Requirements | Institution control follows the §4.2 rules, including law overrides. | Core |  |
-| GOV-007 | 5. Requirements | Clout is Σ_i W_i·q_fi, with executive control computed in a second pass. | Core |  |
-| GOV-008 | 5. Requirements | Institutions with no active controllers spread their weight pro rata. | Core |  |
-| GOV-009 | 5. Requirements | The `regions` institution follows the `Territorial` rule, and the federal overlay applies to any pre | Core | Core: federal/confederal overlay for grouped latent polities (D-15) |
-| GOV-010 | 5. Requirements | Factions, membership selectors and activation conditions are content. | Core |  |
-| GOV-011 | 5. Requirements | Membership allows split shares, conserves headcount, and is published to WS-03. | Core |  |
-| GOV-012 | 5. Requirements | Navy and Aerospace activate and deactivate on personnel share with hysteresis. | Core |  |
-| GOV-013 | 5. Requirements | Power responds to the economy's distribution. | Core |  |
-| GOV-014 | 5. Requirements | Coercion comes from WS-11 personnel × readiness × weight. | Core |  |
-| GOV-015 | 5. Requirements | Ideal drift and Unity pull are bounded and follow §4.2/§4.8. | Core |  |
-| GOV-016 | 5. Requirements | Each faction has 2–3 salient axes. | Core |  |
-| GOV-020 | 5. Requirements | Eight content-defined axes computed as p_a = tanh(Σ M(x − x⁰)). | Core |  |
+| GOV-001 | 5. Requirements | A government type SHALL be the §4.1 parameter set, loaded from content; presets SHALL be data. | Core |  |
+| GOV-002 | 5. Requirements | Institution parameters SHALL be validated for range and consistency, reporting all errors in one pas | Core |  |
+| GOV-003 | 5. Requirements | Any valid parameter set SHALL be playable. | Core |  |
+| GOV-004 | 5. Requirements | S_people, W_people and ρ SHALL be derived and displayed. | Core |  |
+| GOV-005 | 5. Requirements | `cbi` SHALL change only through reform, coup, revolution or imposition, and SHALL reach WS-03 the ne | Core |  |
+| GOV-006 | 5. Requirements | Institution control SHALL follow the §4.2 rules, including law overrides. | Core |  |
+| GOV-007 | 5. Requirements | Clout SHALL be Σ_i W_i·q_fi, with executive control computed in a second pass. | Core |  |
+| GOV-008 | 5. Requirements | Institutions with no active controllers SHALL spread their weight pro rata. | Core |  |
+| GOV-009 | 5. Requirements | The `regions` institution SHALL follow the `Territorial` rule, and the `federal` and `confederal` ov | Core | Core: `federal` and `confederal` overlays for grouped latent polities (D-15), applied at independence |
+| GOV-010 | 5. Requirements | Factions, membership selectors and activation conditions SHALL be content. | Core |  |
+| GOV-011 | 5. Requirements | Membership SHALL allow split shares, conserve headcount, and be published to WS-03. | Core |  |
+| GOV-012 | 5. Requirements | Navy and Aerospace SHALL activate and deactivate on personnel share with hysteresis. | Core |  |
+| GOV-013 | 5. Requirements | Oligarch control SHALL follow who sits in the economy's top bins (reworded v0.6, G-32). | Core | Reworded v0.6 (G-32) |
+| GOV-014 | 5. Requirements | Coercion SHALL come from WS-11 personnel × readiness × weight. | Core |  |
+| GOV-015 | 5. Requirements | Ideal drift and Unity pull SHALL be bounded and follow §4.2/§4.8. | Core |  |
+| GOV-016 | 5. Requirements | Each faction SHALL have 2–3 salient axes. | Core |  |
+| GOV-017 | 5. Requirements | Factions SHOULD carry display fields `color` (hex) and `glyph` (one letter), unique per polity (v0.6 | Full | New v0.6 (P-04-U1); fields optional with defaults |
+| GOV-020 | 5. Requirements | There SHALL be eight content-defined axes computed as p_a = tanh(Σ M(x − x⁰)). | Core |  |
 | GOV-021 | 5. Requirements | Every instrument (budget line, tax and regulation value, law option, Spoils, institution parameter)  | Core |  |
-| GOV-022 | 5. Requirements | Axis breakdowns have one term per contributing instrument. | Core |  |
-| GOV-030 | 5. Requirements | U_f is the sum of the §4.4 terms, each a labeled breakdown term. | Core |  |
-| GOV-031 | 5. Requirements | The material term comes from `EconOutcomes` and decomposes exactly. | Core |  |
-| GOV-032 | 5. Requirements | Expectations adapt as specified. | Core |  |
-| GOV-033 | 5. Requirements | Rents dilute with W and reach only the coalition. | Core |  |
-| GOV-034 | 5. Requirements | Loyalty secures only (1 − ρ) of private goods. | Core |  |
-| GOV-035 | 5. Requirements | The rents/public-goods trade-off emerges by regime (revised v0.5, G-15). | Core |  |
-| GOV-036 | 5. Requirements | A, Λ, axes and probabilities use the squash rule. | Core |  |
-| GOV-040 | 5. Requirements | Coalition formation is validated (θ on c⁻, Λ ≥ −0.1, PC). | Core |  |
-| GOV-041 | 5. Requirements | Members leave after 3 ticks below −0.3. | Core |  |
-| GOV-042 | 5. Requirements | Minority governments trigger the §4.5 consequences. | Core |  |
-| GOV-043 | 5. Requirements | Elections follow §4.5 and form opposition coalitions deterministically. | Core |  |
-| GOV-044 | 5. Requirements | Unhappier electorates remove incumbents more often. | Core |  |
-| GOV-045 | 5. Requirements | Succession events occur at 1/μ with the window multiplier. | Core |  |
-| GOV-046 | 5. Requirements | Presets with an `extrication_constitution` exit by the §4.6 negotiated hazard (v0.5). | Core |  |
-| GOV-050 | 5. Requirements | Legitimacy is a stock driven by the weighted sources. | Core |  |
-| GOV-051 | 5. Requirements | Unrest is a stock; repression works only through loyal security. | Core |  |
-| GOV-052 | 5. Requirements | Corruption moves toward max(target, floor) and is exported. | Core |  |
-| GOV-053 | 5. Requirements | Coup and revolution hazards are logistic in the §4.6 terms, displayed as monthly probabilities with  | Core |  |
-| GOV-054 | 5. Requirements | Coup outcomes follow §4.6. | Core |  |
-| GOV-055 | 5. Requirements | Revolution outcomes follow §4.6, including colonial independence. | Core | Covers latent colonial polities (P-04-R1) |
-| GOV-056 | 5. Requirements | Past coups raise coup risk. | Core |  |
-| GOV-057 | 5. Requirements | Baseline crisis rates fall in the §7.2 bands. | Core | Restate N in polity-runs (P-10-R1) |
-| GOV-058 | 5. Requirements | Governance dynamics stay bounded. | Core |  |
-| GOV-059 | 5. Requirements | At most one irregular regime change per polity per tick, in a fixed order. | Core |  |
-| GOV-060 | 5. Requirements | PC accrues and is spent per §4.7; overdrafts are blocked. | Core |  |
-| GOV-061 | 5. Requirements | Ethics bounds policy. | Core |  |
-| GOV-062 | 5. Requirements | Institutional vetoes follow §4.7; overrides need `decree_powers`. | Core |  |
-| GOV-063 | 5. Requirements | More vetoing institutions means fewer accepted changes. | Core | Merge candidate with GOV-076 (both: more vetoes → fewer changes) |
-| GOV-064 | 5. Requirements | WS-03, WS-05, WS-08b and WS-04 apply identical gates. | Core |  |
-| GOV-065 | 5. Requirements | `EnactBudget` is scored with `econ::project`; a block keeps last year's budget. | Core |  |
-| GOV-066 | 5. Requirements | The discretion band scales with executive weight. | Core |  |
-| GOV-067 | 5. Requirements | The Unity program follows §4.8. | Core |  |
-| GOV-070 | 5. Requirements | A reform is a target `Institutions` with distance D and PC cost. | Core |  |
-| GOV-071 | 5. Requirements | Deliberation uses support under the target rules. | Core |  |
-| GOV-072 | 5. Requirements | Reforms fail by stall or veto with §4.9 penalties. | Core |  |
-| GOV-073 | 5. Requirements | Ratified reforms apply with transition effects. | Core |  |
-| GOV-074 | 5. Requirements | Decree reforms apply at once with the extraconstitutional penalties. | Core |  |
-| GOV-075 | 5. Requirements | A player can build a custom government from parameters. | Core |  |
-| GOV-076 | 5. Requirements | Reform success falls with vetoing institutions and with distance along one direction (reworded v0.5, | Core | Merge candidate with GOV-063 |
-| GOV-077 | 5. Requirements | Reform support rises with incumbent strength and threat (v0.5, G-16). | Core |  |
-| GOV-078 | 5. Requirements | Gradual reform is safer than rapid reform (v0.5, G-16). | Core |  |
-| GOV-080 | 5. Requirements | Affinities and lobby formation follow §4.11. | Core |  |
-| GOV-081 | 5. Requirements | Lobby pressure reaches WS-06 and alignment feeds back. | Core |  |
-| GOV-085 | 5. Requirements | WS-03 inputs are read same-tick. | Core |  |
-| GOV-086 | 5. Requirements | WS-04 outputs to WS-03 match §3.2 and §4.10 and are read next tick. | Core |  |
-| GOV-087 | 5. Requirements | WS-11 exchange per §3.3. | Core |  |
-| GOV-088 | 5. Requirements | WS-06 exchange per §3.3. | Core |  |
-| GOV-089 | 5. Requirements | WS-08a start fields map completely. | Core |  |
-| GOV-090 | 5. Requirements | Macro polities run the §4.12 reduced form. | Core |  |
-| GOV-091 | 5. Requirements | Tier switches conserve the governance state. | Core |  |
-| GOV-092 | 5. Requirements | Macro and high-fidelity crisis rates agree. | Core |  |
-| GOV-095 | 5. Requirements | Governance is deterministic and draws only from §4.13 streams. | Core |  |
-| GOV-096 | 5. Requirements | Every §4.13 variable is listed and explainable. | Core |  |
-| GOV-097 | 5. Requirements | R5 fits its budget. | Core |  |
-| GOV-098 | 5. Requirements | No faction, axis, institution, law, preset or status group is hard-coded. | Core |  |
+| GOV-022 | 5. Requirements | Axis breakdowns SHALL have one term per contributing instrument. | Core |  |
+| GOV-030 | 5. Requirements | U_f SHALL be the sum of the §4.4 terms, each a labeled breakdown term. | Core |  |
+| GOV-031 | 5. Requirements | The material term SHALL come from `EconOutcomes` and decompose exactly. | Core |  |
+| GOV-032 | 5. Requirements | Expectations SHALL adapt as specified. | Core |  |
+| GOV-033 | 5. Requirements | Rents SHALL dilute with W and reach only the coalition. | Core |  |
+| GOV-034 | 5. Requirements | Loyalty SHALL secure only (1 − ρ) of private goods. | Core |  |
+| GOV-035 | 5. Requirements | The rents/public-goods trade-off SHALL emerge by regime (revised v0.5, G-15). | Core |  |
+| GOV-036 | 5. Requirements | A, Λ, axes and probabilities SHALL use the squash rule. | Core |  |
+| GOV-037 | 5. Requirements | Inflation incidence SHALL reach factions through WS-03's `inflation_loss`, counted once inside `real | Core | New v0.6 |
+| GOV-038 | 5. Requirements | Shortage under price controls SHALL appear as its own material term (v0.6, WS-03 P-04-E1). | Core | New v0.6 (P-04-E1) |
+| GOV-040 | 5. Requirements | Coalition formation SHALL be validated (θ on c⁻, Λ ≥ −0.1, PC). | Core |  |
+| GOV-041 | 5. Requirements | Members SHALL leave after 3 ticks below −0.3. | Core |  |
+| GOV-042 | 5. Requirements | Minority governments SHALL trigger the §4.5 consequences. | Core |  |
+| GOV-043 | 5. Requirements | Elections SHALL follow §4.5 and form opposition coalitions deterministically. | Core |  |
+| GOV-044 | 5. Requirements | Unhappier electorates SHALL remove incumbents more often. | Core |  |
+| GOV-045 | 5. Requirements | Succession events SHALL occur at 1/μ with the window multiplier. | Core |  |
+| GOV-046 | 5. Requirements | Presets with an `extrication_constitution` SHALL exit by the §4.6 negotiated hazard (v0.5). | Core |  |
+| GOV-047 | 5. Requirements | Patron and rebel support SHALL enter coup and revolution hazards, success and unrest per §4.6 and §4 | Core | New v0.6 |
+| GOV-048 | 5. Requirements | WS-06 `Impose` and `Restore` regime changes SHALL apply in R5 of the same tick as forced reforms wit | Core | New v0.6 |
+| GOV-049 | 5. Requirements | Annexation SHALL raise the annexer's unrest by the §4.6 decaying term (v0.6, P-04-D5). | Core | New v0.6 |
+| GOV-050 | 5. Requirements | Legitimacy SHALL be a stock driven by the weighted sources. | Core |  |
+| GOV-051 | 5. Requirements | Unrest SHALL be a stock; repression SHALL work only through loyal security. | Core |  |
+| GOV-052 | 5. Requirements | Corruption SHALL move toward max(target, floor) and be exported. | Core |  |
+| GOV-053 | 5. Requirements | Coup and revolution hazards SHALL be logistic in the §4.6 terms, displayed as monthly probabilities  | Core |  |
+| GOV-054 | 5. Requirements | Coup outcomes SHALL follow §4.6. | Core |  |
+| GOV-055 | 5. Requirements | Revolution outcomes SHALL follow §4.6, including colonial independence for every colonial administra | Core | Covers all 16 colonial administrations, latent ones included (P-04-R1) |
+| GOV-056 | 5. Requirements | Past coups SHALL raise coup risk. | Core |  |
+| GOV-057 | 5. Requirements | Baseline crisis rates SHALL fall in the §7.2 bands. | Core | N in polity-runs, §7.2 batch table (P-10-R1) |
+| GOV-058 | 5. Requirements | Governance dynamics SHALL stay bounded. | Core |  |
+| GOV-059 | 5. Requirements | There SHALL be at most one irregular regime change per polity per tick, in a fixed order. | Core |  |
+| GOV-060 | 5. Requirements | PC SHALL accrue and be spent per §4.7; overdrafts SHALL be blocked. | Core |  |
+| GOV-061 | 5. Requirements | Ethics SHALL bound policy. | Core |  |
+| GOV-062 | 5. Requirements | Institutional vetoes SHALL follow §4.7; overrides SHALL need `decree_powers`. | Core |  |
+| GOV-063 | 5. Requirements | *Merged in v0.6 into GOV-076* (both: more vetoing institutions, fewer accepted changes). ID retired. | — | Merged into GOV-076 (v0.6) |
+| GOV-064 | 5. Requirements | WS-03, WS-05, WS-06, WS-08b/WS-08c, WS-11 and WS-04 SHALL apply identical gates. | Core |  |
+| GOV-065 | 5. Requirements | `EnactBudget` SHALL be scored with `econ::project`; a block SHALL keep last year's budget. | Core |  |
+| GOV-066 | 5. Requirements | The discretion band SHALL scale with executive weight. | Core |  |
+| GOV-067 | 5. Requirements | The Unity program SHALL follow §4.8. | Core |  |
+| GOV-068 | 5. Requirements | War, general-mobilization and nuclear orders SHALL be gated per §3.4 (v0.6, P-04-D3, P-04f). | Core | New v0.6 |
+| GOV-069 | 5. Requirements | Crisis and war outcomes and nuclear use SHALL move legitimacy per §4.6 (v0.6, P-04-D3, P-04f). | Core | New v0.6 |
+| GOV-070 | 5. Requirements | A reform SHALL be a target `Institutions` with distance D and PC cost. | Core |  |
+| GOV-071 | 5. Requirements | Deliberation SHALL use support under the target rules. | Core |  |
+| GOV-072 | 5. Requirements | Reforms SHALL fail by stall or veto with §4.9 penalties. | Core |  |
+| GOV-073 | 5. Requirements | Ratified reforms SHALL apply with transition effects. | Core |  |
+| GOV-074 | 5. Requirements | Decree reforms SHALL apply at once with the extraconstitutional penalties. | Core |  |
+| GOV-075 | 5. Requirements | A player SHALL be able to build a custom government from parameters. | Core |  |
+| GOV-076 | 5. Requirements | Accepted changes and reform success SHALL fall with vetoing institutions, and reform success with di | Core | Absorbs GOV-063 |
+| GOV-077 | 5. Requirements | Reform support SHALL rise with incumbent strength and threat (v0.5, G-16). | Core |  |
+| GOV-078 | 5. Requirements | Gradual reform SHOULD be safer than rapid reform in batch (v0.5, G-16; Full v0.6: the convex shift i | Full | Full: batch evidence only; the convex shift is Core in GOV-073 |
+| GOV-080 | 5. Requirements | Affinities and lobby formation SHALL follow §4.11. | Core |  |
+| GOV-081 | 5. Requirements | Lobby pressure SHALL reach WS-06 and alignment SHALL feed back. | Core |  |
+| GOV-082 | 5. Requirements | `gov::ai_orders` SHALL emit the §3.6 default rule from `PolityView` and the WS-06 `Strategy` only (v | Core | New v0.6 |
+| GOV-083 | 5. Requirements | `revolution_odds` SHALL be a pure function of an observer's beliefs and rebel support (v0.6, P-04-D6 | Core | New v0.6 |
+| GOV-084 | 5. Requirements | Conscription term, draft band and an ordered women's-status option SHALL be exposed to WS-11 per §3. | Core | New v0.6 |
+| GOV-085 | 5. Requirements | WS-03 inputs SHALL be read same-tick. | Core |  |
+| GOV-086 | 5. Requirements | WS-04 outputs to WS-03 SHALL match §3.2 and §4.10 and be read next tick. | Core |  |
+| GOV-087 | 5. Requirements | The WS-11 exchange SHALL follow §3.3. | Core |  |
+| GOV-088 | 5. Requirements | The WS-06 exchange SHALL follow §3.3. | Core |  |
+| GOV-089 | 5. Requirements | WS-08a start fields SHALL map completely. | Core |  |
+| GOV-090 | 5. Requirements | Macro polities SHALL run the §4.12 reduced form. | Core |  |
+| GOV-091 | 5. Requirements | Tier switches SHALL conserve the governance state. | Core |  |
+| GOV-092 | 5. Requirements | Macro and high-fidelity crisis rates SHALL agree. | Core |  |
+| GOV-095 | 5. Requirements | Governance SHALL be deterministic and draw only from §4.13 streams. | Core |  |
+| GOV-096 | 5. Requirements | Every §4.13 variable SHALL be listed and explainable. | Core |  |
+| GOV-097 | 5. Requirements | R5 SHALL fit its budget. | Core |  |
+| GOV-098 | 5. Requirements | No faction, axis, institution, law, preset or status group SHALL be hard-coded. | Core |  |
+| GOV-099 | 5. Requirements | Every §3.7 warning band and crisis event SHALL raise its registered `gov.*` notification (v0.6, P-02 | Core | New v0.6 |
 
 ## WS-05
 
