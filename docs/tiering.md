@@ -7,14 +7,14 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
 | WS-04 | 74 | 74 | 0 | first pass |
-| WS-05 | 88 | 83 | 5 | first pass |
+| WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
 | WS-08a | 41 | 41 | 0 | first pass |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **618** | **591** | **27** | |
+| **Total** | **622** | **590** | **32** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -267,98 +267,102 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-05
 
-88 rows.
+92 rows. **Confirmed v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
-| RND-001 | 5. Requirements | Tech lines expand into generation techs with deterministic IDs, dense indices, dates and costs. | Core |  |
-| RND-002 | 5. Requirements | Truth per tech depends only on (seed, content ID) and is identical for every polity. | Core |  |
-| RND-003 | 5. Requirements | Historical techs (D ≤ scenario start) always work and have nominal-mode performance. | Core |  |
-| RND-004 | 5. Requirements | Viability, gate and performance truth follow the content priors. | Core |  |
-| RND-005 | 5. Requirements | Boost edges follow §4.1.2. | Core |  |
-| RND-006 | 5. Requirements | Dead-end frequency matches the content class mix, and soft outnumber hard. | Core |  |
-| RND-007 | 5. Requirements | Soft gates are drawn per §4.1.3 from authored candidates only, and can't form cycles. | Core |  |
-| RND-008 | 5. Requirements | Repeatable lines follow §4.1.4. | Core |  |
-| RND-009 | 5. Requirements | Physics bases and gating schedules follow §4.1.3 and §4.1.5. | Core |  |
-| RND-010 | 5. Requirements | Each known tech has the three §4.2.1 subjects with priors equal to the sampling distributions; unkno | Core |  |
-| RND-011 | 5. Requirements | Binary evidence reproduces the exact Bernoulli posterior. | Core |  |
-| RND-012 | 5. Requirements | Beliefs are calibrated. | Core |  |
-| RND-013 | 5. Requirements | Beliefs converge toward truth as research increases. | Core |  |
-| RND-014 | 5. Requirements | Observations are pooled: at most one per subject per quarter (plus one per test), with precision equ | Core |  |
-| RND-015 | 5. Requirements | Fielding is public. | Core |  |
-| RND-016 | 5. Requirements | Cross-generation inference follows §4.2.5. | Core |  |
-| RND-017 | 5. Requirements | Espionage never makes the thief more certain than the target. | Core |  |
-| RND-018 | 5. Requirements | Science from unclassified civil lines is published with σ×√2; defense and classified science is not. | Core |  |
-| RND-019 | 5. Requirements | Decide-stage code can't read truth or hidden project draws. | Core |  |
-| RND-028 | 5. Requirements | Basis updates are exact (§4.2.8). | Core |  |
-| RND-029 | 5. Requirements | The maturity label follows §4.2.9. | Core |  |
-| RND-020 | 5. Requirements | Field effort is split by priority and converts to maturity and precision per §4.3. | Core |  |
-| RND-021 | 5. Requirements | Premature work costs exp(Δyears/τ_p). | Core |  |
-| RND-022 | 5. Requirements | Discovery follows the hazard in §4.4 and needs known prerequisites. | Core |  |
-| RND-023 | 5. Requirements | `Requires` gates block at progress 0.7 with field hints, and gate events prove viability. | Core |  |
-| RND-025 | 5. Requirements | `Penalty` gates follow §4.4. | Core |  |
-| RND-026 | 5. Requirements | Science reveals gate hints per §4.4. | Core |  |
-| RND-024 | 5. Requirements | Boost edges cut effort and are revealed per §4.4. | Core |  |
-| RND-027 | 5. Requirements | `SciBoost` follows §4.3. | Core |  |
-| RND-030 | 5. Requirements | Slots = clamp(round(√(B/B_slot)), 1, 20); new projects beyond slots are rejected. | Core |  |
-| RND-031 | 5. Requirements | The funding response follows §4.5.2. | Core |  |
-| RND-032 | 5. Requirements | Execution growth uses the §4.5.3 distributions, drawn once at start from the project stream. | Core |  |
-| RND-033 | 5. Requirements | Cost growth is calibrated to the anchors. | Core |  |
-| RND-034 | 5. Requirements | EVM quantities and the EAC breakdown are exact. | Core |  |
-| RND-035 | 5. Requirements | Tests follow §4.5.5; dead-end projects never complete. | Core |  |
-| RND-036 | 5. Requirements | Completion proves the tech and unlocks its consequences. | Core |  |
-| RND-037 | 5. Requirements | Spec changes rework per §4.5.6. | Core |  |
-| RND-038 | 5. Requirements | `estimate()` is calibrated. | Core |  |
-| RND-039 | 5. Requirements | Cancelling a project refunds nothing; evidence already gained stays. | Core |  |
-| RND-040 | 5. Requirements | Contract types apply the §4.8.5 payments, fees and execution modifiers. | Core | Core for cost-plus and fixed-price; other contract types Full behind the enum |
-| RND-041 | 5. Requirements | Fixed-price risk falls on the contractor, and acceptance follows the expected-loss rule. | Core |  |
-| RND-042 | 5. Requirements | Special-access eligibility and effects follow §4.8.5. | Full | Special-access contracts |
-| RND-043 | 5. Requirements | Commercial-milestone projects keep IP with the contractor and can stall. | Full | Commercial-milestone contracts |
-| RND-044 | 5. Requirements | Private ventures start and run per §4.8.6. | Full | Private ventures |
-| RND-045 | 5. Requirements | `auto_design` returns a deterministic feasible draft. | Core |  |
-| RND-050 | 5. Requirements | Designs are built from 57 hull classes in 8 domains with typed slots. | Core | Shape Core; hull content cut to the Core tranche (OQ-8) |
-| RND-051 | 5. Requirements | Feasibility rejects drafts that break slot, mass or power limits and names the binding constraint. | Core |  |
-| RND-052 | 5. Requirements | Derived stats follow §4.6.3 ops and laws with exact breakdowns. | Core |  |
-| RND-053 | 5. Requirements | Component stats scale with the true performance and cost of their tech. | Core |  |
-| RND-054 | 5. Requirements | Specified stats use the owner's beliefs; achieved stats use truth and are revealed at acceptance. | Core |  |
-| RND-055 | 5. Requirements | `believed_stats` for another polity's design uses only the viewer's beliefs. | Core |  |
-| RND-056 | 5. Requirements | Stored design stats equal a fresh recomputation, and placement never affects them. | Core |  |
-| RND-057 | 5. Requirements | `DesignStats` fill every field WS-11 needs for the salvo and Lanchester inputs. | Core |  |
-| RND-058 | 5. Requirements | Munition deliveries carry the delivering design's stats as a lot. | Core |  |
-| RND-059 | 5. Requirements | Launch vehicles and spacecraft publish the WS-08b fields; capability flags and v_e follow §3.7. | Core |  |
-| RND-060 | 5. Requirements | Rotary-wing is a craft domain with four role hulls. | Core | Shape Core; rotary hull content per the Core tranche |
-| RND-061 | 5. Requirements | Tech content passes the believability rules (§6.4). | Core | Applies to the Core tranche first |
-| RND-062 | 5. Requirements | Niche components lose on at least one objective stat. | Core |  |
-| RND-065 | 5. Requirements | Lot costs follow §4.7.1. | Core |  |
-| RND-066 | 5. Requirements | Rate effects scale lot cost by (r/r_ref)^b_r. | Core |  |
-| RND-067 | 5. Requirements | Deliveries respect lead time and WS-03 capacity. | Core |  |
-| RND-068 | 5. Requirements | Producibility is drawn once and revealed at the first lot. | Core |  |
-| RND-069 | 5. Requirements | Revisions reset learning per §4.7.3. | Core |  |
-| RND-070 | 5. Requirements | O&S follows §4.7.4. | Core |  |
-| RND-071 | 5. Requirements | A quantity cut raises unit cost (death spiral reachable). | Core |  |
-| RND-080 | 5. Requirements | Quotes follow §4.8.1 prices, leads and dependency scores. | Core |  |
-| RND-081 | 5. Requirements | Sellers accept by policy tier, embargo and capacity per §4.8.2. | Core |  |
-| RND-082 | 5. Requirements | Arms deals deliver from the seller's line, pay through WS-03 FX, raise the seller's N and emit `Arms | Core |  |
-| RND-083 | 5. Requirements | Licenses run a setup project, then domestic production with royalties and tech transfer. | Core |  |
-| RND-084 | 5. Requirements | Provenance is tracked per slot and drives embargo effects. | Core |  |
-| RND-085 | 5. Requirements | `arms_dependency[j]` is the 12-month value share dependent on j. | Core |  |
-| RND-086 | 5. Requirements | Contractor competence scales growth and evolves per §4.8.5. | Full | Contractor capital: competence constant in Core |
-| RND-087 | 5. Requirements | Reverse engineering works per §4.8.7. | Full | Reverse engineering |
-| RND-088 | 5. Requirements | Macro procurement splits and allocates per §4.8.8. | Core |  |
-| RND-089 | 5. Requirements | Offers follow §4.8.2. | Core |  |
-| RND-090 | 5. Requirements | WS-03 line demand and funding follow §3.4. | Core |  |
-| RND-091 | 5. Requirements | `M_s` and indices are relative and bounded per §4.9. | Core |  |
-| RND-092 | 5. Requirements | Espionage yield follows §4.2.6 and transfers maturity on the next R3. | Core |  |
-| RND-093 | 5. Requirements | Deliveries reach WS-11 and WS-08 in the same tick. | Core |  |
-| RND-094 | 5. Requirements | The fissile multiplier follows P-05b. | Core |  |
-| RND-095 | 5. Requirements | WS-08a `tech.level` and `tech.nuclear` map per §3.9. | Core |  |
-| RND-100 | 5. Requirements | Macro polities run §4.10 and hold no tech belief subjects. | Core |  |
-| RND-101 | 5. Requirements | Every WS-05 `Tracked` variable has a breakdown. | Core |  |
-| RND-102 | 5. Requirements | WS-05 is deterministic and order-independent. | Core |  |
-| RND-103 | 5. Requirements | WS-05 stays within its time and memory budgets. | Core |  |
-| RND-104 | 5. Requirements | `M_s` can't spiral. | Core |  |
-| RND-105 | 5. Requirements | Repeatable levels are a per-line counter with zero-padded IDs and one belief subject per line. | Core |  |
-| RND-106 | 5. Requirements | Every hull names a WS-07 target class (P-05-C1). | Core |  |
+| RND-001 | 5. Requirements | Tech lines SHALL expand into generation techs with deterministic IDs, dense indices, dates and costs | Core |  |
+| RND-002 | 5. Requirements | Truth per tech SHALL depend only on (seed, content ID) and be identical for every polity. | Core |  |
+| RND-003 | 5. Requirements | Historical techs (D ≤ scenario start) SHALL always work and have nominal-mode performance. | Core |  |
+| RND-004 | 5. Requirements | Viability, gate and performance truth SHALL follow the content priors. | Core |  |
+| RND-005 | 5. Requirements | Boost edges SHALL follow §4.1.2. | Core |  |
+| RND-006 | 5. Requirements | Dead-end frequency SHALL match the content class mix, with soft outnumbering hard. | Core |  |
+| RND-007 | 5. Requirements | Soft gates SHALL be drawn per §4.1.3 from authored candidates only and SHALL NOT form cycles. | Core |  |
+| RND-008 | 5. Requirements | Repeatable lines SHALL follow §4.1.4. | Core |  |
+| RND-009 | 5. Requirements | Physics bases and gating schedules SHALL follow §4.1.3 and §4.1.5. | Core |  |
+| RND-010 | 5. Requirements | Each known tech SHALL have the three §4.2.1 subjects with priors equal to the sampling distributions | Core |  |
+| RND-011 | 5. Requirements | Binary evidence SHALL reproduce the exact Bernoulli posterior. | Core |  |
+| RND-012 | 5. Requirements | Beliefs SHALL be calibrated. | Core | Batch in polity-runs (D-9) |
+| RND-013 | 5. Requirements | Beliefs SHALL converge toward truth as research increases. | Core |  |
+| RND-014 | 5. Requirements | Observations SHALL be pooled: at most one per subject per quarter (plus one per test), with precisio | Core |  |
+| RND-015 | 5. Requirements | Fielding SHALL be public. | Core |  |
+| RND-016 | 5. Requirements | Cross-generation inference SHALL follow §4.2.5. | Core |  |
+| RND-017 | 5. Requirements | Espionage SHALL never make the thief more certain than the target. | Core |  |
+| RND-018 | 5. Requirements | Science from unclassified civil lines SHALL be published with σ×√2; defense and classified science S | Core |  |
+| RND-019 | 5. Requirements | Decide-stage code SHALL NOT be able to read truth or hidden project draws. | Core |  |
+| RND-028 | 5. Requirements | Basis updates SHALL be exact (§4.2.8). | Core |  |
+| RND-029 | 5. Requirements | The maturity label SHALL follow §4.2.9. | Core |  |
+| RND-020 | 5. Requirements | Field effort SHALL be split by priority and convert to maturity and precision per §4.3. | Core |  |
+| RND-021 | 5. Requirements | Premature work SHALL cost exp(Δyears/τ_p). | Core |  |
+| RND-022 | 5. Requirements | Discovery SHALL follow the hazard in §4.4 and need known prerequisites. | Core |  |
+| RND-023 | 5. Requirements | `Requires` gates SHALL block at progress 0.7 with field hints, and gate events SHALL prove viability | Core |  |
+| RND-025 | 5. Requirements | `Penalty` gates SHALL follow §4.4. | Core |  |
+| RND-026 | 5. Requirements | Science SHALL reveal gate hints per §4.4. | Core |  |
+| RND-024 | 5. Requirements | Boost edges SHALL cut effort and be revealed per §4.4. | Core |  |
+| RND-027 | 5. Requirements | `SciBoost` SHOULD follow annex §C. | Full | Annex §C; Core multiplier 1 |
+| RND-030 | 5. Requirements | Slots SHALL be clamp(round(√(B/B_slot)), 1, 20); new projects beyond slots SHALL be rejected. | Core |  |
+| RND-031 | 5. Requirements | The funding response SHALL follow §4.5.2. | Core |  |
+| RND-032 | 5. Requirements | Execution growth SHALL use the §4.5.3 distributions, drawn once at start from the project stream. | Core |  |
+| RND-033 | 5. Requirements | Cost growth SHALL be calibrated to the anchors. | Core |  |
+| RND-034 | 5. Requirements | EVM quantities and the EAC breakdown SHALL be exact. | Core |  |
+| RND-035 | 5. Requirements | Tests SHALL follow §4.5.5; dead-end projects SHALL never complete. | Core |  |
+| RND-036 | 5. Requirements | Completion SHALL prove the tech and unlock its consequences. | Core |  |
+| RND-037 | 5. Requirements | Spec changes SHALL rework per §4.5.6. | Core |  |
+| RND-038 | 5. Requirements | `estimate()` SHALL be calibrated. | Core |  |
+| RND-039 | 5. Requirements | Cancelling a project SHALL refund nothing and keep evidence already gained. | Core |  |
+| RND-040 | 5. Requirements | The Core contract types (`Arsenal`, `CostPlus`, `FixedPrice`) SHALL apply the §4.8.5 payments, fees  | Core | Core types Arsenal, CostPlus, FixedPrice; SpecialAccess and CommercialMilestone are Full (RND-042/043) |
+| RND-041 | 5. Requirements | Fixed-price risk SHALL fall on the contractor, and acceptance SHALL follow the expected-loss rule. | Core | Distress, bailout, restructuring split to RND-046 (Full) |
+| RND-042 | 5. Requirements | Special-access eligibility and effects SHOULD follow annex §F. | Full | Annex §F |
+| RND-043 | 5. Requirements | Commercial-milestone projects SHOULD keep IP with the contractor and can stall (annex §F). | Full | Annex §F |
+| RND-044 | 5. Requirements | Private ventures SHOULD start and run per annex §G. | Full | Annex §G |
+| RND-045 | 5. Requirements | `auto_design` SHALL return a deterministic feasible draft. | Core |  |
+| RND-046 | 5. Requirements | Contractor distress, bailout, restructuring and the full capital memo account SHOULD follow annex §F | Full | New v0.5 (split from RND-041); annex §F |
+| RND-050 | 5. Requirements | Designs SHALL be built from hull classes in 8 domains with typed slots (26 hulls in the Core tranche | Core | 26 Core hulls (§6.3) |
+| RND-051 | 5. Requirements | Feasibility SHALL reject drafts that break slot, mass or power limits and name the binding constrain | Core |  |
+| RND-052 | 5. Requirements | Derived stats SHALL follow §4.6.3 ops and laws with exact breakdowns. | Core |  |
+| RND-053 | 5. Requirements | Component stats SHALL scale with the true performance and cost of their tech. | Core |  |
+| RND-054 | 5. Requirements | Specified stats SHALL use the owner's beliefs; achieved stats SHALL use truth and be revealed at acc | Core |  |
+| RND-055 | 5. Requirements | `believed_stats` for another polity's design SHALL use only the viewer's beliefs. | Core |  |
+| RND-056 | 5. Requirements | Stored design stats SHALL equal a fresh recomputation, and placement SHALL never affect them. | Core |  |
+| RND-057 | 5. Requirements | `DesignStats` SHALL fill every field WS-11 needs for the salvo and Lanchester inputs. | Core |  |
+| RND-058 | 5. Requirements | Munition deliveries SHALL carry the delivering design's stats as a lot. | Core |  |
+| RND-059 | 5. Requirements | Launch vehicles and spacecraft SHALL publish the WS-08b fields; capability flags and v_e SHALL follo | Core |  |
+| RND-060 | 5. Requirements | Rotary-wing SHALL be a craft domain whose hulls have a lift slot and role slots. | Core | Core tranche loads utility and attack |
+| RND-061 | 5. Requirements | Tech content SHALL pass the believability rules (§6.4), and the Core tranche SHALL be closed under r | Core | Core tranche closed under references |
+| RND-062 | 5. Requirements | Niche components SHOULD lose on at least one objective stat. | Full | Niche craft are Full content; annex §D |
+| RND-065 | 5. Requirements | Lot costs SHALL follow §4.7.1 and the §4.7.2 rate term. | Core | RND-066 merged here |
+| RND-067 | 5. Requirements | Deliveries SHALL respect lead time and WS-03 capacity. | Core |  |
+| RND-068 | 5. Requirements | Producibility SHALL be drawn once and revealed at the first lot. | Core |  |
+| RND-069 | 5. Requirements | Revisions SHALL reset learning per §4.7.3, and refit lots SHALL be priced at the changed share. | Core |  |
+| RND-070 | 5. Requirements | O&S SHALL follow §4.7.4. | Core |  |
+| RND-071 | 5. Requirements | A quantity cut SHALL raise unit cost (death spiral reachable). | Core |  |
+| RND-072 | 5. Requirements | Ship lines SHOULD respect shipyard capacity per annex §I. | Full | New v0.5 (P-05d); annex §I |
+| RND-080 | 5. Requirements | Quotes SHALL follow §4.8.1 prices, leads and dependency scores. | Core |  |
+| RND-081 | 5. Requirements | Sellers SHALL accept by policy tier, embargo and capacity per §4.8.2. | Core |  |
+| RND-082 | 5. Requirements | Arms deals SHALL deliver from the seller's line, pay through WS-03 FX, raise the seller's N and emit | Core |  |
+| RND-083 | 5. Requirements | Licenses SHALL run a setup project, then domestic production with royalties and tech transfer. | Core |  |
+| RND-084 | 5. Requirements | Provenance SHALL be tracked per slot and drive embargo effects. | Core |  |
+| RND-085 | 5. Requirements | `arms_dependency[j]` SHALL be the 12-month value share dependent on j. | Core |  |
+| RND-086 | 5. Requirements | Contractor competence SHOULD scale growth and evolve per annex §F. | Full | Competence constant in Core; annex §F |
+| RND-087 | 5. Requirements | Reverse engineering SHOULD work per annex §H. | Full | Annex §H |
+| RND-088 | 5. Requirements | Macro procurement SHALL split and allocate per §4.8.8. | Core |  |
+| RND-089 | 5. Requirements | Offers SHALL follow §4.8.2. | Core |  |
+| RND-090 | 5. Requirements | WS-03 line demand and funding SHALL follow §3.4. | Core |  |
+| RND-091 | 5. Requirements | `M_s` and indices SHALL be relative and bounded per §4.9. | Core |  |
+| RND-092 | 5. Requirements | Espionage and absorption yield SHALL follow §4.2.6 and §3.5 and transfer maturity on the next R3. | Core |  |
+| RND-093 | 5. Requirements | Deliveries SHALL reach WS-11 and WS-08 in the same tick. | Core |  |
+| RND-094 | 5. Requirements | The fissile multiplier SHALL follow P-05b. | Core |  |
+| RND-095 | 5. Requirements | WS-08a `tech.level` and `tech.nuclear` SHALL map per §3.9. | Core |  |
+| RND-096 | 5. Requirements | Second-hand sales SHOULD follow annex §E. | Full | New v0.5 (P-05c); annex §E |
+| RND-100 | 5. Requirements | Macro polities SHALL run §4.10 and hold no tech belief subjects. | Core |  |
+| RND-101 | 5. Requirements | Every WS-05 `Tracked` variable SHALL have a breakdown. | Core |  |
+| RND-102 | 5. Requirements | WS-05 SHALL be deterministic and order-independent. | Core |  |
+| RND-103 | 5. Requirements | WS-05 SHALL stay within its time and memory budgets. | Core |  |
+| RND-104 | 5. Requirements | `M_s` SHALL NOT spiral. | Core |  |
+| RND-105 | 5. Requirements | Repeatable levels SHALL be a per-line counter with zero-padded IDs and one belief subject per line. | Core |  |
+| RND-106 | 5. Requirements | Every non-munition hull SHALL name a WS-07 target class, and no munition hull SHALL (P-05-C1, P-05-C | Core | P-05-C2: None for munitions |
+| RND-107 | 5. Requirements | Every §3.11 notification kind SHALL be raised through the WS-02 notification contract. | Core | New v0.5 (SYS-012) |
+| RND-108 | 5. Requirements | `rnd::ai_orders` SHALL implement the §3.5 AI policy from `PolityView` only. | Core | New v0.5 (P-05-D1) |
 
 ## WS-06
 

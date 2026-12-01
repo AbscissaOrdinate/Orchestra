@@ -1,70 +1,32 @@
 # WS-05 — R&D Uncertainty, Craft Design, Defense Industry & Market
-Status: Draft v0.4.2 (ready for approval) · Parent: ConOps §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10), §6 (R&D, craft design, defense industry rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009 · Depends on: WS-02 v1.3, ADR-0006, ADR-0008, WS-03 Draft v0.4 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.4 (§3.3), WS-08a Draft v0.3 (§3.5), WS-08b Draft v0.4 (§8 P-05a/b), salvo note v0.3 (§7.4, §8) · Last updated: 2026-11-28
+Status: Approved v0.4.2 (2026-11-30, D-13) → v0.5 (owner revision, awaiting re-approval) · Parent: ConOps v0.6 §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10, P-11), §6 (R&D, craft design, defense industry, notifications rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009, SYS-012 · Depends on: WS-02 v1.4, ADR-0006, ADR-0008, WS-03 Draft v0.7 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.5 (§3.3), WS-06 v0.2 (§4.5, §4.9.4), WS-07 v1.0.1 (§4.3), WS-08a v0.4 (§3.5), WS-08b v0.5 (§4.9.1, §8 P-05a/b), WS-11 v0.4 (§3.5, §3.9), salvo note v0.4 (§7.4, §8) · Last updated: 2026-11-30
+Tiering: Core 82 SHALL · Full 10 SHOULD · annex: `docs/specs/full/WS-05-full.md`
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in M2(b)).
 Prototype plan and results: `prototypes/rnd/PLAN.md`, `prototypes/rnd/RESULTS.md`.
 
-**v0.4.2 (WS-07 P-05-C1, 2026-11-29):** `TargetClass` is a WS-07 content index (`TargetClassIdx`, `content/core/combat/target_classes.ron`) carrying a code-level medium; every hull names one, rotary hulls `rotary` and the ground-effect hull `ground_effect` (§3.6, §6.3, RND-106). P-07a is closed by WS-07 v1.0. Structure and interfaces are frozen for approval; tuned §4 values follow in v1.x once M2(b) is done (POAM #34).
+**v0.5 (owner revision, 2026-11-30; POAM #125; for re-approval).**
+- **Tiering (P-11, D-13, D-14).** Every row has a Tier. Full: contract types beyond `Arsenal`/`CostPlus`/`FixedPrice`, contractor capital beyond fixed-price outcomes and fees, distress and bailout (new RND-046), competence evolution, private ventures, reverse engineering, `SciBoost`, niche craft, second-hand sales (new RND-096), shipyard capacity (new RND-072); each keeps its interface shape with a Core default (§3.2). RND-066 merged into RND-065. `Arsenal` stays Core: cost-plus at zero fee for state bureaus, emitted by the WS-06 AI rule, no extra code path.
+- **Core content tranche (OQ-8, D-17)** by ID in §6.3: 123 of 339 nodes; POAM #35 authors only it.
+- **Annex** `docs/specs/full/WS-05-full.md`: Full behavior, Full-row criteria, §0 and §2.1, calibration evidence, full content lists, change history, closed §8/§9 text.
+- **Inbound applied** (§8): P-05-C2, P-05c–g, P-05-D1, P-05-A1; P-05a/b marked applied. **#93** answered (§3.7); **#120** noted (§6.2). Notifications mapped to `rnd.*` kinds (§3.11, RND-107); AI policy hosted (§3.5, RND-108).
+- Not here: M2(b) tuned values and S-11–S-13 (POAM #34). Batch sizes in polity-runs (D-9); Core high-fidelity polities: player + 3 AI (D-17).
 
-**v0.4.1 (owner review of v0.4, 2026-11-28):** §4.2.8 states what basis science observes; §4.2.9 notes that basis members show Fringe at discovery; RND-028's proof clause is pinned to its fixture state. From M2(b) on tranche-1 content: RND-004's Longshot share clauses use 3 SE, and RND-012 checks basis members with world-clustered SE on ≥ 2,000 worlds. Arithmetic checked: hard 31.0, soft 64.1, ratio 2.07; label thresholds are the stated midpoints [V: computed].
-
-**v0.4 changes (tech-tree expansion, Sean 2026-11-28; for review; built on v0.3):**
-- **Rotary-wing is its own craft domain** (8 craft domains, 57 hull classes): scout, utility/transport, ASW and attack helicopters replace the single helicopter hull. A `lift` slot on air and rotary hulls takes wing, rotor, tiltrotor, tailsitter and lift-fan components. A ground-effect craft joins the air domain with a `sea_only` flag (§4.6.1, §4.6.6, §6.3).
-- **Longshot class** for physics long shots (≈ 7% work, heavier gating) (§4.1.2–4.1.3).
-- **Physics bases:** lines built on one uncertain physical premise share one hidden switch. Science on the premise and any member's success move every member's odds through an exact factored update (§4.1.5, §4.2.8).
-- **Per-generation gating schedules:** early generations can work but be impractical, later ones mature (VTOL in 1957 vs. 1985), without touching the line's hard-dead correlation. The maturity label players see comes from current belief, so it drifts as evidence accrues (§4.1.3, §4.2.9).
-- **`SciBoost`** for science infrastructure such as colliders: it buys information, not engineering (§4.3).
-- **Tranche-1 content, +39 nodes (339 total):** niche craft, speculative computing and materials, long shots, a skyhook, a collider. Tranche 2 (≈ 75 nodes) is listed for after M2(b) (§6.3).
-- **Believability rules in content validation:** capability tags on every prerequisite, gate candidate and Boost edge; a `precedent` per line; date, Longshot and niche-dominance checks; a gate report for audits (§6.4).
-- New RND-009, 027, 028, 029, 060, 061, 062; RND-004, 006, 050 amended; OQ-R6 opened and closed (soft/hard band 2–3). Edits P-02c, P-07a, P-08c, P-11b proposed (§8). §4.2.8 is consistent with v0.3's S-2 counts rule and S-3 gate evidence.
-
-**v0.3 changes (M2(b) part 1 findings S-1–S-8, approved by Sean 2026-11-28; WS-10 review of PR #32):**
-- **Gate events are viability evidence** (S-3): a `Blocked` or `FeasibilityFinding` can only occur for a tech that works, so it proves viability (§0, §4.4, RND-023).
-- **Cross-generation inference is exact** (S-2): a generation's viability prior comes from its line's counts of proven and dead generations; the LR 3 / 1/3 heuristic is gone (§4.2.5, RND-016).
-- **`estimate()` uses a committed Sobol point set** (S-1, §4.5.7, RND-038); repeatable gains are clipped at 2× and the bound restated (S-4, §4.1.4, RND-008); edge count criterion uses valid pairs (S-5, RND-005); the dead-end recognition criterion is a stated design intent with margin (S-6, RND-013); phase variance shares tuned to (0.5, 0.30, 0.20) (S-7, §4.5.4); growth fit cited to `scenarios.b3_growth` (S-8, §4.5.3).
-- **Repeatable subject is level-bound** (WS-10 F1): observations are computed for the receiver's bound level and the subject resets in I1 (§4.1.4, RND-105).
-
-**v0.2.1 (WS-10 interface review, 2026-11-28):** repeatable levels are a counter on their line, not `TechIdx` entities, with zero-padded IDs and one belief subject per line in a separate range (§4.1.4, P-02b, RND-105); singleton `Tech` schema added (§6.2). The S-1–S-8 findings from M2(b) are not applied here; they wait on POAM #39.
-
-**v0.2 changes (Sean's review of v0.1, 2026-11-27):**
-- **Soft dead ends outnumber hard ones** (≈ 52 vs. ≈ 21 per world): a soft dead end works physically but is gated by hidden enablers, either blocking (`Requires`) or making it achievable at a steep cost and performance penalty (`Penalty`) (§4.1.2–4.1.3, §4.4).
-- **Repeatable techs:** ≈ 12 incremental lines with up to 30 levels each and decaying gains, on top of the 300-node baseline (§4.1.4).
-- **GAO anchors take priority over ACAT** in the growth fit; OQ-R1–R5 are closed (§9).
-- **`M_s` is bounded and zero-sum** across high-fidelity polities, so no feedback spiral is possible (§4.9).
-- **Macro polities** run domain levels only and mostly buy or license their equipment (§4.8.8).
-- **Contracting** now has five contract types with risk trade-offs (§4.8.5). Contractors also get a capital memo account and stochastic private-venture innovation (§4.8.6), and an `auto_design` function (§3.10).
-- **Seller offers**, including military-aid grants (§4.8.2).
+Earlier change notes (v0.2–v0.4.2) are in the annex (§A).
 
 ---
 
-## 0. Design intent: what the system should teach
+## 0. Design intent
 
-Innovation should feel uncertain, and the uncertainty should have causes the player can learn to manage. Each lesson below comes out of a mechanism; none is scripted.
-
-| Lesson (SE / OR) | Mechanism | § |
-|---|---|---|
-| Mature technology before you commit to a design (knowledge-based acquisition) | Cost and schedule growth scale with the immaturity of the least mature critical technology. Calibrated to GAO: 4.8% vs. 34.9% RDT&E growth for mature vs. immature starts [V] | 4.5 |
-| Requirements churn is expensive | `ChangeSpec` destroys completed work in proportion to the changed share and costs more after design freeze; production changes reset part of the learning curve | 4.5.6, 4.7 |
-| Point estimates are optimistic; budget at a confidence level | The engineering estimate is the belief mean. The risk-adjusted P50/P80 comes from the belief plus the public growth distribution | 4.5.7 |
-| Value of information | Science and tests are paid for in money and time, and they buy σ reduction before commitment | 4.2, 4.3 |
-| Bayesian updating under ambiguous evidence; when to kill a program (sunk cost) | Test failures happen to working technologies too. A dead end is never confirmed with certainty, only made improbable | 4.2.3, 4.5.5 |
-| "Possible" is not "feasible": wait for enablers or pay to be early | Most dead ends are soft. A design review reveals the missing field and the premium; the player chooses between waiting and paying | 4.1.3, 4.4 |
-| Long shots mostly fail, and shared physics moves the odds | A physics basis is one hidden switch for every line built on it; basis science and any member's success update all members exactly; Longshot singletons carry their own doubt | 4.1.5, 4.2.8 |
-| Basic-science infrastructure pays off indirectly | `SciBoost` techs (colliders) speed up information in a field, not engineering | 4.3 |
-| Contract type allocates risk | Cost-plus, fixed-price, special-access and commercial-milestone contracts trade price, speed, risk bearer and IP (KC-46, U-2 and COTS as anchors) | 4.8.5 |
-| Earned value management | Spending, earned value and CPI are explicit; EAC = AC + (BAC − EV)/CPI with a cause breakdown | 4.5.4 |
-| Brooks's law and stretch-outs | Funding above the efficient rate has log returns; funding below it pays standing-army overhead | 4.5.2 |
-| Learning curves, rate effects and the unit-cost death spiral | Wright cumulative-average curve with flattening; a rate term; quantity cuts raise unit cost | 4.7 |
-| Lifecycle cost: O&S dominates | O&S per unit-year grows with age; it is about two thirds of 30-year lifecycle cost at default values | 4.7.4 |
-| Make, license or buy; supply-chain dependency | Four acquisition paths trade cost, lead time and dependency; component provenance carries embargo risk | 4.8 |
-| Fast-follower advantage | Fielding a design is public; everyone else learns that its technologies work | 4.2.4 |
-| Industrial base atrophy; a strong base creates options | Contractor competence decays without work; capital-rich firms with a strong home industrial base innovate privately | 4.8.5, 4.8.6 |
+Innovation should feel uncertain, and the uncertainty should have causes the player can learn to manage; each lesson comes out of a mechanism, none is scripted. The lesson-to-mechanism table is in the annex (§N).
 
 ## 1. Purpose & scope
 
 WS-05 owns technology truth and every polity's knowledge of it; science programs; development and design projects; craft designs and their derived stats; production (learning, rate, capacity, lifecycle cost); and the defense market (spot buy, arms deal, license, in-house), with contractors as AI suppliers.
 
-**In (MVP):** P-1 truth per tech sampled at worldgen (viability, performance, cost, hidden enabler edges); P-2 beliefs (estimate ± σ) narrowed by science, tests, espionage and observing others; the science/engineering split; lognormal cost and schedule growth scaled by immaturity; beta-distributed line viability, hard and soft dead ends, and binary test evidence; repeatable techs; mixture performance priors; physics bases and a Longshot class; per-generation gating schedules; funding-scaled project slots with diminishing returns per project; hull presets, component slots and derived stats for 8 craft domains; component provenance; Wright learning with flattening, rate effects, capacity, O&S; four acquisition paths, requested by buyers or offered by sellers; contractors with five contract types, capital and private ventures; civil technology effects on WS-03; a macro-tier reduced form; the WS-08a `tech.level` mapping.
+**Core (M8 slice):** P-1 truth per tech sampled at worldgen (viability, performance, cost, hidden enabler edges); P-2 beliefs (estimate ± σ) narrowed by science, tests, espionage and observing others; the science/engineering split; lognormal cost and schedule growth scaled by immaturity; beta-distributed line viability, hard and soft dead ends, and binary test evidence; repeatable techs; mixture performance priors; physics bases and a Longshot class; per-generation gating schedules; funding-scaled project slots with diminishing returns per project; hull presets, component slots and derived stats for 8 craft domains; component provenance; Wright learning with flattening, rate effects, capacity, O&S; spot buy, arms deal, license and in-house, requested by buyers or offered by sellers; contractors with `Arsenal`, `CostPlus` and `FixedPrice` contracts; civil technology effects on WS-03; a macro-tier reduced form; the WS-08a `tech.level` mapping; the AI policy (§3.5); notifications (§3.11); the Core content tranche (§6.3).
+
+**Full (after M8; annex):** `SpecialAccess` and `CommercialMilestone` contracts; contractor capital beyond fixed-price margins and fees, distress and bailout; competence evolution; private ventures; reverse engineering; `SciBoost`; niche craft; second-hand sales; shipyard capacity; the rest of tranche 1 and tranche 2.
 
 **Out:** movable external components having any stat effect (OQ-3: cosmetic only); 3D; supply chains beyond component provenance; contractor finance beyond a capital memo account (no equity, debt or share prices); per-munition-type stock (salvo F-5); doctrine (WS-11); combat resolution (WS-07); station and facility design (WS-08b templates); player-authored tech content at runtime.
 
@@ -76,40 +38,9 @@ WS-05 owns technology truth and every polity's knowledge of it; science programs
 | 2 | Belief representation and update rule | **ADR-0008 mixtures, exact Bayesian observations only, no σ decay.** Three subjects per tech: viability (a two-point mixture on a ±1 latent), performance (log, up to 3 components) and cost (log). Effort accrues precision, which is emitted as at most one pooled observation per subject per quarter. Binary test outcomes are converted to Gaussian observations that reproduce the exact Bernoulli likelihood ratio. §4.2 |
 | 3 | Dead ends | **Two kinds, mostly soft.** A **hard** dead end fails physically (`works` false; drawn per generation from a line-level Beta, so lines are good or bad together). A **soft** dead end works but is **gated** by 1–2 hidden enablers from authored candidate lines: a `Requires` gate blocks completion; a `Penalty` gate allows completion at ×3–10 effort and ×0.5–0.8 performance until the enablers are proven. With the default class mix, soft ≈ 52 and hard ≈ 21 per world. Hard dead ends are learned through viability evidence (science, tests, others fielding, espionage, adjacent generations). Soft gates are learned through hints (design-review findings, science, blocked tests); a gate event also proves the tech works (v0.3, S-3), because only working techs are gated. §4.1.2–4.1.3, §4.2.3, §4.4 |
 | 4 | Design performance from components | **Slot-and-budget sums plus four named laws.** Components fill typed slots and consume mass and power; stats combine by `sum`, `max`, `min` or `product`; four physics-lite laws (log mass ratio, Admiralty speed, power ratio, staged payload) give range, Δv, speed, mobility and payload. Every stat has an exact breakdown. §4.6 |
-| 5 | Market pricing and AI suppliers | **Cost-plus quotes**: seller's current marginal cost × a path markup × a utilization surcharge, in seller currency. **Rule-based sellers**: accept when the seller's export policy tier for the buyer covers the design's sensitivity tier and capacity allows. Sellers may also make offers (priced 0–1.5× quote; 0 = military aid). Contractors are domestic AI firms with domain competence and a capital account. They take government work under five contract types and innovate privately at a hazard driven by their capital and the strength of the home industrial base. WS-06 sets AI export policy and decides AI responses to offers; WS-05 applies them. §4.8 |
+| 5 | Market pricing and AI suppliers | **Cost-plus quotes**: seller's current marginal cost × a path markup × a utilization surcharge, in seller currency. **Rule-based sellers**: accept when the seller's export policy tier for the buyer covers the design's sensitivity tier and capacity allows. Sellers may also make offers (priced 0–1.5× quote; 0 = military aid). Contractors are domestic AI firms with domain competence and a capital account. They take government work under five contract types (Core: `Arsenal`, `CostPlus`, `FixedPrice`) and, in Full, innovate privately at a hazard driven by their capital and the strength of the home industrial base. WS-06 sets AI export policy and decides AI responses to offers; WS-05 applies them. §4.8 |
 
-### 2.1 Options and trade-offs (condensed)
-
-**D1 — Granularity.**
-
-| Option | For | Against |
-|---|---|---|
-| ~100 nodes, coarse (Civilization-like) | Cheap to author; fast | One node per decade per domain: too few decisions; dead ends become catastrophic, not interesting |
-| **~300 nodes in lines and generations** | Matches the WS-02 ARC-090 bench (300 techs) and ADR-0008's ~1,000 subjects per polity; about 3 nodes per domain per decade, so roughly one decision per domain every few years; authoring is ~75 line templates, not 300 entries (R-3) | Generations inside a line look alike unless the procedural steps vary; mitigated by sampled truth |
-| ~800+ nodes (one per component variant, HOI4/Stellaris-like) | Fine-grained | Authoring and balancing beyond a 10 h/week budget; belief memory ×3; the UI turns into a list |
-
-**D2 — Beliefs.** A simple σ decay (σ ← σ(1 − k·effort), mean drifts to truth) is cheaper but deterministic: the mean can't be wrong, so there is nothing to learn and no surprise. It is also a second mechanic, against P-2. Exact Bayesian updates with ADR-0008 mixtures keep one mechanic, are calibrated by construction when truth is drawn from the prior, and support bimodal "works or dead end" beliefs. The cost is observation volume, which pooling solves: n Gaussian observations of the same subject combine exactly into one with summed precision [V: standard conjugate result], so emitting at most one observation per subject per quarter loses nothing.
-
-**D3 — Dead ends.**
-
-| Option | For | Against |
-|---|---|---|
-| Independent Bernoulli per tech | Simplest | Every generation is a fresh coin; no "this whole approach is a lemon" worlds |
-| Line-level Beta for hard failure only | Lines are correlated; legible class priors | Real dead ends are mostly "not yet feasible" (jet engines waited on alloys, laser weapons on solid-state power), not "impossible" |
-| Dead ends only through hidden enablers | No hard failure | Never "it just doesn't work"; muddles the lesson |
-| **Both: line-level Beta for hard failure, plus per-generation soft gates by class (chosen, Sean 2026-11-27)** | Soft outnumber hard ≈ 2.5:1; "possible but premature" becomes a decision (wait or pay); enablers come from authored candidates, so they are plausible | More truth per tech; candidate lists to author; needs a cross-generation inference rule (§4.2.5) |
-
-Gates deliberately do **not** fail tests. A `Requires` gate raises a distinct `Blocked` event, and a `Penalty` gate raises a `FeasibilityFinding`, each naming the field of the missing enabler. Only a tech that works can be gated, so either event **proves viability** (ln LR = ln 10⁴, as an acceptance pass): the UI reads "not a dead end; needs <field>". M2(b) showed that ignoring the events leaves techs that always work at a mean `p_works` of 0.72 (RND-012 gap 29 pp) [V: computed, `prototypes/rnd/RESULTS.md`]. The lesson is the right one: a gated tech is premature, not impossible.
-
-**D4 — Derived stats.**
-
-| Option | For | Against |
-|---|---|---|
-| Pure additive (Stellaris-like) | Trivially legible | No trade-offs: bigger is always better; no range/payload physics, which WS-08b needs (Δv, payload to LEO) |
-| **Budgeted sums + 4 laws** | Real trade-offs (fuel vs. payload vs. armor); WS-08b's Tsiolkovsky needs come free; one code path for 8 domains; each law has a textbook form a reviewer can check | Laws are code, not content (acceptable: like WS-03's CES); constants per domain still need tuning |
-| Per-domain engineering models | Most realistic | 7 bespoke models; illegible; out of scope |
-
-**D5 — Pricing.** Auctions or supply-demand clearing are heavy and opaque with ~6 sellers. Fixed list prices ignore learning and capacity. Cost-plus at the seller's current marginal cost passes learning through to buyers (exports lower the seller's own costs, as in real arms markets [R]), and the utilization surcharge makes scarce capacity expensive. War Footing's ordering holds: an arms deal is cheaper per unit than a spot buy but slower [V: m1-findings §3.4].
+Options and trade-offs for D1–D5 (v0.4.2 §2.1) are in the annex (§B).
 
 ## 3. Interfaces
 
@@ -120,10 +51,11 @@ Gates deliberately do **not** fail tests. A `Requires` gate raises a distinct `B
 | Worldgen | `rnd::worldgen` | `Truth.tech`, `Truth.edges` | content, seed |
 | Scenario start | `rnd::init` | `rnd` (from WS-08a `tech` bands, §3.9), tech `Observation`s | `Truth`, setting |
 | R1 ApplyOrders | `rnd::apply_order` | `rnd` order fields (allocations, new projects, procurement, requests) | orders, WS-04 `gate_orders` result |
-| R3 Production | `rnd::progress` | `rnd` (all polities: science, discovery, projects, designs, lines, contracts, market, macro, outputs); `Observation`s; events | `rnd`, `econ` (funded lines, cost index, capacity and fill rate: last tick), `gov.rnd_morale`, `space` (fissile index), `force` (sell listings), WS-06 access matrix, `Truth` |
+| R1 (absorption, WS-06 §4.7.9; P-05-D1) | `rnd::on_absorb(x, y)` | annexer x: `Field`-scope `espionage_yield` observations for every field y knew (applied in I1), y's designs added to `x.reverse_eligible` | `rnd` of y, `beliefs` |
+| R3 Production | `rnd::progress` | `rnd` (all polities: science, discovery, projects, designs, lines, contracts, market, macro, outputs); `Observation`s; events; notifications (§3.11) | `rnd`, `econ` (funded lines, cost index, capacity and fill rate: last tick), `gov.rnd_morale`, `space` (fissile index), `force` (sell listings), WS-06 access matrix, `Truth` |
 | R6 External | `rnd::espionage_yield` (pure, called by WS-06) | nothing itself; returns `Observation`s and a `TechTransfer` that WS-06 pushes as an event | `rnd`, `beliefs` |
 | R7 Tier | `Tiered for RndBlock` | `rnd.macro`, detail `Option` | R6b results |
-| D1/D2 | `rnd::estimate`, `rnd::market_quotes`, `rnd::believed_stats` (pure) | nothing | `PolityView` only |
+| D1/D2 | `rnd::estimate`, `rnd::market_quotes`, `rnd::believed_stats` (pure); `rnd::ai_orders` (WS-06 `AI_POLICIES`, §3.5) | orders only | `PolityView` only |
 
 Lags that follow from placement (stated so nobody is surprised): WS-03 production in R3 reads `rnd.outputs` at stage start, so tech multipliers act one month after WS-05 computes them. WS-05 spends the line amounts WS-03 paid in last tick's R4, and sees last tick's sector fill rate. Deliveries computed in R3 are read by WS-11 and WS-08 in R5b of the same tick (WS-08b §3.3 already expects this). `TechTransfer` events from R6 are applied in the next tick's R3.
 
@@ -150,6 +82,7 @@ pub struct RndBlock {
     pub known_edges: BTreeSet<EdgeIdx>, pub hints: BTreeSet<(TechIdx, FieldIdx)>,
     pub findings: BTreeMap<TechIdx, Finding>,  // revealed gate kind and penalty factors (§4.4)
     pub stolen: BTreeMap<(PolityId, SubjectIdx), f64>,  // precision already copied (§4.2.6)
+    pub reverse_eligible: BTreeSet<DesignId>,  // foreign designs held or inherited (P-05-D1); read only by Full annex §H
     pub slots: Tracked,
     pub outputs: RndOutputs,         // §3.4 and §3.8 values for other WS
     pub macro_: Option<MacroRnd>,    // macro tier only (§4.10)
@@ -183,17 +116,22 @@ pub struct SlotFill { pub slot: u8, pub component: ComponentIdx, pub provenance:
 pub struct Provenance { pub origin: PolityId, pub source: Source /* InHouse | Licensed{licensor} | Imported{supplier} */ }
 
 pub struct ProductionLine { pub design: DesignId, pub rate: f64 /* units/month */, pub n_cum: f64, pub n_reset: f64,
-                            pub c1: f64, pub start_tick: Tick, pub first_delivery: Tick, pub site: Option<FacilityId>,
+                            pub c1: f64, pub start_tick: Tick, pub first_delivery: Tick,
+                            pub site: Option<BaseId>,          // WS-11 base where built; a Shipyard for surface/subsurface (P-05d)
+                            pub destination: Destination,      // Base(BaseId) | Site(FacilityId) launch site | Unit(UnitId) refit/constellation
+                            pub refit_of: Option<DesignId>,    // refit lots: priced at the changed share (§4.7.3, P-05e)
                             pub unit_cost: Tracked, acc: f64 /* fractional units */, pub halted: Option<HaltReason> }
 
 pub struct Contractor { pub id: ContractorId, pub home: PolityId, pub domains: Vec<Domain>, pub competence: Vec<f64>,
-                        pub capital: Tracked, pub state_owned: bool, pub revenue_12m: f64, pub venture: Option<ProjectId> }
-pub enum ContractType { Arsenal, CostPlus, FixedPrice { price: f64 }, SpecialAccess, CommercialMilestone { gov_share: f64 } }
+                        pub capital: Tracked, pub state_owned: bool, pub revenue_12m: f64, pub venture: Option<ProjectId> /* Full */ }
+pub enum ContractType { Arsenal, CostPlus, FixedPrice { price: f64 }, SpecialAccess /* Full */, CommercialMilestone { gov_share: f64 } /* Full */ }
 pub struct Offer { pub seller: PolityId, pub buyer: PolityId, pub item: Item, pub path: Path, pub quantity: u32,
                    pub rate: f64, pub price_factor: f64 /* 0 = grant */, pub expires: Tick }
 ```
 
-`Tracked` variables per polity: `slots`, per field `effort`, per contractor `capital`, per project `ac` and `eac`, per line `unit_cost`, and every §3.4/§3.8 output. Design stats don't change after acceptance, so they are stored as values; their breakdowns are rebuilt on query by the pure function `design_stats` (RND-056). SubjectIdx layout: three per tech, `tech_base + 3·t + k`, k ∈ {viability, perf, cost} (edit P-02a asks WS-02 to fix the per-subsystem subject ranges).
+`Tracked` variables per polity: `slots`, per field `effort`, per contractor `capital`, per project `ac` and `eac`, per line `unit_cost`, and every §3.4/§3.8 output. Design stats don't change after acceptance, so they are stored as values; their breakdowns are rebuilt on query by the pure function `design_stats` (RND-056). SubjectIdx layout: three per tech, `tech_base + 3·t + k`, k ∈ {viability, perf, cost}, in the `rnd.tech` range; one per repeatable line in `rnd.repeatable` (WS-02 §3.2, P-02a/b applied).
+
+**Full fields and variants (Core defaults, README § Tiering rule 2).** `Sponsor::PrivateVenture`, `ProjectKind::Reverse`, `ContractType::SpecialAccess` and `CommercialMilestone` are never produced in Core; orders that would produce them are rejected. `Contractor.venture` is `None`; `competence` stays at its content start value; `capital` changes only by fixed-price outcomes and cost-plus fees (§4.8.5). `reverse_eligible` is filled but never read. `HaltReason::Yard` is never produced. Porting the annex behavior needs no interface change.
 
 ### 3.3 Orders (WS-05 variants of `OrderKind`)
 
@@ -202,17 +140,17 @@ pub struct Offer { pub seller: PolityId, pub buyer: PolityId, pub item: Item, pu
 | `SetRndAllocation { line, targets: [(Target, real per month)] }` | Splits an R&D line among science fields and projects (Target = `Field(f)` or `Project(id)`) | none (within an enacted line) |
 | `SetResearchPriority { tech, weight }` | Weight within its field's science effort (default 1) | none |
 | `SetClassification { field, classified }` | Classified science is not published but runs at 0.8× information rate [D] | none |
-| `StartDevelopment { tech, line, funding, contractor, contract }` | Development project, needs a free slot and `Known` with m_sci ≥ 1/3 | none |
+| `StartDevelopment { tech, line, funding, contractor, contract }` | Development project, needs a free slot and `Known` with m_sci ≥ 1/3. Core accepts `Arsenal`, `CostPlus` and `FixedPrice` contracts | none |
 | `StartDesign { draft, line, funding, contractor, contract }` / `ReviseDesign { base, draft, ... }` | Design project; draft must pass feasibility (RND-051) | none |
-| `AdoptVenture { design }` | Procure a contractor's private-venture design without development cost (§4.8.6) | none |
-| `BailoutContractor { contractor, amount }` | Cover a distressed contractor's negative capital from `defense_procurement` | WS-04 (as `Supplemental`) |
+| `AdoptVenture { design }` | Full (annex §G): procure a contractor's private-venture design without development cost. Core rejects it | none |
+| `BailoutContractor { contractor, amount }` | Full (annex §F): cover a distressed contractor's negative capital from `defense_procurement`. Core rejects it | WS-04 (as `Supplemental`) |
 | `ChangeSpec { project, slot, component }` | Rework (§4.5.6) | none |
 | `SetProjectFunding { project, funding }` / `CancelProject { project }` | — | none |
-| `Procure { design, quantity, rate, site, line }` / `SetRate` / `StopProduction` | Production line (§4.7) | none |
+| `Procure { design, quantity, rate, site, destination, line }` / `SetRate` / `StopProduction` | Production line (§4.7). `site`: WS-11 base where built, required (a `Shipyard`) for surface and subsurface hulls, else optional (P-05d). `destination`: where deliveries go; for a refit, `Unit(u)` with a `ReviseDesign` result (§4.7.3) | none |
 | `RequestAcquisition { seller, item, path, quantity, rate }` | Spot buy, arms deal or license (§4.8) | WS-04 (ethics only, PC 0; P-04a) |
 | `SetExportPolicy { buyer or default, tier }` | Seller-side policy; AI polities get it from WS-06 | WS-04 (ethics only; P-04a) |
 | `OfferAcquisition { buyer, item, path, quantity, rate, price_factor }` / `RespondOffer { offer, accept }` | Seller-initiated deal, license or spot sale; price_factor ∈ [0, 1.5] (0 = grant aid paid from the seller's procurement line); expires after 3 months unanswered | WS-04 (ethics only; P-04a) |
-| `ReverseEngineer { design }` | Needs ≥ 1 held unit of a foreign design (§4.8.7) | none |
+| `ReverseEngineer { design }` | Full (annex §H): needs a design in `reverse_eligible`. Core rejects it | none |
 
 Invalid orders become rejection events (ARC-022): no slot, unknown tech, infeasible draft, unaffordable line, policy refusal.
 
@@ -236,7 +174,10 @@ Invalid orders become rejection events (ARC-022): no slot, unknown tech, infeasi
 - **Espionage.** WS-06 decides the operation and its success. On success it calls `rnd::espionage_yield(world, thief, target, scope) -> (Vec<Observation>, Option<TechTransfer>)`, pushes the observations (source `"espionage"`) and emits the transfer as an event. Scopes: `Field(f)` (every subject the target knows in f), `Tech(t)` (one tech, plus m_sci transfer), `Design(d)` (blueprints: a 50% effort discount on a later `ReverseEngineer`) [D]. Yield is the target's knowledge minus what the thief already copied (§4.2.6). `RndBlock.fields[f].classified` is the counter-intelligence hook WS-06 may use.
 - **AI inputs (pure, `PolityView` only):** `estimate(view, draft)`, `market_quotes(view, item)`, `believed_stats(view, design)`.
 - **AI outputs consumed:** export policy per buyer (`SetExportPolicy`), acquisition requests and offers, `RespondOffer` for offers made to AI polities (WS-06 owns the acceptance logic and the relations effect of aid), the access matrix `a_ij` (embargo: `a_ij` < 0.2 [D]).
-- **Events WS-06 reads:** `DesignFielded { polity, design, hull, techs }` (public), `ArmsDeal`, `LicenseGranted`, `DeliveryHalted { reason: Embargo }`.
+- **Events WS-06 reads:** `DesignFielded { polity, design, hull, techs }` (public), `ArmsDeal`, `LicenseGranted`, `DeliveryHalted { reason: Embargo }`. `ContractorDistress` is a Full event (never raised in Core).
+- **`intel_q` (P-05-D1).** `intel_q(i, j)` is per (observer i, fielder j): the WS-06 Q_ij of the observer toward the polity that fielded the design (WS-06 §4.5.2, DIP-044), 0 without collection effort.
+- **Absorption (P-05-D1, WS-06 §4.7.9).** When x absorbs y, `rnd::on_absorb` calls `espionage_yield(world, x, y, Field(f))` for every field in which y knows a subject, pushes the observations (source `"absorption"`) with the usual `stolen` bookkeeping, applies y's `TechTransfer`s on the next R3, and adds y's designs to `x.reverse_eligible`. R7 then drops y's detail (P-02-D3). RND-092.
+- **AI policy (P-05-D1).** WS-05 hosts `rnd::ai_orders` in WS-06's `AI_POLICIES` (D2, `PolityView` only; DIP-076), with the WS-06 §4.9.4 default rule: science funding split by `rnd_split`; free development slots filled with the `Known` tech of highest p_works × perf mean per cost in the highest-weight domains; `StartDesign` with `auto_design` when the best fielded design in a weighted domain uses components a generation behind the best `Proven` ones; contract `Arsenal` for state bureaus, `FixedPrice` when the draft's u < 0.3 and the contractor accepts (§4.8.5), else `CostPlus`; `Procure` to meet WS-11's equipment demand; `RequestAcquisition` from the cheapest quote among sellers with aff ≥ 0 when no domestic design meets a need. Core omits the rule's `ReverseEngineer` branch (Full). The project kill and pause policy (θ_kill, M_pause) is the S-12 item and stays with M2b-3 and WS-06 (POAM #34, #126); this spec does not restate it. The same function serves delegated player subsystems (ConOps P-12, D-18(f)). RND-108.
 
 ### 3.6 WS-11 and WS-07 contract: design stats
 
@@ -244,33 +185,40 @@ WS-07 reads only WS-11 unit aggregates (salvo note §8, ARC-024). WS-11 builds t
 
 ```rust
 pub struct DesignStats {
-    pub domain: Domain, pub hull: HullClassIdx, pub target_class: TargetClassIdx, pub orbit_capable: bool,  // WS-07 content row; medium from it
+    pub domain: Domain, pub hull: HullClassIdx, pub target_class: Option<TargetClassIdx>, pub orbit_capable: bool,  // WS-07 row; None exactly for munitions (P-05-C2)
     pub staying_power: f64, pub signature: f64, pub signature_fired: f64, pub sensor: f64, pub ew: f64,
     pub cm_cap: u32, pub cm_per_threat: f64,
     pub mounts: Vec<MountStat>,    // munition_class, rate, cap | aircraft: hardpoints, sortie_rate (salvo §8.2)
     pub layers: Vec<LayerStat>,    // kind, munition_class or consumes=false, channels, range_band, cap (§8.3)
     pub reload: ReloadRule,        // at_base | unrep | at_depot | none
     pub speed: f64, pub range: f64, pub endurance_months: f64, pub dv: f64,  // dv: spacecraft only (WS-08b)
-    pub mass: f64, pub crew: u32, pub reliability: f64,
+    pub mass: f64, pub crew: u32 /* Σ crew_by_class */, pub crew_by_class: Vec<(ClassIdx, u32)> /* WS-11 personnel classes, from the hull (P-05e) */,
+    pub reliability: f64, pub air_capacity: u32 /* aircraft carried */, pub troop_capacity: u32 /* personnel lifted */,   // P-05e
     pub unit_cost_ref: f64, pub os_per_year: f64,   // non-personnel O&S at age 0 (§4.7.4)
     pub munition: Option<MunitionStats>,  // class, threat_class, p_rel, lethality[TargetClassIdx], eccm, range_band (§8.4)
-    pub ground: Option<GroundStats>,      // firepower, protection, mobility: Lanchester inputs (salvo G-6)
+    pub ground: Option<GroundStats>,      // firepower per weapon class, mobility (P-05f); WS-11 builds its unit GroundStats from it
     pub space: Option<SpaceStats>,        // payload_leo, dry_mass, survey_sensor (WS-08b P-05a)
-    pub flags: Vec<CapFlag>,              // e.g., carrier_capable, unrep, aerocapture
+    pub flags: Vec<CapFlag>,              // e.g., carrier_capable, unrep, aerocapture, aew, flight_deck, yard, no_runway, sea_only, ship_capable
 }
+pub struct GroundStats { pub firepower: Vec<f64> /* per WS-07 ground weapon class (lethality_k.ron rows), `sum` */, pub mobility: f64 }
 ```
 
-- **Target class (P-05-C1).** `target_class` comes from the hull (`HullClass.target_class`, a WS-07 `target_classes.ron` ID resolved to `TargetClassIdx` at load); WS-05 never interprets it. WS-07 owns the rows and their `medium`, and decides what can hit what (`legal`) from them. Default mapping in §6.3; munitions are engaged through `threat_class` (WS-07 `pk`), so their `target_class` (`air`) is carried but unused [D].
+- **Target class (P-05-C1, P-05-C2).** `target_class` comes from the hull (`HullClass.target_class: Option<_>`, a WS-07 `target_classes.ron` ID resolved to `TargetClassIdx` at load); WS-05 never interprets it. WS-07 owns the rows and their `medium`, and decides what can hit what (`legal`) from them. It is `None` exactly for munition hulls (`munition: Some`) and required for every other hull: a munition is never a unit or a site, only a threat engaged through `threat_class` (WS-07 §4.3). Default mapping in §6.3; RND-106.
+- **Ground firepower (P-05f).** Ground designs publish `firepower` per WS-07 ground weapon class (`direct_at`, `direct_ap`, `indirect` in the MVP rows), summed from component contributions tagged with a weapon class; `protection` is gone (armor is in `staying_power`; posture and terrain are WS-07's). WS-11's unit `GroundStats { o[w], c[t], mobility, frontage }` is built from it (P-11-L1), so the template `weapon` share is no longer needed (P-11-T1).
+- **Carrying and flags (P-05e, P-05g).** `air_capacity` and `troop_capacity` are `sum` contributions of hull and components; `crew_by_class` comes from the hull class's content `crew: [(class, n)]`. Flags come from the hull class and from components that grant them: `aew` (the AEW&C hull and any component granting airborne early warning), `flight_deck`, `yard` (the design can host refits; its meaning is WS-11's) and the P-11b basing flags. WS-11 reads them for basing, lift and the combat view's `aew`.
 - Munition designs deliver **lots** whose stats are the design's `MunitionStats` (salvo §7.4, option C). A new munition design never changes stock already delivered (RND-058).
-- Deliveries: `rnd.outputs.deliveries: Vec<Delivery { design, count, destination: Site | Base | Unit, lot: Option<MunitionStats> }>`, produced in R3 and consumed by WS-11 (and WS-08 for launch vehicles) in R5b.
-- WS-11 → WS-05: unit sales (`Sell` → a market listing, §4.8.4); refits are `ReviseDesign` projects whose result WS-11 applies to units; captured units (WS-07/WS-11 event) enable `ReverseEngineer`.
+- Deliveries: `rnd.outputs.deliveries: Vec<Delivery { design, count, destination: Site | Base | Unit, lot: Option<MunitionStats>, age_months: u16 }>`, produced in R3 and consumed by WS-11 (and WS-08 for launch vehicles) in R5b. Ship lines deliver to their `site` base (WS-11 §3.9); `age_months` is 0 except for second-hand sales (Full, P-05c).
+- **Kit (P-05e).** Components may have slot kind `kit` (small arms, man-portable ATGM, MANPADS, night vision, radios). No hull has a `kit` slot; WS-11 reads the polity's best `Proven` component per kit class through the pure `best_kit(world, polity, kit_class) -> Option<ComponentIdx>` (highest `quality` contribution, ties by component ID).
+- WS-11 → WS-05: unit sales (`Sell` → a market listing, Full, annex §E); refits are `ReviseDesign` projects whose result WS-11 applies to units, with refit lots from `Procure { destination: Unit(u) }` priced at the changed share (§4.7.3); captured units (WS-07/WS-11 event) add their design to `reverse_eligible`; `site_capacity(base)` for ship lines (Full, RND-072).
 - WS-05 → WS-11 per unit-year: non-personnel O&S cost, its foreign share and supplier, and an `embargoed` flag. Under embargo the foreign share is unfunded, and WS-11's readiness rule decays as for any funded-fraction shortfall.
 
-### 3.7 WS-08b contract (P-05a/b, accepted here)
+### 3.7 WS-08b contract (P-05a/b, applied)
 
 - Capability flags (`cap.offshore`, `cap.arctic`, `cap.observatory.{1,2,3}`, `cap.orbital_spectrometry`, `cap.lander`, `cap.aerocapture`, `cap.isru`) are content fields `grants: [CapFlag]` on techs, set when the tech is `Proven` by the polity.
 - Best exhaust velocity `v_e` = max over the polity's proven rocket-propulsion techs of `base_ve × perf_true` (true value; WS-08 uses it for logistics).
-- Launch-vehicle and spacecraft `DesignStats.space` (payload to LEO, dry mass, Δv, reliability, survey sensor class); deliveries to the site named in `Procure`.
+- Launch-vehicle and spacecraft `DesignStats.space` (payload to LEO, dry mass, Δv, reliability, survey sensor class); deliveries to the launch site in `Procure.destination` (`Site(FacilityId)`), or to a constellation unit (`Unit`).
+- **Launch cost per tonne (#93).** Every launch-vehicle design publishes `unit_cost_ref` > 0 and `space.payload_leo` > 0 (RND-059), so WS-08b's c_LEO = min over the polity's launch-vehicle designs of `unit_cost_ref` / `payload_leo` (WS-08b §4.9.1) is defined whenever the polity has one. WS-05 adds no separate field.
+- **`cap.skyhook` (P-08c, #93).** Confirmed as the capability name, granted by the tranche-1 skyhook line (Fringe, 1 generation). That line is Full content, matching WS-08b's Full skyhook (P-08b-R1); Core content grants no `cap.skyhook`.
 - **P-05b:** dev and unit cost of techs and components tagged `fissile` are multiplied by `1 + k_fis · (1 − fissile_self_sufficiency)`, k_fis = 1.0 [D] (no domestic fissile production doubles nuclear program costs).
 
 ### 3.8 WS-04 contract
@@ -296,7 +244,39 @@ pub struct DesignStats {
 
 ### 3.10 Pure query functions (UI, AI)
 
-`estimate(view, draft) -> Estimate { point, p50, p80, months_p50, months_p80 }` (§4.5.7) · `market_quotes(view, item) -> Vec<Quote { seller, path, unit_price, lead_months, dependency }>` · `believed_stats(view, design) -> DesignStats` · `design_stats(content, truth, design) -> (DesignStats, Vec<Breakdown>)` (sim-only, for WS-11) · `p_works(belief) -> f64` = weight of the +1 component · `auto_design(view, hull, objective) -> Option<DesignDraft>`: greedy slot fill, in slot order, choosing the placeable component with the highest marginal objective value per unit cost that keeps the draft feasible; ties break by component ID; objectives are per-hull-class weight vectors in content. AI polities (WS-06) and private ventures (§4.8.6) use it; the player may use it as a starting draft.
+`estimate(view, draft) -> Estimate { point, p50, p80, months_p50, months_p80 }` (§4.5.7) · `market_quotes(view, item) -> Vec<Quote { seller, path, unit_price, lead_months, dependency }>` · `believed_stats(view, design) -> DesignStats` · `design_stats(content, truth, design) -> (DesignStats, Vec<Breakdown>)` (sim-only, for WS-11) · `p_works(belief) -> f64` = weight of the +1 component · `auto_design(view, hull, objective) -> Option<DesignDraft>`: greedy slot fill, in slot order, choosing the placeable component with the highest marginal objective value per unit cost that keeps the draft feasible; ties break by component ID; objectives are per-hull-class weight vectors in content. AI polities (WS-06, §3.5) and private ventures (Full, annex §G) use it; the player may use it as a starting draft.
+
+### 3.11 Notifications (SYS-012, P-02-R4)
+
+WS-05 raises player-facing notifications only through WS-02's notification contract (kind, severity, subject, tick, source, breakdown link; ConOps §6). The kinds below are content-named `rnd.*`; severity uses three levels, info · warning · critical [D], mapped to WS-02's enum when P-02-R4 lands. A notification goes to the polity that owns the subject (and, for public kinds, to every high-fidelity polity). Events other subsystems read (§3.5) are unchanged; a notification is raised beside the event, not instead of it. Interrupt defaults are WS-02/WS-09's (ConOps OQ-11); the suggested on-by-default set is marked ●.
+
+| Kind | Raised when | Severity | Subject | Breakdown link | Tier |
+|---|---|---|---|---|---|
+| `rnd.design_review` | Project passes progress 0.4 (design review; design freeze) | info | project | EAC | Core |
+| `rnd.feasibility_finding` ● | `Penalty` gate revealed at the review (§4.4) | warning | project, tech | EAC gate-penalty term | Core |
+| `rnd.blocked` ● | `Requires` gate stops the project at 0.7 (§4.4) | warning | project, tech | the hint fields (needs tags) | Core |
+| `rnd.test_passed` | Integration or acceptance test passes (§4.5.5) | info | project | p_works evidence terms | Core |
+| `rnd.test_failed` ● | Integration or acceptance test fails | warning | project | p_works evidence terms; EAC rework term | Core |
+| `rnd.project_complete` ● | Development completes (tech `Proven`) or a design is accepted | info | tech or design | achieved stats (`design_stats`) | Core |
+| `rnd.overrun` | EAC first exceeds BAC × 1.25, then each further +0.25 × BAC [D] | warning | project | EAC | Core |
+| `rnd.dead_end_likely` | A `Developing` or funded tech's p_works first falls below 0.10 (§4.2.3 band) | warning | tech | p_works evidence terms | Core |
+| `rnd.dead_end_consensus` ● | p_works first falls below 0.02 (the §4.2.5 dead count) | critical | tech | p_works evidence terms | Core |
+| `rnd.discovery` | A tech becomes `Known` by discovery (§4.4) | info | tech | field effort | Core |
+| `rnd.gate_hint` | Science reveals a gate hint or penalty factors (§4.4) | info | tech | field effort | Core |
+| `rnd.boost_revealed` | A Boost edge is revealed (§4.4) | info | edge | EAC | Core |
+| `rnd.first_delivery` ● | A line's first delivery (with `DesignFielded`) | info | line, design | unit cost | Core |
+| `rnd.delivery` | Whole units delivered this tick (one per line per tick) | info | line | unit cost | Core |
+| `rnd.delivery_halted` ● | A line or deal stops delivering (`DeliveryHalted`: embargo; yard in Full) | critical | line or contract | dependency | Core |
+| `rnd.foreign_fielded` | Another polity fields a design (public `DesignFielded`) | info | design | — | Core |
+| `rnd.request_accepted` | A request to the player as seller was accepted automatically (OQ-R5) | info | contract | quote | Core |
+| `rnd.offer_received` ● | An offer reaches the player (§4.8.2) | info | offer | quote | Core |
+| `rnd.offer_lapsed` | An offer made or received lapses unanswered | info | offer | — | Core |
+| `rnd.deal_signed` | `ArmsDeal` or `LicenseGranted` for the polity | info | contract | quote | Core |
+| `rnd.order_rejected` | An order is rejected (ARC-022: no slot, infeasible draft, policy refusal, …) | warning | order | the binding constraint | Core |
+| `rnd.contractor_distress` | `ContractorDistress` (annex §F) | critical | contractor | capital | Full |
+| `rnd.venture_result` | A private venture completes (annex §G) | info | contractor, tech or design | EAC | Full |
+
+Project gates are the review, block, test and completion kinds; deliveries are `rnd.first_delivery`, `rnd.delivery` and `rnd.delivery_halted` (D-2's interrupt list). The 0.10 and 0.02 bands are the §4.2.3 UI bands; `rnd.overrun` is the only band introduced here. Full kinds are listed so the kind set needs no change when the annex is ported. RND-107.
 
 ## 4. Model
 
@@ -306,7 +286,7 @@ Notation: monthly ticks; real amounts are deflated by WS-03's R&D cost index for
 
 **4.1.1 Structure.** Content defines science fields, engineering domains, tech lines and singletons, components, hull classes and enabler candidates (§6). A line expands into generation techs `tech.<line>.g<k>`. Generation k+1 lists generation k as a prerequisite. Lines may list prerequisites in other lines. Each tech carries: field weights (1–2 fields), a domain, a nominal date D_t = `first + (k − 1)·step_years`, base development cost `base_dev × step_dev^(k−1)`, viability class, a performance prior, a cost prior, `gate_candidates` (2–5 other lines that could plausibly enable it), optional `grants`, `econ_effects` and component templates. Optional per line: `basis` (§4.1.5), `gating` (per-generation gate probabilities, §4.1.3), `sci_boost` (§4.3), and the `needs`/`provides` tags and `precedent` that §6.4 validates.
 
-**4.1.2 Sampled truth** (`worldgen_stream(seed, id, purpose)`, ARC-034):
+**4.1.2 Sampled truth** (`WorldgenRng::stream` with tag `"rnd"`, keyed by content ID and purpose; WS-02 §3.4, ARC-034, P-05-A1):
 - **Outcome: works, soft-gated or hard dead.** Per line: p_line ~ Beta(α_c, β_c) by class (key: line ID) is the probability a generation is *not* hard-dead. Per generation (key: tech ID): works ~ Bernoulli(p_line); if it works, it is soft-gated with probability s_c (§4.1.3). Techs with D_t ≤ scenario start are `historical`: they work, are never gated and have nominal-mode performance. For a line with a `basis`, a generation works iff its basis is true and this draw succeeds (§4.1.5).
 
 | Class | Beta(α, β) not hard-dead [D] | s_c (gated, given works) [D] | Works ungated / soft / hard |
@@ -321,7 +301,7 @@ Notation: monthly ticks; real amounts are deflated by WS-03's R&D cost index for
 - **Cost** κ (Log): Normal(0, σ_κ) in logs, σ_κ = 0.35 [D]. κ multiplies the tech's development effort and the unit cost of components that use it.
 - **Boost edges** (help, never gate). (a) Authored (`enablers.ron`: from, to, p, b), one draw each (key `edge:<from>><to>`). (b) Procedural: for every ordered pair of lines in different fields, an edge exists with p_rand = 0.002 [D] (≈ 10 valid edges per world for the default content: a pair yields an edge only if the source has a generation dated no later than the target's chosen generation), keyed by the pair, so adding a line only adds pairs. The target generation is drawn uniformly; the source is the source line's generation with the latest D ≤ target D; b ~ U[0.15, 0.40] [D].
 
-**Expected dead ends** with the §6.3 tranche-1 class mix (≈ 45 historical, 131 Established, 87 Promising, 54 Speculative, 20 Fringe, 2 Longshot; 9 of the Speculative techs are basis members at p_b 0.8 and 0.6): hard ≈ 31, soft ≈ 65 per world, ratio ≈ 2.1 [D: arithmetic; v0.2's 300-node mix gave 21 and 52]. The target band for soft/hard is 2–3 (OQ-R6, closed): a dead end should more often be "not yet" than "never". Not every hard dead end is encountered, because a dead generation truncates its line. M2(b) B1 reports both counts and their spread.
+**Expected dead ends** with the Core tranche (§6.3: 20 historical, 48 Established, 30 Promising, 17 Speculative, 7 Fringe, 1 Longshot; 5 Speculative techs are members of `basis.quantum_coherence` at p_b 0.8; VTOL gating schedule): hard ≈ 10.8, soft ≈ 22.1, ratio 2.05 [V: computed, same rule]. Tranche 1: hard ≈ 31, soft ≈ 65 (annex §M). The target band for soft/hard is 2–3 (OQ-R6, closed): a dead end should more often be "not yet" than "never". Not every hard dead end is encountered, because a dead generation truncates its line. M2(b) B1 reports both counts and their spread.
 
 **4.1.3 Soft gates** (`GateTruth`, key `gate:<tech>`):
 - Enablers: 1 (p 0.7) or 2 (p 0.3) [D] (Longshot: 2 or 3, p 0.5 each) lines drawn from the tech's `gate_candidates`. In each, the enabling generation is the one whose D is closest to D_t + Δ, Δ ~ U[−5, +25] years [D], so enablers often arrive *after* the tech's nominal date: the tech is possible before it is practical.
@@ -350,9 +330,9 @@ For a basis member, the viability subject is the tech's own outcome given its pr
 
 **4.2.3 Binary evidence.** A test outcome with likelihood ratio LR = P(outcome | works)/P(outcome | dead) is pushed on the viability subject as value +1 (if LR > 1) or −1 with noise σ_o² = 2/|ln LR| − σ_c². The mixture update then reproduces the exact Bernoulli posterior [V: computed, `prototypes/rnd/test_rnd.py::rnd_011`: 15 cases, error < 1e-15]. UI bands on `p_works` [D]: "likely dead end" < 0.10, "consensus dead end" < 0.02. Nothing ever sets it to 0.
 
-**4.2.4 Observing others.** When a polity's design receives its first production delivery, its techs become `Fielded` for that polity and a public `DesignFielded` event fires. Every other high-fidelity polity, for each tech in the design: becomes `Known` if it was `Unknown`; receives viability evidence LR = 50 [D]; and receives a perf observation with σ = 0.25 / (1 + intel_q), where `intel_q` ≥ 0 comes from WS-06 (default 0) [D]. Fast followers therefore skip most of the dead-end risk, not the cost.
+**4.2.4 Observing others.** When a polity's design receives its first production delivery, its techs become `Fielded` for that polity and a public `DesignFielded` event fires. Every other high-fidelity polity, for each tech in the design: becomes `Known` if it was `Unknown`; receives viability evidence LR = 50 [D]; and receives a perf observation with σ = 0.25 / (1 + intel_q), where `intel_q(i, j)` ≥ 0 is WS-06's Q_ij of observer i toward fielder j (default 0; P-05-D1) [D]. Fast followers therefore skip most of the dead-end risk, not the cost.
 
-**4.2.5 Cross-generation inference.** Generations of a line share the line-level p (§4.1.2), so a polity's history with the line is exact evidence. For each line the polity keeps counts s (generations `Proven`, including historical ones) and f (**dead generations**: a generation counts as dead when the polity's `p_works` for it first falls below 0.02, the "consensus dead end" band; it is never un-counted). When generation k becomes `Known`, its viability prior weight is p̄ = (α + s)/(α + β + s + f), with (α, β) the line's class Beta and s, f over generations < k. If s or f changes while k is already `Known`, k receives binary evidence with LR = odds(new p̄)/odds(old p̄), which is exact because k's own evidence depends only on k's viability. Note that f uses a belief threshold, so about 2% of counted dead generations work [D]. This replaces v0.2's LR 3 and 1/3, which miscalibrated `p_works` by 8.5–10.5 pp; the counts rule gives 1.5–2.3 pp [V: computed, M2(b) seeds 101/202/303]. For Established and Promising lines (α ≥ 23) history barely moves the prior; that is the correct inference.
+**4.2.5 Cross-generation inference.** Generations of a line share the line-level p (§4.1.2), so a polity's history with the line is exact evidence. For each line the polity keeps counts s (generations `Proven`, including historical ones) and f (**dead generations**: a generation counts as dead when the polity's `p_works` for it first falls below 0.02, the "consensus dead end" band; it is never un-counted). When generation k becomes `Known`, its viability prior weight is p̄ = (α + s)/(α + β + s + f), with (α, β) the line's class Beta and s, f over generations < k. If s or f changes while k is already `Known`, k receives binary evidence with LR = odds(new p̄)/odds(old p̄), which is exact because k's own evidence depends only on k's viability. Note that f uses a belief threshold, so about 2% of counted dead generations work [D]. Calibration evidence: annex §M. For Established and Promising lines (α ≥ 23) history barely moves the prior; that is the correct inference.
 
 **4.2.6 Espionage yield.** For each subject in scope that the target knows: Log/Linear subjects yield an observation with precision max(0, τ_target − τ_stolen)/k_spy², k_spy = 1.2 [D], where τ_target = 1/σ² of the target's belief on the subject's scale; viability yields evidence with ln LR = max(0, logit p_T − logit p̄_class − L_stolen). The copied amount is recorded in `stolen`, so repeated thefts never make the thief more certain than the target. `TechTransfer`: thief m_sci ← max(own, 0.7·m_sci,target) [D].
 
@@ -363,9 +343,8 @@ For a basis member, the viability subject is the tech's own outcome given its pr
 - Science on member j splits its viability information between the member's own subject and the basis subject, half each [D]. The producer observes the two truths separately (B_b and the member's own draw, each ±1, at half the phase precision), not whether the member works; that is what keeps this split exact. A polity can also set `SetResearchPriority` on the basis itself (its field comes from content), which buys basis information only.
 - A member becoming `Proven` pushes LR = 10⁴ by the first rule, so the premise is effectively proven for every other member.
 - A member's p_works = σ(L_B)·σ(L_j). Everything that reads p_works (UI bands, maturity labels, the AI kill threshold, RND-012) reads this product. §4.2.5's counts run on the own subject: s counts generations whose own outcome is proven, f counts generations whose σ(L_j) first falls below 0.02, and p̄ is the own subject's prior. A false premise therefore never inflates a line's dead count, and a basis member's line history stays exact evidence about its own Beta.
-- Fixture: p_b = 0.2, two members with own priors 0.8 and 0.6; member 1 passes, fails and passes a test with P(pass | works) = 0.9 and LR 13.6. Exact enumeration and the factored update both give p_works 0.7905 and 0.4803: the untested member 2 rose from 0.12 to 0.48 on member 1's evidence alone.
 
-**4.2.9 Maturity label.** The class a player sees for a known tech comes from its current p_works, not from content [D]: ≥ 0.955 Established · ≥ 0.86 Promising · ≥ 0.70 Speculative · ≥ 0.33 Fringe · otherwise Longshot. The thresholds are midpoints between the class prior means (0.99, 0.92, 0.80, 0.60, 0.067), so a newly known tech shows its authored class, except a basis member, whose p_works includes the premise: a Speculative member shows Fringe at discovery (0.8 · 0.8 = 0.64; 0.8 · 0.6 = 0.48). That is intended: the label carries the premise's doubt. A known gate hint appends "needs <tag>" (§6.4); an unresolved `Penalty` finding appends "premature". A VTOL generation discovered at its Promising prior moves up once tests and others' fielding raise p_works, and every member of a basis moves together when the premise is proven or discredited.
+**4.2.9 Maturity label.** The class a player sees for a known tech comes from its current p_works, not from content [D]: ≥ 0.955 Established · ≥ 0.86 Promising · ≥ 0.70 Speculative · ≥ 0.33 Fringe · otherwise Longshot. The thresholds are midpoints between the class prior means (0.99, 0.92, 0.80, 0.60, 0.067), so a newly known tech shows its authored class, except a basis member, whose p_works includes the premise: a Speculative member shows Fringe at discovery (0.8 · 0.8 = 0.64; 0.8 · 0.6 = 0.48). That is intended: the label carries the premise's doubt. A known gate hint appends "needs <tag>" (§6.4); an unresolved `Penalty` finding appends "premature".
 
 ### 4.3 Science
 
@@ -380,7 +359,7 @@ premature = exp(max(0, D_t − year) / τ_p),   τ_p = 8 years [D]
 
 m_sci is capped at 1 (TRL 4). One full science phase cuts perf σ from ≈ 0.17 (the mixture's moment σ) to ≈ 0.12 and cost σ from 0.35 to ≈ 0.21, and gives a working tech an expected viability ln LR of 2·1.2 = 2.4 [D: arithmetic]. Premature work is possible but costly, which paces the 1955–2060 timeline without hard date gates.
 
-**Science infrastructure (`SciBoost`).** A tech may carry `sci_boost: [(field, [s per generation])]`. Once it is `Proven` by a polity, that polity's information rate Δτ_k and its discovery and hint hazards (§4.4) in the field are multiplied by 1 + Σ s over its proven boost techs, capped at 2 [D]. Δm_sci is unchanged: infrastructure buys knowledge, not engineering. The multiplier is a term in the field-effort breakdown. Defaults: collider generations s = 0.15, 0.20, 0.25 on nuclear physics and 0.05 each on physics [D]; a boost tech may also `grants: [cap.collider.k]`.
+**Science infrastructure (`SciBoost`, Full, RND-027).** Moved to the annex (§C). Core parses `sci_boost` and applies no multiplier.
 
 ### 4.4 Discovery and hidden enablers
 
@@ -414,11 +393,11 @@ True effort E_true = base · κ_true · premature · fissile · (1 − boosts) �
 True months T_true = T̂ · S
 ```
 
-The estimation error κ_true/E_belief[κ] is not a separate draw: it is whatever the polity's belief gets wrong, and its spread is the belief σ (calibrated, RND-012). The fit below assumed a typical belief log-σ of 0.10 + 0.25u at project start; B3 refits G with the belief σ the simulation actually produces.
+The estimation error κ_true/E_belief[κ] is not a separate draw: it is whatever the polity's belief gets wrong, and its spread is the belief σ (calibrated, RND-012).
 
-Fitted in M2(b) and checked by `prototypes/rnd/scenarios.py::b3_growth` (10⁴ projects × 3 seeds, belief σ included: mature 1.03, immature 1.34–1.35, CV 0.74–0.78) to a start mix of 16% fully mature (GAO-07-406SP [V]) and 84% with TRL_min ~ U[3, 5.5] [D]: mature mean growth 1.030 (GAO 1.026–1.048 [V]), immature 1.345 (GAO 1.323–1.349 [V]), overall mean 1.295 and CV 0.789 (ACAT I: 1.36 and 0.80 [V, m1-findings]); schedule mean 1.19 (RAND 1971: ≈ 15% slip [V]). The GAO split and the ACAT mean can't both be met exactly. **The GAO split governs** (OQ-R3): the overall mean follows from the start mix (1.30), and only the CV is fitted to ACAT. By TRL_min: 3 → mean 1.57, 4 → 1.39, 5 → 1.21, 6 → 1.03.
+Fit and evidence (GAO-07-406SP start mix, GAO split, ACAT CV, RAND schedule; `scenarios.py::b3_growth`): annex §M. **The GAO split governs** (OQ-R3): the overall mean follows from the start mix (1.30), and only the CV is fitted to ACAT. By TRL_min: 3 → mean 1.57, 4 → 1.39, 5 → 1.21, 6 → 1.03.
 
-**4.5.4 Phases and earned value.** Phases Design [0, 0.4), Build [0.4, 0.7), Test [0.7, 1.0] of planned effort ω = (0.4, 0.3, 0.3). ln G is split across phases with variance shares (0.5, 0.30, 0.20) [D, tuned M2(b)], so most growth appears early: phase cost rates 1.37, 1.30, 1.20 on average, and 39% of projects end with CPI more than 10% from CPI at 20% (0.6/0.25/0.15 gave 66%; CPI stability rule [R: Christensen]). Reported monthly:
+**4.5.4 Phases and earned value.** Phases Design [0, 0.4), Build [0.4, 0.7), Test [0.7, 1.0] of planned effort ω = (0.4, 0.3, 0.3). ln G is split across phases with variance shares (0.5, 0.30, 0.20) [D, tuned M2(b)], so most growth appears early: phase cost rates 1.37, 1.30, 1.20 on average (CPI-stability evidence: annex §M). Reported monthly:
 
 ```
 BAC = baseline point cost,   EV = progress · BAC,   AC = Σ spending,   CPI = EV/AC
@@ -436,11 +415,11 @@ The true final cost is never shown. Terms sum exactly (ARC-041).
 
 **4.5.6 Spec changes.** `ChangeSpec` replaces one slot's component. Changed share χ = the changed component's share of the draft's unit cost. Lost progress Δp = p·χ·k_rw, k_rw = 0.5 before design freeze (progress 0.4) and 1.0 after [D], plus a 1-month review halt; the changed share draws a fresh phase growth factor. GAO found that 63% of programs changed requirements after development began [V: GAO-08-467SP].
 
-**4.5.7 Estimates.** The baseline shown at approval is the **engineering point estimate** (belief mean of cost × base effort; T̂ from content). `estimate()` also gives P50/P80 for cost and months by Monte Carlo over the polity's cost belief and the public G and S distributions at its u over a **committed 256 × 3 scrambled Sobol point set** (`content/core/rnd/estimate_points.ron`, normal-transformed, generated offline by `prototypes/rnd/make_estimate_points.py`, so the UI is reproducible and sim-core needs no QMC crate) [D]. M2(b): over 20 candidate sets P50 coverage 49–51%, P80 20–21%; 256 plain random draws fail RND-038 for 9 of 20 streams. A polity that budgets at P80 overruns in about 20% of projects (RND-038). AI budgets at P50 by default; the player chooses.
+**4.5.7 Estimates.** The baseline shown at approval is the **engineering point estimate** (belief mean of cost × base effort; T̂ from content). `estimate()` also gives P50/P80 for cost and months by Monte Carlo over the polity's cost belief and the public G and S distributions at its u over a **committed 256 × 3 scrambled Sobol point set** (`content/core/rnd/estimate_points.ron`, normal-transformed, generated offline by `prototypes/rnd/make_estimate_points.py`, so the UI is reproducible and sim-core needs no QMC crate) [D]. A polity that budgets at P80 overruns in about 20% of projects (RND-038). AI budgets at P50 by default; the player chooses.
 
 ### 4.6 Craft design
 
-**4.6.1 Domains and hull classes.** 8 domains, 57 hull classes (§6.3). Rotary-wing is its own domain because a domain owns its structure line: rotor craft scale with the rotorcraft line, not with fixed-wing airframes. A hull class defines target class, slot list (kind, count, max size), mass capacity, base structure stats, the laws used and its sensitivity tier. Hull instances scale by the domain's structure tech generation (airframe, hull materials, armor), so there are 57 class templates, not one per generation.
+**4.6.1 Domains and hull classes.** 8 domains, 57 hull classes, 26 of them in the Core tranche (§6.3). Rotary-wing is its own domain because a domain owns its structure line: rotor craft scale with the rotorcraft line, not with fixed-wing airframes. A hull class defines target class, slot list (kind, count, max size), mass capacity, base structure stats, the laws used and its sensitivity tier. Hull instances scale by the domain's structure tech generation (airframe, hull materials, armor), so there are 57 class templates, not one per generation.
 
 **4.6.2 Components.** A component template belongs to a tech line; generation k's instance has stats `base × step^(k−1) × perf_true(tech)` for performance-scaled stats, and unit cost `base_cost × cost_step^(k−1) × κ_true`. Each has slot kind and size, mass, power, and contributions `(stat, op, value)`. Components with tech status below `Proven` can be placed if m_sci ≥ 1/3 (TRL ≥ 2); the design project then matures them concurrently at its u.
 
@@ -460,13 +439,13 @@ The true final cost is never shown. Terms sum exactly (ARC-041).
 Fixtures [V: computed]: `StagedPayload` with n = 2, v_e = 3.0 km/s, ε = 0.1, m₀ = 100 t gives 1.460 t to LEO; with v_e = 4.4, 7.328 t. `LogMassRatio` with eff 3.1, m₀/m₁ = 10/4 gives 2.841 km/s.
 
 5. **Cost:** first-unit cost c1 = hull cost(mass) + Σ component costs; design development effort = k_dev(domain) × c1 × (1 + 0.5 × number of new components) [D].
-6. **Staying power:** hull base × (mass/mass_ref)^(1/3) + Σ armor and compartment contributions [D; the salvo note asks WS-11 to check Hughes's displacement relation].
+6. **Staying power:** hull base × (mass/mass_ref)^(1/3) + Σ armor and compartment contributions [D]. Surface and subsurface hull bases are set so the hull term is 0.1 · (mass in t)^(1/3) standard hits before add-ons (Hughes's cube root as WS-11 fits it: 9,000 t → 2.08; P-05e, FRC-015).
 
 **4.6.4 Specified vs. achieved.** `specified` = the stats computed from the owner's belief means at design time. `achieved` = the stats computed from truth, revealed to the owner at acceptance and used by WS-11 from then on. Any other polity's view is `believed_stats`: the same function over its own beliefs (prior means for techs it doesn't know). This needs no per-design belief subjects, and the Measured doctrine (salvo §7.3) reads it directly.
 
 **4.6.5 Placement.** External placement is stored for the 2D silhouette and never read by stat, cost, hash-relevant derived or combat code (OQ-3).
 
-**4.6.6 Lift, roles and niche craft.** Air and rotary hulls have one `lift` slot [D]. Fixed-wing hulls take wing components (straight, swept, delta, variable sweep) and the VTOL family (vectored thrust, lift fan, tailsitter); rotary hulls take rotor, compound and tiltrotor components. Lift components act through ordinary contributions: a tailsitter sets the `no_runway` flag and costs payload and reliability; a tiltrotor beats a rotor on speed and range and loses on unit cost and O&S. Each rotary hull has ≥ 2 role slots: scout (EO/IR, datalink), utility (cargo, troops), ASW (dipping sonar, torpedo), attack (gun, ATGM, armor) (RND-060). Niche craft come out of the same trade-offs, not special rules: hydrofoil and air-cushion hull-form components on small surface hulls (speed against sea state and range), a parasite bay on bomber and transport hulls (it carries aircraft hardpoints), a supercruise engine from the SST line. Every component tagged `niche` must lose to an incumbent of its slot kind on at least one objective stat (RND-062), so niche kit wins only for some objectives. The ground-effect hull is an air-domain hull with `sea_only` (it can't operate over land) and uses `LogMassRatio` with a high L/D [D].
+**4.6.6 Lift and roles.** Air and rotary hulls have one `lift` slot [D]. Fixed-wing hulls take wing components (straight, swept, delta, variable sweep) and the VTOL family (vectored thrust, lift fan, tailsitter); rotary hulls take rotor, compound and tiltrotor components. Lift components act through ordinary contributions: a tailsitter sets the `no_runway` flag and costs payload and reliability; a tiltrotor beats a rotor on speed and range and loses on unit cost and O&S. Each rotary hull has ≥ 2 role slots: scout (EO/IR, datalink), utility (cargo, troops), ASW (dipping sonar, torpedo), attack (gun, ATGM, armor) (RND-060). The ground-effect hull is an air-domain hull with `sea_only` and a high-L/D `LogMassRatio` [D] (Full content). Niche craft (hydrofoil, air cushion, parasite bay, supercruise) and the niche-dominance rule are Full (annex §D, RND-062).
 
 ### 4.7 Production and defense industry
 
@@ -477,7 +456,7 @@ A(N) = c1 · N^b · ((1 + N/N_f)/(1 + 1/N_f))^(−b),    b = log2(slope)
 T(N) = N · A(N);   lot cost for q units after N = [T(N + q) − T(N)] · (r/r_ref)^(b_r) · producibility
 ```
 
-The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ c1·(N_f + 1)^b instead of falling forever [D form; motivation: the flattening effect and Boone's diminishing-rate curve, which fits 169 DoD end items better than Wright [V: Elshaw et al., AFIT-AM-20-161]; Boone's own functional form was not checked]. Marginal cost A·(1 + b/(1 + N/N_f)) > 0 for every slope > 50%, so T is increasing [V: computed for slopes 0.75–0.95, N_f 10–1,000, N ≤ 2×10⁵]. Fixture: c1 = 100, slope 0.8, N_f = 500: units 11–20 cost 292.36; A(500) = 16.895 [V: computed].
+The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ c1·(N_f + 1)^b instead of falling forever [D form; motivation in annex §M]. Marginal cost A·(1 + b/(1 + N/N_f)) > 0 for every slope > 50%, so T is increasing [V: computed for slopes 0.75–0.95, N_f 10–1,000, N ≤ 2×10⁵]. Fixture: c1 = 100, slope 0.8, N_f = 500: units 11–20 cost 292.36; A(500) = 16.895 [V: computed].
 
 | Domain | Slope [R] | N_f [D] | Rate slope b_r [R/D] | Lead time to first delivery [D] |
 |---|---|---|---|---|
@@ -489,7 +468,9 @@ The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ 
 
 **4.7.2 Rate, capacity and setup.** `Procure` sets a rate r (units/month); r_ref = the design's content reference rate. Tooling cost at setup = 6 · c1 · r [D], spread over the lead time. Monthly lot value is WS-03 sector demand; WS-03 returns a fill rate φ ≤ 1 (ECO-015), and next month's deliveries are r·φ (fractional units accumulate; whole units are delivered). Producibility ~ LogNormal(1.10, CV 0.20 + 0.20u_design) [D], drawn at line start and revealed at the first lot.
 
-**4.7.3 Revisions.** A production line switched to a revised design keeps N_eff = N·(1 − 0.5χ) [D] (χ = changed cost share) and uses slope b·1.2 for its next 0.2·N_f units, the steeper post-change learning AFIT found [V: AFIT AD1016823, qualitative].
+**4.7.3 Revisions.** A production line switched to a revised design keeps N_eff = N·(1 − 0.5χ) [D] (χ = changed cost share) and uses slope b·1.2 for its next 0.2·N_f units, the steeper post-change learning AFIT found [V: AFIT AD1016823, qualitative]. **Refit lots (P-05e):** a line with `refit_of: Some(base)` and `destination: Unit(u)` delivers conversion lots for units already holding the base design; each lot costs χ × the lot cost of the revised design at the line's N [D], and WS-11 applies the result (§4.4.2 there).
+
+**Production site (P-05d).** `ProductionLine.site` is the WS-11 base where a line builds; surface and subsurface lines need a `Shipyard` base and deliver there. The shipyard tonnage limit is Full (annex §I, RND-072); Core has no yard limit.
 
 **4.7.4 O&S.** Non-personnel O&S per unit-year = f_os · A(N_ref) · (1.02)^age, f_os = 0.04 [D], age in years. Over 30 years this totals 0.04 · 40.6 ≈ 1.6× acquisition, so O&S is ≈ 62% of lifecycle cost before personnel [D: arithmetic; the commonly cited ≈ 70% share including personnel is [R]]. Foreign-sourced designs pay 50% of O&S to the supplier in FX [D].
 
@@ -512,32 +493,25 @@ The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ 
 
 **4.8.3 Provenance and embargo.** Every slot fill carries `Provenance`. If WS-06 access from the buyer to an origin polity drops below 0.2: production lines of designs with imported components from it halt (`DeliveryHalted`) until a `ReviseDesign` swaps the component (a spec change with its rework); open deals with it stop delivering; and foreign O&S shares are unfunded (§3.6). `arms_dependency` is reported to WS-04 (§3.8).
 
-**4.8.4 Second-hand.** WS-11 `Sell` lists units at A(N_ref) × (remaining life share) × 0.6 [D] as spot listings.
+**4.8.4 Second-hand (Full, RND-096; P-05c).** Moved to the annex (§E). Core rejects `SellUnit` listings.
 
-**4.8.5 Contractors and contract types.** Each high-fidelity polity has contractors (setting content `contractors.ron`, optional; else two per domain cluster are generated with placeholder names from the polity name) with competence c_d ∈ [0.5, 1.5] per domain, start 1.0 [D]. Where WS-03 defense-sector `state_ownership` > 0.5, contractors are state design bureaus (`state_owned`). A project's contractor scales G (§4.5.3). c_d += 0.05 per completed project in d, and decays 1%/year toward 0.5 without any project in d [D]: design teams atrophy. A contractor's export catalog is the home polity's designs in its domains that the home policy permits, plus its own ventures.
+**4.8.5 Contractors and contract types.** Each high-fidelity polity has contractors (setting content `contractors.ron`, optional; else two per domain cluster are generated with placeholder names from the polity name) with competence c_d ∈ [0.5, 1.5] per domain, start 1.0 [D]. Where WS-03 defense-sector `state_ownership` > 0.5, contractors are state design bureaus (`state_owned`). A project's contractor scales G (§4.5.3). Competence evolution is Full (annex §F, RND-086); in Core it stays at its start value. A contractor's export catalog is the home polity's designs in its domains that the home policy permits (plus its own ventures, Full).
 
 The sponsoring government picks a contract type per project (default `CostPlus`; `Arsenal` for state bureaus):
 
 | Type | Government pays | Overrun borne by | Execution effect [D] | Eligibility and other effects | Anchor |
 |---|---|---|---|---|---|
-| `Arsenal` | actual cost | government | competence of the state organization (start 0.9) | No fee; IP state-owned; the only type for state bureaus besides `SpecialAccess` | U.S. arsenal system, Soviet design bureaus [R] |
+| `Arsenal` | actual cost | government | competence of the state organization (start 0.9) | No fee; IP state-owned; the only Core type for state bureaus | U.S. arsenal system, Soviet design bureaus [R] |
 | `CostPlus` | actual cost + 8% fee | government | none | Default | DoD non-fixed-price margins are typically 5–12% [V] |
 | `FixedPrice` | price P = P80 estimate × 1.10, on milestones | contractor, from capital | (m_G − 1) × 0.85: an incentive to control cost | The contractor accepts iff its expected loss E[max(0, cost − P)] ≤ 0.2 × capital, judged on the same belief and growth distribution as `estimate()`, so firms refuse fixed price on immature technology unless they are rich | KC-46: a $4.9B fixed-price development ceiling; Boeing has paid > $7B of overruns itself [V] |
-| `SpecialAccess` | actual cost + 10% fee | government | (m_G − 1) × 0.6; CV × 0.8; schedule excess × 0.5 | Competence ≥ 1.2; funding ≤ 0.3·B_slot/12 per month (a small team); classified: never published, espionage yield halved; one per contractor at a time | U-2: design approved 9 Dec 1954, first flight 1 Aug 1955, with 25 engineers and 81 people in all [V] |
-| `CommercialMilestone` | fixed milestone payments = 0.5 × point estimate; the contractor co-invests the rest | contractor | base effort × 0.6, and (m_G − 1) × 0.6 | Market economy only (not `state_owned`); domains with commercial demand (launch vehicles, spacecraft, transport aircraft); contractor keeps the IP, sells to anyone its home policy allows, and the sponsor buys at unit price; if capital runs out, the project stalls and payments made are sunk | NASA's NAFCOM: Falcon 9 ≈ $4.0B the traditional way vs. a revised $1.4B (NASA) against $443M (commercial) [V]. The 0.6 factor is conservative relative to those ratios |
 
-**Capital (memo account).** capital' = capital + fees and margins (cost-plus and special-access fees; fixed-price P minus actual cost; 10% of export and commercial sales) − venture spending − co-investment − 10%/year dividends [D]. State bureaus accrue no capital; they get an initiative fund of 3% of the home `defense_rnd` paid amount instead [D]. Capital < −0.25 × 12-month revenue raises `ContractorDistress`. The home government may `BailoutContractor` (cf. the 1971 Lockheed loan guarantee [R]); otherwise the firm is restructured: competence −0.3 (floor 0.5), capital → 0, and an open fixed-price project converts to cost-plus at +10% (cf. Rolls-Royce's 1971 collapse on the RB211 [R]). P-03d asks WS-03 to treat contractor capital spending as defense/space-sector investment so it is not free money.
+`SpecialAccess` and `CommercialMilestone` (U-2 and COTS anchors) are Full: annex §F, RND-042, RND-043.
 
-**4.8.6 Private ventures.** A contractor without a running venture starts one each year with probability
+**Capital (Core).** Each contractor starts with `capital_0` = 2 · B_slot [D] (setting `contractors.ron` may override). In Core it changes only by cost-plus fees and fixed-price outcomes (P − actual cost, which can be negative), so the fixed-price acceptance rule and RND-041 have a real balance to judge. The full memo account (export and commercial margins, venture and co-investment spending, dividends, state initiative funds), `ContractorDistress`, `BailoutContractor` and restructuring are Full (annex §F, RND-046). P-03d (applied in WS-03 v0.5) counts these flows as defense/space-sector profit, not new money.
 
-```
-h_pv = 1 − exp(−κ_pv · (capital / c_ref) · c_d,best · IB),   κ_pv = 0.5/yr [D]
-IB   = clamp((defense + space sector capacity / GDP) / 0.03, 0, 2)     (home industrial base strength)
-```
+**4.8.6 Private ventures (Full, RND-044).** Moved to the annex (§G). Core starts no ventures and rejects `AdoptVenture`.
 
-(state bureaus use the initiative fund in place of capital). The venture is a design (80%) or a tech development (20%) [D]. The domain is the contractor's domain with the highest 3-year export demand (deals plus macro imports). A design venture is `auto_design` on that domain's best hull class with home-`Proven` components; a tech venture is the most promising `Known` tech in its fields (highest p_works × perf mean). It is a normal project (truth, growth, tests) with `sponsor: PrivateVenture`, outside government slots, funded from capital at x = 1 until capital is exhausted, after which it slows. Results: a tech becomes `Proven` for the home polity; a design joins the catalog as exportable and can be adopted at home with `AdoptVenture` (a recoupment of 50% of venture cost from the first lots). Real-world pattern: the self-funded Boeing 367-80 that became the 707 and KC-135, and Northrop's N-156 that became the export F-5 [R].
-
-**4.8.7 Reverse engineering.** `ReverseEngineer` (≥ 1 unit held) is a project with effort 0.5 × the original design effort (0.25 with stolen blueprints), u from the polity's own TRLs; the result is a domestic copy, and the techs inside get strong observations (perf precision 100).
+**4.8.7 Reverse engineering (Full, RND-087).** Moved to the annex (§H). Core rejects `ReverseEngineer`.
 
 **4.8.8 Macro buyers.** Macro polities field mostly foreign-bought or licensed kit (OQ-R2). Per domain, their procurement splits into domestic design φ_dom = clamp((L_d − L_front,d + 1.5)/1.5, 0, 1)², licensed production φ_lic = 0.7·(1 − φ_dom)·clamp(L_d/L_front,d, 0, 1), and imports φ_imp = 1 − φ_dom − φ_lic [D]. Licensed production pays the §4.8.1 fee once per design and royalties per unit, and adds nothing to the seller's N. Imports are allocated to sellers ∝ policy-allowed × alignment weight (WS-06) × quality^η (η = 2) of the seller's newest exportable design in the domain; units = spend / price. Sellers book receipts and add the units to their line's N. This gives the market about 40 buyers without macro AI.
 
@@ -573,7 +547,7 @@ Macro polities don't design (OQ-R2); their kit comes from §4.8.8, and `MacroRnd
 
 | Draw | Stream |
 |---|---|
-| Truth | `worldgen_stream(seed, line or tech ID or edge pair key, purpose ∈ {VIAB_LINE, VIAB, GATE, PERF, COST, EDGE, LEVEL})` |
+| Truth | `WorldgenRng::stream(tag "rnd", line or tech ID or edge pair key, purpose ∈ {VIAB_LINE, VIAB, GATE, PERF, COST, EDGE, LEVEL})` (P-05-A1) |
 | Discovery, Boost reveal | `{tag "rnd", entity: polity << 16 | field, purpose: DISCOVER / REVEAL}` per tick |
 | Observation noise | `{tag "rnd", entity: polity << 16 | field, purpose: OBS}` per tick (sorted subject order) |
 | Project draws (E, G phases, S, tests) | `{tag "rnd", entity: polity << 32 | project seq, purpose: START}` once, at start |
@@ -586,109 +560,115 @@ Breakdowns: EAC (§4.5.4), unit cost (learning × rate × producibility × facto
 
 ### 4.12 Performance and memory (SYS-008, ARC-091)
 
-Budget: R3 WS-05 ≤ 15 ms (WS-02 §5). Estimate [D]: per high-fidelity polity ~340 techs × a few flops, ≤ 20 projects, ≤ 40 lines, ~20 RNG streams per tick (≈ 6 µs); macro polities 12 updates each; own and published observations total ≈ 4,500 per month after field staggering (≈ 0.5 ms in I1). Expected ≤ 3 ms; content up to ≈ 600 nodes keeps this under 6 ms because every term is linear in node count. Memory: tech beliefs 6 polities × ≈ 1,020 subjects (339 techs × 3 + bases) × ~80 B ≈ 0.49 MB (v0.3: 900 subjects, 0.43 MB; P-02c), plus the repeatable range (P-02b, ≈ 6 KB) (down from ≈ 3 MB if all 46 polities held them); `RndBlock`s ≤ 0.25 MB per high-fidelity polity; total ≤ 2 MB.
+Budget: R3 WS-05 ≤ 15 ms (WS-02 §5). Estimate [D]: per high-fidelity polity ~340 techs × a few flops, ≤ 20 projects, ≤ 40 lines, ~20 RNG streams per tick (≈ 6 µs); macro polities 12 updates each; own and published observations total ≈ 4,500 per month after field staggering (≈ 0.5 ms in I1). Expected ≤ 3 ms; content up to ≈ 600 nodes keeps this under 6 ms because every term is linear in node count. Memory: tech beliefs at most 6 high-fidelity polities × ≈ 1,020 subjects (339 techs × 3 + bases) × ~80 B ≈ 0.49 MB (P-02c), plus the repeatable range (P-02b, ≈ 6 KB) (versus ≈ 4.5 MB if all 55 polities held them). Core runs the player and 3 AI high-fidelity polities (D-17) on the Core tranche (≈ 370 subjects each): ≈ 0.12 MB; `RndBlock`s ≤ 0.25 MB per high-fidelity polity; total ≤ 2 MB.
 
 ## 5. Requirements
 
-| ID | Requirement | Acceptance criterion (testable) | Trace |
-|---|---|---|---|
-| **Truth and worldgen** ||||
-| RND-001 | Tech lines expand into generation techs with deterministic IDs, dense indices, dates and costs. | Fixture line (gens 4, first 1950, step 10, base_dev 100, step_dev 1.6): IDs `tech.x.g1..g4`, D = 1950/60/70/80, base_dev = 100/160/256/409.6 (exact); shuffling content files gives identical indices (ARC-053). | P-6, R-3 |
-| RND-002 | Truth per tech depends only on (seed, content ID) and is identical for every polity. | Adding an unrelated line leaves all existing `TechTruth` and edges bit-identical; every polity's view of truth is the same object (ARC-011/034). | SYS-005, P-1 |
-| RND-003 | Historical techs (D ≤ scenario start) always work and have nominal-mode performance. | Over 1,000 seeds, every historical tech has works = true and perf within the nominal component's ±4σ. | P-1 |
-| RND-004 | Viability, gate and performance truth follow the content priors. | 10,000 worlds: shares of ungated / soft-gated / hard-dead per class within ±1.5 pp of the §4.1.2 table; Requires vs. Penalty share 0.4 ± 0.015 (Longshot 0.7 within 3 SE); one vs. two enablers 0.7 ± 0.015 (Longshot two vs. three 0.5 within 3 SE: 10,000 worlds give only ≈ 1,200 gated Longshots, SE ≈ 0.014); perf mode frequencies within ±1.5 pp of (0.15, 0.75, 0.10); ln κ mean within ±0.01 and sd within ±0.01 of (0, σ_κ); Longshot shares within ±1.5 pp of (0.007, 0.060, 0.933); lines with a `gating` schedule are checked per generation against their s_k, and basis members' own outcomes against their class. | SYS-005 |
-| RND-005 | Boost edges follow §4.1.2. | 1,000 worlds with default content: mean edge count within 3 SE of Σ p·P(valid) over different-field pairs, computed from content; every edge runs from an earlier to a later D; adding a line changes no edge between other lines. | P-1 |
-| RND-006 | Dead-end frequency matches the content class mix, and soft outnumber hard. | 10,000 worlds: mean hard dead ends per world within 3 SE of the class-mix expectation (≈ 31 with tranche-1 content) and soft-gated within 3 SE of theirs (≈ 65); the ratio soft/hard within [2, 3] in the mean; M2(b) B1 reports p5–p95 of both. | §0 |
-| RND-007 | Soft gates are drawn per §4.1.3 from authored candidates only, and can't form cycles. | Unit: every sampled enabler belongs to a line in the tech's `gate_candidates`; adding a line that no candidate list names leaves every gate bit-identical (ARC-034); content validation rejects a fixture whose prerequisites ∪ `gate_candidates` line graph has a cycle. | P-1, P-6 |
-| RND-008 | Repeatable lines follow §4.1.4. | Unit: all levels are sampled at worldgen and always work, never gated; only level k+1 is known after level k is proven; level effort = base_dev·step_dev^(k−1)·premature (1e-12); Σ gains ≤ 2·g0(1 − d^L)/(1 − d) for every world (10⁵ worlds); the gain multiplies the target stats only in designs finalized after proof. | P-1, R-3 |
-| RND-009 | Physics bases and gating schedules follow §4.1.3 and §4.1.5. | 10,000 worlds: each basis true within ±1.5 pp of p_b; every working member has a true basis; with a false basis every member is hard-dead; a line with `gating: [0.85, 0.5, 0.15]` is gated at those rates per generation (±1.5 pp, given works); adding a basis or a member leaves all other truth bit-identical; validation rejects a historical member and a `gating` list of the wrong length. | P-1, ARC-034 |
-| **Beliefs** ||||
-| RND-010 | Each known tech has the three §4.2.1 subjects with priors equal to the sampling distributions; unknown techs are `None`. | Unit: subjects created at discovery equal the content prior component-for-component (1e-12). | P-2, ADR-0008 |
-| RND-011 | Binary evidence reproduces the exact Bernoulli posterior. | For priors {0.1, 0.4, 0.8} × LR {1/20, 1/3, 3, 13.6, 50}: `p_works` after one observation equals p·LR/(p·LR + 1 − p) within 1e-6. | P-2 |
-| RND-012 | Beliefs are calibrated. | Batch (≥ 200 worlds × 6 high-fidelity polities, 1955–2060, B2 policy): 80% credible intervals of perf and cost contain truth in 80 ± 3% of (polity, tech, quarter) samples; in `p_works` deciles, the observed not-hard-dead frequency is within ± 5 pp of the decile mean. Basis members are checked separately in bins of p_works ([0, 0.1, 0.3, 0.5, 0.7, 0.9, 1]) with SE clustered by world, |dev| ≤ max(3 SE, 2 pp), on ≥ 2,000 worlds: members share one premise draw per world, so a fixed tolerance at 200 worlds is mostly noise (M2(b): one bin missed at 200 worlds, all pass at 2,000) [V: computed]. | SYS-005 |
-| RND-013 | Beliefs converge toward truth as research increases. | B2: median perf σ ≤ 0.80 × prior after one full science phase and ≤ 0.45 × prior after development completes; median |ln(mean/truth)| decreases monotonically in cumulative effort deciles; [D] design intent: a dead Established tech is meant to be hard to recognize (the sunk-cost lesson), so hard-dead techs reach p_works < 0.10 in ≥ 80% of cases after 4 failed tests at u = 2/3 (M2(b): 89%) and, for Fringe lines, in ≥ 70% after 2 (M2(b): 80–83%). | SYS-005 |
-| RND-014 | Observations are pooled: at most one per subject per quarter (plus one per test), with precision equal to the accrued sum. | Unit: 3 months of accrual Δτ = 5, 7, 11 yields one observation with noise 1/√23 (1e-12); no subject emits twice in a tick (ARC-033 holds). | P-2, SYS-008 |
-| RND-015 | Fielding is public. | A stub design's first delivery makes every other high-fidelity polity know its techs and gives each viability LR 50 and one perf observation with σ = 0.25/(1 + intel_q). | P-2 |
-| RND-016 | Cross-generation inference follows §4.2.5. | Fixture line (Promising, α 23, β 2): with g1 proven and g2 counted dead, g3's prior p̄ = 24/27 (1e-12); if instead g3 becomes known with only g2 counted (p̄ = 23/26) and g1 is proven afterwards, g3 receives LR = odds(24/27)/odds(23/26) = 24/23 (1e-12); a generation re-crossing 0.02 upward is not un-counted; nothing else changes g3's viability. | P-2 |
-| RND-017 | Espionage never makes the thief more certain than the target. | Repeated `Field` thefts (×10) against a fixed target leave the thief's τ on every subject ≤ τ_target/k_spy² + own τ (1e-9); `stolen` records the copied amount. | P-2, WS-06 |
-| RND-018 | Science from unclassified civil lines is published with σ×√2; defense and classified science is not. | Two-polity fixture: B receives exactly A's civil-field emissions with σ ×√2 and none of A's defense-line or classified emissions. | P-2 |
-| RND-019 | Decide-stage code can't read truth or hidden project draws. | `compile_fail` doc tests: no `PolityView` accessor returns `TechTruth`, `EdgeTruth` or `ProjectDraws`. | ARC-012, P-1 |
-| RND-028 | Basis updates are exact (§4.2.8). | Fixture: p_b 0.2, own priors (0.8, 0.6); member 1 passes, fails and passes a test at P(pass \| works) 0.9, LR 13.6 → p_works (0.7905, 0.4803) within 1e-4, equal to exact enumeration; from that state, member 1 `Proven` → basis p > 0.999 (in general the basis gain from a proof depends on the member's own odds: own p 0.05 gives 0.992); RND-012 holds on B2 content with bases. | P-2, ADR-0008 |
-| RND-029 | The maturity label follows §4.2.9. | p_works 0.99, 0.92, 0.80, 0.60, 0.067 → Established, Promising, Speculative, Fringe, Longshot; the label changes only when p_works crosses a threshold; a known gate hint appends its tag. | §4.2.9 |
-| **Science and discovery** ||||
-| RND-020 | Field effort is split by priority and converts to maturity and precision per §4.3. | Unit: e_f = 10, priorities (1, 3), equal weights, E_sci = 20 → Δm = (0.125, 0.375); classified → precision × 0.8; rnd_morale 1.1 scales both by 1.1 (1e-12). | §4.3 |
-| RND-021 | Premature work costs exp(Δyears/τ_p). | E_sci for a tech 8 years early = e × base value (1e-12); 0 years early = base. | §4.3 |
-| RND-022 | Discovery follows the hazard in §4.4 and needs known prerequisites. | 10⁵ trials at fixed effort: monthly discovery frequency within 3 SE of h_t; zero discoveries when a prerequisite is `Unknown` or year < D_t − 10. | §4.4 |
-| RND-023 | `Requires` gates block at progress 0.7 with field hints, and gate events prove viability. | Fixture: B gated by A (Requires); B's project stops at 0.7 with `Blocked { [field(A)] }`; B's `p_works` equals exact Bayes with ln LR = ln 10⁴ (1e-9; from the Fringe prior 0.6 that is 0.99993); a Penalty-gated fixture's `FeasibilityFinding` does the same; after A is `Proven`, the project resumes. | §4.4, RND-012 |
-| RND-025 | `Penalty` gates follow §4.4. | Fixture: B gated by A (Penalty 5×, perf 0.6): effort for progress made while A is unproven is × 5; `FeasibilityFinding` at progress 0.4 carries exactly (5, 0.6), and the EAC gains a gate-penalty term; B completes; a design finalized meanwhile has B's component perf × 0.6; after A is `Proven`, remaining effort is unpenalized and a `ReviseDesign` restores full perf. | §0, §4.4 |
-| RND-026 | Science reveals gate hints per §4.4. | 10⁵ trials at fixed effort: monthly hint frequency within 3 SE of 1 − exp(−κ_g·e/E_sci), and factor reveals at half that rate; no hint is ever produced for an ungated tech. | §4.4 |
-| RND-024 | Boost edges cut effort and are revealed per §4.4. | Fixture: A proven, b = 0.3: B's true effort = 0.7 × unboosted (1e-12); revealed at B's first test; reveal hazard in the passive path within 3 SE over 10⁵ trials. | §4.4 |
-| RND-027 | `SciBoost` follows §4.3. | Fixture: collider g1 (s 0.15) `Proven` → nuclear-physics Δτ and discovery and hint hazards × 1.15, Δm_sci unchanged (1e-12); boost techs summing past 1 are capped at × 2; the field-effort breakdown has a boost term. | §4.3 |
-| **Projects** ||||
-| RND-030 | Slots = clamp(round(√(B/B_slot)), 1, 20); new projects beyond slots are rejected. | B/B_slot ∈ {0, 1, 4, 25, 1000} → {1, 1, 2, 5, 20}; a 6th project at 5 slots → rejection event; a slot drop cancels nothing. | §4.5.1 |
-| RND-031 | The funding response follows §4.5.2. | x = 0.5 → w = 0.375 R*; x = 1 → R*; x = 2 → R*(1 + 0.5 ln 2); x ≤ 0.2 → 0; x = 4 is clamped to 3 (all 1e-12). | §0 |
-| RND-032 | Execution growth uses the §4.5.3 distributions, drawn once at start from the project stream. | 10⁵ projects at u ∈ {0, 0.67, 1, 1.67}: mean and CV of G and S within 3 SE of target; corr(ln G, ln S) = 0.6 ± 0.02; draws unchanged when other subsystems draw more (ARC-032). | §4.5.3 |
-| RND-033 | Cost growth is calibrated to the anchors. | B3 (10⁴ design projects, default start mix, funded at the efficient rate x = 1): realized/baseline mean 1.03 ± 0.03 at u = 0 and 1.35 ± 0.05 for u > 0; overall CV 0.80 ± 0.10; overall mean within [1.25, 1.40]; schedule mean within [1.10, 1.30]. | m1 §3.2 |
-| RND-034 | EVM quantities and the EAC breakdown are exact. | Every tick of a fixture project: EV, AC, CPI and EAC follow §4.5.4; EAC breakdown terms sum to EAC within ARC-041 tolerance; at completion EAC = AC. | SYS-004, P-3 |
-| RND-035 | Tests follow §4.5.5; dead-end projects never complete. | 10⁵ tests: working-tech failure frequency within 3 SE of 0.15 + 0.25u; dead-end pass frequency 0.05 ± 3 SE; zero completions of dead-end projects over 10⁴ attempts. | §4.2.3 |
-| RND-036 | Completion proves the tech and unlocks its consequences. | On completion: status `Proven`, components placeable without concurrency, `grants` set, next generation `Known`, one cost observation σ 0.05. | §4.5.5 |
-| RND-037 | Spec changes rework per §4.5.6. | p = 0.3, χ = 0.2 → Δp = 0.03 and 1 month halt; p = 0.6 (post-freeze) → Δp = 0.12; the changed share has a new phase draw. | §0 |
-| RND-038 | `estimate()` is calibrated. | B3: projects budgeted at P80 exceed it in 20 ± 4%; at P50 in 50 ± 5%; `estimate` is identical across repeated calls with the same view and reads its draws from `estimate_points.ron`. | §0 |
-| RND-039 | Cancelling a project refunds nothing; evidence already gained stays. | Fixture: cancel at p = 0.5: AC unchanged, beliefs unchanged, slot freed next tick. | §0 |
-| RND-040 | Contract types apply the §4.8.5 payments, fees and execution modifiers. | For each type, a fixture project with fixed draws: government outlay, contractor margin and G/S modifiers match the table (1e-12); `CommercialMilestone` effort × 0.6. | §0, §4.8.5 |
-| RND-041 | Fixed-price risk falls on the contractor, and acceptance follows the expected-loss rule. | Fixture: overrun of 30% → government pays exactly P; contractor capital falls by cost − P; a contractor with capital below 5 × expected loss refuses; capital < −0.25 × revenue raises `ContractorDistress`; without `BailoutContractor`, restructuring sets competence −0.3 and capital 0 and converts the project to cost-plus. | §0, §4.8.5 |
-| RND-042 | Special-access eligibility and effects follow §4.8.5. | Contractor competence 1.1 → rejected; funding above the cap → clamped; its science and test observations are never published; espionage yield on its techs is halved. | §4.8.5 |
-| RND-043 | Commercial-milestone projects keep IP with the contractor and can stall. | Fixture: the resulting design is listed in the contractor's catalog and sold to a third polity under the home policy; when capital runs out mid-project, progress stops and milestone payments made stay sunk; rejected for state bureaus and for non-commercial domains. | §4.8.5 |
-| RND-044 | Private ventures start and run per §4.8.6. | 10⁵ contractor-years: start frequency within 3 SE of h_pv; IB = 0 → no ventures; a venture uses no government slot; `AdoptVenture` procures without development cost and pays the 50% recoupment from the first lots. | §0, §4.8.6 |
-| RND-045 | `auto_design` returns a deterministic feasible draft. | 1,000 random fixture inventories: output is always feasible or `None`; identical across calls; with two engines differing only in value per cost, the better one is chosen. | §3.10 |
-| **Design** ||||
-| RND-050 | Designs are built from 57 hull classes in 8 domains with typed slots. | Content validation: every hull class has a domain, target class, ≥ 1 slot and a sensitivity tier; every component's slot kind exists. | §4.6.1 |
-| RND-051 | Feasibility rejects drafts that break slot, mass or power limits and names the binding constraint. | Three fixture drafts (wrong slot kind, 1% over mass, 1 kW short) are rejected with those reasons; a feasible draft passes. | §4.6.3 |
-| RND-052 | Derived stats follow §4.6.3 ops and laws with exact breakdowns. | Fixtures reproduce `StagedPayload` 1.460 t and 7.328 t, `LogMassRatio` 2.841 km/s (1e-3 rel); `sum`, `max`, `min`, `product` unit tests; every stat breakdown sums exactly (ARC-041). | P-3, P-10 |
-| RND-053 | Component stats scale with the true performance and cost of their tech. | Doubling a tech's truth perf in a fixture doubles every perf-scaled stat of its components; κ scales unit cost (1e-12). | P-1 |
-| RND-054 | Specified stats use the owner's beliefs; achieved stats use truth and are revealed at acceptance. | Fixture with perf truth 0.8 and belief mean 1.0: `specified` speed uses 1.0, `achieved` (after acceptance) uses 0.8; WS-11 reads `achieved`. | P-1, P-2 |
-| RND-055 | `believed_stats` for another polity's design uses only the viewer's beliefs. | Two viewers with different beliefs compute different stats for the same design; neither changes when the design's truth changes but beliefs don't. | P-2, WS-07 |
-| RND-056 | Stored design stats equal a fresh recomputation, and placement never affects them. | For every design after a 120-tick run, `design_stats()` equals the stored values bit-for-bit; permuting `placement` changes no stat and no `DesignStats` hash (OQ-3). | SYS-004, OQ-3 |
-| RND-057 | `DesignStats` fill every field WS-11 needs for the salvo and Lanchester inputs. | For one fixture design per domain, every §3.6 field required for its domain is present (per-domain required-field table in content), with no NaN. | SYS-009, WS-07 |
-| RND-058 | Munition deliveries carry the delivering design's stats as a lot. | Two munition designs of one class deliver two lots with their own stats; a later third design doesn't change existing lots. | salvo §7.4 |
-| RND-059 | Launch vehicles and spacecraft publish the WS-08b fields; capability flags and v_e follow §3.7. | Fixture: proving a tech with `grants: [cap.lander]` sets the flag; v_e = max over proven propulsion techs of base × perf_true; LV stats include payload_leo. | WS-08b P-05a |
-| RND-060 | Rotary-wing is a craft domain with four role hulls. | Content validation: `craft.rotary` has the rotorcraft line as its structure line; hulls scout, utility, ASW and attack each have a `lift` slot that accepts only rotary lift components and ≥ 2 role slots; no air hull is a helicopter; one fixture design per rotary hull passes RND-057. | §4.6.1, §4.6.6 |
-| RND-061 | Tech content passes the believability rules (§6.4). | Content check rejects fixtures with: a prerequisite, gate candidate or Boost edge whose source `provides` and target `needs` don't intersect; a non-historical line without `precedent`; a gate candidate whose first generation comes more than 25 years after the target's last; a Longshot with < 4 gate candidates. Default content passes. | R-3, §6.4 |
-| RND-062 | Niche components lose on at least one objective stat. | Content check: for every component tagged `niche`, an untagged component of the same slot kind with D within ±10 years beats it on ≥ 1 stat that has nonzero weight in some hull objective; default content passes. | §4.6.6 |
-| **Production** ||||
-| RND-065 | Lot costs follow §4.7.1. | c1 = 100, slope 0.8, N_f = 500: units 11–20 = 292.36 and A(500) = 16.895 (1e-4 rel); T(N) strictly increasing for N ≤ 10⁵ at slopes 0.75–0.95. | m1 §3.3 |
-| RND-066 | Rate effects scale lot cost by (r/r_ref)^b_r. | r = 2 r_ref with b_r = log2(0.95) → × 0.95 (1e-12). | §4.7.2 |
-| RND-067 | Deliveries respect lead time and WS-03 capacity. | First delivery at start + lead time; with fill rate 0.5, deliveries are 0.5 r per month (fractions accumulate, whole units delivered); total demand value reported to WS-03 equals Σ lot values. | ECO-015 |
-| RND-068 | Producibility is drawn once and revealed at the first lot. | Distribution test over 10⁵ lines (mean, CV within 3 SE); `unit_cost` breakdown gains a producibility term at first delivery. | §4.7.2 |
-| RND-069 | Revisions reset learning per §4.7.3. | N = 100, χ = 0.4 → N_eff = 80; the next 0.2 N_f units use slope b·1.2. | §0 |
-| RND-070 | O&S follows §4.7.4. | Default values: 30-year O&S = 0.04 × Σ 1.02^k × A_ref (1e-12); O&S share of lifecycle cost before personnel in [0.55, 0.70]. | §0 |
-| RND-071 | A quantity cut raises unit cost (death spiral reachable). | Fixture: cutting planned quantity from 500 to 200 raises program average unit cost (vs. the original plan) by the analytic A(200)/A(500) ratio (1e-9). | §0 |
-| **Market** ||||
-| RND-080 | Quotes follow §4.8.1 prices, leads and dependency scores. | Fixture seller (mc = 10, utilization 0.9): spot 15 × 1.05; deal 12.5 × 1.05; license fee 0.15 × dev effort; scores 1.0/0.8/0.3. | §4.8 |
-| RND-081 | Sellers accept by policy tier, embargo and capacity per §4.8.2. | Matrix test over tiers × sensitivities × access {0.1, 0.5}: accept iff policy ≥ sensitivity and access ≥ 0.2; a deal beyond spare rate gets the earliest start offer. | D5 |
-| RND-082 | Arms deals deliver from the seller's line, pay through WS-03 FX, raise the seller's N and emit `ArmsDeal`. | Two-polity fixture: 10 units at rate 1/month: seller N grows by 10, buyer reserves drop by Σ price × e (ECO-071), event once. | WS-03, WS-06 |
-| RND-083 | Licenses run a setup project, then domestic production with royalties and tech transfer. | Fixture: setup effort 0.25 × dev; after it, buyer c1 = 1.3 × seller c1 × wage ratio^0.5; royalty = 5% of each lot; licensed techs m_sci = 1 and viability LR 50. | §4.8.1 |
-| RND-084 | Provenance is tracked per slot and drives embargo effects. | Embargo on the origin of one imported component halts the line (`DeliveryHalted`), sets that O&S share unfunded, and a `ReviseDesign` swapping it restores deliveries after its rework. | §4.8.3 |
-| RND-085 | `arms_dependency[j]` is the 12-month value share dependent on j. | Fixture with known flows: values match by hand (1e-12); Σ_j ≤ 1. | WS-04 |
-| RND-086 | Contractor competence scales growth and evolves per §4.8.5. | c = 1.5 → mean excess and CV ÷ 1.5 (1e-12); +0.05 per completed project; 10 idle years → c decays by 1%/yr to the 0.5 floor. | §0 |
-| RND-087 | Reverse engineering works per §4.8.7. | Requires a held unit (else rejected); effort 0.5 × (0.25 with blueprints); result has domestic provenance. | §4.8.6 |
-| RND-088 | Macro procurement splits and allocates per §4.8.8. | Fixture: L = L_front − 0.75 → φ_dom = 0.25, φ_lic = 0.7·0.75·clamp(L/L_front); imports to 2 sellers with alignment weights (2, 1) and equal quality split 2:1; seller N rises by imported units only. | §4.8.8, OQ-R2 |
-| RND-089 | Offers follow §4.8.2. | Fixture: an offer at price_factor 0.8 accepted → contract at 0.8 × quote; price_factor 0 → buyer pays nothing and the seller's procurement line pays marginal cost; unanswered offers lapse after 3 months; offers beyond capacity are rejected. | §4.8.2, OQ-R5 |
-| **Interfaces** ||||
-| RND-090 | WS-03 line demand and funding follow §3.4. | Stub WS-03 paying 50%: every project's and field's real funding is half its request, deflated by the cost index; demand equals Σ requests. | ECO-092 |
-| RND-091 | `M_s` and indices are relative and bounded per §4.9. | Two-polity fixture with symmetric adoption: M_s = 1 for both (1e-12); one-sided adoption a = 1, e = 0.05: ln M_s = ±0.15·tanh(1/6) = ±0.024771 (1e-6); every tick, Σ_p x_s,p = 0 over high-fidelity polities (1e-12) and |ln M_s| ≤ L_max. | ECO-092, OQ-R1 |
-| RND-092 | Espionage yield follows §4.2.6 and transfers maturity on the next R3. | Fixture: `Tech` theft → thief m_sci = max(own, 0.7 × target) after the next R3, observations applied in I1 of the theft tick. | WS-06 |
-| RND-093 | Deliveries reach WS-11 and WS-08 in the same tick. | A delivery produced in R3 is visible to stub WS-11 and WS-08 functions in R5b of the same tick. | WS-02 §3.3 |
-| RND-094 | The fissile multiplier follows P-05b. | Self-sufficiency 0 → nuclear-tagged costs × 2; 1 → × 1 (1e-12). | WS-08b P-05b |
-| RND-095 | WS-08a `tech.level` and `tech.nuclear` map per §3.9. | Each band yields the stated Proven/Known sets and observation counts on a fixture content; `Program` → running project at p = 0.3; same band → identical start. | WLD-022 |
-| **Tiers, explainability, determinism, performance** ||||
-| RND-100 | Macro polities run §4.10 and hold no tech belief subjects. | Unit equations within 1e-12; promote then demote conserves every L_d within 1e-6; a macro polity has zero tech subjects. | SYS-006, P-7 |
-| RND-101 | Every WS-05 `Tracked` variable has a breakdown. | Property test over WS-05 keys after a 120-tick run (ARC-041). | SYS-004 |
-| RND-102 | WS-05 is deterministic and order-independent. | Two 240-tick runs with the same seed and inputs give identical hashes; reordering projects in the input log within one tick gives identical outcomes. | SYS-002 |
-| RND-103 | WS-05 stays within its time and memory budgets. | `bench`: R3 WS-05 median ≤ 15 ms on the reference machine; WS-05 share of the `World` postcard ≤ 2 MB. | SYS-008 |
-| RND-104 | `M_s` can't spiral. | B5 coupled to a stub economy (GDP ∝ M_s, R&D ∝ GDP): the cross-polity sd of ln M_s in 2060 ≤ 0.8 × its 1955–2060 maximum in ≥ 90% of runs; no run exceeds L_max. | R-2, OQ-R1 |
-| RND-105 | Repeatable levels are a per-line counter with zero-padded IDs and one belief subject per line. | Fixture repeatable (max_levels 12): IDs `tech.x.r01..r12` sort in level order; no level has a `TechIdx`; the line holds exactly 1 subject in the repeatable range; proving r03 re-initializes the subject to r04's prior in I1 (1e-12) and records r03's achieved gain; an observation pushed in the tick r03 is proven does not update r04's prior; an observation produced while r04 is bound has r04's true gain as its noise-free value; content naming a level in `prereq` or `max_levels` 100 is rejected. | P-2 |
-| RND-106 | Every hull names a WS-07 target class (P-05-C1). | Content validation against `content/core/combat/target_classes.ron`: each `HullClass.target_class` resolves to a `TargetClassIdx` (unknown ID rejected with the hull ID); default content follows the §6.3 mapping, so the four rotary hulls are `rotary` and the ground-effect hull is `ground_effect`; a fielded design's `DesignStats.target_class` equals its hull's. | P-05-C1, WS-07 §4.3 |
+Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Full rows stay here with their wording; their acceptance criteria (annex §P) and behavior text are in the annex. Merged in v0.5: RND-066 into RND-065 (ID retired). Split: RND-046 from RND-041.
+
+| ID | Requirement | Acceptance criterion (testable) | Trace | Tier |
+|---|---|---|---|---|
+| **Truth and worldgen** |||||
+| RND-001 | Tech lines SHALL expand into generation techs with deterministic IDs, dense indices, dates and costs. | Fixture line (gens 4, first 1950, step 10, base_dev 100, step_dev 1.6): IDs `tech.x.g1..g4`, D = 1950/60/70/80, base_dev = 100/160/256/409.6 (exact); shuffling content files gives identical indices (ARC-053). | P-6, R-3 | Core |
+| RND-002 | Truth per tech SHALL depend only on (seed, content ID) and be identical for every polity. | Adding an unrelated line leaves all existing `TechTruth` and edges bit-identical; every polity's view of truth is the same object (ARC-011/034). | SYS-005, P-1 | Core |
+| RND-003 | Historical techs (D ≤ scenario start) SHALL always work and have nominal-mode performance. | Over 1,000 seeds, every historical tech has works = true and perf within the nominal component's ±4σ. | P-1 | Core |
+| RND-004 | Viability, gate and performance truth SHALL follow the content priors. | 10,000 worlds: shares of ungated / soft-gated / hard-dead per class within ±1.5 pp of the §4.1.2 table; Requires vs. Penalty share 0.4 ± 0.015 (Longshot 0.7 within 3 SE); one vs. two enablers 0.7 ± 0.015 (Longshot two vs. three 0.5 within 3 SE: 10,000 worlds give only ≈ 1,200 gated Longshots, SE ≈ 0.014); perf mode frequencies within ±1.5 pp of (0.15, 0.75, 0.10); ln κ mean within ±0.01 and sd within ±0.01 of (0, σ_κ); Longshot shares within ±1.5 pp of (0.007, 0.060, 0.933); lines with a `gating` schedule are checked per generation against their s_k, and basis members' own outcomes against their class. | SYS-005 | Core |
+| RND-005 | Boost edges SHALL follow §4.1.2. | 1,000 worlds with default content: mean edge count within 3 SE of Σ p·P(valid) over different-field pairs, computed from content; every edge runs from an earlier to a later D; adding a line changes no edge between other lines. | P-1 | Core |
+| RND-006 | Dead-end frequency SHALL match the content class mix, with soft outnumbering hard. | 10,000 worlds: mean hard dead ends per world within 3 SE of the class-mix expectation (≈ 10.8 with the Core tranche, ≈ 31 with tranche 1) and soft-gated within 3 SE of theirs (≈ 22.1; ≈ 65); the ratio soft/hard within [2, 3] in the mean; M2(b) B1 reports p5–p95 of both. | §0 | Core |
+| RND-007 | Soft gates SHALL be drawn per §4.1.3 from authored candidates only and SHALL NOT form cycles. | Unit: every sampled enabler belongs to a line in the tech's `gate_candidates`; adding a line that no candidate list names leaves every gate bit-identical (ARC-034); content validation rejects a fixture whose prerequisites ∪ `gate_candidates` line graph has a cycle. | P-1, P-6 | Core |
+| RND-008 | Repeatable lines SHALL follow §4.1.4. | Unit: all levels are sampled at worldgen and always work, never gated; only level k+1 is known after level k is proven; level effort = base_dev·step_dev^(k−1)·premature (1e-12); Σ gains ≤ 2·g0(1 − d^L)/(1 − d) for every world (10⁵ worlds); the gain multiplies the target stats only in designs finalized after proof. | P-1, R-3 | Core |
+| RND-009 | Physics bases and gating schedules SHALL follow §4.1.3 and §4.1.5. | 10,000 worlds: each basis true within ±1.5 pp of p_b; every working member has a true basis; with a false basis every member is hard-dead; a line with `gating: [0.85, 0.5, 0.15]` is gated at those rates per generation (±1.5 pp, given works); adding a basis or a member leaves all other truth bit-identical; validation rejects a historical member and a `gating` list of the wrong length. | P-1, ARC-034 | Core |
+| **Beliefs** |||||
+| RND-010 | Each known tech SHALL have the three §4.2.1 subjects with priors equal to the sampling distributions; unknown techs SHALL be `None`. | Unit: subjects created at discovery equal the content prior component-for-component (1e-12). | P-2, ADR-0008 | Core |
+| RND-011 | Binary evidence SHALL reproduce the exact Bernoulli posterior. | For priors {0.1, 0.4, 0.8} × LR {1/20, 1/3, 3, 13.6, 50}: `p_works` after one observation equals p·LR/(p·LR + 1 − p) within 1e-6. | P-2 | Core |
+| RND-012 | Beliefs SHALL be calibrated. | Batch (≥ 1,200 polity-runs, D-9: e.g. 400 worlds × 3 high-fidelity polities, 1955–2060, B2 policy): 80% credible intervals of perf and cost contain truth in 80 ± 3% of (polity, tech, quarter) samples; in `p_works` deciles, the observed not-hard-dead frequency is within ± 5 pp of the decile mean. Basis members are checked separately in bins of p_works ([0, 0.1, 0.3, 0.5, 0.7, 0.9, 1]) with SE clustered by world, \|dev\| ≤ max(3 SE, 2 pp), on ≥ 2,000 worlds: members share one premise draw per world, so a fixed tolerance at 200 worlds is mostly noise (M2(b): one bin missed at 200 worlds, all pass at 2,000) [V: computed]. | SYS-005 | Core |
+| RND-013 | Beliefs SHALL converge toward truth as research increases. | B2: median perf σ ≤ 0.80 × prior after one full science phase and ≤ 0.45 × prior after development completes; median \|ln(mean/truth)\| decreases monotonically in cumulative effort deciles; [D] design intent: a dead Established tech is meant to be hard to recognize (the sunk-cost lesson), so hard-dead techs reach p_works < 0.10 in ≥ 80% of cases after 4 failed tests at u = 2/3 (M2(b): 89%) and, for Fringe lines, in ≥ 70% after 2 (M2(b): 80–83%). | SYS-005 | Core |
+| RND-014 | Observations SHALL be pooled: at most one per subject per quarter (plus one per test), with precision equal to the accrued sum. | Unit: 3 months of accrual Δτ = 5, 7, 11 yields one observation with noise 1/√23 (1e-12); no subject emits twice in a tick (ARC-033 holds). | P-2, SYS-008 | Core |
+| RND-015 | Fielding SHALL be public. | A stub design's first delivery makes every other high-fidelity polity know its techs and gives each viability LR 50 and one perf observation with σ = 0.25/(1 + intel_q). | P-2 | Core |
+| RND-016 | Cross-generation inference SHALL follow §4.2.5. | Fixture line (Promising, α 23, β 2): with g1 proven and g2 counted dead, g3's prior p̄ = 24/27 (1e-12); if instead g3 becomes known with only g2 counted (p̄ = 23/26) and g1 is proven afterwards, g3 receives LR = odds(24/27)/odds(23/26) = 24/23 (1e-12); a generation re-crossing 0.02 upward is not un-counted; nothing else changes g3's viability. | P-2 | Core |
+| RND-017 | Espionage SHALL never make the thief more certain than the target. | Repeated `Field` thefts (×10) against a fixed target leave the thief's τ on every subject ≤ τ_target/k_spy² + own τ (1e-9); `stolen` records the copied amount. | P-2, WS-06 | Core |
+| RND-018 | Science from unclassified civil lines SHALL be published with σ×√2; defense and classified science SHALL NOT be. | Two-polity fixture: B receives exactly A's civil-field emissions with σ ×√2 and none of A's defense-line or classified emissions. | P-2 | Core |
+| RND-019 | Decide-stage code SHALL NOT be able to read truth or hidden project draws. | `compile_fail` doc tests: no `PolityView` accessor returns `TechTruth`, `EdgeTruth` or `ProjectDraws`. | ARC-012, P-1 | Core |
+| RND-028 | Basis updates SHALL be exact (§4.2.8). | Fixture: p_b 0.2, own priors (0.8, 0.6); member 1 passes, fails and passes a test at P(pass \| works) 0.9, LR 13.6 → p_works (0.7905, 0.4803) within 1e-4, equal to exact enumeration; from that state, member 1 `Proven` → basis p > 0.999 (in general the basis gain from a proof depends on the member's own odds: own p 0.05 gives 0.992); RND-012 holds on B2 content with bases. | P-2, ADR-0008 | Core |
+| RND-029 | The maturity label SHALL follow §4.2.9. | p_works 0.99, 0.92, 0.80, 0.60, 0.067 → Established, Promising, Speculative, Fringe, Longshot; the label changes only when p_works crosses a threshold; a known gate hint appends its tag. | §4.2.9 | Core |
+| **Science and discovery** |||||
+| RND-020 | Field effort SHALL be split by priority and convert to maturity and precision per §4.3. | Unit: e_f = 10, priorities (1, 3), equal weights, E_sci = 20 → Δm = (0.125, 0.375); classified → precision × 0.8; rnd_morale 1.1 scales both by 1.1 (1e-12). | §4.3 | Core |
+| RND-021 | Premature work SHALL cost exp(Δyears/τ_p). | E_sci for a tech 8 years early = e × base value (1e-12); 0 years early = base. | §4.3 | Core |
+| RND-022 | Discovery SHALL follow the hazard in §4.4 and need known prerequisites. | 10⁵ trials at fixed effort: monthly discovery frequency within 3 SE of h_t; zero discoveries when a prerequisite is `Unknown` or year < D_t − 10. | §4.4 | Core |
+| RND-023 | `Requires` gates SHALL block at progress 0.7 with field hints, and gate events SHALL prove viability. | Fixture: B gated by A (Requires); B's project stops at 0.7 with `Blocked { [field(A)] }`; B's `p_works` equals exact Bayes with ln LR = ln 10⁴ (1e-9; from the Fringe prior 0.6 that is 0.99993); a Penalty-gated fixture's `FeasibilityFinding` does the same; after A is `Proven`, the project resumes. | §4.4, RND-012 | Core |
+| RND-025 | `Penalty` gates SHALL follow §4.4. | Fixture: B gated by A (Penalty 5×, perf 0.6): effort for progress made while A is unproven is × 5; `FeasibilityFinding` at progress 0.4 carries exactly (5, 0.6), and the EAC gains a gate-penalty term; B completes; a design finalized meanwhile has B's component perf × 0.6; after A is `Proven`, remaining effort is unpenalized and a `ReviseDesign` restores full perf. | §0, §4.4 | Core |
+| RND-026 | Science SHALL reveal gate hints per §4.4. | 10⁵ trials at fixed effort: monthly hint frequency within 3 SE of 1 − exp(−κ_g·e/E_sci), and factor reveals at half that rate; no hint is ever produced for an ungated tech. | §4.4 | Core |
+| RND-024 | Boost edges SHALL cut effort and be revealed per §4.4. | Fixture: A proven, b = 0.3: B's true effort = 0.7 × unboosted (1e-12); revealed at B's first test; reveal hazard in the passive path within 3 SE over 10⁵ trials. | §4.4 | Core |
+| RND-027 | `SciBoost` SHOULD follow annex §C. | Annex §P (behavior: annex §C) | §4.3 | Full |
+| **Projects** |||||
+| RND-030 | Slots SHALL be clamp(round(√(B/B_slot)), 1, 20); new projects beyond slots SHALL be rejected. | B/B_slot ∈ {0, 1, 4, 25, 1000} → {1, 1, 2, 5, 20}; a 6th project at 5 slots → rejection event; a slot drop cancels nothing. | §4.5.1 | Core |
+| RND-031 | The funding response SHALL follow §4.5.2. | x = 0.5 → w = 0.375 R*; x = 1 → R*; x = 2 → R*(1 + 0.5 ln 2); x ≤ 0.2 → 0; x = 4 is clamped to 3 (all 1e-12). | §0 | Core |
+| RND-032 | Execution growth SHALL use the §4.5.3 distributions, drawn once at start from the project stream. | 10⁵ projects at u ∈ {0, 0.67, 1, 1.67}: mean and CV of G and S within 3 SE of target; corr(ln G, ln S) = 0.6 ± 0.02; draws unchanged when other subsystems draw more (ARC-032). | §4.5.3 | Core |
+| RND-033 | Cost growth SHALL be calibrated to the anchors. | B3 (10⁴ design projects, default start mix, funded at the efficient rate x = 1): realized/baseline mean 1.03 ± 0.03 at u = 0 and 1.35 ± 0.05 for u > 0; overall CV 0.80 ± 0.10; overall mean within [1.25, 1.40]; schedule mean within [1.10, 1.30]. | m1 §3.2 | Core |
+| RND-034 | EVM quantities and the EAC breakdown SHALL be exact. | Every tick of a fixture project: EV, AC, CPI and EAC follow §4.5.4; EAC breakdown terms sum to EAC within ARC-041 tolerance; at completion EAC = AC. | SYS-004, P-3 | Core |
+| RND-035 | Tests SHALL follow §4.5.5; dead-end projects SHALL never complete. | 10⁵ tests: working-tech failure frequency within 3 SE of 0.15 + 0.25u; dead-end pass frequency 0.05 ± 3 SE; zero completions of dead-end projects over 10⁴ attempts. | §4.2.3 | Core |
+| RND-036 | Completion SHALL prove the tech and unlock its consequences. | On completion: status `Proven`, components placeable without concurrency, `grants` set, next generation `Known`, one cost observation σ 0.05. | §4.5.5 | Core |
+| RND-037 | Spec changes SHALL rework per §4.5.6. | p = 0.3, χ = 0.2 → Δp = 0.03 and 1 month halt; p = 0.6 (post-freeze) → Δp = 0.12; the changed share has a new phase draw. | §0 | Core |
+| RND-038 | `estimate()` SHALL be calibrated. | B3: projects budgeted at P80 exceed it in 20 ± 4%; at P50 in 50 ± 5%; `estimate` is identical across repeated calls with the same view and reads its draws from `estimate_points.ron`. | §0 | Core |
+| RND-039 | Cancelling a project SHALL refund nothing and keep evidence already gained. | Fixture: cancel at p = 0.5: AC unchanged, beliefs unchanged, slot freed next tick. | §0 | Core |
+| RND-040 | The Core contract types (`Arsenal`, `CostPlus`, `FixedPrice`) SHALL apply the §4.8.5 payments, fees and execution modifiers. | For each Core type, a fixture project with fixed draws: government outlay, contractor margin and G/S modifiers match the §4.8.5 table (1e-12); in Core, orders naming `SpecialAccess` or `CommercialMilestone` are rejected. | §0, §4.8.5 | Core |
+| RND-041 | Fixed-price risk SHALL fall on the contractor, and acceptance SHALL follow the expected-loss rule. | Fixture: overrun of 30% → government pays exactly P; contractor capital falls by cost − P; a contractor with capital below 5 × expected loss refuses; a contractor starts at `capital_0` = 2·B_slot and its capital changes only by cost-plus fees and fixed-price outcomes (1e-12). | §0, §4.8.5 | Core |
+| RND-042 | Special-access eligibility and effects SHOULD follow annex §F. | Annex §P (behavior: annex §F) | §4.8.5 | Full |
+| RND-043 | Commercial-milestone projects SHOULD keep IP with the contractor and can stall (annex §F). | Annex §P (behavior: annex §F) | §4.8.5 | Full |
+| RND-044 | Private ventures SHOULD start and run per annex §G. | Annex §P (behavior: annex §G) | §0, §4.8.6 | Full |
+| RND-045 | `auto_design` SHALL return a deterministic feasible draft. | 1,000 random fixture inventories: output is always feasible or `None`; identical across calls; with two engines differing only in value per cost, the better one is chosen. | §3.10 | Core |
+| RND-046 | Contractor distress, bailout, restructuring and the full capital memo account SHOULD follow annex §F. | Annex §P (behavior: annex §F) | §0, annex §F | Full |
+| **Design** |||||
+| RND-050 | Designs SHALL be built from hull classes in 8 domains with typed slots (26 hulls in the Core tranche, 57 in tranche 1). | Content validation: every hull class has a domain, target class, ≥ 1 slot and a sensitivity tier; every component's slot kind exists. | §4.6.1 | Core |
+| RND-051 | Feasibility SHALL reject drafts that break slot, mass or power limits and name the binding constraint. | Three fixture drafts (wrong slot kind, 1% over mass, 1 kW short) are rejected with those reasons; a feasible draft passes. | §4.6.3 | Core |
+| RND-052 | Derived stats SHALL follow §4.6.3 ops and laws with exact breakdowns. | Fixtures reproduce `StagedPayload` 1.460 t and 7.328 t, `LogMassRatio` 2.841 km/s (1e-3 rel); `sum`, `max`, `min`, `product` unit tests; every stat breakdown sums exactly (ARC-041); a surface hull fixture with no add-ons has staying power 0.1·m^(1/3) (9,000 t → 2.08 ± 0.01; P-05e). | P-3, P-10 | Core |
+| RND-053 | Component stats SHALL scale with the true performance and cost of their tech. | Doubling a tech's truth perf in a fixture doubles every perf-scaled stat of its components; κ scales unit cost (1e-12). | P-1 | Core |
+| RND-054 | Specified stats SHALL use the owner's beliefs; achieved stats SHALL use truth and be revealed at acceptance. | Fixture with perf truth 0.8 and belief mean 1.0: `specified` speed uses 1.0, `achieved` (after acceptance) uses 0.8; WS-11 reads `achieved`. | P-1, P-2 | Core |
+| RND-055 | `believed_stats` for another polity's design SHALL use only the viewer's beliefs. | Two viewers with different beliefs compute different stats for the same design; neither changes when the design's truth changes but beliefs don't. | P-2, WS-07 | Core |
+| RND-056 | Stored design stats SHALL equal a fresh recomputation, and placement SHALL never affect them. | For every design after a 120-tick run, `design_stats()` equals the stored values bit-for-bit; permuting `placement` changes no stat and no `DesignStats` hash (OQ-3). | SYS-004, OQ-3 | Core |
+| RND-057 | `DesignStats` SHALL fill every field WS-11 needs for the salvo and Lanchester inputs. | For one fixture design per domain, every §3.6 field required for its domain is present (per-domain required-field table in content), with no NaN; `crew` = Σ `crew_by_class`; a ground design's `firepower` has one entry per WS-07 ground weapon class and no `protection` field exists (P-05f); a design whose hull or a component grants `aew` carries the flag (P-05g). | SYS-009, WS-07 | Core |
+| RND-058 | Munition deliveries SHALL carry the delivering design's stats as a lot. | Two munition designs of one class deliver two lots with their own stats; a later third design doesn't change existing lots. | salvo §7.4 | Core |
+| RND-059 | Launch vehicles and spacecraft SHALL publish the WS-08b fields; capability flags and v_e SHALL follow §3.7. | Fixture: proving a tech with `grants: [cap.lander]` sets the flag; v_e = max over proven propulsion techs of base × perf_true; every launch-vehicle design has `unit_cost_ref` > 0 and `payload_leo` > 0, so WS-08b's c_LEO is finite (#93). | WS-08b P-05a | Core |
+| RND-060 | Rotary-wing SHALL be a craft domain whose hulls have a lift slot and role slots. | Content validation: `craft.rotary` has the rotorcraft line as its structure line; every loaded rotary hull has a `lift` slot that accepts only rotary lift components and ≥ 2 role slots; no air hull is a helicopter; one fixture design per loaded rotary hull passes RND-057. The Core tranche loads utility and attack; tranche 1 adds scout and ASW. | §4.6.1, §4.6.6 | Core |
+| RND-061 | Tech content SHALL pass the believability rules (§6.4), and the Core tranche SHALL be closed under references. | Content check rejects fixtures with: a prerequisite, gate candidate or Boost edge whose source `provides` and target `needs` don't intersect; a non-historical line without `precedent`; a gate candidate whose first generation comes more than 25 years after the target's last; a Longshot with < 4 gate candidates. Core and tranche-1 content pass; a Core-tranche fixture whose prerequisite, gate candidate, Boost edge, component line or hull structure line names a non-Core ID is rejected. | R-3, §6.4 | Core |
+| RND-062 | Niche components SHOULD lose on at least one objective stat. | Annex §P (behavior: annex §D) | §4.6.6 | Full |
+| **Production** |||||
+| RND-065 | Lot costs SHALL follow §4.7.1 and the §4.7.2 rate term. | c1 = 100, slope 0.8, N_f = 500: units 11–20 = 292.36 and A(500) = 16.895 (1e-4 rel); T(N) strictly increasing for N ≤ 10⁵ at slopes 0.75–0.95; r = 2 r_ref with b_r = log2(0.95) → lot cost × 0.95 (1e-12) (RND-066 merged here). | m1 §3.3 | Core |
+| RND-067 | Deliveries SHALL respect lead time and WS-03 capacity. | First delivery at start + lead time; with fill rate 0.5, deliveries are 0.5 r per month (fractions accumulate, whole units delivered); total demand value reported to WS-03 equals Σ lot values. | ECO-015 | Core |
+| RND-068 | Producibility SHALL be drawn once and revealed at the first lot. | Distribution test over 10⁵ lines (mean, CV within 3 SE); `unit_cost` breakdown gains a producibility term at first delivery. | §4.7.2 | Core |
+| RND-069 | Revisions SHALL reset learning per §4.7.3, and refit lots SHALL be priced at the changed share. | N = 100, χ = 0.4 → N_eff = 80; the next 0.2 N_f units use slope b·1.2; a refit line (`refit_of`, `destination: Unit`) with χ = 0.4 prices each lot at 0.4 × the revised design's lot cost (1e-12). | §0 | Core |
+| RND-070 | O&S SHALL follow §4.7.4. | Default values: 30-year O&S = 0.04 × Σ 1.02^k × A_ref (1e-12); O&S share of lifecycle cost before personnel in [0.55, 0.70]. | §0 | Core |
+| RND-071 | A quantity cut SHALL raise unit cost (death spiral reachable). | Fixture: cutting planned quantity from 500 to 200 raises program average unit cost (vs. the original plan) by the analytic A(200)/A(500) ratio (1e-9). | §0 | Core |
+| RND-072 | Ship lines SHOULD respect shipyard capacity per annex §I. | Annex §P (behavior: annex §I) | P-05d, WS-11 §4.10 | Full |
+| **Market** |||||
+| RND-080 | Quotes SHALL follow §4.8.1 prices, leads and dependency scores. | Fixture seller (mc = 10, utilization 0.9): spot 15 × 1.05; deal 12.5 × 1.05; license fee 0.15 × dev effort; scores 1.0/0.8/0.3. | §4.8 | Core |
+| RND-081 | Sellers SHALL accept by policy tier, embargo and capacity per §4.8.2. | Matrix test over tiers × sensitivities × access {0.1, 0.5}: accept iff policy ≥ sensitivity and access ≥ 0.2; a deal beyond spare rate gets the earliest start offer. | D5 | Core |
+| RND-082 | Arms deals SHALL deliver from the seller's line, pay through WS-03 FX, raise the seller's N and emit `ArmsDeal`. | Two-polity fixture: 10 units at rate 1/month: seller N grows by 10, buyer reserves drop by Σ price × e (ECO-071), event once. | WS-03, WS-06 | Core |
+| RND-083 | Licenses SHALL run a setup project, then domestic production with royalties and tech transfer. | Fixture: setup effort 0.25 × dev; after it, buyer c1 = 1.3 × seller c1 × wage ratio^0.5; royalty = 5% of each lot; licensed techs m_sci = 1 and viability LR 50. | §4.8.1 | Core |
+| RND-084 | Provenance SHALL be tracked per slot and drive embargo effects. | Embargo on the origin of one imported component halts the line (`DeliveryHalted`), sets that O&S share unfunded, and a `ReviseDesign` swapping it restores deliveries after its rework. | §4.8.3 | Core |
+| RND-085 | `arms_dependency[j]` SHALL be the 12-month value share dependent on j. | Fixture with known flows: values match by hand (1e-12); Σ_j ≤ 1. | WS-04 | Core |
+| RND-086 | Contractor competence SHOULD scale growth and evolve per annex §F. | Annex §P (behavior: annex §F) | §0 | Full |
+| RND-087 | Reverse engineering SHOULD work per annex §H. | Annex §P (behavior: annex §H) | §4.8.6 | Full |
+| RND-088 | Macro procurement SHALL split and allocate per §4.8.8. | Fixture: L = L_front − 0.75 → φ_dom = 0.25, φ_lic = 0.7·0.75·clamp(L/L_front); imports to 2 sellers with alignment weights (2, 1) and equal quality split 2:1; seller N rises by imported units only. | §4.8.8, OQ-R2 | Core |
+| RND-089 | Offers SHALL follow §4.8.2. | Fixture: an offer at price_factor 0.8 accepted → contract at 0.8 × quote; price_factor 0 → buyer pays nothing and the seller's procurement line pays marginal cost; unanswered offers lapse after 3 months; offers beyond capacity are rejected. | §4.8.2, OQ-R5 | Core |
+| **Interfaces** |||||
+| RND-090 | WS-03 line demand and funding SHALL follow §3.4. | Stub WS-03 paying 50%: every project's and field's real funding is half its request, deflated by the cost index; demand equals Σ requests. | ECO-092 | Core |
+| RND-091 | `M_s` and indices SHALL be relative and bounded per §4.9. | Two-polity fixture with symmetric adoption: M_s = 1 for both (1e-12); one-sided adoption a = 1, e = 0.05: ln M_s = ±0.15·tanh(1/6) = ±0.024771 (1e-6); every tick, Σ_p x_s,p = 0 over high-fidelity polities (1e-12) and \|ln M_s\| ≤ L_max. | ECO-092, OQ-R1 | Core |
+| RND-092 | Espionage and absorption yield SHALL follow §4.2.6 and §3.5 and transfer maturity on the next R3. | Fixture: `Tech` theft → thief m_sci = max(own, 0.7 × target) after the next R3, observations applied in I1 of the theft tick; on absorption of y by x, x receives `Field`-scope yield for every field y knew and y's designs enter `x.reverse_eligible`. | WS-06 | Core |
+| RND-093 | Deliveries SHALL reach WS-11 and WS-08 in the same tick. | A delivery produced in R3 is visible to stub WS-11 and WS-08 functions in R5b of the same tick. | WS-02 §3.3 | Core |
+| RND-094 | The fissile multiplier SHALL follow P-05b. | Self-sufficiency 0 → nuclear-tagged costs × 2; 1 → × 1 (1e-12). | WS-08b P-05b | Core |
+| RND-095 | WS-08a `tech.level` and `tech.nuclear` SHALL map per §3.9. | Each band yields the stated Proven/Known sets and observation counts on a fixture content; `Program` → running project at p = 0.3; same band → identical start. | WLD-022 | Core |
+| RND-096 | Second-hand sales SHOULD follow annex §E. | Annex §P (behavior: annex §E) | P-05c, WS-11 §4.4.3 | Full |
+| **Tiers, explainability, determinism, performance** |||||
+| RND-100 | Macro polities SHALL run §4.10 and hold no tech belief subjects. | Unit equations within 1e-12; promote then demote conserves every L_d within 1e-6; a macro polity has zero tech subjects. | SYS-006, P-7 | Core |
+| RND-101 | Every WS-05 `Tracked` variable SHALL have a breakdown. | Property test over WS-05 keys after a 120-tick run (ARC-041). | SYS-004 | Core |
+| RND-102 | WS-05 SHALL be deterministic and order-independent. | Two 240-tick runs with the same seed and inputs give identical hashes; reordering projects in the input log within one tick gives identical outcomes. | SYS-002 | Core |
+| RND-103 | WS-05 SHALL stay within its time and memory budgets. | `bench`: R3 WS-05 median ≤ 15 ms on the reference machine; WS-05 share of the `World` postcard ≤ 2 MB. | SYS-008 | Core |
+| RND-104 | `M_s` SHALL NOT spiral. | B5 coupled to a stub economy (GDP ∝ M_s, R&D ∝ GDP): the cross-polity sd of ln M_s in 2060 ≤ 0.8 × its 1955–2060 maximum in ≥ 90% of runs; no run exceeds L_max. | R-2, OQ-R1 | Core |
+| RND-105 | Repeatable levels SHALL be a per-line counter with zero-padded IDs and one belief subject per line. | Fixture repeatable (max_levels 12): IDs `tech.x.r01..r12` sort in level order; no level has a `TechIdx`; the line holds exactly 1 subject in the repeatable range; proving r03 re-initializes the subject to r04's prior in I1 (1e-12) and records r03's achieved gain; an observation pushed in the tick r03 is proven does not update r04's prior; an observation produced while r04 is bound has r04's true gain as its noise-free value; content naming a level in `prereq` or `max_levels` 100 is rejected. | P-2 | Core |
+| RND-106 | Every non-munition hull SHALL name a WS-07 target class, and no munition hull SHALL (P-05-C1, P-05-C2). | Content validation against `content/core/combat/target_classes.ron`: each non-munition `HullClass.target_class` resolves to a `TargetClassIdx` (unknown ID rejected with the hull ID); a munition hull that names a target class, or a non-munition hull that names none, is rejected with the hull ID; default content follows the §6.3 mapping (rotary hulls `rotary`, the ground-effect hull `ground_effect`); a fielded design's `DesignStats.target_class` equals its hull's (`None` for munitions). | P-05-C1, P-05-C2, WS-07 §4.3 | Core |
+| RND-107 | Every §3.11 notification kind SHALL be raised through the WS-02 notification contract. | One fixture per Core kind in §3.11 raises it once: it appears in that tick's notification list for the owning polity with the stated severity, subject and a breakdown link that `explain` resolves; `rnd.overrun` fires at EAC/BAC 1.26 and not at 1.24, and not again until 1.50; `rnd.dead_end_consensus` fires once per tech. Full kinds are never raised in Core. | SYS-012, P-02-R4 | Core |
+| RND-108 | `rnd::ai_orders` SHALL implement the §3.5 AI policy from `PolityView` only. | One fixture per Core branch of the WS-06 §4.9.4 WS-05 rule emits the expected orders: science split by `rnd_split`; slot fill by p_works × perf mean per cost; `auto_design` trigger one generation behind; contract `Arsenal` for a state bureau, `FixedPrice` at u = 0.2 with an accepting contractor, `CostPlus` at u = 0.5; `Procure` to a stub WS-11 demand; `RequestAcquisition` from the cheapest aff ≥ 0 quote. It takes only `PolityView` (compile-fail as RND-019) and never emits `ReverseEngineer`, `AdoptVenture` or a Full contract type in Core. | P-05-D1, WS-06 DIP-076, SYS-011 | Core |
 
 ## 6. Content/data
 
@@ -698,14 +678,14 @@ Budget: R3 WS-05 ≤ 15 ms (WS-02 §5). Estimate [D]: per high-fidelity polity ~
 content/core/rnd/
   fields.ron          Field { id, name, e_ref }                                      10 entries
   domains.ron         Domain { id, name, structure_line, laws: [...], required_stats: [...] }   12 eng. + 8 craft
-  lines/<domain>.ron  TechLine { ... } and Tech { ... } (singletons)                 ≈ 90 lines + ≈ 23 singletons + ≈ 12 repeatable lines
-  bases.ron           Basis { id, name, field, p }                                    ≈ 2 (tranche 1)
-  components.ron      ComponentTemplate { id, line, slot, size, mass, power, cost, contrib: [(stat, op, base, step)], tags }  ≈ 112
-  hulls/<domain>.ron  HullClass { id, domain, target_class /* WS-07 target_classes.ron ID */, slots, mass_cap, base_stats, sensitivity, lead, slope, n_f }   57
-  enablers.ron        [(from, to, p, b)]  Boost edges only (gates are line fields)  ≈ 40
+  lines/<domain>.ron  TechLine { ... } and Tech { ... } (singletons)                 Core 46 + 6 + 4 repeatable; tranche 1 ≈ 90 + ≈ 23 + ≈ 12
+  bases.ron           Basis { id, name, field, p }                                    Core 1; tranche 1 2
+  components.ron      ComponentTemplate { id, line, slot, size, mass, power, cost, contrib: [(stat, op, base, step)], tags /* incl. weapon class, niche */ }  Core 44; ≈ 112
+  hulls/<domain>.ron  HullClass { id, domain, target_class: Option /* WS-07 ID; none for munitions */, slots, mass_cap, base_stats, crew: [(class, n)], flags, sensitivity, lead, slope, n_f }   Core 26; 57
+  enablers.ron        [(from, to, p, b)]  Boost edges only (gates are line fields)  Core 13; ≈ 40
   params.ron          every [D] constant in §4 (one file, tagged comments)
 content/settings/<s>/contractors.ron, rnd_start.ron   (optional)
-content/core/rnd/objectives.ron   auto_design value weights per hull class           57
+content/core/rnd/objectives.ron   auto_design value weights per hull class           Core 26; 57
 ```
 
 ### 6.2 Tech line schema (example)
@@ -771,35 +751,43 @@ TechLine(id: "line.sci.collider", generations: 3, viability: Established,
 
 Every `Tech` field except `id` and `domain` has a serde default, so M4b's test techs (`id`, `domain` only) load unchanged; the WS-05 content check (M5) rejects a core-content singleton without `date` or `base_dev`. A singleton gets a `TechIdx` like a generation tech and its own 3 belief subjects.
 
+**Content types as built (#120).** M4d's `content::rnd` types (`LineEntry::{Tech, TechLine, Basis}`, `LineKind`, `Grant`, `Effect`) carry exactly the §6.2 fields, all defaulted except `id` and `domain`; `perf`, `cost_sigma`, `needs` and `provides` hold bare identifiers, and plain values read as `Some`. They use `deny_unknown_fields`, so every field v0.5 adds (component weapon-class tags and `kit` slot kind, `HullClass.target_class: Option`, `crew`, `flags`, the P-05e capacities) is an additive change: a new serde-defaulted field in code first, then content. The M5 content check (#35) pins the rest.
+
 ### 6.3 Granularity and authoring volume (Decision 1)
 
-| Engineering domain | Nodes | Example lines (**v0.3 tranche 1** in bold: gens, class) |
-|---|---|---|
-| Air-breathing propulsion | 22 | piston (hist.), turbojet, turbofan, turboshaft, ramjet/scramjet; **nuclear ramjet (2, F, `fissile`)** |
-| Rocketry and space propulsion | 28 | solid, storable, cryogenic, staged combustion, NTR, electric, reusability |
-| Aerostructures and aerodynamics | 37 | airframe gens, swept/delta, VTOL, rotorcraft (rotary structure line), low observability, hypersonic glide; **tiltrotor (3, P), tailsitter (2, S), SST (3, P), ground effect (3, S), airborne carrier/parasite fighter (2, F)** |
-| Naval architecture | 31 | hull forms, steam, gas turbine, naval reactor, AIP, quieting, VLS; **hydrofoil (3, P), air cushion (2, P)** |
-| Ground vehicles | 20 | armor, composite armor, engines, fire control, active protection |
-| Sensors and EW | 32 | radar, phased array, sonar, EO/IR, ESM, ECM; **quantum sensing (2, S, `basis.quantum_coherence`)** |
-| Computing and communications | 35 | transistor, IC, microprocessor, networks, satellite comms, autonomy, crypto; **organic semiconductors (2, S), quantum computing (3, S, `basis.quantum_coherence`), superconducting logic (2, S, `basis.high_tc`)** |
-| Weapons and guidance | 34 | inertial, radar seeker, IR seeker, GPS-class nav, warheads, guns, DEW; **railgun (2, S)** |
-| Nuclear | 19 | fission weapon, thermonuclear, MIRV, naval and civil reactors, fusion; **cold fusion (1, Longshot)** |
-| Space systems | 27 | satellite bus, life support, reentry, ISRU, survey instruments, docking; **skyhook (1, F; P-08c)** |
-| Materials and manufacturing | 27 | alloys, superalloys, composites, ceramics, automation, additive; **warm superconductor (2, S, `basis.high_tc`), ambient superconductor (1, Longshot)** |
-| Civil and biomedical | 27 | green revolution, antibiotics/vaccines, contraception, containerization, energy; **collider (3, E, `SciBoost`)** |
-| **Total** | **339** | plus ≈ 12 repeatable lines (§4.1.4), not counted |
+**Core content tranche (v0.5; ConOps OQ-8, D-17).** The M8 slice runs on this subset of tranche 1, ≈ ⅓ of it [D]: 123 of 339 nodes (36%), chosen so every Core mechanism has at least one exemplar (historical lines, every viability class, one basis, one Longshot, one gating schedule, repeatables, a `Penalty`-prone Speculative line) and every Core hull has a structure line and components. POAM #35 authors only this tranche; the rest of tranche 1 and tranche 2 are Full content (annex §J). IDs below drop the `line.`/`tech.` prefix; generation techs are `<line>.g<k>`. Class: E Established, P Promising, S Speculative, F Fringe, L Longshot.
 
-Tranche 1 adds one exemplar per mechanism (niche craft, basis members, Longshot singletons, `SciBoost`) plus the lift components the rotary split needs. Bases: `basis.quantum_coherence` p 0.8 (physics), `basis.high_tc` p 0.6 (materials science) [D]. Every tranche-1 line has its first generation after 1955, so RND-003 doesn't force it to work. Helicopter roles need no new techs: rotorcraft, turboshaft, sonar, EO/IR and weapon lines already supply the components.
+| Domain (`dom.*`) | Lines: `line.<id>` (generations, first, step years, class) | Singletons: `tech.<id>` (date, class) | Nodes |
+|---|---|---|---|
+| Air-breathing propulsion (`dom.air_propulsion`) | `prop.turbojet` (3, 1944, 8, E), `prop.turbofan` (3, 1958, 11, E), `prop.turboshaft` (2, 1956, 12, E), `prop.scramjet` (2, 1995, 20, F) | — | 10 |
+| Rocketry and space propulsion (`dom.rocketry`) | `rkt.liquid` (3, 1944, 10, E), `rkt.solid` (3, 1958, 12, P), `rkt.cryogenic` (3, 1963, 12, P), `rkt.reusable` (2, 1981, 25, S) | — | 11 |
+| Aerostructures (`dom.aerostructures`) | `aero.airframe` (4, 1945, 12, E), `aero.rotorcraft` (3, 1950, 14, E), `aero.vtol` (3, 1957, 14, P, gating), `aero.low_observable` (3, 1975, 15, S) | — | 13 |
+| Naval architecture (`dom.naval`) | `nav.hull` (4, 1940, 15, E), `nav.pressure_hull` (3, 1950, 15, E), `nav.gas_turbine` (2, 1960, 13, E), `nav.quieting` (3, 1960, 15, P) | — | 12 |
+| Ground vehicles (`dom.ground`) | `gnd.armor` (3, 1945, 15, E), `gnd.composite_armor` (2, 1975, 15, P), `gnd.fire_control` (2, 1960, 15, E) | `gnd.active_protection` (1985, P) | 8 |
+| Sensors and EW (`dom.sensors`) | `sen.radar` (3, 1940, 13, E), `sen.phased_array` (3, 1962, 15, P), `sen.sonar` (3, 1945, 15, E), `sen.eoir` (2, 1958, 14, E), `sen.quantum_sensing` (2, 2015, 15, S, basis) | — | 13 |
+| Computing and communications (`dom.computing`) | `comp.ic` (3, 1960, 10, E), `comp.networks` (3, 1969, 15, P), `comp.quantum` (3, 2010, 15, S, basis) | `comp.transistor` (1950, E) | 10 |
+| Weapons and guidance (`dom.weapons`) | `wpn.radar_seeker` (2, 1956, 13, E), `wpn.ir_seeker` (2, 1956, 13, E), `wpn.inertial` (2, 1957, 15, E), `wpn.hypersonic_glide` (2, 1990, 20, S), `wpn.dew` (3, 1985, 15, S) | `wpn.gps_nav` (1985, P) | 12 |
+| Nuclear (`dom.nuclear`) | `nuc.fission_weapon` (3, 1945, 10, E), `nuc.thermonuclear` (2, 1952, 10, E), `nuc.naval_reactor` (2, 1954, 14, E), `nuc.fusion` (2, 2030, 20, F), `nuc.cold_fusion` (1, 1989, —, L) | `nuc.mirv` (1970, P) | 11 |
+| Space systems (`dom.space`) | `spc.satellite_bus` (3, 1958, 12, E), `spc.reentry` (2, 1960, 20, P), `spc.life_support` (2, 1961, 20, P) | `spc.isru` (2025, F) | 8 |
+| Materials and manufacturing (`dom.materials`) | `mat.superalloy` (3, 1950, 12, E), `mat.composites` (3, 1965, 15, P), `mat.ceramics` (2, 1975, 20, S), `mat.metamaterial` (2, 2005, 20, F) | — | 10 |
+| Civil and biomedical (`dom.civil`) | `civ.green_revolution` (2, 1962, 20, E), `civ.medicine` (2, 1944, 20, E) | `civ.contraception` (1960, E) | 5 |
+| **Total** | **46 lines** | **6** | **123** |
 
-**Tranche 2** (≈ 75 nodes, after M2(b) fixes the class mix; within the ≈ 600-node ceiling): compound rotor, seaplane, airship, low-boom; rotating detonation, variable cycle, combined cycle; spaceplane, nuclear pulse, fusion rocket, beamed propulsion, MPD thruster; SWATH, supercavitating torpedo, liquid-metal reactor, large UUV; hybrid drive, ETC gun, UGV; OTH radar, passive coherent location, hyperspectral; photonic and neuromorphic computing; particle beam, X-ray laser, orbital kinetic; inertial fusion, breeder/thorium, microreactor; space station, orbital solar, space elevator (Longshot), lunar mass driver; nanotube/graphene, metamaterial stealth.
+- **Mix:** 20 historical techs; non-historical 48 E, 30 P, 17 S, 7 F, 1 L (shares 0.47, 0.29, 0.17, 0.07, 0.01 against tranche 1's 0.45, 0.30, 0.18, 0.07, 0.01). Expected hard ≈ 10.8, soft ≈ 22.1, ratio 2.05 [V: computed with the §4.1.2 class table], inside the OQ-R6 band and next to tranche 1's 2.07.
+- **Basis:** `basis.quantum_coherence` (p 0.8, `field.physics`), members `sen.quantum_sensing` and `comp.quantum`. `basis.high_tc` is Full.
+- **Gating schedule:** `aero.vtol` `[0.85, 0.5, 0.15]`. **Longshot:** `nuc.cold_fusion` (≥ 4 Core gate candidates, §6.4).
+- **Repeatables (4 of 12):** `line.rep.engine_efficiency`, `line.rep.computing_density`, `line.rep.manufacturing_productivity`, `line.rep.crop_yields`.
+- **Components (44 of ≈ 112):** `comp.engine.{turbojet, turbofan, turboshaft, scramjet}`; `comp.rocket.{liquid, solid, cryogenic, reusable_stage}`; `comp.lift.{wing_swept, wing_delta, rotor, vectored_thrust}`, `comp.coat.low_observable`; `comp.ship.{steam_plant, gas_turbine, quieting}`; `comp.armor.{steel, composite}`, `comp.fc.{tank_gun, howitzer}`, `comp.aps.hardkill`; `comp.radar.{pulse, aesa}`, `comp.sonar.hull`, `comp.eoir.turret`, `comp.sensor.quantum`; `comp.datalink`, `comp.computer.mission`; `comp.seeker.{radar, ir}`, `comp.guidance.{inertial, gps}`, `comp.dew.laser`, `comp.rv.hgv`; `comp.reactor.naval`, `comp.warhead.{fission, thermonuclear}`, `comp.bus.mirv`; `comp.sat.{bus, heatshield, life_support}`; kit (P-05e): `comp.kit.{atgm, manpads, night_vision}`. #35 assigns each to a Core line (kit components to `wpn.ir_seeker` and `sen.eoir`).
+- **Hulls and objectives (26 of 57; each with one `objectives.ron` row):** air `hull.air.{fighter, strike, bomber, aewc, transport}`; rotary `hull.rotary.{utility, attack}`; surface `hull.surface.{frigate, destroyer, carrier}`; subsurface `hull.sub.{ssk, ssn, ssbn}`; ground `hull.ground.{mbt, ifv, spa}`; munition `hull.mun.{aam, sam, ashm, torpedo, pgm, icbm}` (ICBM/SLBM); launch vehicle `hull.lv.{medium, heavy}`; spacecraft `hull.sc.{isr, early_warning}`. Hulls run above ⅓ (46%) because every WS-07 target-class medium and every WS-11 Core force template needs a hull (P-11-T1).
+- **Boost edges (13 of ≈ 40):** `mat.superalloy → prop.turbofan`, `mat.superalloy → nuc.naval_reactor`, `mat.composites → aero.low_observable`, `mat.composites → gnd.composite_armor`, `mat.ceramics → prop.scramjet`, `comp.ic → sen.phased_array`, `comp.ic → wpn.inertial`, `comp.networks → wpn.gps_nav`, `rkt.cryogenic → rkt.reusable`, `sen.eoir → wpn.ir_seeker`, `sen.sonar → nav.quieting`, `spc.reentry → wpn.hypersonic_glide`, `prop.turboshaft → aero.rotorcraft`. Procedural edges follow §4.1.2 over the loaded lines.
+- **Fields:** all 10 (an interface shape: `FieldIdx` and the field budget lines).
+- **Closure (RND-061):** prerequisites, gate candidates (2–5 per line, all Core), Boost edges, component lines and hull structure lines name only Core IDs. Capability flags: Core grants `cap.isru` (`spc.isru`) and no `cap.skyhook`; the other WS-08b flags come from Full lines unless WS-08b asks otherwise (P-08b-T1).
 
 Science fields (10): physics, nuclear physics, chemistry, materials science, fluid dynamics, solid-state electronics, computer and information science, life sciences, earth and planetary sciences, astronomy.
 
-Target class per hull (P-05-C1, WS-07 rows): air hulls `air`, except the ground-effect craft `ground_effect`; rotary `rotary`; surface `surface`; subsurface `subsurface`; ground `ground_mobile`; munition `air` (unused, see §3.6); launch vehicle and spacecraft `space`. Fixed sites (launch pads, depots, yards) are WS-07/WS-08b `facility` or `ground_fixed` rows, not hulls.
+Target class per hull (P-05-C1, WS-07 rows): air hulls `air`, except the ground-effect craft `ground_effect`; rotary `rotary`; surface `surface`; subsurface `subsurface`; ground `ground_mobile`; munition none (P-05-C2); launch vehicle and spacecraft `space`. Fixed sites (launch pads, depots, yards) are WS-07/WS-08b `facility` or `ground_fixed` rows, not hulls.
 
-Hull classes (57): **air** 9 (fighter, strike, bomber, AEW&C, maritime patrol, transport/tanker, reconnaissance, UAV, ground-effect craft) · **rotary** 4 (scout, utility/transport, ASW, attack) · **surface** 9 (patrol/corvette, frigate, destroyer, cruiser, carrier, amphibious, mine warfare, replenishment, fast attack craft) · **subsurface** 3 (SSK, SSN, SSBN/SSGN) · **ground** 6 (MBT, IFV, APC, self-propelled artillery, air-defense vehicle, TEL) · **munition** 14 (the salvo §8.4 classes plus ICBM/SLBM) · **launch vehicle** 4 (small, medium, heavy, super-heavy) · **spacecraft** 8 (comsat, ISR, navigation, early warning, survey probe, crewed, lander, tug).
-
-Authoring: ≈ 90 lines (each with 2–5 gate candidates) + 23 singletons + 12 repeatables + 2 bases + 112 components + 57 hulls + 57 objectives + 40 Boost edges + 10 fields ≈ 403 entries. More depth is welcome: the schema and budget allow ≈ 600 nodes (§4.12); 339 (tranche 1) is the baseline the prototypes tune against. A content-check test (like WS-08a's) validates references, dates, cycles, the domain node counts and the §6.4 rules.
+**Full content (annex §J):** the rest of tranche 1 (≈ 216 nodes, 31 hulls, ≈ 68 components, 8 repeatables, `basis.high_tc`, ≈ 27 Boost edges; niche craft, the collider, the skyhook line, railgun, warm and ambient superconductors) and tranche 2 (≈ 75 nodes). The schema and budget allow ≈ 600 nodes (§4.12). A content-check test (like WS-08a's) validates references, dates, cycles, the domain node counts and the §6.4 rules on whatever tranche is loaded.
 
 ### 6.4 Believability rules (RND-061, RND-062)
 
@@ -809,51 +797,49 @@ A player judges a tech tree by whether each requirement has a reason they can na
 2. **Precedent.** Every non-historical line names its real-world analog or claim in `precedent:`, tagged [V] with a source or [R] (Concorde and Tu-144; Ryan X-13; Shkval; Fleischmann–Pons). The tech card shows it.
 3. **Dates.** A gate candidate's first generation comes at most 25 years after the target's last (the §4.1.3 Δ window); a line meant to be uncertain must start after the scenario start (RND-003).
 4. **Longshots** have ≥ 4 gate candidates, so even a lucky world needs a believable stack of enablers.
-5. **Niche dominance** (§4.6.6, RND-062).
+5. **Niche dominance** (Full: annex §D, RND-062).
 6. **Audit.** `gate_report(content, seed) -> String` is a pure, sim-side debug function (never reachable from `PolityView`, RND-019). It lists every sampled gate and basis with its tags, so a reviewer can read 20 random gates per seed and flag implausible ones. M2(b) B1 writes one per base seed.
 
 ## 7. Verification
 
 - Unit and integration tests named `rnd_NNN_*`, one or more per requirement.
 - **M2(b) prototype** (`prototypes/rnd/PLAN.md`): Python + NumPy, vectorized over worlds and polities. Scenarios B1–B8 produce the three required outputs over 1955–2060 (belief convergence, dead-end frequency, cost-overrun distributions) and evaluate RND-004/005/006/012/013/033/038/104 at full batch size, plus the AI kill-threshold sweep that sets the default AI policy and a contracting/venture scenario (B9).
-- **Batch stability (WS-10):** in 200 × 1955–2060 runs with the B5 portfolio policy: every WS-05 `f64` finite; ≥ 60% of non-dead-end techs with D ≤ 2040 proven by some polity by 2060; median proof date of funded Established techs within ±6 years of D [D]; no polity's dead-end spending exceeds 25% of its cumulative R&D [D].
+- **Batch stability (WS-10):** in ≥ 600 polity-runs over 1955–2060 (D-9; e.g. 200 worlds × 3 high-fidelity AI polities, WS-05 live, batch budget per WS-10 P-10-R1) with the B5 portfolio policy on the Core tranche: every WS-05 `f64` finite; ≥ 60% of non-dead-end techs with D ≤ 2040 proven by some polity by 2060; median proof date of funded Established techs within ±6 years of D [D]; no polity's dead-end spending exceeds 25% of its cumulative R&D [D].
+- **Core tranche:** M2(b) tuned against tranche 1. The B1 (RND-004/006) and B2 (RND-012/013) checks are rerun on the Core tranche before #35 freezes it; any class-mix change follows OQ-R6's order (POAM #146).
 - **M2(b) part 1 (exists):** `python prototypes/rnd/report.py` reproduces B1, B2-lite and B3 and writes `RESULTS.md`; `pytest` in `prototypes/rnd/` runs the requirement-named tests.
 
-## 8. Edits to other documents (proposed, not made)
+## 8. Edits to other documents
 
-| ID | Document | Edit | Why |
+Outbound edits. Full text of the v0.4.2 rows is in the annex (§K); statuses as of v0.5 (ledger `docs/proposals.md`).
+
+| ID | To | Summary | Status |
 |---|---|---|---|
-| P-02a | WS-02 §3.2, §5 | Subject index ranges are assigned per subsystem at worldgen in a fixed order (WS-03 structural, WS-05 tech, WS-08b deposits). A macro polity's `BeliefBlock` may omit a subsystem's range (lookup returns `None`). Memory mix: tech beliefs ≈ 0.43 MB | §4.10, §4.12 |
-| P-02b | WS-02 §3.2, §5 | WS-05 holds a second subject range, `rnd.repeatable` (1 subject per repeatable line), placed after the tech range: order WS-03, WS-05 tech, WS-05 repeatable, WS-08b. Tech range stays 3 per tech (`tech_base + 3·t + k`). Macro polities omit both WS-05 ranges. The repeatable subject is level-bound: WS-05 re-binds and re-initializes it in I1 **after** that tick's observations are applied, so WS-02 provides a post-observation hook in I1 (RND-105). Memory: + 12 lines × 6 high-fidelity polities ≈ 72 subjects ≈ 6 KB (tech beliefs ≈ 0.43 → ≈ 0.44 MB). Rejected alternative: one subject per level (360 per polity, ≈ 0.17 MB more, all but one always `None`) | §4.1.4, RND-105 |
-| P-03a | WS-03 §2.3, §3.1 | `M_s` is relative to the world mean (≈ 1 on average); `g_front` stays the world trend (if OQ-R1 is accepted) | §4.9 |
-| P-03b | WS-03 §3.6 | R&D, space and procurement lines pay min(appropriation, WS-05 demand) and report a funded fraction, like the WS-11 lines. The space-program line prorates between WS-05 (projects, hardware) and WS-08 (operations) demand | §3.4 |
-| P-03c | WS-03 §2.2–2.3 | Add the skill-bias index to the WS-05 inputs row (WS-03 §3.5 already reads it); note that WS-05 doesn't read the skilled-labor pool | §3.4 |
-| P-03d | WS-03 §3.1, §3.6 | Contractor capital flows (fees and margins in; private-venture and co-investment spending out) are part of defense/space-sector profits and investment, not extra money; `BailoutContractor` is a `Supplemental` on `defense_procurement` | §4.8.5–4.8.6 |
-| P-04a | WS-04 §3.4, §6.4 | `gate_orders` covers `RequestAcquisition`, `OfferAcquisition`, `RespondOffer` and `SetExportPolicy` (ethics-box limits only, PC 0); a policy-map row for export openness and military aid (channel `none`; axis to WS-04's choice) | GOV-021, GOV-064 |
-| P-06a | WS-06 | Use `rnd::espionage_yield`; set AI export policy tiers (suggested: alignment ≥ 0.8 `License`, ≥ 0.5 `Sensitive`, ≥ 0 `Standard`, ≥ −0.2 `Surplus`, else `None`); supply `intel_q`; decide AI `RespondOffer` and AI offers (including military aid as an influence tool) and their relations effects; pick AI contract types and use `auto_design`; read `DesignFielded`, `ArmsDeal`, `LicenseGranted`, `DeliveryHalted`, `ContractorDistress` | §3.5, §4.8.2 |
-| P-11a | WS-11 | Build unit aggregates from `DesignStats.achieved`; consume `deliveries`; pay non-personnel O&S from §4.7.4 with the foreign share and embargo flag; refit = `ReviseDesign`; `Sell` → spot listing; macro equipment quality from `MacroRnd.level` | §3.6 |
-| P-SAL | salvo note §8 | `DesignStats` field names (§3.6) are the source of §8.1–8.4 unit inputs; ground units add `GroundStats` (G-6) | §3.6 |
-| P-08b | WS-08b §8 | Mark P-05a/b as accepted with the §3.7 forms | §3.7 |
-| P-02c | WS-02 §5 memory mix | Tech beliefs ≈ 0.49 MB (≈ 1,020 subjects per high-fidelity polity: 339 techs × 3 + bases), up from 0.43 MB; the ARC-090 bench may stay at 300 techs, since cost is linear in nodes (§4.12) | §4.12 |
-| P-07a | WS-07, salvo note §8 | **Closed by WS-07 v1.0** (§4.3, P-05-C1). Target classes and kernels for rotary hulls (attack: Lanchester support fires against ground units; ASW: salvo shooter against subsurface; scout and utility: staying power only) and for the ground-effect craft (surface target in naval salvo, air target to fighters) | §4.6.6, RND-060 |
-| P-08c | WS-08b | Skyhook (tranche 2: space elevator): the tech grants `cap.skyhook`; WS-08b owns its effect on launch cost or Δv to LEO for a polity holding it | §6.3 |
-| P-11b | WS-11 | Rotary units tracked as squadrons or flights, like air (army aviation and ship flights as templates); required-stat rows for `craft.rotary`; basing reads the new design flags `no_runway`, `sea_only` and `ship_capable` (helicopters and tailsitters can use any ship with a flight deck and unprepared ground) | §4.6.6, RND-060 |
-| P-CON | ConOps §6 R&D row | "P-1 latent truth; science fields vs. engineering projects; TRL-scaled lognormal cost and schedule growth; beta line viability; mixture performance; hidden enablers; funding-scaled slots" | §2 |
+| P-02a | WS-02 §3.2, §5 | Subject ranges per subsystem in a fixed order; macro polities may omit a range | applied (WS-02 v1.3) |
+| P-02b | WS-02 §3.2, §5 | Second range `rnd.repeatable`, level-bound, I1 post-observation hook | applied (WS-02 v1.4) |
+| P-02c | WS-02 §5 | Memory mix: tech beliefs ≈ 0.49 MB | applied (WS-02 v1.4) |
+| P-03a–d | WS-03 | `M_s` relative to world mean; lines pay min(appropriation, demand); skill-bias index; contractor flows are sector profit | applied (WS-03 v0.5) |
+| P-04a | WS-04 | `gate_orders` covers the acquisition and export orders; export-openness row | applied (WS-04 v0.5) |
+| P-06a | WS-06 | `espionage_yield`, export tiers, `intel_q`, AI offers and responses | accepted (WS-06 v0.2, with AI contract choice delegated back as P-05-D1) |
+| P-11a | WS-11 | Unit aggregates from `DesignStats.achieved`; deliveries; non-personnel O&S | accepted (WS-11 v0.4) |
+| P-11b | WS-11 | Rotary units as squadrons or flights; basing flags | accepted (WS-11 v0.4) |
+| P-SAL | salvo note §8 | `DesignStats` names source the salvo unit inputs | applied (WS-07 v1.0 §3, salvo note v0.4) |
+| P-07a | WS-07 | Rotary and ground-effect target classes | applied (closed by WS-07 v1.0, P-05-C1) |
+| P-08b | WS-08b §8 | Mark P-05a/b accepted with the §3.7 forms | applied (WS-08b v0.5 §8 status line) |
+| P-08c | WS-08b | `cap.skyhook`; WS-08b owns the lift effect | applied (WS-08b v0.5) |
+| P-CON | ConOps §6 | R&D row text | applied (ConOps v0.6) |
+| **P-02-T1** | WS-02 (with P-02-R4) | Register the `rnd.*` notification kinds of §3.11 (23 kinds, 2 of them Full) in the notification contract; severity info/warning/critical or WS-02's enum; suggested interrupt defaults marked ● | proposed (v0.5) |
+| **P-11-T1** | WS-11 | (a) P-05f: `GroundStats.firepower` is per weapon class in the design, so the template role `weapon` share drops out: o[w] = Σ auth × firepower[w] (restate FRC-019); (b) WS-11's Core force templates (#130, OQ-8) use only the 26 Core hulls of §6.3; (c) second-hand deliveries carry `age_months` (Full); (d) `crew_by_class` uses WS-11 `ClassIdx`; (e) ship lines name their Shipyard base in `Procure.site`; the yard limit is Full on both sides | proposed (v0.5) |
+| **P-08b-T1** | WS-08b | #93 answered: `cap.skyhook` confirmed; c_LEO = `unit_cost_ref` / `payload_leo`, both > 0 for every launch vehicle (RND-059); the skyhook line is Full content. Core content grants only `cap.isru` among the P-05a flags: if a WS-08b or WS-08c Core row needs another (`cap.offshore`, `cap.observatory.*`, `cap.lander`, …), say which and WS-05 adds its line to the Core tranche. Launch-vehicle deliveries go to `Procure.destination` | proposed (v0.5) |
+
+**Inbound, closed in v0.5:** P-05-C2 (WS-07), P-05c, P-05d, P-05e, P-05f, P-05g (WS-11), P-05-D1 (WS-06), P-05-A1 (WS-02) applied; P-05a, P-05b (WS-08b) applied (§3.7); P-05-C1 applied in v0.4.2. Changes made while applying: P-05c's behavior is Full (annex §E); P-05d keeps a separate delivery `destination` beside `site` (launch sites and constellation units are not WS-11 bases) and its yard limit is Full (annex §I); P-05e's `yard` flag means the design can host refits, as WS-11 defines; P-05-D1 omits the `ReverseEngineer` branch in Core.
 
 ## 9. Open questions
 
-OQ-R1–R5 closed 2026-11-27 (Sean: accept the defaults, with the additions noted). OQ-R6 opened and closed in v0.4.
-
-| ID | Question | Resolution |
-|---|---|---|
-| OQ-R1 | Civil tech effects on WS-03: relative to the world mean, or absolute? | **Closed: relative**, with a guard against feedback spirals: the mean is over adoption shares (no M → mean → M loop), zero-sum across high-fidelity polities, tanh-bounded at L_max = 0.15 and lagged 12 months (§4.9, RND-091, RND-104). Fallback if B5 diverges: no civil effects in `M_s`. |
-| OQ-R2 | Macro polities: domain levels only, no per-tech beliefs? | **Closed: levels only.** Their kit is mostly imported or license-built (§4.8.8). |
-| OQ-R3 | The ACAT triple (mean 1.36, CV 0.80, p85 3.1) is internally inconsistent under a lognormal. | **Closed: GAO governs.** The GAO split sets the means; the CV is fitted to ACAT's 0.80; the ACAT mean and p85 are reported, not targeted (§4.5.3). |
-| OQ-R4 | Contractors: catalogs only, or more? | **Closed: more.** Contractors get a capital memo account, five contract types with real-world trade-offs (§4.8.5), and stochastic private ventures driven by capital and home industrial-base strength (§4.8.6). |
-| OQ-R5 | Player as seller: automatic by export policy? | **Closed: automatic**, with notifications. Sellers can also make offers, including grant aid (§4.8.2); AI responses to offers are WS-06's (P-06a). |
-| OQ-R6 | Tranche 1 puts the expected soft/hard ratio at ≈ 2.1, near RND-006's floor of 2. Raise soft gating, or lower the floor? | **Closed 2026-11-28 (Sean): keep the floor; band 2–3.** It is more plausible that a tech eventually works than that it never can (Clarke's first law). M2(b) B1 measures the ratio; if it falls outside [2, 3], tune by moving outcomes from hard to soft (raise Speculative s_c 0.56 → 0.65, then the Speculative and Fringe Beta α) before touching the class mix. |
+OQ-R1–R6 are closed; their resolutions are in the annex (§L). v0.5 opens none.
 
 ## 10. Sources
+
+Sources used only by Full text (NAFCOM, U-2) are in the annex (§O).
 
 - GAO-06-391, *Defense Acquisitions: Assessments of Selected Major Weapon Programs* (2006): RDT&E cost growth 34.9% (immature technology at start) vs. 4.8% (mature). https://www.gao.gov/assets/gao-06-391.pdf [V]
 - GAO-07-406SP (2007): 32.3% vs. 2.6%; fully mature technologies in 16% of systems at development start. https://www.gao.gov/assets/a258435.html [V]
@@ -865,7 +851,5 @@ OQ-R1–R5 closed 2026-11-27 (Sean: accept the defaults, with the additions note
 - Moore (2015), AFIT thesis: Wright cumulative-average model as DoD standard (via m1-findings §3.3). https://apps.dtic.mil/sti/pdfs/ADA616177.pdf [V via m1-findings]
 - AFIT AD1016823: steeper learning slope after configuration changes (via m1-findings §3.3). https://apps.dtic.mil/sti/tr/pdf/AD1016823.pdf [V via m1-findings]
 - Terra Invicta wiki and DD #10; War Footing Dev Blog #4 (via m1-findings §3.1, §3.4) [V via m1-findings]
-- NASA, *Falcon 9 Launch Vehicle NAFCOM Cost Estimates* (Aug 2011) and the Scientific American summary: $4.0B traditional-approach estimate; revised $1.4B (NASA approach) vs. $443M (commercial). https://www.nasa.gov/wp-content/uploads/2015/01/586023main_8-3-11_NAFCOM.pdf; https://www.scientificamerican.com/blog/observations/nasa-figures-show-that-commercial-spaceflight-costs-half-as-much-as-government-run-effort-would/ [V]
-- U-2: design approved 9 Dec 1954 with 25 engineers among 81 staff; first flight 1 Aug 1955. https://www.cia.gov/stories/story/area-51-and-the-accidental-test-flight; https://www.everand.com/book/402300279 [V]
 - KC-46: $4.9B fixed-price development ceiling, more than $7B absorbed by Boeing; non-fixed-price margins typically 5–12%. https://breakingdefense.com/2026/01/boeing-runs-up-fresh-565m-loss-on-kc-46-tanker/; https://news.yahoo.com/cautionary-tale-boeing-won-us-110000005.html [V]
 - EVM CPI method, CPI stability after 20% complete (Christensen) [R]; Breguet, Tsiolkovsky, Admiralty coefficient [R: textbook]; Boeing 367-80, Northrop N-156/F-5, Lockheed 1971 loan guarantee, Rolls-Royce RB211 1971, U.S. Military Assistance Program [R]
