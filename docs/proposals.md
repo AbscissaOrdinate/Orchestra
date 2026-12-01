@@ -6,7 +6,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-03-A1 | WS-02 | WS-03 §3.11 (truth) | Read worldgen_stream as WorldgenRng::stream with tag "eco" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #123 |
+| P-03-A1 | WS-02 | WS-03 §3.11 (truth) | Read worldgen_stream as WorldgenRng::stream with tag "eco" | applied (WS-03 v0.8) | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2); applied: WS-03 v0.8 §3.11, ECO-100 | #98, #123 |
 | P-04-A1 | WS-02 | WS-04 (truth draws) | Same worldgen stream namespace, tag "gov" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #124 |
 | P-05-A1 | WS-02 | WS-05 §4.1.2, §4.11 | Same worldgen stream namespace, tag "rnd" | applied (WS-05 v0.5) | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); applied: WS-05 v0.5 §4.1.2, §4.11 | #98, #125 |
 | P-08b-A1 | WS-02 | WS-08b §4.1 G-2/G-3, §4.11; WS-08c §4.4, §4.8, §4.11 | Same worldgen stream namespace, tag "wld"; public start observation drawn once | applied (WS-08b v0.6, with change: Sol worldgen uses tag "spc" so each tag has one owner; WS-08c v0.1 uses "wld") | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) | #98, #129 |
@@ -33,9 +33,9 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-02-D1 | WS-06 | WS-02 §3.2, §3.3, §3.4, §5 | Add world-level dip: DipState, TreatyId, CrisisId and WS-06 order kinds | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
 | P-02-D3 | WS-06 | WS-02 §3.2, §3.3 R7, §3.8 | Polity death: R7 sets alive = false for absorbed polities | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
 | P-02-D2 | WS-06 | WS-02 §3.8, ARC-012 | PolityView exposes other polities' economics but not military_power or orbital assets | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
-| P-03-D1 | WS-06 | WS-03 §2.2, §2.3, §3.6, §3.13 | New intelligence budget line; macro def_share scales with macro_posture | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-03-D2 | WS-06 | WS-03 new §3.x | Host econ::ai_orders with the §4.9.4 budget rule | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-03-D4 | WS-06 | WS-03 §3.9, §3.13 | On ownership transfer, move region's share of population and capital | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
+| P-03-D1 | WS-06 | WS-03 §2.2, §2.3, §3.6, §3.13 | New intelligence budget line; macro def_share scales with macro_posture | applied with changes (WS-03 v0.8: Fund rate = population-weighted mean policy rate of high-fidelity polities) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; applied: WS-03 v0.8 §3.6, §3.7, §3.11, §3.13, ECO-095–097, ECO-123 | #106 |
+| P-03-D2 | WS-06 | WS-03 new §3.x | Host econ::ai_orders with the §4.9.4 budget rule | applied (WS-03 v0.8) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; applied: WS-03 v0.8 §3.17, ECO-160 | #106 |
+| P-03-D4 | WS-06 | WS-03 §3.9, §3.13 | On ownership transfer, move region's share of population and capital | applied (WS-03 v0.8) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; applied: WS-03 v0.8 §3.18, ECO-161, ECO-162 | #106 |
 | P-04-D1 | WS-06 | WS-04 §4.6, §4.12, §3.3 (OQ-G12) | Read capped patron_support_i from WS-06 into WS-04 | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-04-D2 | WS-06 | WS-04 §8 | Close OQ-G13 for MVP: economic-status proxies only | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-04-D3 | WS-06 | WS-04 §3.3, §3.4, §6.4 | Host gov::ai_orders; gate_orders covers DeclareWar and JoinWar | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
@@ -80,17 +80,17 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-02e | WS-08b | WS-02 §3.2 / ADR-0008 | State Observation.value is natural units, noise_sigma on belief scale | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-02f | WS-08b | WS-02 §6 | Add §3.1 content files; test setting gets a moon and small body | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-02g | WS-08b | WS-02 §3.8 | Optional Aggregates.orbital_assets (Tracked) | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03a | WS-08b | WS-03 §3.1 | Y_ext gains additive rent term with per-kind breakdown | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03b | WS-08b | WS-03 §3.5, §5 | Add resource_royalty tax kind with ResourceRent base | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03c | WS-08b | WS-03 §3.6 | Add royalty and SOE revenue lines; resource_development and exploration spending lines | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03d | WS-08b | WS-03 §3.6, §2.2 | Diverted resource rents join corruption-rents amount exported to WS-04 | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03e | WS-08b | WS-03 §3.10, §3.4 | Commodity net positions enter NX and FX reserves | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03f | WS-08b | WS-03 §3.3 | f_g stays a WS-03 draw; separate non-commodity factor f_w carries the rest | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03g | WS-08b | WS-03 §3.13 | Macro ln y applies to non-resource output; y includes rent | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03h | WS-08b | WS-03 §6.1, §6.2 | Add exporter archetype D rows, S11 via p_k and new S22 | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03i | WS-08b | WS-03 §2.3 | Inputs table gains WS-08 row (ResourceIncome, V_res, positions, capex) | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03j | WS-08b | WS-03 §3.5 | Add V_res to household wealth as an equity line | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-03k | WS-08b | WS-03 §3.5 | resource_royalty is a firm-level tax outside the household panel | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03a | WS-08b | WS-03 §3.1 | Y_ext gains additive rent term with per-kind breakdown | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03b | WS-08b | WS-03 §3.5, §5 | Add resource_royalty tax kind with ResourceRent base | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03c | WS-08b | WS-03 §3.6 | Add royalty and SOE revenue lines; resource_development and exploration spending lines | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03d | WS-08b | WS-03 §3.6, §2.2 | Diverted resource rents join corruption-rents amount exported to WS-04 | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03e | WS-08b | WS-03 §3.10, §3.4 | Commodity net positions enter NX and FX reserves | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03f | WS-08b | WS-03 §3.3 | f_g stays a WS-03 draw; separate non-commodity factor f_w carries the rest | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03g | WS-08b | WS-03 §3.13 | Macro ln y applies to non-resource output; y includes rent | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03h | WS-08b | WS-03 §6.1, §6.2 | Add exporter archetype D rows, S11 via p_k and new S22 | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03i | WS-08b | WS-03 §2.3 | Inputs table gains WS-08 row (ResourceIncome, V_res, positions, capex) | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03j | WS-08b | WS-03 §3.5 | Add V_res to household wealth as an equity line | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-03k | WS-08b | WS-03 §3.5 | resource_royalty is a firm-level tax outside the household panel | applied (WS-03 v0.4) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-04a | WS-08b | WS-04 §6.4, policy_map.ron | Add three policy_map rows (GOV-021), including royalty rate | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-04b | WS-08b | WS-04 §4.4 | Label resource-diversion part of Rents separately in the breakdown | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-04c | WS-08b | WS-04 §6.2 | Industrialists include Capital keys of agriculture and extraction | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
@@ -113,13 +113,13 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-CON-F2 | WS-11 | ConOps §3 Munitions row | ConOps §3 Munitions row: aggregate classes held per unit or base, ≤ 2 lots | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #58 |
 | P-02h | WS-11 | WS-02 §3.2, §5 | New force.intel subject range, 6 subjects per polity | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) | #51, #59, #76 |
 | P-02i | WS-11 | WS-02 §3.2, §3.5 | Add BaseId, GroupId, ClassIdx and Owner::Base to ids.rs | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) | #51, #59, #76 |
-| P-03l | WS-11 | WS-03 §3.6 | defense_procurement line prorates between WS-05 and WS-11 demand | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
-| P-03m | WS-11 | WS-03 §3.6 | internal_security line pays min(appropriation, WS-11 demand) and exports funded fraction | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
-| P-03n | WS-11 | WS-03 §3.3 | Countervalue NuclearUse destroys capital and population by content; accept captures | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
+| P-03l | WS-11 | WS-03 §3.6 | defense_procurement line prorates between WS-05 and WS-11 demand | applied (WS-03 v0.8) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-03 v0.8 §3.6, ECO-093 | #51, #59 |
+| P-03m | WS-11 | WS-03 §3.6 | internal_security line pays min(appropriation, WS-11 demand) and exports funded fraction | applied with changes (WS-03 v0.8: pro rata between units and non-unit policing) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-03 v0.8 §3.6, ECO-093 | #51, #59 |
+| P-03n | WS-11 | WS-03 §3.3 | Countervalue NuclearUse destroys capital and population by content; accept captures | applied (WS-03 v0.8) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-03 v0.8 §3.3, §3.9, ECO-024, ECO-086 | #51, #59 |
 | P-04f | WS-11 | WS-04 §3.4 | gate_orders covers general Mobilize, NuclearTest and NuclearRelease | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
 | P-04g | WS-11 | WS-04 §4.4 | Service factions' interest reads WS-11 per-service spend | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
 | P-04h | WS-11 | WS-04 §3.2, §6.3 | Expose conscription term and draft age band beside conscription law | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
-| P-03o | WS-11 | WS-03 §3.9 | Publish educational attainment by sex and 5-year band | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
+| P-03o | WS-11 | WS-03 §3.9 | Publish educational attainment by sex and 5-year band | applied with changes (WS-03 v0.8: shape Core from content; dynamics Full, driven by education spending per student) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-03 v0.8 §3.9, annex §E, ECO-087 | #60 |
 | P-05c | WS-11 | WS-05 §4.8.4 | SellUnit sale delivers the design to buyer; listing and unit removed | applied (WS-05 v0.5, Full) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-05 v0.5 §3.6, annex §E, RND-096 | #51, #59 |
 | P-05d | WS-11 | WS-05 §3.2, §4.7 | ProductionLine.site uses WS-11 BaseId; ship rate limited by shipyard | applied (WS-05 v0.5, with changes) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-05 v0.5 §3.2, §3.3, §4.7; separate delivery destination; yard limit Full (annex §I, RND-072) | #51, #59 |
 | P-05e | WS-11 | WS-05 §3.6, §4.6.3 | DesignStats gains air_capacity, troop_capacity, flight_deck and yard flags | applied (WS-05 v0.5) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; applied: WS-05 v0.5 §3.6, §4.6.3, §4.7.3, RND-052/057/069 | #51, #59 |
@@ -160,10 +160,10 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-02-R5 | WS-01 | WS-02 | Start year from content; CI check against hard-coded years in sim code | applied (WS-02 v1.5) | ConOps SYS-007, D-11; WS-02 v1.5 §9.1 | #122 |
 | P-06-A1 | WS-02 | WS-06 §3.7 | ai::decide takes a SubsystemSet (AI polity: all; player: Auto set in D2; advise: one subsystem); player Strategy from player beliefs when any subsystem is non-Manual | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.5) | #126 |
 | P-CON-A1 | WS-02 | ConOps §11 | Close OQ-11: always-on interrupts = every Critical notification visible to the player; advance cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.5), OQ-A7 | #137 |
-| P-03-R1 | WS-01 | WS-03, WS-10 | §6.1 batch N restated in polity-runs with live subsystems and runtime | proposed | prompts/WS-01-reform.md §6.1 | #123 |
-| P-03-R2 | WS-01 | WS-03 | Structural-belief memory at ≤ 55 polities; lazy beliefs for latent colonies if cheaper | proposed | ConOps §4, D-15 | #123 |
-| P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
-| P-03-G2 | WS-04 (M2(c)) | WS-03 | Pass tau_e/tau_w from ctrl to wealth_groups.step (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
+| P-03-R1 | WS-01 | WS-03, WS-10 | §6.1 batch N restated in polity-runs with live subsystems and runtime | applied (WS-03 v0.8 §6.0; WS-10 part via P-10-E1) | prompts/WS-01-reform.md §6.1; applied: WS-03 v0.8 §6.0, ECO-130/131 | #123 |
+| P-03-R2 | WS-01 | WS-03 | Structural-belief memory at ≤ 55 polities; lazy beliefs for latent colonies if cheaper | applied (WS-03 v0.8: 1.45 MB, eager allocation; lazy declined) | ConOps §4, D-15; applied: WS-03 v0.8 §3.11 | #123 |
+| P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | accepted (prototype only; WS-03 v0.8 §8.1) | prototypes/governance/FINDINGS.md G-34 | #111, #160 |
+| P-03-G2 | WS-04 (M2(c)) | WS-03 | Pass tau_e/tau_w from ctrl to wealth_groups.step (prototype only) | accepted (prototype only; WS-03 v0.8 §8.1) | prototypes/governance/FINDINGS.md G-34 | #111, #160 |
 | P-04-R1 | WS-01 | WS-04 | rebel_support into revolution hazard and unrest; colonial path covers latent and grouped polities | proposed | D-4, D-5, D-15 | #124 |
 | P-06-R1 | WS-01 | WS-06 | Player delegation in Core (reopens OQ-D5); player Strategy from player beliefs | applied (WS-06 v0.3, accepted with changes: §3.8, DIP-110–114) | D-2, D-18(f); WS-06 v0.3 §8.1 | #126 |
 | P-06-R2 | WS-01 | WS-06 | rebel_support order mirroring patron_support; detection and reputation via compliance | applied (WS-06 v0.3, accepted with changes: §4.14, DIP-120–123) | D-4; WS-06 v0.3 §8.1 | #126 |
@@ -174,9 +174,11 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-08b-R1 | WS-01 | WS-08b | Split resources (§4.4–4.8) into WS-08c; debris, facility damage, skyhook Full | applied (WS-08b v0.6, WS-08c v0.1; WLD-057 moved too; Full text in docs/specs/full/WS-08b-full.md) | D-18(c), §3.1 | #129 |
 | P-11-R1 | WS-01 | WS-11 | ROE field on groupings/postures with doctrine defaults; SetRoe order | proposed | D-8, D-18(e) | #130 |
 | P-10-R1 | WS-01 | WS-10 | Batch budget (smoke vs nightly, N in polity-runs) and gate bands for G1, G2 | proposed | D-6, D-9, D-16 | #132 |
-| P-CON-E1 | WS-03 | ConOps | OQ-E5 ConOps §6 edits (single-year cohorts, payroll tax, IS-curve gap) | proposed — apply on WS-03 approval | docs/specs/WS-03-economy.md §9 OQ-E5 | #14 |
+| P-CON-E1 | WS-03 | ConOps | OQ-E5 ConOps §6 edits (single-year cohorts, payroll tax, IS-curve gap) | proposed — apply on WS-03 approval (OQ-E5 closed 2026-12-01) | docs/specs/WS-03-economy.md §9 OQ-E5; WS-03 v0.8 §7 OQ-E5, §8.2 | #162 |
+| P-02-E1 | WS-03 | WS-02 §3.8, ARC-012 | D2 sees the economy as official statistics only: `PolityView::econ() -> EconView`; `gdp` in `own()`/`other()` reads `gdp_official`; compile_fail test (F-37) | proposed | `docs/specs/WS-03-economy.md` §8.2 (v0.8) | #161 |
+| P-10-E1 | WS-03 | WS-10 gate plan | WS-03 batch table: N in polity-runs, live set "economy alone", runtime, CI smoke 32 vs. nightly 4,000 + 2,600 polity-runs | proposed | `docs/specs/WS-03-economy.md` §6.0, §8.2 (v0.8) | #132, #163 |
 | P-02-S1 | WS-08b | WS-02 §3.2, §3.3, §3.4, §5, §6 | Split: resources written by WS-08c, space by WS-08b; TAGS ("wld", "WS-08c"); wld.deposits range, memory rows and content list cite WS-08c | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #122 |
-| P-03-S1 | WS-08b | WS-03 | Resource-model references (§4.4–4.8, WLD-058, WLD-089) read WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #123 |
+| P-03-S1 | WS-08b | WS-03 | Resource-model references (§4.4–4.8, WLD-058, WLD-089) read WS-08c; text only | applied (WS-03 v0.8) | `docs/specs/WS-08b-space.md` §8 (v0.6); applied: WS-03 v0.8 §2.2, §2.3, §3.1, §3.5, §3.6 | #123 |
 | P-04-S1 | WS-08b | WS-04 | Resource references (diverted rents, extraction_share source, OQ-G8 note) read WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #124 |
 | P-05-S1 | WS-08b | WS-05 §3.7, §8 | Resource capability flags, fissile index and the deposit subject range cite WS-08c; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #125 |
 | P-06-S1 | WS-08b | WS-06 §3.4, §4.7.5, §4.9.4 | extraction_rights/SurveyAccess consumers WS-08c (and WS-08b for extractors); believed NPV = WS-08c deposit_npv; "spc" policy hosted by WS-08b calls WS-08c's rule; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #126 |
