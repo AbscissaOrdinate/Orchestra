@@ -6,12 +6,12 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-03-A1 | WS-02 | WS-03 §3.11 (truth) | Read worldgen_stream as WorldgenRng::stream with tag "eco" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) | #79 |
-| P-04-A1 | WS-02 | WS-04 (truth draws) | Same worldgen stream namespace, tag "gov" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) | #79 |
-| P-05-A1 | WS-02 | WS-05 §4.1.2, §4.11 | Same worldgen stream namespace, tag "rnd" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) | #79 |
-| P-08b-A1 | WS-02 | WS-08b §4.2 G-2/G-3/G-8, §4.8, §4.11 | Same worldgen stream namespace, tag "wld"; public start observation drawn once | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) | #79 |
-| P-11-A1 | WS-02 | WS-11 FRC-141 | Extend memory/time bench to wartime variant with force-promoted macro polities | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4) |  |
-| P-02a | WS-05 | WS-02 §3.2, §5 | Assign subject index ranges per subsystem at worldgen in a fixed order | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
+| P-03-A1 | WS-02 | WS-03 §3.11 (truth) | Read worldgen_stream as WorldgenRng::stream with tag "eco" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #123 |
+| P-04-A1 | WS-02 | WS-04 (truth draws) | Same worldgen stream namespace, tag "gov" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #124 |
+| P-05-A1 | WS-02 | WS-05 §4.1.2, §4.11 | Same worldgen stream namespace, tag "rnd" | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #125 |
+| P-08b-A1 | WS-02 | WS-08b §4.2 G-2/G-3/G-8, §4.8, §4.11 | Same worldgen stream namespace, tag "wld"; public start observation drawn once | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #98, #129 |
+| P-11-A1 | WS-02 | WS-11 FRC-141 | Extend memory/time bench to wartime variant with force-promoted macro polities | proposed | `docs/specs/WS-02-architecture.md` §9 Proposals to other specs (v1.4); still proposed at WS-02 v1.5 (§9.2) | #99, #130 |
+| P-02a | WS-05 | WS-02 §3.2, §5 | Assign subject index ranges per subsystem at worldgen in a fixed order | applied (WS-02 v1.3) | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-02 v1.5 §9.1 |  |
 | P-02b | WS-05 | WS-02 §3.2, §5 | Add second WS-05 subject range rnd.repeatable after the tech range | applied | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) |  |
 | P-03a | WS-05 | WS-03 §2.3, §3.1 | M_s becomes relative to world mean; g_front stays the world trend | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
 | P-03b | WS-05 | WS-03 §3.6 | R&D, space, procurement lines pay min(appropriation, demand) and report funded fraction | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
@@ -27,9 +27,9 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-08c | WS-05 | WS-08b | Skyhook tech grants cap.skyhook; WS-08b owns its launch-cost effect | applied | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-08b header v0.5, §8 status line |  |
 | P-11b | WS-05 | WS-11 | Track rotary units as squadrons or flights; add craft.rotary required-stat rows | accepted | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-11 §8 inbound proposals closed |  |
 | P-CON | WS-05 | ConOps §6 R&D row | Update ConOps §6 R&D row to match WS-05 design | applied (ConOps v0.6) | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
-| P-02-D1 | WS-06 | WS-02 §3.2, §3.3, §3.4, §5 | Add world-level dip: DipState, TreatyId, CrisisId and WS-06 order kinds | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-02-D3 | WS-06 | WS-02 §3.2, §3.3 R7, §3.8 | Polity death: R7 sets alive = false for absorbed polities | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
-| P-02-D2 | WS-06 | WS-02 §3.8, ARC-012 | PolityView exposes other polities' economics but not military_power or orbital assets | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
+| P-02-D1 | WS-06 | WS-02 §3.2, §3.3, §3.4, §5 | Add world-level dip: DipState, TreatyId, CrisisId and WS-06 order kinds | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
+| P-02-D3 | WS-06 | WS-02 §3.2, §3.3 R7, §3.8 | Polity death: R7 sets alive = false for absorbed polities | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
+| P-02-D2 | WS-06 | WS-02 §3.8, ARC-012 | PolityView exposes other polities' economics but not military_power or orbital assets | applied (WS-02 v1.5) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents; status also: WS-02 v1.5 §9.1 | #122 |
 | P-03-D1 | WS-06 | WS-03 §2.2, §2.3, §3.6, §3.13 | New intelligence budget line; macro def_share scales with macro_posture | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-03-D2 | WS-06 | WS-03 new §3.x | Host econ::ai_orders with the §4.9.4 budget rule | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-03-D4 | WS-06 | WS-03 §3.9, §3.13 | On ownership transfer, move region's share of population and capital | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
@@ -115,7 +115,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-05f | WS-11 | WS-05 §3.6 GroundStats | Ground designs publish per-weapon-class firepower; drop protection | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
 | P-06b | WS-11 | WS-06 | Supply Basing, Transit, Access clauses, wars and runtime ownership; own espionage | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered | #55 |
 | P-06c | WS-11 | WS-06 | React to NuclearUse and MobilizationDeclared | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered | #55 |
-| P-07b | WS-11 | WS-07, WS-02 §3.2 | EngagementRecord per unit: strength loss, captures, munitions spent | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
+| P-07b | WS-11 | WS-07, WS-02 §3.2 | EngagementRecord per unit: strength loss, captures, munitions spent | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; WS-02 part: no change needed, schema is WS-07 §3.4 (WS-02 v1.5 §9.1) |  |
 | P-07-F1 | WS-11 | WS-07; salvo note §8.1; Lanchester note §4.1 | Parameter-level readiness, supply and experience hooks in the kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
 | P-07-F2 | WS-11 | WS-07 | Provide deterministic expected-value forecast mode for both kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
 | P-08d | WS-11 | WS-08b §8 | Mark P-11a–d accepted with the §3.9 forms | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
@@ -142,11 +142,13 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-CON-R8 | WS-01 | ConOps | Integration gates G1 (after M5) and G2 (after M6); SYS-010 | applied | ConOps v0.6 §8, §9 |  |
 | P-CON-R9 | WS-01 | ConOps | Workstream map: WS-08a/b/c, WS-12 placeholder; order from here | applied | ConOps v0.6 §10 |  |
 | P-CON-R10 | WS-01 | ConOps | Risks R-1–R-4 mitigations updated; new R-7 to R-9 | applied | ConOps v0.6 §8 |  |
-| P-02-R1 | WS-01 | WS-02 | Snapshot budget 8 → 16 MB; memory table and bench at ≤ 55 polities, 3 high-fidelity AI | proposed | prompts/WS-01-reform.md §3.5, §6 | #122 |
-| P-02-R2 | WS-01 | WS-02 | Compressed disk saves via allowlisted pure-Rust codec; hash on uncompressed bytes | proposed | prompts/WS-01-reform.md §3.5 | #122 |
-| P-02-R3 | WS-01 | WS-02 | SetDelegation/SetInterrupts orders; log only SetDelegation; D2 runs delegated player subsystems | proposed | prompts/WS-01-reform.md §3.6, §6.2 D-18(f) | #122 |
-| P-02-R4 | WS-01 | WS-02 | Notification contract for every subsystem; drop scripted events from R2 | proposed | ConOps SYS-012, D-3 | #122 |
-| P-02-R5 | WS-01 | WS-02 | Start year from content; CI check against hard-coded years in sim code | proposed | ConOps SYS-007, D-11 | #122 |
+| P-02-R1 | WS-01 | WS-02 | Snapshot budget 8 → 16 MB; memory table and bench at ≤ 55 polities, 3 high-fidelity AI | applied (WS-02 v1.5) | prompts/WS-01-reform.md §3.5, §6; WS-02 v1.5 §9.1 | #122 |
+| P-02-R2 | WS-01 | WS-02 | Compressed disk saves via allowlisted pure-Rust codec; hash on uncompressed bytes | applied with changes (WS-02 v1.5: codec field Core, compression Full ARC-064) | prompts/WS-01-reform.md §3.5; WS-02 v1.5 §9.1 | #122 |
+| P-02-R3 | WS-01 | WS-02 | SetDelegation/SetInterrupts orders; log only SetDelegation; D2 runs delegated player subsystems | applied with changes (WS-02 v1.5: interrupt set is a session setting, not an order) | prompts/WS-01-reform.md §3.6, §6.2 D-18(f); WS-02 v1.5 §9.1 | #122 |
+| P-02-R4 | WS-01 | WS-02 | Notification contract for every subsystem; drop scripted events from R2 | applied with changes (WS-02 v1.5: + audience field) | ConOps SYS-012, D-3; WS-02 v1.5 §9.1 | #122 |
+| P-02-R5 | WS-01 | WS-02 | Start year from content; CI check against hard-coded years in sim code | applied (WS-02 v1.5) | ConOps SYS-007, D-11; WS-02 v1.5 §9.1 | #122 |
+| P-06-A1 | WS-02 | WS-06 §3.7 | ai::decide takes a SubsystemSet (AI polity: all; player: Auto set in D2; advise: one subsystem); player Strategy from player beliefs when any subsystem is non-Manual | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.5) | #126 |
+| P-CON-A1 | WS-02 | ConOps §11 | Close OQ-11: always-on interrupts = every Critical notification visible to the player; advance cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.5), OQ-A7 | #137 |
 | P-03-R1 | WS-01 | WS-03, WS-10 | §6.1 batch N restated in polity-runs with live subsystems and runtime | proposed | prompts/WS-01-reform.md §6.1 | #123 |
 | P-03-R2 | WS-01 | WS-03 | Structural-belief memory at ≤ 55 polities; lazy beliefs for latent colonies if cheaper | proposed | ConOps §4, D-15 | #123 |
 | P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |

@@ -4,7 +4,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
-| WS-02 | 49 | 48 | 1 | first pass |
+| WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
 | WS-04 | 74 | 74 | 0 | first pass |
 | WS-05 | 88 | 83 | 5 | first pass |
@@ -13,7 +13,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08a | 41 | 41 | 0 | first pass |
 | WS-08b | 56 | 49 | 7 | first pass |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **600** | **577** | **23** | |
+| **Total** | **606** | **582** | **24** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -29,7 +29,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-02
 
-49 rows.
+55 rows. Confirmed v1.5 (2026-11-30): first-pass tiers kept; six rows added (ARC-027, 028, 029, 054, 084 Core; ARC-064 Full); no merges.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -51,6 +51,9 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-024 | 4. Requirements | Combat losses reach `force` and aggregates in the same tick, and only WS-11 functions write `force`. | Core |  |
 | ARC-025 | 4. Requirements | I1 runs post-observation hooks after all of the tick's observations, and hooks touch only their own  | Core |  |
 | ARC-026 | 4. Requirements | Only WS-07 writes `control`, only in R6b, and every change emits `RegionControlChanged`. | Core |  |
+| ARC-027 | 4. Requirements | Every subsystem's warnings and reports SHALL be `Notification`s of a registered kind (v1.5) | Core | SYS-012 |
+| ARC-028 | 4. Requirements | The player SHALL be able to set each subsystem to Manual, Advisor or Auto (v1.5) | Core | SYS-011 |
+| ARC-029 | 4. Requirements | `History::advance` SHALL stop on a selected or always-on interrupt, or at the cap (v1.5) | Core | SYS-011 |
 | ARC-030 | 4. Requirements | All randomness comes from `RngFactory::stream` or `WorldgenRng::stream`, as specified in §3.4. | Core |  |
 | ARC-031 | 4. Requirements | RNG golden values are pinned. | Core |  |
 | ARC-032 | 4. Requirements | Streams are independent of other subsystems' draw counts. | Core |  |
@@ -68,17 +71,20 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-051 | 4. Requirements | Validation reports all errors in one pass. | Core |  |
 | ARC-052 | 4. Requirements | Setting and map are separate; a polity can be added with data only. | Core |  |
 | ARC-053 | 4. Requirements | Content indices are deterministic. | Core |  |
+| ARC-054 | 4. Requirements | The scenario start date SHALL come from content; no calendar year in sim code (v1.5) | Core | SYS-007 |
 | ARC-060 | 4. Requirements | Two runs with the same seed, scenario and input log produce identical state hashes at every tick. | Core |  |
 | ARC-061 | 4. Requirements | Save → load → continue equals an uninterrupted run. | Core |  |
 | ARC-062 | 4. Requirements | Saves carry a versioned header and are rejected on mismatch. | Core |  |
 | ARC-063 | 4. Requirements | Replay detects divergence. | Core |  |
+| ARC-064 | 4. Requirements | Disk saves SHOULD be compressed with `Codec::Lz4` (v1.5) | Full | D-10; slice passes without it; `codec` header field is Core shape |
 | ARC-070 | 4. Requirements | `orchestra run` and `validate` work as in §3.9. | Core |  |
 | ARC-071 | 4. Requirements | `orchestra batch` emits the summary statistics of §3.9 as JSON, and the result doesn't depend on thr | Core |  |
-| ARC-072 | 4. Requirements | `export` writes valid JSON of the world or of selected variables with breakdowns. | Full | Export for external tools; not needed for the slice (keep Core if M4f already built it) |
+| ARC-072 | 4. Requirements | `export` writes valid JSON of the world or of selected variables with breakdowns. | Full | Export for external tools; not needed for the slice; M4f has not built it (confirmed v1.5) |
 | ARC-080 | 4. Requirements | Every polity exposes `Aggregates` regardless of tier. | Core |  |
 | ARC-081 | 4. Requirements | A tier switch conserves aggregates. | Core |  |
 | ARC-082 | 4. Requirements | Tier switches happen only in R7 and only by order. | Core |  |
 | ARC-083 | 4. Requirements | A macro polity's `force` block can be promoted and demoted alone, in R7, conserving each domain pote | Core |  |
+| ARC-084 | 4. Requirements | A polity absorbed this tick SHALL be dead from R7 on (v1.5) | Core | WS-06 P-02-D3, DIP-069 |
 | ARC-090 | 4. Requirements | Pipeline overhead (stubs that touch every tracked variable) is ≤ 5 ms/tick at MVP scale. | Core |  |
 | ARC-091 | 4. Requirements | Per-subsystem budgets sum to the SYS-008 total. | Core |  |
 | ARC-100 | 4. Requirements | The Tauri app builds and calls sim-core. | Core |  |
