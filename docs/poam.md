@@ -99,9 +99,9 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 132 | WS-10 batch budget and gate plan G1/G2 (SYS-010, P-10-R1). Prompt: `prompts/WS-10-gates.md` | WS-10 chat | ☐ |
 | 133 | Paste the new Project instructions and sync excludes from `prompts/project-setup.md`; optionally delete the applied Project docs listed there | Sean | ☐ |
 | 134 | After #122–#130 merge: re-run `docs/tiering.md` totals, check every spec header has a Tiering line, and reconcile the ledger Conflicts section | WS-01 (Sonnet housekeeping) | ☐ |
-| 135 | WS-08c owner revision v0.2: inbound rows To = WS-08c, interface check with WS-03 (rent hook, prices, M2(d) #25), OQ-RC1. Prompt: `prompts/WS-08c.md` | WS-08c owner chat | ☐ |
-| 136 | Re-approve WS-08b v0.6 (split, Full annex, P-08b-D1 behavior: `ExtractionRights`, `Access`, `max_class`) and review WS-08c v0.1 (OQ-RC1: Earth `ExtractionRights` gives the holder the whole rent) | Sean (PR ws08b/v0.6) | ☐ |
-| 137 | Split reference renames (text only): WS-02 P-02-S1 (incl. `TAGS` owner of `"wld"` → WS-08c, code `rng.rs` with it), WS-03 P-03-S1, WS-04 P-04-S1, WS-05 P-05-S1, WS-06 P-06-S1, WS-08a P-08a-S1, WS-11 P-11-S1 in #122–#130; ConOps P-CON-S1 in #134 | Owners, WS-01 | ☐ |
+| 142 | WS-08c owner revision v0.2: inbound rows To = WS-08c, interface check with WS-03 (rent hook, prices, M2(d) #25), OQ-RC1. Prompt: `prompts/WS-08c.md` | WS-08c owner chat | ☐ |
+| 143 | Re-approve WS-08b v0.6 (split, Full annex, P-08b-D1 behavior: `ExtractionRights`, `Access`, `max_class`) and review WS-08c v0.1 (OQ-RC1: Earth `ExtractionRights` gives the holder the whole rent) | Sean (PR ws08b/v0.6) | ☐ |
+| 144 | Split reference renames (text only): WS-02 P-02-S1 (incl. `TAGS` owner of `"wld"` → WS-08c, code `rng.rs` with it), WS-03 P-03-S1, WS-04 P-04-S1, WS-05 P-05-S1, WS-06 P-06-S1, WS-08a P-08a-S1, WS-11 P-11-S1 in #122–#130; ConOps P-CON-S1 in #134 | Owners, WS-01 | ☐ |
 
 ## Pending decisions (Sean)
 
@@ -115,7 +115,7 @@ Not decided in the reform; each owner prompt asks for them first.
 | M2(a) P3 findings F-26–F-39, incl. F-37's `PolityView` question (Taylor rule on belief r*; constant `stat_capacity`) | `prototypes/economy/FINDINGS.md` | #88 |
 | M2(b) S-11–S-13 (M2b-1 landed, PR #61): S-11 gate-hint conclusiveness, S-12 AI-policy home for θ_kill/M_pause (WS-06 in #126), S-13 slot holding for paused projects | `prototypes/rnd/FINDINGS.md` | #34 |
 | Re-approval of WS-07 v1.1 and WS-02 v1.5 after their tiering revisions | — | #127, #122 |
-| Re-approval of WS-08b v0.6; WS-08c v0.1 review and OQ-RC1 | PR ws08b/v0.6 | #136 |
+| Re-approval of WS-08b v0.6; WS-08c v0.1 review and OQ-RC1 | PR ws08b/v0.6 | #143 |
 
 Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, WS-11 v0.4.
 
@@ -123,6 +123,6 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
-| 2026-11-30 | WS-08b v0.6 (PR ws08b/v0.6): tiering (Core 28 · Full 7; facility damage, debris and skyhook to `docs/specs/full/WS-08b-full.md`; WLD-098(b) merged into WLD-104); resources split into new WS-08c Draft v0.1 (WLD-057, 058, 074–092, Core 21; P-08b-R1, D-18(c)); P-08d, P-08b (WS-05), P-08b-A1 (Sol tag `"spc"`), P-08b-D1 applied; #118, #119 closed; outbound P-02/03/04/05/06/08a/11-S1 and P-CON-S1; `prompts/WS-08c.md`; next actions #135–#137 |
+| 2026-11-30 | WS-08b v0.6 (PR ws08b/v0.6): tiering (Core 28 · Full 7; facility damage, debris and skyhook to `docs/specs/full/WS-08b-full.md`; WLD-098(b) merged into WLD-104); resources split into new WS-08c Draft v0.1 (WLD-057, 058, 074–092, Core 21; P-08b-R1, D-18(c)); P-08d, P-08b (WS-05), P-08b-A1 (Sol tag `"spc"`), P-08b-D1 applied; #118, #119 closed; outbound P-02/03/04/05/06/08a/11-S1 and P-CON-S1; `prompts/WS-08c.md`; next actions #142–#144 |
 | 2026-11-30 | POAM split: done rows and the change log through 2026-11-30 moved verbatim to docs/poam-archive.md. Row #102/#103 repaired; the M7 save-name row renumbered 103 → 121 |
 | 2026-11-30 | WS-01 reform pass (prompts/WS-01-reform.md, D-1–D-18): ConOps v0.6 (Core/Full tiering P-11, one order path P-12, SYS-010–012, scope with Core/Full/Out, WS-06 Medium, WS-08c and WS-12 in the map, R-7–R-9, OQ-7–OQ-11; WS-05 and WS-08b P-CON applied); tiering standard in docs/specs/README.md; first-pass tiers in docs/tiering.md (577 Core, 23 Full); reform proposals P-*-R* in docs/proposals.md; WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, WS-11 v0.4 approved (D-13; #23, #26, #31, #41, #50, #103 closed and archived); milestones MR, M5g, M6g; next actions #122–#134; owner-revision prompts, WS-09 and WS-10 gate kickoffs, project-setup text; old kickoffs to prompts/archive/ |
