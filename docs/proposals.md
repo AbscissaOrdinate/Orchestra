@@ -18,7 +18,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-03c | WS-05 | WS-03 §2.2–2.3 | Add skill-bias index to WS-05 inputs row | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
 | P-03d | WS-05 | WS-03 §3.1, §3.6 | Contractor capital flows count in defense and space-sector profits | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
 | P-04a | WS-05 | WS-04 §3.4, §6.4 | gate_orders covers acquisition, offer, response and export-policy orders | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
-| P-06a | WS-05 | WS-06 | Use rnd::espionage_yield; set AI export policy tiers by alignment | accepted | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered |  |
+| P-06a | WS-05 | WS-06 | Use rnd::espionage_yield; set AI export policy tiers by alignment | applied (WS-06 v0.2) | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 |  |
 | P-11a | WS-05 | WS-11 | Build unit aggregates from DesignStats.achieved; consume deliveries; pay non-personnel O&S | accepted | `docs/specs/WS-05-rnd.md` §8 Edits to other documents; status also: WS-11 §8 inbound proposals closed |  |
 | P-SAL | WS-05 | salvo note §8 | DesignStats field names source the salvo note unit inputs; ground units add GroundStats | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
 | P-08b | WS-05 | WS-08b §8 | Mark P-05a/b accepted with the §3.7 forms | proposed | `docs/specs/WS-05-rnd.md` §8 Edits to other documents |  |
@@ -44,6 +44,11 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-08a-D2 | WS-06 | WS-08a settings/date/claims.ron, canon §160 claims list, WLD-012 | Add Sunda Baru irredentist claim on Patani to claims.ron | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-08b-D1 | WS-06 | WS-08b §3.4, §4.8, §4.9.5–4.9.6, §8 | Survey abroad needs SurveyAccess; ExtractionRights override first-extractor; SharedDiscovery publishes | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
 | P-11-D1 | WS-06 | WS-11 §3.8, §4.10.3, §4.11, §4.8 | On absorption, remove absorbed polity's units as captures | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 Edits to other documents |  |
+| P-02-D4 | WS-06 | WS-02 §3.3, §3.4, notification contract | SetDelegation applied by WS-06 into dip.delegation; ai::advise outside the pipeline (purpose ADVISE); SetRebelSupport order; dip.* notification kinds and WS-06's always-on interrupt kinds (OQ-11) | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.3) | #122 |
+| P-04-D6 | WS-06 | WS-04 §4.6, §4.12, §3.3 | Form for P-04-R1: rebel_support in revolution logit (+2·rs), R* (+0.1·rs), macro success ×(1 + 0.5·rs); pure revolution_odds for the AI; backed flag on the regime-change event | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.3) | #124 |
+| P-05-D2 | WS-06 | WS-05 §4.5.5, rnd::ai_orders content | Host S-12 triage in rnd::ai_orders: θ_kill 0.30, always pause on Penalty (M_pause 2), start at m_sci ≥ 0.67; values in WS-05 AI content | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.3) | #125 |
+| P-10-D1 | WS-06 | WS-10 gate plan | WS-06 batch table: G2 nightly 200 world-runs × 1,260 ticks, player all-Auto; CI smoke 8 × 240 ticks; per-band units | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.3) | #132 |
+| S-12 | WS-05 (M2(b)) | WS-06 §4.9.4 | θ_kill and M_pause as AI defaults; home in the R&D AiPolicy (rnd::ai_orders) | applied (WS-06 v0.3 §4.9.4; values to WS-05 via P-05-D2) | prototypes/rnd/FINDINGS.md S-12; POAM #34 item 3 | #34, #126 |
 | P-02-C1 | WS-07 | WS-02 §3.2, §3.3, §3.4 | New world-level control block, WS-07 owner, written in R6b | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: prompts/M4.md item 1 (WS-02 v1.4) |  |
 | P-11-C1 | WS-07 | WS-11 §3.2, §3.5 | Add Posture::Strike and combat-view fields (group, mass_t) | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
 | P-11-C2 | WS-07 | WS-11 §4.8.1 | Apply engagement records in order with s_before check; apply withdraw_to | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
@@ -51,7 +56,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-11-C4 | WS-07 | WS-11 §4.13.3 | Fit k to logit(p_win) from forecast by least squares | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
 | P-05-C1 | WS-07 | WS-05 §3.6 | TargetClass becomes content index TargetClassIdx; rotary hulls map to rotary | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-05 header v0.4.2 |  |
 | P-08-C1 | WS-07 | WS-08b §4.9.8, §3.5 | New pure facility_view(world, f) and FacilityResult for facility targets | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-08b header v0.5 |  |
-| P-06-C1 | WS-07 | WS-06 (kickoff, prompts/WS-06.md) | Provide wars(world) with sides, started and surprise; own surprise rule | accepted | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered |  |
+| P-06-C1 | WS-07 | WS-06 (kickoff, prompts/WS-06.md) | Provide wars(world) with sides, started and surprise; own surprise rule | applied (WS-06 v0.2) | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 |  |
 | P-05-C2 | WS-07 | WS-05 §3.6, §6.3, RND-106 | Make target_class optional; None exactly for munition designs | proposed | `docs/specs/WS-07-combat.md` §8 Edits to other documents |  |
 | P-08a-C1 | WS-07 | WS-08a §3.2, regions.ron | Add region attribute area_km2, written once by the content tool | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-08a header v0.4 |  |
 | P-11-C6 | WS-07 | WS-11 §3.2, §3.3 | Optional Base.subcell and aew flag in combat view | applied | `docs/specs/WS-07-combat.md` §8 Edits to other documents; status also: WS-11 header v0.4 changes |  |
@@ -87,7 +92,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-04e | WS-08b | WS-04 §7, OQ-G8 | Keep Space axis earthbound/expansionist, answering OQ-G8 | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-05a | WS-08b | WS-05 | Add capability flags (cap.offshore, cap.isru etc.) and propulsion hooks | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line |  |
 | P-05b | WS-08b | WS-05 / WS-11 | Use fissile self-sufficiency index as nuclear-program cost multiplier | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line |  |
-| P-06a | WS-08b | WS-06 | Add treaty clauses: survey access, facility access, extraction rights, discovery publication | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered |  |
+| P-06a | WS-08b | WS-06 | Add treaty clauses: survey access, facility access, extraction rights, discovery publication | applied (WS-06 v0.2) | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 |  |
 | P-07a | WS-08b | WS-07 | Engagement generator uses space.positions, co-location rule and adjacency Δv | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line (closed by WS-07 v1.0) |  |
 | P-11a | WS-08b | WS-11 | Launch sites expose pads, cadence, max vehicle class, latitude; add ground stations | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line; WS-11 §3.9 and §8 inbound closed |  |
 | P-11b | WS-08b | WS-11 | Spacecraft position and Δv stock are WS-08 state | accepted | `docs/specs/WS-08b-space.md` §8 Edits to other documents; status also: WS-08b §8 status line; WS-11 §3.9 and §8 inbound closed |  |
@@ -113,8 +118,8 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-05d | WS-11 | WS-05 §3.2, §4.7 | ProductionLine.site uses WS-11 BaseId; ship rate limited by shipyard | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
 | P-05e | WS-11 | WS-05 §3.6, §4.6.3 | DesignStats gains air_capacity, troop_capacity, flight_deck and yard flags | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
 | P-05f | WS-11 | WS-05 §3.6 GroundStats | Ground designs publish per-weapon-class firepower; drop protection | proposed | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #51, #59 |
-| P-06b | WS-11 | WS-06 | Supply Basing, Transit, Access clauses, wars and runtime ownership; own espionage | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered | #55 |
-| P-06c | WS-11 | WS-06 | React to NuclearUse and MobilizationDeclared | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered | #55 |
+| P-06b | WS-11 | WS-06 | Supply Basing, Transit, Access clauses, wars and runtime ownership; own espionage | applied (WS-06 v0.2) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 | #55 |
+| P-06c | WS-11 | WS-06 | React to NuclearUse and MobilizationDeclared | applied (WS-06 v0.2) | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; status also: WS-06 §8.1 Inbound proposals answered; status also: WS-06 v0.3 §8.1 | #55 |
 | P-07b | WS-11 | WS-07, WS-02 §3.2 | EngagementRecord per unit: strength loss, captures, munitions spent | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents; WS-02 part: no change needed, schema is WS-07 §3.4 (WS-02 v1.5 §9.1) |  |
 | P-07-F1 | WS-11 | WS-07; salvo note §8.1; Lanchester note §4.1 | Parameter-level readiness, supply and experience hooks in the kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
 | P-07-F2 | WS-11 | WS-07 | Provide deterministic expected-value forecast mode for both kernels | accepted | `docs/specs/WS-11-force-design.md` §8 Edits to other documents |  |
@@ -154,9 +159,9 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
 | P-03-G2 | WS-04 (M2(c)) | WS-03 | Pass tau_e/tau_w from ctrl to wealth_groups.step (prototype only) | proposed | prototypes/governance/FINDINGS.md G-34 | #111 |
 | P-04-R1 | WS-01 | WS-04 | rebel_support into revolution hazard and unrest; colonial path covers latent and grouped polities | proposed | D-4, D-5, D-15 | #124 |
-| P-06-R1 | WS-01 | WS-06 | Player delegation in Core (reopens OQ-D5); player Strategy from player beliefs | proposed | D-2, D-18(f) | #126 |
-| P-06-R2 | WS-01 | WS-06 | rebel_support order mirroring patron_support; detection and reputation via compliance | proposed | D-4 | #126 |
-| P-06-R3 | WS-01 | WS-06, WS-10 | §7.2 batch N in polity-runs with live subsystems and runtime | proposed | D-9 | #126 |
+| P-06-R1 | WS-01 | WS-06 | Player delegation in Core (reopens OQ-D5); player Strategy from player beliefs | applied (WS-06 v0.3, accepted with changes: §3.8, DIP-110–114) | D-2, D-18(f); WS-06 v0.3 §8.1 | #126 |
+| P-06-R2 | WS-01 | WS-06 | rebel_support order mirroring patron_support; detection and reputation via compliance | applied (WS-06 v0.3, accepted with changes: §4.14, DIP-120–123) | D-4; WS-06 v0.3 §8.1 | #126 |
+| P-06-R3 | WS-01 | WS-06, WS-10 | §7.2 batch N in polity-runs with live subsystems and runtime | applied (WS-06 v0.3 §7.2); WS-10 part via P-10-D1 | D-9; WS-06 v0.3 §8.1 | #126, #132 |
 | P-07-R1 | WS-01 | WS-07 | Standing ROE semantics (Engage, EvadeIf, WithdrawIf) and decline-engagement rule | proposed | D-8, D-18(e) | #127 |
 | P-08a-R1 | WS-01 | WS-08a | ≤ 8 latent colonial polities, total ≤ 55; grouping; close OQ-W5 | proposed | D-5, D-15 | #128 |
 | P-08a-R2 | WS-01 | WS-08a | Canon §6 hooks as documentation and G2 calibration targets, not runtime events | proposed | D-3, D-16 | #128 |
@@ -174,7 +179,7 @@ Status used is the most advanced. Rows whose own source still says proposed lag 
 | ID | From | Status used | Statuses stated (source) |
 |---|---|---|---|
 | P-02b | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-06a | WS-05 | accepted | proposed (WS-05 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered) |
+| P-06a | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
 | P-11a | WS-05 | accepted | proposed (WS-05 §8 Edits to other documents); accepted (WS-11 §8 inbound proposals closed) |
 | P-02c | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
 | P-08c | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (WS-08b header v0.5, §8 status line) |
@@ -186,7 +191,7 @@ Status used is the most advanced. Rows whose own source still says proposed lag 
 | P-11-C4 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
 | P-05-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-05 header v0.4.2) |
 | P-08-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-08b header v0.5) |
-| P-06-C1 | WS-07 | accepted | proposed (WS-07 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered) |
+| P-06-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
 | P-08a-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-08a header v0.4) |
 | P-11-C6 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
 | P-02-C2 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
@@ -195,8 +200,8 @@ Status used is the most advanced. Rows whose own source still says proposed lag 
 | P-LAN-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (docs/research/lanchester-ground.md status line) |
 | P-02h | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
 | P-02i | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-06b | WS-11 | accepted | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered) |
-| P-06c | WS-11 | accepted | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered) |
+| P-06b | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
+| P-06c | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
 | P-08e | WS-11 | accepted | proposed (WS-11 §8 Edits to other documents); accepted (WS-08a header v0.4 (WLD-047, D10)) |
 
 ### ID reuse (same ID, different issuers; kept as separate rows)

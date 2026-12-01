@@ -8,12 +8,12 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-03 | 87 | 84 | 3 | first pass |
 | WS-04 | 74 | 74 | 0 | first pass |
 | WS-05 | 88 | 83 | 5 | first pass |
-| WS-06 | 68 | 66 | 2 | first pass |
+| WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
 | WS-08a | 41 | 41 | 0 | first pass |
 | WS-08b | 56 | 49 | 7 | first pass |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **606** | **582** | **24** | |
+| **Total** | **618** | **591** | **27** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -361,7 +361,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-06
 
-68 rows.
+**Confirmed v0.3** (2026-11-30): 80 rows, Core 75, Full 5; annex `docs/specs/full/WS-06-full.md`. The spec is the source of truth from here; this list is kept for the record. Changes from the first pass: DIP-060 narrowed to the Core ladder steps; DIP-033 absorbs the allegation trigger (DIP-032 stays Full as a rate band); new DIP-085, 086, 114 (Full) and DIP-110–113, 120–123, 130 (Core). No merges.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -386,7 +386,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-030 | 5. Requirements | Compliance evidence is exact under the observer's model. | Core |  |
 | DIP-031 | 5. Requirements | Detection rises with effort and magnitude. | Core |  |
 | DIP-032 | 5. Requirements | Allegations and false alarms. | Full | Allegations and false alarms; Core keeps detection and reputation |
-| DIP-033 | 5. Requirements | Reputation is a decaying Beta mean. | Core |  |
+| DIP-033 | 5. Requirements | Reputation is a decaying Beta mean. | Core | Includes the allegation trigger (moved from DIP-032 v0.3) |
 | DIP-034 | 5. Requirements | AI breach is deliberate and explained. | Core |  |
 | DIP-040 | 5. Requirements | Intel quality and counterintelligence follow §4.5.1. | Core |  |
 | DIP-041 | 5. Requirements | Observation noise follows §4.5.2. | Core |  |
@@ -410,7 +410,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-069 | 5. Requirements | Absorption. | Core | Core but low priority |
 | DIP-058 | 5. Requirements | Frozen conflicts end. | Core |  |
 | DIP-059 | 5. Requirements | War burden for WS-04. | Core |  |
-| DIP-060 | 5. Requirements | Nuclear ladder. | Core |  |
+| DIP-060 | 5. Requirements | Nuclear ladder. | Core | Core steps: alert, demonstration, retaliation; step 3 split to DIP-085 (v0.3) |
 | DIP-061 | 5. Requirements | Reactions to `NuclearUse` and `MobilizationDeclared`. | Core |  |
 | DIP-062 | 5. Requirements | Nuclear dyads rarely fight. | Core |  |
 | DIP-070 | 5. Requirements | Strategy cadence and triggers. | Core |  |
@@ -420,12 +420,12 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-074 | 5. Requirements | Choice determinism and explanation. | Core |  |
 | DIP-075 | 5. Requirements | Export tiers per P-06a. | Core |  |
 | DIP-076 | 5. Requirements | Default subsystem rules. | Core |  |
-| DIP-080 | 5. Requirements | Macro AI is reduced and cheap. | Core |  |
+| DIP-080 | 5. Requirements | Macro AI is reduced and cheap. | Core | Core macro aims Regions + unification Annex; treaty initiative and Align split to DIP-086 (v0.3) |
 | DIP-081 | 5. Requirements | Macro posture feeds WS-03. | Core |  |
 | DIP-082 | 5. Requirements | Macro force posture rule. | Core |  |
-| DIP-083 | 5. Requirements | Whole-polity promotion. | Core |  |
+| DIP-083 | 5. Requirements | Whole-polity promotion. | Core | n_high_max 4 in Core content (D-17), 6 Full |
 | DIP-090 | 5. Requirements | Determinism. | Core |  |
-| DIP-091 | 5. Requirements | Performance. | Core |  |
+| DIP-091 | 5. Requirements | Performance. | Core | Bench at Core scale (player + 3 HF, ≤ 55 polities); 6-HF variant reported only |
 | DIP-092 | 5. Requirements | Memory. | Core |  |
 | DIP-100 | 5. Requirements | War frequency band. | Core | G2 band (SYS-010); N in polity-runs (P-06-R3) |
 | DIP-101 | 5. Requirements | Alliance reliability band. | Core | G2 band |
@@ -433,6 +433,18 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | DIP-103 | 5. Requirements | Nuclear-use frequency band. | Core |  |
 | DIP-105 | 5. Requirements | Regime-change and annexation frequency bands. | Core | G2 band |
 | DIP-104 | 5. Requirements | Information mechanisms are load-bearing. | Full | Ablation test; Full-tier verification |
+| DIP-085 | 5. Requirements | AI-initiated counterforce (ladder step 3) SHOULD follow annex §A1. | Full | New v0.3; annex §A1 |
+| DIP-086 | 5. Requirements | Macro polities SHOULD join and leave alliances and pursue `Align` aims per annex §A2. | Full | New v0.3; annex §A2; move back to Core if DIP-102 misses |
+| DIP-110 | 5. Requirements | Delegation modes per subsystem, effective next D2. | Core | New v0.3; SYS-011 (P-06-R1) |
+| DIP-111 | 5. Requirements | Player Strategy from the player's beliefs while delegated. | Core | New v0.3; D-18(f) |
+| DIP-112 | 5. Requirements | Advisor is a pure query. | Core | New v0.3; SYS-011 |
+| DIP-113 | 5. Requirements | All Auto = AI polity. | Core | New v0.3; P-12, SYS-011 |
+| DIP-114 | 5. Requirements | Player Strategy overrides. | Full | New v0.3; ConOps §3 Full |
+| DIP-120 | 5. Requirements | SetRebelSupport: targets, cap, cost. | Core | New v0.3; D-4 (P-06-R2) |
+| DIP-121 | 5. Requirements | Rebel support detection and reputation (Subversion). | Core | New v0.3; D-4 |
+| DIP-122 | 5. Requirements | rebel_support to WS-04; credited revolutions. | Core | New v0.3; P-04-R1, P-04-D6 |
+| DIP-123 | 5. Requirements | AI rebel-support option rule. | Core | New v0.3; G2 decolonization and regime-change bands |
+| DIP-130 | 5. Requirements | Notification kinds and always-on interrupts. | Core | New v0.3; SYS-011, SYS-012 |
 
 ## WS-07
 
