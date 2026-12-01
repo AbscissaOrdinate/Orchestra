@@ -1,18 +1,18 @@
 # WS-04 — Governance & Factions
 Status: Draft v0.6 (owner revision; v0.5 review closed by Sean 2026-12-01, POAM #85) · Parent: ConOps v0.6 §3 (governance, nonstate, decolonization rows), §4, §5 (P-3, P-4, P-6, P-7, P-8, P-11, P-12), §6 governance/factions/services rows, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-010, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (notification contract, delegation), WS-03 Draft v0.7 (§2.4 contract, ECO-155), WS-05 v0.5 (P-04a), WS-06 v0.3 (P-04-D1–D6), WS-08a v0.5 (§3.5 field ownership, WLD-026), WS-08b v0.6 / WS-08c v0.1 (P-04a–e, P-04-S1), WS-11 v0.4 (P-04f–h) · Last updated: 2026-12-01
-Tiering: Core 82 SHALL · Full 2 SHOULD · annex: none
+Tiering: Core 83 SHALL · Full 2 SHOULD · annex: none
 
 Tags: **[V]** verified (source linked) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(c) prototype).
 Prototype plan: `prototypes/governance/PLAN.md`. M2(c) results: `prototypes/governance/RESULTS.md`, findings G-0–G-34: `FINDINGS.md`.
 
 **v0.6 changes (owner revision, WS-01 reform D-1–D-18; Sean's #110 and #85 decisions, 2026-12-01):**
-- **Tiering (P-11, D-1).** Every row has a Tier and SHALL/SHOULD wording. Core 82 · Full 2: GOV-078 (the gradualism batch; the convex shift itself stays Core in GOV-073) and new GOV-017 (faction display fields). **GOV-063 merged into GOV-076** (both: more vetoes, fewer changes); ID retired. No annex: the two Full rows have no behavior text worth moving.
+- **Tiering (P-11, D-1).** Every row has a Tier and SHALL/SHOULD wording. Core 83 · Full 2: GOV-078 (the gradualism batch; the convex shift itself stays Core in GOV-073) and new GOV-017 (faction display fields). **GOV-063 merged into GOV-076** (both: more vetoes, fewer changes); ID retired. No annex: the two Full rows have no behavior text worth moving.
 - **Proxy and patron support (P-04-R1 with WS-06 P-04-D6; P-04-D1).** `rebel_support` raises the revolution logit, unrest and revolution success; `patron_support` adds the patron's coercion to the loyal side (§4.6, new GOV-047). A pure `revolution_odds` serves the WS-06 AI (new GOV-083). OQ-G12 closed.
 - **Decolonization (P-04-R1, P-04-W1, D-5, D-15).** `colonial_administration` and `IndependenceDeclared` cover all 16 colonial administrations, the 8 latent ones included. Independence constitutions for the latent 8 (§6.1b); a `confederal` overlay beside `federal` (§6.1a) for grouped polities.
 - **WS-06 contracts (P-04-D2–D5).** Regime change by `Impose`/`Restore` as forced reforms with a `prior` snapshot (GOV-048); annexation unrest (GOV-049); `gov::ai_orders` (§3.6, GOV-082); `DeclareWar`/`JoinWar` gated through a new `war` veto scope; back-down, territory-loss and lost-war legitimacy; `elected_executive` in `GovSummary` (GOV-068, GOV-069). OQ-G13 closed.
 - **WS-11 contracts (P-04f–h).** Gates for `Mobilize { General }`, `NuclearTest`, `NuclearRelease` (new `BlockReason::LawForbids`); service factions' line interest reads `service_spend`; conscription term and draft band (new order `SetConscriptionTerms`) and an ordered women's-status enum (GOV-084).
 - **Notifications (P-02-R4, SYS-012).** §3.7 maps every warning band (unrest, legitimacy, coup and revolution risk, minority, budget block) and every election, coup, revolution, extrication and independence to a `gov.*` kind (new GOV-099).
-- **#110 (Sean, 2026-12-01: accept G-30–G-34; OQ-G14 option (a)).** S2 batch sized by power, 800 runs per regime (G-30, §7.2); GOV-013 reworded to top-bin composition (G-32); G-24 closed and the inflation-incidence channel is a requirement (G-33, new GOV-037; WS-03 note P-03-G3); G-14 retune deferred to M2(a) freeze (G-31, POAM #112). OQ-G14 closed (a): slow inequality bites only through crises; OQ-G10 closed with it.
+- **#110 (Sean, 2026-12-01: accept G-30–G-34; OQ-G14 option (a)).** S2 batch sized by power, 800 runs per regime (G-30, §7.2); GOV-013 reworded to top-bin composition (G-32); G-24 closed and the inflation-incidence channel is a requirement (G-33, new GOV-037; WS-03 note P-03-G3, accepted in WS-03 v0.8); the shortage index gets its own material term (WS-03 P-04-E1, new GOV-038); G-14 retune deferred to M2(a) freeze (G-31, POAM #112). OQ-G14 closed (a): slow inequality bites only through crises; OQ-G10 closed with it.
 - **Batch N in polity-runs (P-10-R1, D-9).** §7.2 batch table: CI smoke vs. nightly, N in polity-runs, runtime.
 - **Text-only:** P-04-A1 (WS-04 makes no worldgen draws; tag `"gov"` if it ever does, §4.13), P-04-S1 (resource references read WS-08c), P-04a marked applied (v0.5). P-04-U1 accepted as Full GOV-017.
 
@@ -227,7 +227,7 @@ WS-04 raises notifications only through the WS-02 contract (kind, severity, subj
 | `gov.coup_risk` | annualized coup probability 1 − Π_f(1 − p_f)^12 enters ≥ 5% or ≥ 20% (re-arm at 0.8×) | Warning | Own | each coercive faction's logit | ● selectable |
 | `gov.revolution_risk` | annualized revolution probability enters ≥ 2% or ≥ 10% (re-arm at 0.8×) | Warning | Own | revolution logit | ● selectable |
 | `gov.coalition` | a member departs (§4.5), or C falls below θ (minority, early election scheduled, or regime crisis) | Warning | Own | coalition clout vs. θ | ● selectable |
-| `gov.budget_blocked` | `EnactBudget` blocked by a veto or the ethics box (last year's budget stays) | Warning | Own | the blocking institution's ΣqΔU | ● selectable |
+| `gov.budget_blocked` | `EnactBudget` blocked by a veto or the ethics box (last year's budget stays; the only budget-failure notification, since WS-03 v0.8 drops `eco.budget_failed`) | Warning | Own | the blocking institution's ΣqΔU | ● selectable |
 | `gov.election` | an election is held in x; payload outcome via the event | Warning if C loses, else Info | Own; Public for the result | V, V_rep, θ | ● selectable (D-2 "elections") |
 | `gov.succession` | a succession event opens the window (§4.5) | Warning | Own | coup logits in the window | selectable |
 | `gov.coup` | a coup is attempted in x | **Critical** if it succeeds, Warning if it fails | Own | P_success terms | always on when Critical |
@@ -310,7 +310,7 @@ Units are a fraction of the faction's core income per month. Ē[·] is an EMA wi
 
 | Term | Formula | Default |
 |---|---|---|
-| Material | mat_f = Σ_k w_fk·disp_growth_12m_k (WS-03). Breakdown: 12-month changes of the faction's core-weighted eff_tax_rate, transfers, inflation_loss and unemp_exposure, plus a residual "market income and membership change" term. The terms sum exactly. WS-04 keeps a 12-month ring of each faction's 5 core-weighted fields (≈ 720 values per polity). | fully adaptive (12-month window) |
+| Material | mat_f = Σ_k w_fk·disp_growth_12m_k (WS-03). Breakdown: 12-month changes of the faction's core-weighted eff_tax_rate, transfers, inflation_loss and unemp_exposure; a **shortage** term −[ln(1 + o_t) − ln(1 + o_{t−12})] with o the WS-03 shortage index (v0.6, P-04-E1: under price controls WS-03 deflates every key's `real_disp_income` by (1 + O/Y), WS-03 §2.4, §3.12); plus a residual "market income and membership change" term. The terms sum exactly. WS-04 keeps a 12-month ring of each faction's 5 core-weighted fields (≈ 720 values per polity) and of o (12 values). | fully adaptive (12-month window) |
 | Public goods | pub_f = β_f·G_pc / y_f, G_pc = Σ_{l∈public} v_l·spend_l / population | β_f content, default 2 [D] |
 | Private goods | x_f = 1[f∈C]·Rents·r_f / (W_people·κ^C_f·y_f), where Rents is the WS-03 corruption-rents amount (spending leakage plus WS-08c's diverted resource rents (P-04-S1), two labeled breakdown terms), r_f the player's allocation and κ^C_f f's share of coalition clout. prv_f = p_max·x_f/(h + x_f) (G-1: the linear form made a 20-member junta's rents worth hundreds of times income) | default r_f = κ^C_f; p_max 0.5, h 10 [D] |
 | Adapted level | X̃_f = X_f − κ·Ē[X_f] for X ∈ {pub, prv} | κ = 0.7 [D]: a permanent change keeps 30% of its effect |
@@ -479,7 +479,7 @@ Failure modes: **stall** (π ≤ 0 after ≥ 6 ticks, or Sup < θ_r for 12 conse
 
 ## 5. Requirements
 
-Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 82 · Full 2 (GOV-017, GOV-078). Merged in v0.6: GOV-063 into GOV-076 (ID retired). New in v0.6: GOV-017, 037, 047–049, 068, 069, 082–084, 099.
+Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 83 · Full 2 (GOV-017, GOV-078). Merged in v0.6: GOV-063 into GOV-076 (ID retired). New in v0.6: GOV-017, 037, 038, 047–049, 068, 069, 082–084, 099.
 
 | ID | Requirement | Acceptance criterion (testable) | Trace | Tier |
 |---|---|---|---|---|
@@ -515,6 +515,7 @@ Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. C
 | GOV-035 | The rents/public-goods trade-off SHALL emerge by regime (revised v0.5, G-15). | At each preset's default start with K = 0.05, add 0.1% of GDP as rents vs. as public spending. Survival support (non-electoral: Σ_C c_f·s_f; electoral: expected V) rises more from rents for `single_party`, `personalist`, `military_junta`, and more from public goods for `parliamentary_republic`, `presidential_republic`, `constitutional_monarchy`. A coalition-size sweep (S3) shows a W band in which rents win (`gov_035_selectorate_tradeoff_small_W`). | m1 §2.2, P-8 | Core |
 | GOV-036 | A, Λ, axes and probabilities SHALL use the squash rule. | ARC-041 tolerance for each after 120 ticks; term signs equal the underlying term signs. | SYS-004 | Core |
 | GOV-037 | Inflation incidence SHALL reach factions through WS-03's `inflation_loss`, counted once inside `real_disp_income` (v0.6, G-33). | Stub raising `inflation_loss` on bins 6–14 by 5% of disposable income (with `real_disp_income` lower by the same, §3.2 item 6) lowers mat for factions with core weight there by exactly the core-weighted change, as the `inflation` breakdown term, with Σ terms = mat within 1e-12; keys with `inflation_loss` 0 are unchanged (port of the M2(c) `g24_inflation_incidence_reaches_keys` check). | G-33, WS-03 §2.4 | Core |
+| GOV-038 | Shortage under price controls SHALL appear as its own material term (v0.6, WS-03 P-04-E1). | Stub with the shortage index o rising 0 → 0.10 over 12 months and every key's `real_disp_income` deflated by (1 + o): each faction's `shortage` term equals −ln(1.10) within 1e-12, the residual term is unchanged from the o = 0 run, and Σ terms = mat within 1e-12. | WS-03 §2.4, §3.12, F-36 | Core |
 | **Coalition, elections, succession** ||||
 | GOV-040 | Coalition formation SHALL be validated (θ on c⁻, Λ ≥ −0.1, PC). | `FormCoalition` failing each check gives a rejection event and no state change; a valid one costs exactly the PC in §4.7. | ARC-022 | Core |
 | GOV-041 | Members SHALL leave after 3 ticks below −0.3. | Departure event at tick 3, not before; a recovery at tick 2 resets the count. | P-3 | Core |
@@ -752,6 +753,8 @@ Every instrument has exactly one channel and a sparse row of axis weights (GOV-0
 | Institution parameters: franchise breadth, election fairness, judicial independence | none | Government +●● each |
 | Laws (§6.3) | none | conscription Military +●●; press, assembly, internal security, civil-military Oppression +●● (toward the restrictive option); religion & state Knowledge −●●; nuclear posture Nuclear +●●●; pension age (lower) Welfare +●; women's status (equal) Knowledge +●●; price controls (permitted) Economy +● |
 
+**Core note (WS-03 v0.8, ECO-148 Full):** the mortgage LTV cap, deductibility, pension funded share and social housing orders are accepted in Core, but homeownership and the funded share stay at archetype values, so these four rows move only ideology (axes) in Core and have no material incidence until ECO-148 is ported. The rows and channels stay as below.
+
 Three of WS-03's four new instruments map differently from its suggestion (all to Welfare):
 - **The LTV cap goes to Economy.** It's macroprudential regulation, the same family as the other `SetRegulation` levers. Its distributional effect (renters priced out of ownership) already reaches factions through incidence.
 - **Deductibility is Welfare −, the elite-serving pole.** The subsidy rises with the marginal rate and the size of the mortgage, so its value goes mostly to upper-middle and upper homeowners [R].
@@ -842,13 +845,14 @@ Estimated R5 cost per high-fidelity polity: 12 factions × ~240 keys membership,
 | P-04-S1 | WS-08b | **Applied (text)** | §3.3, §4.4, §6.4, OQ-G8 |
 | P-04-U1 | WS-09 | **Accepted as Full** (fields optional, defaults stated) | GOV-017, §6 |
 | P-04a | WS-05 | Applied in v0.5 | §3.4, §6.4 |
+| P-04-E1 | WS-03 (v0.8) | **Accepted:** `shortage` term in the material breakdown | §4.4, GOV-038 |
 
 ### 9.2 Outbound
 
 | ID | To | Proposal | Why |
 |---|---|---|---|
 | P-02-G1 | WS-02 §3.3, §3.4 | Register the 15 `gov.*` kinds of §3.7 in `notify::KINDS` (severities and audiences as listed; suggested interrupt defaults ●); `SetConscriptionTerms` is `Subsystem::Gov`; `BlockReason::LawForbids { group }` joins the gate type WS-02 re-exports | SYS-012, §3.4, §3.7 |
-| P-03-G3 | WS-03 §2.4 | State that `real_disp_income` and `disp_growth_12m` are net of `inflation_loss` (WS-04 §3.2 item 6, GOV-037) | G-33 |
+| P-03-G3 | WS-03 §2.4 | (Accepted in WS-03 v0.8.) State that `real_disp_income` and `disp_growth_12m` are net of `inflation_loss` (WS-04 §3.2 item 6, GOV-037) | G-33 |
 | P-06-G1 | WS-06 §3.4, §4.9.4, §4.14.4 | Text alignment: (a) the AI's Unity step is intensity 1 (integer); (b) `revolution_odds(b: &GovBelief, rs)` takes believed L, R, Σ and the target's public preset; (c) `JoinWar` under casus foederis is PC 0 and outside `war` vetoes, other `JoinWar` as `DeclareWar`; (d) `elected_executive` = `Elected`, universal franchise, φ ≥ 0.7 | P-04-D3, P-04-D6 |
 | P-11-G1 | WS-11 §3.7, §4.5 | Term and draft band arrive through WS-04's `SetConscriptionTerms` (bounds 6–36 months, 17–27 years); women's status is the ordered `WomensStatus` enum | P-04h |
 | P-10-G1 | WS-10 gate plan | Take WS-04's §7.2 batch table (N in polity-runs, smoke vs. nightly, runtimes) into the G1/G2 plan; WS-04 coup and revolution bands are read per polity-year by current preset | P-10-R1, D-9 |

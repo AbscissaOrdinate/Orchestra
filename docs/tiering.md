@@ -6,7 +6,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 |---|---|---|---|---|
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
-| WS-04 | 84 | 82 | 2 | confirmed v0.6 |
+| WS-04 | 85 | 83 | 2 | confirmed v0.6 |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 61 | 60 | 1 | first pass |
@@ -14,7 +14,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 76 | 72 | 4 | first pass |
-| **Total** | **632** | **598** | **34** | |
+| **Total** | **633** | **599** | **34** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -186,7 +186,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-04
 
-Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 84 rows: Core 82 · Full 2; GOV-063 merged into GOV-076 (ID retired). The spec is the source of truth.
+Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; GOV-063 merged into GOV-076 (ID retired). The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -218,6 +218,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 84 rows: Core 82 · Full 2; G
 | GOV-035 | 5. Requirements | The rents/public-goods trade-off SHALL emerge by regime (revised v0.5, G-15). | Core |  |
 | GOV-036 | 5. Requirements | A, Λ, axes and probabilities SHALL use the squash rule. | Core |  |
 | GOV-037 | 5. Requirements | Inflation incidence SHALL reach factions through WS-03's `inflation_loss`, counted once inside `real | Core | New v0.6 |
+| GOV-038 | 5. Requirements | Shortage under price controls SHALL appear as its own material term (v0.6, WS-03 P-04-E1). | Core | New v0.6 (P-04-E1) |
 | GOV-040 | 5. Requirements | Coalition formation SHALL be validated (θ on c⁻, Λ ≥ −0.1, PC). | Core |  |
 | GOV-041 | 5. Requirements | Members SHALL leave after 3 ticks below −0.3. | Core |  |
 | GOV-042 | 5. Requirements | Minority governments SHALL trigger the §4.5 consequences. | Core |  |
