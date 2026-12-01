@@ -184,6 +184,16 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-11-S1 | WS-08b | WS-11 §3.9, §4.11 | Fissile index cites WS-08c §4.6; text only | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #130 |
 | P-CON-S1 | WS-08b | ConOps §3 space map row | Move "prospecting" from the space map row to the resources row (WS-08c) | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #134 |
 
+## UI direction proposals (2026-12-01)
+
+From the WS-09 pre-kickoff (`docs/design/WS-09-ui-direction.md` §11).
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-CON-U1 | WS-09 | ConOps §3, §6, §7 | Symbology is APP-6 via milsymbol (was MIL-STD-2525) | proposed | `docs/design/WS-09-ui-direction.md` §8, §11 | #157 |
+| P-04-U1 | WS-09 | WS-04 §6 | Faction display fields `color` (hex) and `glyph` (one letter), unique per polity, validated | proposed | `docs/design/WS-09-ui-direction.md` §6, §11 | #156 |
+| P-08a-U1 | WS-09 | WS-08a | (a) Natural Earth admin-1 display geometry merged to regions; (b) optional `Polity.flag` asset path, DATE flags as content; (c) optional `offices.ron` curated office names (Full) | proposed | `docs/design/WS-09-ui-direction.md` §3, §4, §8, §11 | #155 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)
