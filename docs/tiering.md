@@ -4,7 +4,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
-| WS-02 | 55 | 53 | 2 | confirmed v1.5 |
+| WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 87 | 84 | 3 | first pass |
 | WS-04 | 74 | 74 | 0 | first pass |
 | WS-05 | 88 | 83 | 5 | first pass |

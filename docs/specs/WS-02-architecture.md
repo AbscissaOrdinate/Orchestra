@@ -1,5 +1,5 @@
 # WS-02 — Architecture & Data Model
-Status: v1.5 for re-approval (2026-11-30; Approved v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-11-30
+Status: Approved v1.5 (2026-11-30; v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-11-30
 Tiering: Core 53 SHALL · Full 2 SHOULD · annex: none
 
 Tags: **[V]** verified (source or measurement given) · **[R]** recalled, not checked · **[D]** design choice.

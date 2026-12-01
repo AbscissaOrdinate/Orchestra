@@ -13,7 +13,7 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | M0 | Project setup | Repo scaffolded; ConOps baselined; spec template, grader agent, and kickoff prompts committed | WS-01, WS-10 | ☑ |
 | M1 | Research & key ADRs | Research backlog (ConOps §12) closed; ADRs for the stack, content format, and setting licensing (OQ-1, OQ-2, OQ-5) | WS-01, WS-02, WS-08 | ☑ |
 | M2 | Model prototypes | Python/MATLAB prototypes of: (a) fiscal + tax + bonds, (b) the R&D latent-truth/belief model, (c) faction/selectorate stability. Each is batch-run and shown stable over 1955–2060. | WS-03, WS-04, WS-05 | ◐ ((a) P1–P3 built, 78 tests pass, P4–P5 open; (b) B1, B3, B2-lite, B2 full and B4 built and passing at 3 seeds; findings S-1–S-13 in `prototypes/rnd/FINDINGS.md`; B5–B9 open; (c) built and batch-run, stable over 3 seeds, findings G-0–G-29 in `prototypes/governance/FINDINGS.md`, written back in WS-04 v0.5; S2/S5 rerun coupled to M2(a) P3, G-30–G-34 proposed) |
-| M3 | Core specs approved | WS-02, 03, 04, and 05 specs with numbered requirements and acceptance criteria | WS-02–05 | ◐ (WS-02 approved v1.0, v1.4 approved, v1.5 awaiting re-approval (#138); WS-05 v0.2 approved (PR #26), v0.4.1 awaiting approval (#41); WS-03 v0.7 and WS-04 v0.5 drafts not yet approved) |
+| M3 | Core specs approved | WS-02, 03, 04, and 05 specs with numbered requirements and acceptance criteria | WS-02–05 | ◐ (WS-02 approved v1.5 (2026-11-30); WS-05 v0.2 approved (PR #26), v0.4.1 awaiting approval (#41); WS-03 v0.7 and WS-04 v0.5 drafts not yet approved) |
 | M4 | Sim-core skeleton | Tick loop, seeded RNG, content loading, breakdown/explain API, CLI batch runner. SYS-002, 003, 004, and 007 pass. | WS-02, WS-10 | ◐ (M4a done: workspace, toolchain 1.100.1, dep allowlist, clippy bans, CI, Tauri stub; M4b done: state model, beliefs, graphs, tick pipeline, order validation, NaN guard, stubs; M4c done: RNG factory and golden values, `Lazy`/explain API, `History` ring/autosaves; M4e done out of order, before M4d: save/load, input log, replay, state hash, minimal `orchestra run` (ARC-060–063; see the M4e PR); M4d done: content loading and validation, ported WS-08a tests, WS-08b/WS-05 content types, canonical content hash, `WorldgenRng` and `TAGS`, five belief ranges, I1 hooks, `control`, player choice, format 2 (ARC-016/025/026/031/034/035, ARC-050–053, WLD-005/050/051/060/075/076/079; see the M4d PR); M4f open) |
 | M5 | Core triad in Rust | Economy, governance, and R&D implemented to spec, with batch stability tests in CI | WS-03–05 | ☐ |
 | M5g | Gate G1 | AI-only triad batches (diplomacy and forces stubbed) inside the WS-10 G1 bands (SYS-010) | WS-10, WS-03–05 | ☐ |
@@ -93,7 +93,6 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 135 | Implement WS-02 v1.5 in code (M4f, or an M4g PR after M4f): one format bump for `WorldHeader.start`, `delegation` and `SaveHeader.codec` (regenerate the fixture, `Codec::None`); `header.date()`; `Notification` sink and `notify::KINDS` (ARC-027); `SetDelegation`, `OrderKind::subsystem`, `advise`, `History::advance` with stub policies (ARC-028, ARC-029); `PolityView::other` returning `PublicAggregates` (ARC-012, P-02-D2) before any M5 AI code; R7 polity death on a stub `absorbed` list (ARC-084); 1980 test scenario and `ci/arc_054_no_literal_year.sh` (ARC-054); ARC-004 `allow` grep; `--content` on every command and `--player` (ARC-070). ARC-064 compression is Full (after M8) | M4f/M4g session | ☐ |
 | 136 | WS-06 increment (M6): `dip: DipState`, `TreatyId`, `CrisisId`, WS-06 orders and events, subject ranges `dip.polity`/`dip.compliance` (ARC-016 seven ranges), `DipView` in `PolityView`, control's owner from `dip.owner` (WS-02 v1.5 §3.2, §3.3, §3.8; P-02-D1) | M6 code session | ☐ |
 | 137 | Apply P-CON-A1: close ConOps OQ-11 with WS-02 OQ-A7 (always-on = every Critical notification visible to the player; advance cap 12 from {1, 3, 6, 12, 24, 60}) | WS-01 | ☐ |
-| 138 | Review and re-approve WS-02 v1.5 (P-02-R1–R5, P-02-D1–D3, M4 conventions; new ARC-027/028/029/054/064/084; OQ-A7 answers ConOps OQ-11) | Sean (PR ws02/v1.5) | ☐ |
 
 ## Pending decisions (Sean)
 
@@ -106,7 +105,7 @@ Not decided in the reform; each owner prompt asks for them first.
 | WS-03 OQ-E1–E8 (incl. OQ-E5's ConOps edits, P-CON-E1) and the v0.3 review | WS-03 §9 | #14, #20 |
 | M2(a) P3 findings F-26–F-39, incl. F-37's `PolityView` question (Taylor rule on belief r*; constant `stat_capacity`) | `prototypes/economy/FINDINGS.md` | #88 |
 | M2(b) S-11–S-13 (M2b-1 landed, PR #61): S-11 gate-hint conclusiveness, S-12 AI-policy home for θ_kill/M_pause (WS-06 in #126), S-13 slot holding for paused projects | `prototypes/rnd/FINDINGS.md` | #34 |
-| Re-approval of WS-07 v1.1 and WS-02 v1.5 after their tiering revisions | PR ws02/v1.5 | #127, #138 |
+| Re-approval of WS-07 v1.1 after its tiering revision | — | #127 |
 
 Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, WS-11 v0.4.
 
@@ -114,6 +113,7 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | WS-02 v1.5 approved by Sean (#138 closed and archived) |
 | 2026-11-30 | WS-02 v1.5 (#122): tiering (Core 53 SHALL · Full 2 SHOULD, `docs/tiering.md` confirmed); P-02-R1 (16 MB, 55 polities), P-02-R2 (codec field; compression Full ARC-064), P-02-R3 (delegation; interrupts as session setting; OQ-11 answered as OQ-A7), P-02-R4 (notifications, + audience), P-02-R5 (start date, ARC-054), P-02-D1–D3 applied; M4 conventions #38, #101, #102, #115–#117 recorded; #100 closed (no change); outbound P-06-A1, P-CON-A1; done rows archived; new #135–#138 |
 | 2026-11-30 | POAM split: done rows and the change log through 2026-11-30 moved verbatim to docs/poam-archive.md. Row #102/#103 repaired; the M7 save-name row renumbered 103 → 121 |
 | 2026-11-30 | WS-01 reform pass (prompts/WS-01-reform.md, D-1–D-18): ConOps v0.6 (Core/Full tiering P-11, one order path P-12, SYS-010–012, scope with Core/Full/Out, WS-06 Medium, WS-08c and WS-12 in the map, R-7–R-9, OQ-7–OQ-11; WS-05 and WS-08b P-CON applied); tiering standard in docs/specs/README.md; first-pass tiers in docs/tiering.md (577 Core, 23 Full); reform proposals P-*-R* in docs/proposals.md; WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, WS-11 v0.4 approved (D-13; #23, #26, #31, #41, #50, #103 closed and archived); milestones MR, M5g, M6g; next actions #122–#134; owner-revision prompts, WS-09 and WS-10 gate kickoffs, project-setup text; old kickoffs to prompts/archive/ |
