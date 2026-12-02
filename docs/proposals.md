@@ -2,6 +2,8 @@
 
 Proposal ledger. One row per proposal (P-xx) across specs, notes and prompts. Status: proposed / accepted / applied / rejected / superseded. Owners update their rows when they revise.
 
+Open rows by target: `awk -F'|' '$4 ~ /WS-NN/ && $6 ~ /^ *(proposed|accepted)/' docs/proposals.md`. The 2026-12 response cycle routes every open row to a session: `prompts/response/README.md`. New IDs: `P-<target>-<issuer letter><n>`, continuing the issuer's numbering (letters in `prompts/response/README.md` §3).
+
 Rows are keyed by (ID, From): several issuers reuse the same ID for different proposals (see Conflicts, ID reuse). Summaries are paraphrased from the source row; status is the most advanced status the sources state.
 
 | ID | From | To | Summary | Status | Source | POAM # |
@@ -107,7 +109,7 @@ Rows are keyed by (ID, From): several issuers reuse the same ID for different pr
 | P-11e | WS-08b | WS-11 | Expose staying_power in combat_view for debris hazard hits | applied (WS-11 v0.5: `staying_power` already in `combat_view`, §3.5; hazards Full, WLD-105) | `docs/specs/WS-08b-space.md` §8 Edits to other documents | #94, #130 |
 | P-08a1 | WS-08b | WS-08a §3.2, WLD-047 | resource_tags uses WS-08b vocabulary; reserved field removable if OQ-S1 accepted | applied (WS-08a v0.3) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-08a2 | WS-08b | WS-08a content | Add settings/date/deposit_start.ron (1955 development levels) | applied | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
-| P-SAL | WS-08b | salvo note §8.1, §7.2, §11 | orbit_regime is WS-08b OrbitRegime; spacecraft refill per §4.9.6 | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
+| P-SAL | WS-08b | salvo note §8.1, §7.2, §11 | orbit_regime is WS-08b OrbitRegime; spacecraft refill per §4.9.6 | proposed | `docs/specs/WS-08b-space.md` §8 Edits to other documents | #195 (WS-07 owns the salvo note) |
 | P-CON | WS-08b | ConOps §6 space row | Update ConOps §6 space row to the Δv-graph and resource model | applied (ConOps v0.6) | `docs/specs/WS-08b-space.md` §8 Edits to other documents |  |
 | P-CON-F1 | WS-11 | ConOps §5 P-10, §6 Combat row | Reword ConOps P-10: tracked units expose a few aggregates | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #58 |
 | P-CON-F2 | WS-11 | ConOps §3 Munitions row | ConOps §3 Munitions row: aggregate classes held per unit or base, ≤ 2 lots | applied | `docs/specs/WS-11-force-design.md` §8 Edits to other documents | #58 |
@@ -217,10 +219,10 @@ From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows 
 | P-07-U2 | WS-09 | WS-07 §3.4 | Full candidate: hits, leakers, overkill in the engagement annex | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-08b-U1 | WS-09 | WS-08b §3 | Register `spc.*` notification kinds (supply below `abandon_below`, abandoned, mission arrived, launch, facility completed) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-08c-U1 | WS-09 | WS-08c §3 | Register `wld.*` notification kinds (survey completed, deposit discovered, development completed, any price band) | applied (WS-08c v0.2 §3.7, WLD-107: seven kinds incl. body discovered, development stalled, public price band, order rejected) | `docs/specs/WS-09-ui.md` §8 (v0.1); WS-08c v0.2 §8.1 | #181, #142 |
-| P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's. **v0.2 (Sean):** a per-polity contact log (region, domain, echelon and owner estimates, source engagement/ISR/intelligence, month seen) kept 3 ticks; display age is a UI setting | proposed (amended v0.2) |
-| P-02-U5 | WS-09 | WS-02 §3.3 | `Stop::EndOfRun(EndReason)` with `EndDate` and `PlayerPolityEnded`; `step`/`advance` refuse past it; end date from the scenario, default 2060-12 | proposed |
-| P-06-U2 | WS-09 | WS-06 §4 (intelligence) | Intelligence collection yields `Sighting`s of the target's units into the collector's contact log (P-11-U1); rate and accuracy from Q_ij | proposed |
-| P-CON-U3 | WS-09 | ConOps §2 | The run also ends when the player's polity is absorbed or extinguished; observer mode is Full | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's. **v0.2 (Sean):** a per-polity contact log (region, domain, echelon and owner estimates, source engagement/ISR/intelligence, month seen) kept 3 ticks; display age is a UI setting | proposed (amended v0.2) | `docs/specs/WS-09-ui.md` §8 (v0.2) | #181 |
+| P-02-U5 | WS-09 | WS-02 §3.3 | `Stop::EndOfRun(EndReason)` with `EndDate` and `PlayerPolityEnded`; `step`/`advance` refuse past it; end date from the scenario, default 2060-12 | proposed | `docs/specs/WS-09-ui.md` §8 (v0.2) | #180 |
+| P-06-U2 | WS-09 | WS-06 §4 (intelligence) | Intelligence collection yields `Sighting`s of the target's units into the collector's contact log (P-11-U1); rate and accuracy from Q_ij | proposed | `docs/specs/WS-09-ui.md` §8 (v0.2) | #181 |
+| P-CON-U3 | WS-09 | ConOps §2 | The run also ends when the player's polity is absorbed or extinguished; observer mode is Full | proposed | `docs/specs/WS-09-ui.md` §8 (v0.2) | #185 |
 | P-CON-U2 | WS-09 | ConOps OQ-11 | Close OQ-11's WS-09 half: default interrupts = owners' ● marks + every Critical; WS-06 deadline kinds locked on unless `dip` is Auto | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #137 |
 
 ## WS-04 v0.6 proposals (2026-12-01)
