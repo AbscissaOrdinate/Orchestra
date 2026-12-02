@@ -1,0 +1,548 @@
+{
+ "name": "Orchestra",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "paper",
+    "name": "Paper"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "frame",
+    "value": "#1E2320",
+    "usage": "Frame chrome: header bar, headline strip, department rail. Only frame-text sits on it."
+   },
+   {
+    "name": "frame-text",
+    "value": "#C9D6A3",
+    "usage": "Text and rules on frame (10.4:1). Phosphor green of the header strip."
+   },
+   {
+    "name": "frame-line",
+    "value": "#3A4239",
+    "usage": "Dividers inside the frame; decorative only."
+   },
+   {
+    "name": "manila",
+    "value": "#EADFC0",
+    "usage": "Ground of internal documents: memoranda, cables, registers, annexes."
+   },
+   {
+    "name": "offwhite",
+    "value": "#F1ECDD",
+    "usage": "Ground of official publications: bulletins, communiqués, estimates' cover, title screen."
+   },
+   {
+    "name": "desk",
+    "value": "#C9BC95",
+    "usage": "Workspace ground behind papers. Text on it: ink, oxblood, navy or pine only (D13)."
+   },
+   {
+    "name": "ink",
+    "value": "#22201B",
+    "usage": "Body text and figures on every paper (12.3:1 manila, 13.8:1 off-white, 8.6:1 desk)."
+   },
+   {
+    "name": "muted",
+    "value": "#5A5244",
+    "usage": "Secondary text, footnotes, captions, ROUTINE precedence, empty states. Not on the desk ground (4.1:1)."
+   },
+   {
+    "name": "rule",
+    "value": "#9A8E6E",
+    "usage": "Hairline rules, table borders, slider track on paper. Decorative; never the only carrier of meaning."
+   },
+   {
+    "name": "oxblood",
+    "value": "#7A231B",
+    "usage": "Deep accent: FLASH, blocked gates, hostile emphasis, seals' default ink, classification banners."
+   },
+   {
+    "name": "navy",
+    "value": "#1F3F6B",
+    "usage": "Deep accent: links, focus ring, PRIORITY, own-side emphasis, selected rows."
+   },
+   {
+    "name": "pine",
+    "value": "#1F4A35",
+    "usage": "Deep accent (v0.2): approvals, passed gates, Treasury and civil seals. Sits on every ground incl. desk (5.3:1)."
+   },
+   {
+    "name": "forest",
+    "value": "#2F5D46",
+    "usage": "Lighter green for marks and chart lines on paper; text only on manila/off-white (not desk)."
+   },
+   {
+    "name": "ochre",
+    "value": "#7A5A10",
+    "usage": "IMMEDIATE precedence, warning bands. Text only on manila/off-white."
+   },
+   {
+    "name": "highlight",
+    "value": "#F5E6A8",
+    "usage": "Row and figure highlight (focused row, changed value). Ink text on it."
+   },
+   {
+    "name": "faction-landowners",
+    "value": "#A15594",
+    "usage": "WS-04 archetype color; always with glyph \"L\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-rural-masses",
+    "value": "#877003",
+    "usage": "WS-04 archetype color; always with glyph \"R\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-industrialists",
+    "value": "#912E4F",
+    "usage": "WS-04 archetype color; always with glyph \"I\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-organized-labor",
+    "value": "#028BA1",
+    "usage": "WS-04 archetype color; always with glyph \"U\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-professionals",
+    "value": "#BC523A",
+    "usage": "WS-04 archetype color; always with glyph \"P\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-technocrats",
+    "value": "#005E95",
+    "usage": "WS-04 archetype color; always with glyph \"T\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-traditionalists",
+    "value": "#00894A",
+    "usage": "WS-04 archetype color; always with glyph \"C\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-state-apparatus",
+    "value": "#5968C7",
+    "usage": "WS-04 archetype color; always with glyph \"S\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-military",
+    "value": "#814C08",
+    "usage": "WS-04 archetype color; always with glyph \"M\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-navy-faction",
+    "value": "#0A8F83",
+    "usage": "WS-04 archetype color; always with glyph \"N\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-aerospace",
+    "value": "#6A3F98",
+    "usage": "WS-04 archetype color; always with glyph \"A\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "faction-disarmament",
+    "value": "#4A6100",
+    "usage": "WS-04 archetype color; always with glyph \"D\". Marks/swatches on manila or off-white only (≥3:1); never text, never on the desk ground."
+   },
+   {
+    "name": "identity-01",
+    "value": "#FCD1DC",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-02",
+    "value": "#CFA69E",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-03",
+    "value": "#E0C0A7",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-04",
+    "value": "#EBDDB9",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-05",
+    "value": "#ADB693",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-06",
+    "value": "#B1D1B7",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-07",
+    "value": "#BBE9DF",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-08",
+    "value": "#8CBAC3",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-09",
+    "value": "#ABCCE5",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-10",
+    "value": "#D2DDFD",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-11",
+    "value": "#B6AACD",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "identity-12",
+    "value": "#DBBCD7",
+    "usage": "Polity map fill (Political layer); assigned by the greedy CVD rule (§4.6.6). Ink labels ≥7.4:1. Bold borders between polities."
+   },
+   {
+    "name": "align-a3",
+    "value": "#7195C3",
+    "usage": "Alignment map layer. Strongly aligned with the player. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-a2",
+    "value": "#95B0D4",
+    "usage": "Alignment map layer. Aligned. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-a1",
+    "value": "#BCCCE2",
+    "usage": "Alignment map layer. Leaning aligned. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-0",
+    "value": "#D7D7D7",
+    "usage": "Alignment map layer. Neutral midpoint (gray, no hue). Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-h1",
+    "value": "#E2C3B5",
+    "usage": "Alignment map layer. Leaning hostile. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-h2",
+    "value": "#D4A089",
+    "usage": "Alignment map layer. Hostile. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "align-h3",
+    "value": "#C37F61",
+    "usage": "Alignment map layer. Strongly hostile; at war adds hatching. Ink labels ≥5.1:1."
+   },
+   {
+    "name": "prec-flash",
+    "value": "{oxblood}",
+    "usage": "FLASH cables, with prosign Z."
+   },
+   {
+    "name": "prec-immediate",
+    "value": "{ochre}",
+    "usage": "IMMEDIATE cables, with prosign O."
+   },
+   {
+    "name": "prec-priority",
+    "value": "{navy}",
+    "usage": "PRIORITY cables, with prosign P."
+   },
+   {
+    "name": "prec-routine",
+    "value": "{muted}",
+    "usage": "ROUTINE cables, with prosign R."
+   },
+   {
+    "name": "app6-friend",
+    "value": "#80E0FF",
+    "usage": "Reserved: milsymbol APP-6 friend fill. Unit symbols only."
+   },
+   {
+    "name": "app6-hostile",
+    "value": "#FF8080",
+    "usage": "Reserved: milsymbol APP-6 hostile fill. Unit symbols only."
+   },
+   {
+    "name": "app6-neutral",
+    "value": "#AAFFAA",
+    "usage": "Reserved: milsymbol APP-6 neutral fill. Unit symbols only."
+   },
+   {
+    "name": "app6-unknown",
+    "value": "#FFFF80",
+    "usage": "Reserved: milsymbol APP-6 unknown fill. Unit symbols only."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [
+   {
+    "family": "Tinos",
+    "file": "fonts/tinos-latin-400-normal.woff2",
+    "weight": "400",
+    "style": "normal"
+   },
+   {
+    "family": "Tinos",
+    "file": "fonts/tinos-latin-700-normal.woff2",
+    "weight": "700",
+    "style": "normal"
+   },
+   {
+    "family": "Tinos",
+    "file": "fonts/tinos-latin-400-italic.woff2",
+    "weight": "400",
+    "style": "italic"
+   },
+   {
+    "family": "Courier Prime",
+    "file": "fonts/courier-prime-latin-400-normal.woff2",
+    "weight": "400",
+    "style": "normal"
+   },
+   {
+    "family": "Courier Prime",
+    "file": "fonts/courier-prime-latin-700-normal.woff2",
+    "weight": "700",
+    "style": "normal"
+   },
+   {
+    "family": "Courier Prime",
+    "file": "fonts/courier-prime-latin-400-italic.woff2",
+    "weight": "400",
+    "style": "italic"
+   },
+   {
+    "family": "IBM Plex Mono",
+    "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
+    "weight": "400",
+    "style": "normal"
+   },
+   {
+    "family": "IBM Plex Mono",
+    "file": "fonts/ibm-plex-mono-latin-700-normal.woff2",
+    "weight": "700",
+    "style": "normal"
+   },
+   {
+    "family": "VT323",
+    "file": "fonts/vt323-latin-400-normal.woff2",
+    "weight": "400",
+    "style": "normal"
+   }
+  ],
+  "families": {
+   "official": "\"Times New Roman\", \"Liberation Serif\", Tinos, serif",
+   "internal": "\"Courier New\", \"Courier Prime\", monospace",
+   "table": "\"IBM Plex Mono\", monospace",
+   "strip": "VT323, monospace"
+  },
+  "groups": [
+   {
+    "name": "Official",
+    "family": "official",
+    "styles": [
+     {
+      "name": "office-title",
+      "fontSize": "22px",
+      "lineHeight": "26px",
+      "fontWeight": 700,
+      "letterSpacing": "0.06em",
+      "sample": "ATLANTICAN DEPARTMENT OF THE TREASURY",
+      "usage": "Letterhead office name, small caps feel via uppercase."
+     },
+     {
+      "name": "doc-title",
+      "fontSize": "28px",
+      "lineHeight": "32px",
+      "fontWeight": 700,
+      "sample": "Monthly Fiscal Bulletin",
+      "usage": "Publication title."
+     },
+     {
+      "name": "heading",
+      "fontSize": "18px",
+      "lineHeight": "24px",
+      "fontWeight": 700,
+      "sample": "2. Revenue and outlays",
+      "usage": "Numbered section heading in publications."
+     },
+     {
+      "name": "body",
+      "fontSize": "15px",
+      "lineHeight": "22px",
+      "fontWeight": 400,
+      "sample": "The deficit for the month was 0.4 per cent of output.",
+      "usage": "Running text of official publications."
+     },
+     {
+      "name": "caption",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 400,
+      "fontStyle": "italic",
+      "sample": "Figure 2. Debt to GDP, 36 months",
+      "usage": "Figure and table captions, flavor lines."
+     }
+    ]
+   },
+   {
+    "name": "Internal",
+    "family": "internal",
+    "styles": [
+     {
+      "name": "memo-head",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 700,
+      "sample": "MEMORANDUM FOR THE PRESIDENT",
+      "usage": "Memo and cable header block, uppercase."
+     },
+     {
+      "name": "memo-body",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400,
+      "sample": "1. (BLUF) Donovia declared war at 0400.",
+      "usage": "Memoranda, cables, registers' text cells."
+     },
+     {
+      "name": "banner",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 700,
+      "letterSpacing": "0.12em",
+      "sample": "RESTRICTED",
+      "usage": "Classification banners, top and bottom."
+     }
+    ]
+   },
+   {
+    "name": "Tables",
+    "family": "table",
+    "styles": [
+     {
+      "name": "table",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 400,
+      "sample": "61.2 %   +0.4",
+      "usage": "Tabular numerals in registers, annexes, figures."
+     },
+     {
+      "name": "figure-large",
+      "fontSize": "24px",
+      "lineHeight": "28px",
+      "fontWeight": 700,
+      "sample": "41.2 bn",
+      "usage": "Lead figure in a bulletin or situation report."
+     },
+     {
+      "name": "footnote",
+      "fontSize": "11px",
+      "lineHeight": "14px",
+      "fontWeight": 400,
+      "sample": "¹ Official. Basis: Statistics Office.",
+      "usage": "Basis footnotes; muted ink, never below 11px."
+     }
+    ]
+   },
+   {
+    "name": "Strip",
+    "family": "strip",
+    "styles": [
+     {
+      "name": "strip",
+      "fontSize": "20px",
+      "lineHeight": "24px",
+      "fontWeight": 400,
+      "sample": "JAN 1956 · T+12",
+      "usage": "Header strip only (VT323). Never in documents."
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Glyph gaps, footnote markers."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Cell padding, control gaps."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Between paragraphs, register row height unit."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Paper inner margin (compact)."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Paper inner margin, between sections."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Between papers on the desk."
+   },
+   {
+    "name": "space-12",
+    "value": "48px",
+    "usage": "Letterhead block height unit."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-0",
+    "value": "0px",
+    "usage": "Papers, tables, banners: paperwork is square."
+   },
+   {
+    "name": "radius-1",
+    "value": "2px",
+    "usage": "Controls: buttons, number fields, slider thumb."
+   },
+   {
+    "name": "radius-2",
+    "value": "4px",
+    "usage": "Seal ring knockouts and tags only."
+   }
+  ]
+ },
+ "shadow": {
+  "tokens": [
+   {
+    "name": "paper-lift",
+    "value": "0 1px 0 rgba(34,32,27,0.18), 0 3px 8px rgba(30,35,32,0.22)",
+    "usage": "A paper lying on the desk."
+   },
+   {
+    "name": "drawer",
+    "value": "-6px 0 16px rgba(30,35,32,0.28)",
+    "usage": "Annex drawer over the workspace."
+   }
+  ]
+ },
+ "meta": {
+  "source": "Orchestra repo docs/specs/WS-09-ui.md v0.2 and docs/design/WS-09-ui-direction.md"
+ }
+}
