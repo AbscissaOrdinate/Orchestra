@@ -195,7 +195,30 @@ From the WS-09 pre-kickoff (`docs/design/WS-09-ui-direction.md` §11).
 |---|---|---|---|---|---|---|
 | P-CON-U1 | WS-09 | ConOps §3, §6, §7 | Symbology is APP-6 via milsymbol (was MIL-STD-2525) | proposed | `docs/design/WS-09-ui-direction.md` §8, §11 | #157 |
 | P-04-U1 | WS-09 | WS-04 §6 | Faction display fields `color` (hex) and `glyph` (one letter), unique per polity, validated | applied as Full (WS-04 v0.6 GOV-017) | `docs/design/WS-09-ui-direction.md` §6, §11 | #156 |
-| P-08a-U1 | WS-09 | WS-08a | (a) Natural Earth admin-1 display geometry merged to regions; (b) optional `Polity.flag` asset path, DATE flags as content; (c) optional `offices.ron` curated office names (Full) | proposed | `docs/design/WS-09-ui-direction.md` §3, §4, §8, §11 | #155 |
+| P-08a-U1 | WS-09 | WS-08a | (a) Natural Earth admin-1 display geometry merged to regions; (b) optional `Polity.flag` asset path, DATE flags as content; (c) optional `offices.ron` curated office names (Full); (d) optional `Polity.color` identity color (added in WS-09 v0.1) | proposed | `docs/design/WS-09-ui-direction.md` §3, §4, §8, §11; `docs/specs/WS-09-ui.md` §8 (v0.1) | #155 |
+
+## WS-09 v0.1 proposals (2026-12-01)
+
+From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows ask the owner only to note that the screen is Full; the data stays as tiered.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-02-U1 | WS-09 | WS-02 §3.2, §3.3 I1 | Keep this tick's applied `Observation`s in `World` (with `tick`) so the ring holds evidence for belief annexes | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
+| P-02-U2 | WS-09 | WS-02 §3.3 | Define `TickReport` (player's D2 orders with gate results, rejected orders) and a pure `validate_orders` (D1 validator + `gate_orders` in log order) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
+| P-02-U3 | WS-09 | WS-02 §3.3 I2, §3.5 | Define `Recorder`: whole-run series of player-visible headline and chart keys, outside `World` and the hash; `series` query | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
+| P-02-U4 | WS-09 | WS-02 §3.1 | Dependency allowlist rows for the front end: milsymbol (MIT, runtime), Playwright (dev-only), bundled OFL fonts | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
+| P-03-U1 | WS-09 | WS-03 §3.16 | Full candidate: detailed incidence table and cohort pyramid screens (S-TRS-6); data and ECO-045 stay Core (D-18(b)) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-04-U2 | WS-09 | WS-04 §3.4 | Pure `gate_preview`: per-order gate plus each vetoing institution's margin, ethics slack per axis, PC cost | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-04-U3 | WS-09 | WS-04 §3.5, §4.1 | `Institutions.preset: Option<PresetId>` (preset last applied; `None` if custom); shape only, for office names | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-05-U1 | WS-09 | WS-05 §3.10 | `believed_stats_band(view, design)`: p10 and p90 `DesignStats` under the viewer's beliefs | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-05-U2 | WS-09 | WS-05 annex §F | Full candidate: contractor register screen | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-06-U1 | WS-09 | WS-06 §3.8 | (a) Text: align `ai::advise` return type with WS-02 `advise`; (b) Full: per-order utility breakdown for Advisor memos | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-07-U1 | WS-09 | WS-07 §3.4 | Pure `report_as_seen(world, record, viewer)`: own side exact, other sides as observations | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-07-U2 | WS-09 | WS-07 §3.4 | Full candidate: hits, leakers, overkill in the engagement annex | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-08b-U1 | WS-09 | WS-08b §3 | Register `spc.*` notification kinds (supply below `abandon_below`, abandoned, mission arrived, launch, facility completed) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-08c-U1 | WS-09 | WS-08c §3 | Register `wld.*` notification kinds (survey completed, deposit discovered, development completed, any price band) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-CON-U2 | WS-09 | ConOps OQ-11 | Close OQ-11's WS-09 half: default interrupts = owners' ● marks + every Critical; WS-06 deadline kinds locked on unless `dip` is Auto | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #137 |
 
 ## WS-04 v0.6 proposals (2026-12-01)
 
