@@ -216,7 +216,7 @@ From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows 
 | P-07-U1 | WS-09 | WS-07 §3.4 | Pure `report_as_seen(world, record, viewer)`: own side exact, other sides as observations | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-07-U2 | WS-09 | WS-07 §3.4 | Full candidate: hits, leakers, overkill in the engagement annex | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-08b-U1 | WS-09 | WS-08b §3 | Register `spc.*` notification kinds (supply below `abandon_below`, abandoned, mission arrived, launch, facility completed) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
-| P-08c-U1 | WS-09 | WS-08c §3 | Register `wld.*` notification kinds (survey completed, deposit discovered, development completed, any price band) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-08c-U1 | WS-09 | WS-08c §3 | Register `wld.*` notification kinds (survey completed, deposit discovered, development completed, any price band) | applied (WS-08c v0.2 §3.7, WLD-107: seven kinds incl. body discovered, development stalled, public price band, order rejected) | `docs/specs/WS-09-ui.md` §8 (v0.1); WS-08c v0.2 §8.1 | #181, #142 |
 | P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's. **v0.2 (Sean):** a per-polity contact log (region, domain, echelon and owner estimates, source engagement/ISR/intelligence, month seen) kept 3 ticks; display age is a UI setting | proposed (amended v0.2) |
 | P-02-U5 | WS-09 | WS-02 §3.3 | `Stop::EndOfRun(EndReason)` with `EndDate` and `PlayerPolityEnded`; `step`/`advance` refuse past it; end date from the scenario, default 2060-12 | proposed |
 | P-06-U2 | WS-09 | WS-06 §4 (intelligence) | Intelligence collection yields `Sighting`s of the target's units into the collector's contact log (P-11-U1); rate and accuracy from Q_ij | proposed |
@@ -248,6 +248,18 @@ From the WS-11 owner revision (`docs/specs/WS-11-force-design.md` §8.1).
 | P-11-C7 | WS-07 | WS-11 §4.7.4 | Text: evade_below declines before an engagement (break-off Full, CBT-066); withdraw_below relocates only ground units; ROE exits never capture | proposed | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #176 |
 | P-CON-C1 | WS-07 | ConOps §3 Combat row, OQ-10 | Close OQ-10 with WS-07 §4.2.5 (decline rule); add break-off by re-forecast to the Combat row's Full column | proposed | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #177 |
 | P-CON-F3 | WS-11 | ConOps §11 | Close OQ-8: Core content tranches are WS-05 v0.5 §6.3 and WS-11 v0.5 §6.4 | proposed | `docs/specs/WS-11-force-design.md` §8.1 (v0.5) | #134 |
+
+## WS-08c v0.2 proposals (2026-12-02)
+
+From the WS-08c owner revision (`docs/specs/WS-08c-resources.md` §8.2).
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-02-K1 | WS-08c | WS-02 §3.3, §3.4 (notifications) | Register the seven `wld.*` kinds (WS-08c §3.7; none Critical, all Core), source `"wld"` | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #189 |
+| P-03-K1 | WS-08c | WS-03 §2.2, §2.3, §3.6, §3.13 | `resource_development` and `exploration` pay min(appropriation, WS-08c demand) and publish funded fractions; capex input split `capex_state`/`capex_private` plus `exploration_due`; macro rents in real RC (e/P = 1); text: σ = current `state_own`, line `soe_resource_take` | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #190 |
+| P-04-K1 | WS-08c | WS-04 §3.4 (`Survey`, `DevelopDeposit` gate row) | Text: WS-08c checks ownership and capability, not funds; underfunding slows progress | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #190 |
+| P-05-K1 | WS-08c | WS-05 §6.3 Core tranche | Core lines granting `cap.offshore`, `cap.orbital_spectrometry`, `cap.observatory.1` (recommended: `cap.arctic` with offshore); confirm a Core spacecraft hull carries `survey_sensor`; answers P-08b-T1's WS-08c half | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #191 |
+| P-06-K1 | WS-08c | WS-06 §3.4, §4.3.1 | `extraction_rights` ignores `Body`-scope clauses for Earth deposits; text only | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #192 |
 
 ## Conflicts
 
