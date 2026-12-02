@@ -1,5 +1,5 @@
 # WS-09 — UI/UX and Symbology
-Status: Approved v0.2 (Sean, 2026-12-02; revises Draft v0.1; paper design, D-7; POAM #131, #179) · Parent: ConOps v0.6 §2, §3 UI and notifications rows, §5 (P-2, P-3, P-5, P-6, P-11, P-12), §6 UI and Notifications rows, R-1, R-8, SYS-004, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (§3.3 notifications, delegation, advance; §3.5 explain API; §3.7 saves), ADR-0002 · Built on: `docs/design/WS-09-ui-direction.md`, `docs/design/WS-09-ui-structure.md` (agreed 2026-12-01) · Last updated: 2026-12-02
+Status: Approved v0.2 (Sean, 2026-12-02; revises Draft v0.1; paper design, D-7; POAM #131, #179) · Parent: ConOps v0.6 §2, §3 UI and notifications rows, §5 (P-2, P-3, P-5, P-6, P-11, P-12), §6 UI and Notifications rows, R-1, R-8, SYS-004, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (§3.3 notifications, delegation, advance; §3.5 explain API; §3.7 saves), ADR-0002 · Built on: `docs/design/WS-09-ui-direction.md`, `docs/design/WS-09-ui-structure.md` (agreed 2026-12-01) · Last updated: 2026-12-02 (Series 2 note)
 Tiering: Core 80 SHALL · Full 17 SHOULD · annex: none
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice.
@@ -818,3 +818,4 @@ v0.1's OQ-UI-1 to OQ-UI-5 are closed (v0.2): contacts per D14; Liberation Serif 
 |---|---|---|
 | OQ-UI-6 | Which polity pairs the Blocs layer colors when a polity is in two alliances | The alliance with the most members; the other shown by border hatching |
 | OQ-UI-7 | Whether the grave-order list (§4.11.3) should include `SetUnity` at high intensity and `SetEspionage` against allies | Not included |
+| OQ-UI-8 | Series 2 splits S-TRS-1 into two desks, Bulletin and Budget, and moves the distribution panel to S-TRS-2 as "Taxes and distribution". This drops the Treasury two-panel exception in D4 and puts tax rates beside the vigintile bars they act on. Adopt it in v0.3? | Adopt: S-TRS-1 Bulletin, S-TRS-2 Budget, S-TRS-3 Taxes and distribution, then renumber; D4 keeps three two-panel desks |
