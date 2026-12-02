@@ -199,13 +199,13 @@ From the WS-09 pre-kickoff (`docs/design/WS-09-ui-direction.md` §11).
 
 ## WS-09 v0.1 proposals (2026-12-01)
 
-From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows ask the owner only to note that the screen is Full; the data stays as tiered.
+From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows ask the owner only to note that the screen is Full; the data stays as tiered. **Sean concurred with all as recommended (WS-09 v0.2, 2026-12-02)**; owners apply them in their next revisions. v0.2 amends P-02-U3 and P-11-U1 and adds P-02-U5, P-06-U2 and P-CON-U3.
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
 | P-02-U1 | WS-09 | WS-02 §3.2, §3.3 I1 | Keep this tick's applied `Observation`s in `World` (with `tick`) so the ring holds evidence for belief annexes | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
 | P-02-U2 | WS-09 | WS-02 §3.3 | Define `TickReport` (player's D2 orders with gate results, rejected orders) and a pure `validate_orders` (D1 validator + `gate_orders` in log order) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
-| P-02-U3 | WS-09 | WS-02 §3.3 I2, §3.5 | Define `Recorder`: whole-run series of player-visible headline and chart keys, outside `World` and the hash; `series` query | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
+| P-02-U3 | WS-09 | WS-02 §3.3 I2, §3.5 | Define `Recorder`: whole-run series of player-visible headline and chart keys, outside `World` and the hash; `series` query. **v0.2:** also the player-visible notification log (cable archive) | proposed (amended v0.2) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
 | P-02-U4 | WS-09 | WS-02 §3.1 | Dependency allowlist rows for the front end: milsymbol (MIT, runtime), Playwright (dev-only), bundled OFL fonts | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
 | P-03-U1 | WS-09 | WS-03 §3.16 | Full candidate: detailed incidence table and cohort pyramid screens (S-TRS-6); data and ECO-045 stay Core (D-18(b)) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-04-U2 | WS-09 | WS-04 §3.4 | Pure `gate_preview`: per-order gate plus each vetoing institution's margin, ethics slack per axis, PC cost | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
@@ -217,7 +217,10 @@ From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows 
 | P-07-U2 | WS-09 | WS-07 §3.4 | Full candidate: hits, leakers, overkill in the engagement annex | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-08b-U1 | WS-09 | WS-08b §3 | Register `spc.*` notification kinds (supply below `abandon_below`, abandoned, mission arrived, launch, facility completed) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-08c-U1 | WS-09 | WS-08c §3 | Register `wld.*` notification kinds (survey completed, deposit discovered, development completed, any price band) | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
-| P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's. **v0.2 (Sean):** a per-polity contact log (region, domain, echelon and owner estimates, source engagement/ISR/intelligence, month seen) kept 3 ticks; display age is a UI setting | proposed (amended v0.2) |
+| P-02-U5 | WS-09 | WS-02 §3.3 | `Stop::EndOfRun(EndReason)` with `EndDate` and `PlayerPolityEnded`; `step`/`advance` refuse past it; end date from the scenario, default 2060-12 | proposed |
+| P-06-U2 | WS-09 | WS-06 §4 (intelligence) | Intelligence collection yields `Sighting`s of the target's units into the collector's contact log (P-11-U1); rate and accuracy from Q_ij | proposed |
+| P-CON-U3 | WS-09 | ConOps §2 | The run also ends when the player's polity is absorbed or extinguished; observer mode is Full | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-CON-U2 | WS-09 | ConOps OQ-11 | Close OQ-11's WS-09 half: default interrupts = owners' ● marks + every Critical; WS-06 deadline kinds locked on unless `dip` is Auto | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #137 |
 
 ## WS-04 v0.6 proposals (2026-12-01)

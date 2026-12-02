@@ -14,8 +14,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 81 | 76 | 5 | confirmed v0.5 |
-| WS-09 | 82 | 67 | 15 | new, Draft v0.1 (tiered by the owner; rows in the spec) |
-| **Total** | **737** | **683** | **54** | |
+| WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
+| **Total** | **752** | **696** | **56** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -759,4 +759,4 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 
 ## WS-09
 
-New spec, tiered at drafting (Draft v0.1, 2026-12-01): Core 67 (UI-001–113), Full 15 (UI-120–134). The spec's §5 is the list; no first-pass rows existed.
+New spec, tiered at drafting (Draft v0.1, 2026-12-01; Approved v0.2, 2026-12-02): Core 80 (UI-001–116), Full 17 (UI-120–136). The spec's §5 is the list; no first-pass rows existed.
