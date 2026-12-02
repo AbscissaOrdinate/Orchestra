@@ -1,5 +1,5 @@
 # WS-07 Full annex — Combat
-Owner: WS-07 · Main spec: `docs/specs/WS-07-combat.md` v1.1 · Last updated: 2026-12-01
+Owner: WS-07 · Main spec: `docs/specs/WS-07-combat.md` Approved v1.1 · Last updated: 2026-12-01
 
 Full behavior and reference text (ConOps P-11, D-14). Every requirement row, the interfaces (§3) and the Core model stay in the main spec; this file holds the text a post-M8 session ports. Excluded from the Project sync. Tags as in the main spec.
 
