@@ -9,12 +9,12 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-04 | 85 | 83 | 2 | confirmed v0.6 |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
-| WS-07 | 61 | 60 | 1 | first pass |
+| WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
 | WS-11 | 81 | 76 | 5 | confirmed v0.5 |
-| **Total** | **650** | **613** | **37** | |
+| **Total** | **655** | **616** | **39** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -477,7 +477,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 
 ## WS-07
 
-61 rows.
+Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. New CBT-013, 065, 094 (Core) and CBT-053, 066 (Full); no merges, no IDs retired. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -499,7 +499,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | CBT-024 | 5. Requirements | Submarines are found only by ASW-capable searchers, at a low rate. | Core |  |
 | CBT-025 | 5. Requirements | Fire reach follows the band table. | Core |  |
 | CBT-026 | 5. Requirements | Space engagements follow WS-08b §4.9.8. | Core |  |
-| CBT-027 | 5. Requirements | Evasion follows §4.2.5. | Core | Extend for EvadeIf decline rule (P-07-R1) |
+| CBT-027 | 5. Requirements | Evasion follows §4.2.5. | Core | Rewritten v1.1 as the EvadeIf decline rule (P-07-R1) |
 | CBT-028 | 5. Requirements | Engagements resolve in phase order on one working copy. | Core |  |
 | CBT-029 | 5. Requirements | A cell splits into one salvo engagement per contact group, and area layers pool only within a format | Core |  |
 | CBT-030 | 5. Requirements | The salvo kernel reproduces the Armstrong degenerate case. | Core |  |
@@ -523,9 +523,9 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | CBT-048 | 5. Requirements | Small forces show stochastic spread. | Core |  |
 | CBT-050 | 5. Requirements | Records carry every §3.4 field. | Core |  |
 | CBT-051 | 5. Requirements | Destroyed units follow s_min. | Core |  |
-| CBT-052 | 5. Requirements | Bases and facilities take damage from hits. | Core | Core for Earth bases; space facility damage is Full (WLD-100–105) |
+| CBT-052 | 5. Requirements | Bases and facilities take damage from hits. | Core | Earth bases only; space facilities and debris split to CBT-053 (Full) in v1.1 |
 | CBT-060 | 5. Requirements | Control flips only when attackers hold and defenders are gone. | Core |  |
-| CBT-061 | 5. Requirements | Broken sides withdraw or are captured. | Core | WithdrawIf ROE (P-07-R1) |
+| CBT-061 | 5. Requirements | Broken sides withdraw or are captured. | Core | WithdrawIf ROE is CBT-065 (v1.1) |
 | CBT-062 | 5. Requirements | A flip captures the losing side's bases in the region. | Core |  |
 | CBT-063 | 5. Requirements | `apply_control` writes changes, then settlements, in R6b. | Core |  |
 | CBT-064 | 5. Requirements | Occupation is temporary and ownership is WS-06's. | Core |  |
@@ -542,6 +542,11 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | CBT-091 | 5. Requirements | RNG streams follow §4.11. | Core |  |
 | CBT-092 | 5. Requirements | WS-07 meets its tick budget. | Core |  |
 | CBT-093 | 5. Requirements | `engagements` stays small. | Core |  |
+| CBT-013 | 5. Requirements | WS-07 SHALL read standing ROE only from the resolved `UnitCombatView.roe` (new v1.1) | Core | P-07-R1, P-07-F3 |
+| CBT-053 | 5. Requirements | Space facilities as targets and debris mass from the views (new v1.1, split from CBT-026/052) | Full | #94, WS-08b WLD-100–105 |
+| CBT-065 | 5. Requirements | WithdrawIf per unit; ROE exits never capture (new v1.1) | Core | P-07-R1 |
+| CBT-066 | 5. Requirements | Break-off by re-forecast inside an engagement (new v1.1) | Full | P-07-R1; annex §C |
+| CBT-094 | 5. Requirements | `cbt.*` notification kinds (new v1.1) | Core | ARC-027 |
 
 ## WS-08a
 
