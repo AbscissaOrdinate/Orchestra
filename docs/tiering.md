@@ -12,10 +12,10 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
-| WS-08c | 21 | 21 | 0 | confirmed v0.1 (split from WS-08b) |
+| WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 81 | 76 | 5 | confirmed v0.5 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **752** | **696** | **56** | |
+| **Total** | **753** | **697** | **56** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -642,17 +642,17 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 
 ## WS-08c
 
-21 rows, split from WS-08b v0.5 with their IDs. Confirmed v0.1 (2026-11-30): all Core.
+22 rows. Split from WS-08b v0.5 with their IDs; confirmed v0.1 (2026-11-30). Confirmed v0.2 (2026-12-02): all Core after the owner's recheck (tier notes in the spec §5); new WLD-107 (`wld.*` notifications, P-08c-U1) Core; WLD-078/079 merge considered, not made. Off-Earth and discovery rows depend on Core-content flags asked for in P-05-K1. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
-| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core |  |
+| WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core | `cap.observatory.1` in Core content (P-05-K1) |
 | WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core |  |
 | WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core |  |
 | WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core |  |
 | WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core |  |
 | WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core |  |
-| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core |  |
+| WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core | WS-08b Core ISRU reads it; merge with WLD-079 not made |
 | WLD-079 | 5. Requirements | Belief subjects stay within budget. | Core |  |
 | WLD-080 | 5. Requirements | Start beliefs follow knowledge qualifiers. | Core |  |
 | WLD-081 | 5. Requirements | The price follows §4.5, with breakdown base + global factor + scarcity summing exactly. | Core |  |
@@ -661,12 +661,13 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | WLD-084 | 5. Requirements | The rent split is exact. | Core |  |
 | WLD-085 | 5. Requirements | A positive f_g is a windfall for exporters and a loss for importers. | Core |  |
 | WLD-086 | 5. Requirements | Commodity flows conserve and reach WS-03. | Core |  |
-| WLD-087 | 5. Requirements | Development ramps after capex, priced on belief, gated by capability. | Core |  |
+| WLD-087 | 5. Requirements | Development ramps after funded capex, priced on belief, gated by capability. | Core | Funding P-03-K1; `cap.offshore` P-05-K1 |
 | WLD-088 | 5. Requirements | Ownership changes and capital-loss shocks move rents and capacity. | Core |  |
 | WLD-089 | 5. Requirements | WS-03 stability holds with resources on. | Core |  |
 | WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core |  |
 | WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core |  |
-| WLD-092 | 5. Requirements | Space surveys run by presence. | Core |  |
+| WLD-092 | 5. Requirements | Space surveys run by presence. | Core | `cap.orbital_spectrometry` in Core content (P-05-K1) |
+| WLD-107 | 5. Requirements | WS-08c raises the §3.7 `wld.*` notifications through the WS-02 contract (new v0.2). | Core | P-08c-U1 |
 
 ## WS-11
 
