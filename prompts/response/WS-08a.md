@@ -21,6 +21,10 @@ Inbound (recommended answer in brackets):
    (d) optional Polity.color identity color, fallback greedy coloring. [accept]
    Add the Natural Earth source and license tag [V] to §6 when you cite it.
 
+2. P-08a-R3 (WS-01, D-17a (prompts/WS-01-reform.md): Core HF = player + 5 AI; tests and smoke at ai_high 3.)
+   ai_high default 5, default_high = Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia,
+   Hinode, Lorande; update D13, WLD-004/005 acceptance, setting.ron row, canon line 86. [accept]
+
 Sean: S5 (approve v0.5: 8 latent colonies, provisional names, ai_high 3).
 
 Exit: v0.6; ledger row answered; #155 closed; #128 updated to the re-approval item if Core rows
