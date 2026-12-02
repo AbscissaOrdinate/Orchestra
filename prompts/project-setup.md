@@ -100,3 +100,5 @@ Run one when the ledger has open rows for more than two specs, after a batch of 
 4. **Reserve** a POAM ID block and confirm the issuer letter per session.
 5. **Write** `prompts/response/README.md` (order, packet, reservations) and one `WS-NN.md` per spec, each a fenced block of ≤ 40 lines: branch, model @ effort, rows by ID with one-line intent and the recommended answer, Sean items, exit. Don't restate §5.
 6. Move the previous cycle's files to `prompts/archive/response-<yyyy-mm>/`. Update the POAM (one row per wave, change log) and open a PR on `ws01/prompt-refresh`.
+
+**Deferred: issuer-scoped POAM IDs (Sean, 2026-12-02).** Long term, new POAM rows could take IDs from their issuing workstream (`<NN>.<nnn>`, e.g. `06.014`; `08a.003` for the split specs; `00.nnn` for Sean and WS-01). That would end the need for the ID blocks in step 4. Adopt it at a clean cut (the next POAM archive split, or M8): old integer IDs stay as they are, new rows use the new form, and nothing is renumbered, so nothing needs a rebase. Until then, keep the reserved blocks.

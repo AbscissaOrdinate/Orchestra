@@ -37,22 +37,24 @@ Model rule: Opus for new contracts, AI and gate design; Sonnet for text-level, r
 
 M5 starts only after #77 (the M5 Phase B prompt), which needs WS-03/04/05 approved and M2(a)–(c) frozen.
 
-## 2. Sean's decision packet (one sitting, before wave 1)
+## 2. Sean's decision packet: answered 2026-12-02
+
+Owners record approvals in their spec headers ("Approved vX.Y, Sean 2026-12-02") during their wave session.
 
 Write the answer in the last column, or say "defaults" in one message. A blank cell means the recommendation is taken.
 
 | # | POAM | Decision | Recommendation | Answer |
 |---|---|---|---|---|
-| S1 | #165 | Approve WS-03 v0.8 (PR #70, merged as draft) | Approve. P-03-K1 lands as v0.9 text and doesn't reopen the approval | |
-| S2 | #159 | Approve WS-04 v0.6; accept the ≈ 134 KB main file | Approve; accept the size (same reasoning as WS-03 and WS-11: no Full text left to move) | |
-| S3 | #145 | Re-approve WS-05 v0.5; accept the 127 KB main file | Approve; accept the size. v0.6 adds 3–4 Core lines (P-05-K1), shown in its PR | |
-| S4 | #139 | Approve WS-06 v0.3 (DIP-110–113, 120–123, 130; Full DIP-085, 086, 114) | Approve | |
-| S5 | #128 | Approve WS-08a v0.5: 8 latent colonies (alternative: fold Kasaira into Outremer, 54 polities), the provisional names, `ai_high` = 3 | Approve as drafted | |
-| S6 | #143 | Re-approve WS-08b v0.6; approve WS-08c v0.2; OQ-RC1 (Earth `ExtractionRights`: the holder takes the whole rent, or the host keeps its royalty) | Approve both; OQ-RC1 holder takes all (the default; revisit with concessions after M8) | |
-| S7 | #34 | M2(b) S-11: should a gate hint prove viability (LR 10⁴, like gate events) or stay ambiguous with false hints? S-13: paused or `Blocked` projects hold no slot | S-11: make it conclusive (simpler, matches S-3). S-13: hold no slot. (S-12 is settled by WS-06 v0.3; WS-05 sets the values via P-05-D2) | |
-| S8 | #187 | OQ-UI-8: split the Treasury desk into Bulletin, Budget, and Taxes and distribution | Adopt | |
-| S9 | #170 | Countervalue game end: owner and tier | WS-01 owns it with the run-end conditions (P-CON-U3); Full, unless WS-10 finds G2 needs it | |
-| S10 | P-CON-U1 | Symbology: APP-6 via milsymbol instead of MIL-STD-2525 | Accept (WS-09 v0.2 is built on it) | |
+| S1 | #165 | Approve WS-03 v0.8 (PR #70, merged as draft) | Approve. P-03-K1 lands as v0.9 text and doesn't reopen the approval | Recommendation (Sean, 2026-12-02) |
+| S2 | #159 | Approve WS-04 v0.6; accept the ≈ 134 KB main file | Approve; accept the size (same reasoning as WS-03 and WS-11: no Full text left to move) | Recommendation (Sean, 2026-12-02) |
+| S3 | #145 | Re-approve WS-05 v0.5; accept the 127 KB main file | Approve; accept the size. v0.6 adds 3–4 Core lines (P-05-K1), shown in its PR | Recommendation (Sean, 2026-12-02) |
+| S4 | #139 | Approve WS-06 v0.3 (DIP-110–113, 120–123, 130; Full DIP-085, 086, 114) | Approve | Recommendation (Sean, 2026-12-02) |
+| S5 | #128 | Approve WS-08a v0.5: 8 latent colonies (alternative: fold Kasaira into Outremer, 54 polities), the provisional names, `ai_high` = 3 | Approve as drafted | **Approved, except `ai_high`: Core = 5 (D-17a)**; 3 for tests and smoke; `default_high` = Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia, Hinode, Lorande |
+| S6 | #143 | Re-approve WS-08b v0.6; approve WS-08c v0.2; OQ-RC1 (Earth `ExtractionRights`: the holder takes the whole rent, or the host keeps its royalty) | Approve both; OQ-RC1 holder takes all (the default; revisit with concessions after M8) | Recommendation (Sean, 2026-12-02) |
+| S7 | #34 | M2(b) S-11: should a gate hint prove viability (LR 10⁴, like gate events) or stay ambiguous with false hints? S-13: paused or `Blocked` projects hold no slot | S-11: make it conclusive (simpler, matches S-3). S-13: hold no slot. (S-12 is settled by WS-06 v0.3; WS-05 sets the values via P-05-D2) | Recommendation (Sean, 2026-12-02) |
+| S8 | #187 | OQ-UI-8: split the Treasury desk into Bulletin, Budget, and Taxes and distribution | Adopt | Recommendation (Sean, 2026-12-02) |
+| S9 | #170 | Countervalue game end: owner and tier | WS-01 owns it with the run-end conditions (P-CON-U3); Full, unless WS-10 finds G2 needs it | Recommendation (Sean, 2026-12-02) |
+| S10 | P-CON-U1 | Symbology: APP-6 via milsymbol instead of MIL-STD-2525 | Accept (WS-09 v0.2 is built on it) | Recommendation (Sean, 2026-12-02) |
 
 **Sean's own actions, not blocking any wave:** #133 paste the Project instructions from `prompts/project-setup.md` §1–§2; #28 attach the ODIN pages; #154 collect DATE flags; #37 Windows hash check after M4f.
 
