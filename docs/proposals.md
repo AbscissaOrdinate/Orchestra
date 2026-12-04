@@ -271,6 +271,18 @@ From the WS-08c owner revision (`docs/specs/WS-08c-resources.md` §8.2).
 | P-05-K1 | WS-08c | WS-05 §6.3 Core tranche | Core lines granting `cap.offshore`, `cap.orbital_spectrometry`, `cap.observatory.1` (recommended: `cap.arctic` with offshore); confirm a Core spacecraft hull carries `survey_sensor`; answers P-08b-T1's WS-08c half | applied (WS-05 v0.6 §6.3 flag table: `civ.offshore` g1/g2, `sen.eoir` g1/g2, `comp.sat.survey_sensor` on `hull.sc.isr`) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #191 |
 | P-06-K1 | WS-08c | WS-06 §3.4, §4.3.1 | `extraction_rights` ignores `Body`-scope clauses for Earth deposits; text only | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #192 |
 
+## P-05-R2 capability requirements (2026-12-04)
+
+Issued by the owner session (WS-01, letter R) and committed by WS-05 v0.7 with its design doc.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-05-R2 | WS-01 | WS-05 §3.2, §3.3, §3.10, §3.11, §4.5.3, §4.6.3, §4.7, §4.8.5, §5, §6, §7, annex §N | Capability requirements, competition, verification, quantity commitments, contractor draws, six derived stats, hull options | applied (WS-05 v0.7 §4.13, RND-110–127; multiyear commitments moved to Full, annex §Q; §18 answered as OQ-R7–R11) | `docs/design/P-05-R2-capability-requirements.md` §17 | #290 |
+| P-06-R5 | WS-01 | WS-06 §4.9.4 | Requirement-path design rule: issue staff draft on trigger, best-value award, relax-and-reissue once, develop the most-named `needs`; at-risk and missed-KPP defaults (WS-05 §4.13.8). Multiyear branch is Full | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #291 |
+| P-09-R2 | WS-01 | WS-09 | Requirement editor, proposal comparison, KPP ticks on S-RND-4 plates and S-RND-2 cards, the six new `rnd.*` kinds; display units for km/h-stored speeds (knots at sea, Mach for air; WS-05 OQ-R8) | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #291 |
+| P-11-R2 | WS-01 | WS-11 | (a) fixed-wing basing on `flight_deck` ships only with `carrier_capable` or `no_runway`; (b) pure `role_demand(view, hull) -> (u32, u32)` for staff drafts; (c) Full: `availability` scales equipment fill, `combat_radius` limits air reach | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #291 |
+| P-02-T2 | WS-05 | WS-02 (kind index) | Register 6 more `rnd.*` kinds (5 Core, `rnd.multiyear_liability` Full); WS-05 total 29 kinds, 3 Full | proposed | `docs/specs/WS-05-rnd.md` §8 (v0.7) | #291 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)

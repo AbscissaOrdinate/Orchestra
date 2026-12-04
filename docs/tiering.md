@@ -7,7 +7,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
 | WS-04 | 85 | 83 | 2 | confirmed v0.6 |
-| WS-05 | 92 | 82 | 10 | confirmed v0.5 |
+| WS-05 | 110 | 99 | 11 | confirmed v0.7 (pending re-approval, #290) |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
@@ -15,7 +15,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 81 | 76 | 5 | confirmed v0.5 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **753** | **697** | **56** | |
+| **Total** | **771** | **714** | **57** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -292,7 +292,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 
 ## WS-05
 
-92 rows. **Confirmed v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
+110 rows. **Confirmed v0.7** (2026-12-04, pending Sean's re-approval, POAM #290): Core 99, Full 11; RND-110–126 Core and RND-127 Full new (P-05-R2, multiyear commitments in RND-127). **v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -388,6 +388,24 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | RND-106 | 5. Requirements | Every non-munition hull SHALL name a WS-07 target class, and no munition hull SHALL (P-05-C1, P-05-C | Core | P-05-C2: None for munitions |
 | RND-107 | 5. Requirements | Every §3.11 notification kind SHALL be raised through the WS-02 notification contract. | Core | New v0.5 (SYS-012) |
 | RND-108 | 5. Requirements | `rnd::ai_orders` SHALL implement the §3.5 AI policy from `PolityView` only. | Core | New v0.5 (P-05-D1) |
+| RND-110 | 5. Requirements | A requirement SHALL hold ≤ 8 parameters with threshold, objective, weight and key flag, plus quantit | Core | New v0.7 (P-05-R2) |
+| RND-111 | 5. Requirements | Every requirement SHALL include the mandatory parameters (APUC; availability for manned and space hu | Core | New v0.7 (P-05-R2) |
+| RND-112 | 5. Requirements | The six requirement stats SHALL follow §4.6.3 item 7 with exact breakdowns. | Core | New v0.7 (P-05-R2) |
+| RND-113 | 5. Requirements | `p_meet` SHALL be the comonotone quantile probability (§4.13.4). | Core | New v0.7 (P-05-R2) |
+| RND-114 | 5. Requirements | The design-margin term SHALL add to u per §4.5.3. | Core | New v0.7 (P-05-R2) |
+| RND-115 | 5. Requirements | Contractor attributes SHALL be drawn once from the keyed stream per §4.8.5. | Core | New v0.7 (P-05-R2) |
+| RND-116 | 5. Requirements | Bids SHALL be generated per §4.13.3, deterministically, and either meet every KPP at P(meet) ≥ 0.5 o | Core | New v0.7 (P-05-R2) |
+| RND-117 | 5. Requirements | Specialty know-how SHALL lower the u a contractor's bid uses. | Core | New v0.7 (P-05-R2) |
+| RND-118 | 5. Requirements | Every bid SHALL quote trades for binding KPPs per §4.13.4. | Core | New v0.7 (P-05-R2) |
+| RND-119 | 5. Requirements | Bid value and the AI award SHALL follow §4.13.4; no value accrues above the objective. | Core | New v0.7 (P-05-R2) |
+| RND-120 | 5. Requirements | At-risk notices SHALL fire on first crossing of 0.5 and 0.2 with priced options. | Core | New v0.7 (P-05-R2) |
+| RND-121 | 5. Requirements | `ChangeRequirement` after award SHALL price rework through the `ChangeSpec` rules. | Core | New v0.7 (P-05-R2) |
+| RND-122 | 5. Requirements | Acceptance SHALL verify `achieved` against each threshold; a missed KPP SHALL block production until | Core | New v0.7 (P-05-R2) |
+| RND-123 | 5. Requirements | APUC and PAUC SHALL follow §4.7.5. | Core | New v0.7 (P-05-R2) |
+| RND-124 | 5. Requirements | `opt.naval` SHALL apply its multipliers and grant its flag. | Core | New v0.7 (P-05-R2) |
+| RND-125 | 5. Requirements | Staff drafts SHALL follow §4.13.2 (threat-based thresholds, triggers, one open draft per hull class) | Core | New v0.7 (P-05-R2) |
+| RND-126 | 5. Requirements | Requirement-level lessons SHALL emerge in batch (M2(b) B10). | Core | New v0.7 (P-05-R2) |
+| RND-127 | 5. Requirements | Full: multiyear commitments, mission-level requirements, competitive prototyping, bid costs, incenti | Full | New v0.7 (P-05-R2) |
 
 ## WS-06
 
