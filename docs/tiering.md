@@ -8,14 +8,14 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
 | WS-04 | 85 | 83 | 2 | confirmed v0.6 |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
-| WS-06 | 80 | 75 | 5 | confirmed v0.3 |
+| WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 81 | 76 | 5 | confirmed v0.5 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **753** | **697** | **56** | |
+| **Total** | **755** | **698** | **57** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -391,7 +391,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 
 ## WS-06
 
-**Confirmed v0.3** (2026-11-30): 80 rows, Core 75, Full 5; annex `docs/specs/full/WS-06-full.md`. The spec is the source of truth from here; this list is kept for the record. Changes from the first pass: DIP-060 narrowed to the Core ladder steps; DIP-033 absorbs the allegation trigger (DIP-032 stays Full as a rate band); new DIP-085, 086, 114 (Full) and DIP-110–113, 120–123, 130 (Core). No merges.
+**Confirmed v0.4** (2026-12-04): 82 rows, Core 76, Full 6 (new DIP-045 Core, DIP-115 Full). **Confirmed v0.3** (2026-11-30): 80 rows, Core 75, Full 5; annex `docs/specs/full/WS-06-full.md`. The spec is the source of truth from here; this list is kept for the record. Changes from the first pass: DIP-060 narrowed to the Core ladder steps; DIP-033 absorbs the allegation trigger (DIP-032 stays Full as a rate band); new DIP-085, 086, 114 (Full) and DIP-110–113, 120–123, 130 (Core). No merges.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -423,6 +423,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | DIP-042 | 5. Requirements | Beliefs converge with effort. | Core |  |
 | DIP-043 | 5. Requirements | Espionage uses WS-05 and its hazards. | Core |  |
 | DIP-044 | 5. Requirements | `intel_q` for WS-05 is Q_ij. | Core |  |
+| DIP-045 | 5. Requirements | Intelligence sightings into contact logs. | Core | New v0.4; P-06-U2, WS-09 UI-088 |
 | DIP-050 | 5. Requirements | Win probability blends screen and forecast on as-seen views. | Core |  |
 | DIP-051 | 5. Requirements | Costs follow §4.6.3. | Core |  |
 | DIP-052 | 5. Requirements | Crisis protocol over typed aims. | Core |  |
@@ -470,6 +471,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | DIP-112 | 5. Requirements | Advisor is a pure query. | Core | New v0.3; SYS-011 |
 | DIP-113 | 5. Requirements | All Auto = AI polity. | Core | New v0.3; P-12, SYS-011 |
 | DIP-114 | 5. Requirements | Player Strategy overrides. | Full | New v0.3; ConOps §3 Full |
+| DIP-115 | 5. Requirements | Advisor rationale per order. | Full | New v0.4; P-06-U1(b), WS-09 UI-129 (Full) |
 | DIP-120 | 5. Requirements | SetRebelSupport: targets, cap, cost. | Core | New v0.3; D-4 (P-06-R2) |
 | DIP-121 | 5. Requirements | Rebel support detection and reputation (Subversion). | Core | New v0.3; D-4 |
 | DIP-122 | 5. Requirements | rebel_support to WS-04; credited revolutions. | Core | New v0.3; P-04-R1, P-04-D6 |
