@@ -98,6 +98,8 @@ Rows RND-040 (Full part), RND-042, RND-043, RND-046, RND-086. Core keeps `Arsena
 
 **Capital (memo account).** capital' = capital + fees and margins (cost-plus and special-access fees; fixed-price P minus actual cost; 10% of export and commercial sales) − venture spending − co-investment − 10%/year dividends [D]. State bureaus accrue no capital; they get an initiative fund of 3% of the home `defense_rnd` paid amount instead [D]. Capital < −0.25 × 12-month revenue raises `ContractorDistress`. The home government may `BailoutContractor` (cf. the 1971 Lockheed loan guarantee [R]); otherwise the firm is restructured: competence −0.3 (floor 0.5), capital → 0, and an open fixed-price project converts to cost-plus at +10% (cf. Rolls-Royce's 1971 collapse on the RB211 [R]). P-03d asks WS-03 to treat contractor capital spending as defense/space-sector investment so it is not free money.
 
+**Contractor register screen (P-05-U2, WS-09 UI-131, Full; v0.6).** A register listing each contractor's competence by domain, capital and distress state is a Full screen. Core shows a contractor only as a name and contract type on the project card (WS-09 S-RND-2); the Core values it would show already exist (competence constant, capital per RND-041), so the screen needs no new WS-05 state.
+
 **Competence evolution (RND-086, Full).** c_d += 0.05 per completed project in d, and decays 1%/year toward 0.5 without any project in d [D]: design teams atrophy. Core default: competence is constant at its content start value (1.0; 0.9 for state organizations).
 
 ## G. §4.8.6 Private ventures, RND-044 (Full)
