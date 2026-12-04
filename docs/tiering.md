@@ -7,7 +7,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
 | WS-04 | 85 | 83 | 2 | confirmed v0.6 |
-| WS-05 | 110 | 99 | 11 | confirmed v0.7 (pending re-approval, #290) |
+| WS-05 | 110 | 99 | 11 | confirmed v0.7 (approved 2026-12-04) |
 | WS-06 | 80 | 75 | 5 | confirmed v0.3 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
@@ -292,7 +292,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 
 ## WS-05
 
-110 rows. **Confirmed v0.7** (2026-12-04, pending Sean's re-approval, POAM #290): Core 99, Full 11; RND-110–126 Core and RND-127 Full new (P-05-R2, multiyear commitments in RND-127). **v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
+110 rows. **Confirmed v0.7** (2026-12-04, approved by Sean, POAM #290): Core 99, Full 11; RND-110–126 Core and RND-127 Full new (P-05-R2, multiyear commitments in RND-127). **v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|

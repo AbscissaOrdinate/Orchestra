@@ -5,7 +5,9 @@ Wave 2, #12 · Sonnet @ medium · branch `ws08c/v0.2.1` · POAM IDs 310–319 ·
 **Run only if** one of these happened; otherwise WS-01 closes this file in its next cycle:
 - S6 changed OQ-RC1 from the default (holder takes all);
 - WS-03 v0.9 accepted P-03-K1 with changes or rejected it;
-- WS-05 v0.6 answered P-05-K1 differently from the flags WS-08c expects;
+- WS-05 v0.6 answered P-05-K1 differently from the flags WS-08c expects (it didn't: all four
+  flags granted, cap.arctic one generation after cap.offshore, 1972; POAM #201 is a calibration
+  watch item for M2(d), not a contract change);
 - WS-06 v0.4 changed P-06-K1;
 - Sean asked for changes in the WS-08c v0.2 review (#143).
 

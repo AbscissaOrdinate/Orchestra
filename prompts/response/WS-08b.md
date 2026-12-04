@@ -16,8 +16,8 @@ Inbound (recommended answer in brackets):
    mission arrived, launch, facility completed. [accept; one §3 table like WS-08c §3.7 (kind,
    severity, audience, link, trigger) and one Core row like WLD-107; then P-02-S2 for WS-02]
 2. P-08b-T1 (WS-05) remaining half: name every P-05a capability flag a WS-08b Core row needs.
-   [if WS-05 v0.6 already added them (its P-05-K1 answer), close as applied; otherwise list them
-   and write P-05-S2]
+   [WS-05 v0.6 answered it: your Core rows name only cap.aerocapture (WLD-067), now granted by
+   spc.reentry.g2; cap.lander not needed in Core. Close as applied unless you disagree]
 
 Sean: S6 (re-approve v0.6). v0.7 adds a Core notification row → light re-approval.
 

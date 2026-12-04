@@ -11,7 +11,7 @@ Merge the PRs in a wave in the order listed. Sessions within a wave can run in p
 | Wave | # | Session | Prompt | Model @ effort | Needs first | Branch |
 |---|---|---|---|---|---|---|
 | 0 | — | Sean: merge PR #76 (WS-08c v0.2), then this PR; answer §2 (blank = default) | — | — | — | — |
-| 1 | 1 | WS-05 v0.6: Core flags for WS-08c (P-05-K1, **blocks #35**), S-12 values, UI query | `WS-05.md` | Opus @ medium | S3, S7 | `ws05/v0.6` |
+| 1 | 1 | WS-05 v0.6: Core flags for WS-08c (P-05-K1, **blocks #35**), S-12 values, UI query. **Done:** PR #79; then v0.7 (P-05-R2 capability requirements, PR #80, approved 2026-12-04), whose companions P-06-R5, P-11-R2 (wave 1), P-09-R2, P-02-T2 (wave 2) are routed into those prompts | `WS-05.md` | Opus @ medium | S3, S7 | `ws05/v0.6`, `ws05/v0.7` |
 | 1 | 2 | WS-06 v0.4: 7 inbound rows (SubsystemSet, sightings, unification pairs…), M2(g) plan | `WS-06.md` | Opus @ high | S4 | `ws06/v0.4` |
 | 1 | 3 | WS-03 v0.9: resource funded fractions (P-03-K1), UI note | `WS-03.md` | Opus @ medium | S1 | `ws03/v0.9` |
 | 1 | 4 | WS-11 v0.6: contact log (P-11-U1), ROE text (P-11-C7), M2(e) plan | `WS-11.md` | Opus @ medium | — | `ws11/v0.6` |
@@ -30,9 +30,9 @@ Model rule: Opus for new contracts, AI and gate design; Sonnet for text-level, r
 
 **Then return to M2–M4** (in this order; the first three don't depend on each other):
 1. M4f + M4g (#30, #135, #78, #82, #37): implement WS-02 v1.5 **and** v1.6 in one format bump, so the fixture is regenerated once. `prompts/M4.md`.
-2. M2(b) M2b-2/M2b-3 with #146 and the WS-10 follow-ups (#34). `prompts/M2b.md`.
+2. M2(b) M2b-2/M2b-3 with #146 and the WS-10 follow-ups (#34), then B10 (#292, capability requirements; after B3 and B8). `prompts/M2b.md`.
 3. M2(a) P4–P5 with #166, then M2(d) (#25), then M2(c) #164, #112, #113.
-4. Content: `content/core/rnd/` (#35, after P-05-K1), then `content/core/force/` (#54).
+4. Content: `content/core/rnd/` (#35, after P-05-K1; then #202, the v0.7 requirement content), then `content/core/force/` (#54).
 5. M2(e) (#53), M2(f) (#71, #174), M2(g) (#104, #140): the plans are updated in wave 1.
 
 M5 starts only after #77 (the M5 Phase B prompt), which needs WS-03/04/05 approved and M2(a)–(c) frozen.
