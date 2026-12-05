@@ -13,9 +13,9 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
 | WS-08b | 35 | 28 | 7 | confirmed v0.6 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
-| WS-11 | 81 | 76 | 5 | confirmed v0.5 |
+| WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **755** | **698** | **57** | |
+| **Total** | **756** | **699** | **57** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -757,6 +757,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | FRC-066 | 5. Requirements | Absorption removes the absorbed polity's forces (new v0.5) | Core | P-11-D1, DIP-069 |
 | FRC-073 | 5. Requirements | Standing ROE on groups and posture defaults, never on units (new v0.5) | Core | P-11-R1, D-18(e) |
 | FRC-092 | 5. Requirements | `force_intel_truth` for WS-06 I1 (new v0.5) | Core | P-11-D1 |
+| FRC-093 | 5. Requirements | Contact log refresh, retention and cap; pure `contacts` and `sighting_truth` (new v0.6) | Core | P-11-U1, P-11-D2 |
 | FRC-111 | 5. Requirements | `force::ai_orders` (new v0.5) | Core | P-11-D1, SYS-011 |
 | FRC-143 | 5. Requirements | `frc.*` notifications (new v0.5) | Core | P-02-R4, ARC-027 |
 

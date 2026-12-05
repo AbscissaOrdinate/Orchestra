@@ -1,18 +1,15 @@
 # WS-11 — Force Design, Manpower, Basing, Munitions & Strategic Forces
-Status: Approved v0.5 (Sean, 2026-12-01; revises Approved v0.4, D-13) · Parent: ConOps v0.6 §3 (force design, manpower & readiness, basing, munitions, strategic forces, combat ROE rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10, P-11, P-12), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006–SYS-009, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (§3.2, §3.3 R5b/R6b and notifications, §3.5 `Lazy`, §3.8, ARC-024, ARC-027, ARC-044, ARC-081, ARC-090), WS-03 v0.8 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 v0.6 (§3.1–3.4, §4.2, §6.3; GOV-084), WS-05 v0.5 (§3.6, §4.6–4.8, §4.10, §6.3; P-11a/b, P-11-T1), WS-06 v0.3 (§3.4, §3.7, §4.7.9, §4.9.4; P-11-D1), WS-07 Approved v1.0.1 (§3.2–3.7, §4.2–4.10; P-11-C1–C6), WS-08a v0.5 (§3.2, §3.5), WS-08b v0.6 and WS-08c v0.1 (P-11a–e, P-11-S1), salvo note v0.3, Lanchester note v0.1 · Last updated: 2026-12-01
-Tiering: Core 76 SHALL · Full 5 SHOULD · annex: `docs/specs/full/WS-11-full.md`
+Status: Draft v0.6 (2026-12-04; revises Approved v0.5 of 2026-12-01, which stands until Sean re-approves, POAM #230) · Parent: ConOps v0.6 §3 (force design, manpower & readiness, basing, munitions, strategic forces, combat ROE rows), §5 (P-2, P-3, P-4, P-6, P-7, P-8, P-10, P-11, P-12), §6 and §6.1, R-6, SYS-002, SYS-004, SYS-006–SYS-009, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (§3.2, §3.3 R5b/R6b and notifications, §3.5 `Lazy`, §3.8, ARC-024, ARC-027, ARC-044, ARC-081, ARC-090), WS-03 v0.8 (§2.2–2.3, §3.6, §3.9, §3.13), WS-04 v0.6 (§3.1–3.4, §4.2, §6.3; GOV-084), WS-05 v0.5 (§3.6, §4.6–4.8, §4.10, §6.3; P-11a/b, P-11-T1), WS-06 v0.4 (§3.1, §3.2 `Sighting`, §3.4, §3.7, §4.5.4, §4.7.9, §4.9.4; P-11-D1, P-11-D2), WS-07 v1.1 (§3.2–3.7, §4.2–4.10; P-11-C1–C7), WS-09 v0.2 (D14, UI-088; P-11-U1), WS-08a v0.5 (§3.2, §3.5), WS-08b v0.6 and WS-08c v0.1 (P-11a–e, P-11-S1), salvo note v0.3, Lanchester note v0.1 · Last updated: 2026-12-04
+Tiering: Core 77 SHALL · Full 5 SHOULD · annex: `docs/specs/full/WS-11-full.md`
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(e) prototype, §7).
 
 Requirement prefix: `FRC`. Real-world orders of battle are inspiration for presets only; every template in the setting is fictional (ADR-0003).
 
-**v0.5 changes (owner revision, 2026-12-01; `prompts/WS-11.md`, decisions D-1, D-8, D-13, D-14, D-17, D-18(e)).** Earlier change notes and the §2 options are in the annex (§H, §I).
-- **Tiering.** Tier column; Core rows SHALL, Full rows SHOULD. Full: training programs (FRC-024), schools (FRC-025), accession policy by age, education and aptitude with the officer channel mix (FRC-027), doctrine personnel modifiers (FRC-028), and unit and equipment sales (new FRC-029, split from FRC-023 because WS-05's sale side is Full, RND-096). Core keeps one training program per class (`standard`) and the national pool (§4.5.2). **FRC-039 is merged into FRC-018** (both defined softmin manning); its ID is retired.
-- **Rules of engagement (P-11-R1, accepted with changes).** `Roe` (two optional thresholds: evade below a forecast p_win, withdraw below a strength) is stored on groups and as per-service posture defaults from doctrine, never on a unit (D-18(e)); new order `SetRoe`; the resolved value reaches WS-07 in `UnitCombatView.roe` (§3.2, §3.5, §4.7.4). New FRC-073.
-- **Absorption, intel truth and the AI rule (P-11-D1, accepted).** Absorbed polities' forces become captures (§4.8.4); pure `force_intel_truth`; clauses through `dip::has_clause`; no rejection on obligation grounds; WS-11 hosts `force::ai_orders` (§4.15). New FRC-066, FRC-092, FRC-111.
-- **Notifications (P-02-R4).** `frc.*` kinds, including deliveries as commissioned and formed units and readiness, manning, supply and basing warnings (§3.10). New FRC-143.
-- **Core content tranche (ConOps OQ-8, P-11-T1(b)).** 18 template lines and 22 versions on WS-05's 26 Core hulls; the full list moves to annex §G (§6.4).
-- **Other inbound:** P-11-T1 (ground firepower per weapon class, `crew_by_class`, `Procure.site`; age and yard limit Full), P-11-G1 (`SetConscriptionTerms`, `WomensStatus`), P-11-A1 (wartime bench, FRC-141), P-11-S1 (WS-08c citation), P-11-W1 (`frontage` optional, P-08e accepted), P-11e (staying power already in the view; hazards Full on WS-08b's side). Outbound: P-02-F1, P-07-F3, P-CON-F3 (§8).
+**v0.6 changes (response session, 2026-12-04; `prompts/response/WS-11.md`).** v0.5's change notes moved to the annex (§I). Re-approval is needed because a Core interface was added (§5 R5 of `prompts/project-setup.md`).
+- **Contact log (P-11-U1 amended v0.2 by Sean, accepted with changes; P-11-D2, accepted).** Each high-fidelity polity keeps a private log of foreign units it has seen: cell, domain, estimated echelon and owner, count, source (engagement, ISR, intelligence) and month seen, kept 3 ticks and capped at 2,048 entries. R6b refreshes it from this tick's engagements, a WS-11 detection draw (WS-07's search formula on own sensors plus ISR coverage) and WS-06's `dip.sightings`. Pure `contacts(world, viewer)` serves the WS-09 map; pure `sighting_truth(world, j)` serves WS-06's draw. Changes from the proposal: `cell: Cell` instead of a region (space contacts sit at Sol nodes); identical reports merge into one entry with a `count`; macro polities keep no log (§3.1, §3.2, §3.8, §4.14.3). New FRC-093 (Core).
+- **ROE text (P-11-C7, accepted).** §4.7.4 now says `evade_below` declines before an engagement (break-off inside one is Full, WS-07 CBT-066); `withdraw_below` relocates only ground units; ROE exits never capture.
+- **Budgets.** The log adds ≤ 0.20 MB to `force` at 6 high-fidelity polities (inside FRC-141's 3.3 MB) and one keyed stream per observer per tick (`"frc"`, purpose CONTACT; FRC-140). Outbound: P-02-F2 (WS-02 §3.2 comment and §5 snapshot row, text only) (§8.1).
 
 ---
 
@@ -58,10 +55,10 @@ Options and trade-offs behind these decisions (D1–D7): annex §H.
 | Scenario start | `force::init` | `force` (units, bases, stocks per class, stockpiles from WS-08a bands and `forces_start.ron`, §6.3) | setting, content, `rnd` designs |
 | R1 ApplyOrders | `force::apply_order` | `force` order fields (queued lifecycle actions, deployments, templates, priorities, ROE) | orders; WS-04 `gate_orders`; WS-06 `has_clause` |
 | R5b Forces | `force::forces` | `force`: absorptions from this tick's `dip.absorbed` first (§4.8.4); deliveries → units/depot/base stocks; intake, pipelines, transfers, separations, conscript releases; status transitions and mobilization; readiness, experience; replacements; refits; movement; supply; base construction; warhead production; reloads (incl. WS-08b `resupply_flows`); service and polity summaries; ISR `Observation`s; events; `frc.*` notifications (§3.10) | `rnd.outputs.deliveries` (R3, same tick); `econ` funded fractions and recruitment pool (R4, same tick); `gov` laws and `coercion_loyalty` (R5, same tick); `space` positions (stage start); WS-06 access matrix and clauses (previous tick) |
-| R6 External | `force::combat_view`, `force::combat_view_as_seen`, `force::base_view`, `force::isr_coverage` (pure, called by WS-07) | nothing | `force` (R5b-committed) |
-| R6b Losses | `force::losses` (before WS-07's `cbt::apply_control`, WS-07 §3.1) | `force`: Δs in record order, withdrawals, destroyed and captured units, munitions and CM spent, base damage and capture, macro losses, casualties by class; WS-08b `space.hazards` | `engagements`, `space.hazards`, `control` (stage start) |
+| R6 External | `force::combat_view`, `force::combat_view_as_seen`, `force::base_view`, `force::isr_coverage` (pure, called by WS-07); `force::sighting_truth` (pure, called by WS-06 for its sighting draw, §4.14.3) | nothing | `force` (R5b-committed) |
+| R6b Losses | `force::losses` (before WS-07's `cbt::apply_control`, WS-07 §3.1) | `force`: Δs in record order, withdrawals, destroyed and captured units, munitions and CM spent, base damage and capture, macro losses, casualties by class; WS-08b `space.hazards`; then the contact-log refresh (§4.14.3) | `engagements`, `space.hazards`, `control`, `dip.sightings` (stage start) |
 | R7 Tier | `Tiered for ForceBlock`, incl. force-only promotion and demotion on WS-07's contact list (§4.12.1, P-02-C2) | `agg.military_power`, `force.macro`, detail `Option` | R6b results |
-| D1/D2 | `force::deterrence`, `force::believed_deterrence`, `force::potential`, `force::matchup_odds`, `force::rollup`, `force::validate_template`, `force::force_intel_truth` (pure); `force::ai_orders` (WS-06 `AI_POLICIES` entry `"frc"`, §4.15) | nothing (`ai_orders` returns orders) | `PolityView` for the believed forms and the AI rule; `World` for `force_intel_truth` (WS-06 I1 truth only) |
+| D1/D2 | `force::deterrence`, `force::believed_deterrence`, `force::potential`, `force::matchup_odds`, `force::rollup`, `force::validate_template`, `force::force_intel_truth`, `force::contacts` (pure; `contacts` takes `&World` and serves the UI, never D2); `force::ai_orders` (WS-06 `AI_POLICIES` entry `"frc"`, §4.15) | nothing (`ai_orders` returns orders) | `PolityView` for the believed forms and the AI rule; `World` for `force_intel_truth` (WS-06 I1 truth only) |
 
 Lags that follow (stated so nobody is surprised): manpower drawn in R5b reaches WS-03's labor force next tick (WS-02 §3.3). WS-03 sees this tick's upkeep demand in next tick's R4. Deliveries from R3 arrive in R5b the same tick (RND-093). WS-04 reads personnel and readiness one tick old (WS-04 §3.3). A unit created in R5b gets a WS-08b `positions` entry from the next tick (WS-08b §3.3). Combat losses reach `military_power` in the same tick (ARC-024).
 
@@ -85,6 +82,7 @@ pub struct ForceBlock {
     pub strategic: Strategic,
     pub summary: ForceSummary,            // Tracked polity-level outputs (§3.3–3.8), incl. potential by domain
     pub macro_: Option<MacroForce>,       // macro tier only (§4.12)
+    pub contacts: Vec<Contact>,           // contact log (§4.14.3); high-fidelity polities only, else empty; sorted by key; ≤ 2,048
     agg_cache: Vec<UnitAgg>,              // #[serde(skip)]; rebuilt on load and on any fill/template/doctrine change
 }
 
@@ -121,6 +119,14 @@ pub enum Posture { Garrison, Defend, Attack, Patrol, Blockade, Strike { target: 
 pub enum ForceDomain { Land, Sea, Air, Space, Strategic }    // potential split (§4.13)
 pub enum PostureKind { Garrison, Defend, Attack, Patrol, Blockade, Strike, Deter, Recon, Transit }   // Posture without payload
 pub struct Roe { pub evade_below: Option<f32>, pub withdraw_below: Option<f32> }   // D-8; both None = Engage; semantics WS-07 (P-07-R1)
+pub type Domain = ForceDomain;           // the name WS-06's `Sighting` uses
+pub enum Echelon { Element, Company, Battalion, Regiment, Brigade, Ship, Squadron, Spacecraft, Constellation }   // content `echelon`
+pub struct Contact {                     // §4.14.3; P-11-U1 (amended v0.2), P-11-D2; no unit ID is stored or exposed
+    pub cell: Cell, pub domain: Domain, pub echelon_est: Echelon, pub owner_est: Option<PolityId>,   // key, in this order
+    pub count: u16,                      // units matching the key when last seen
+    pub source: ContactSource,           // Engagement | Isr | Intel (best this tick, in that order)
+    pub seen: Tick, pub q: Option<f32>,  // q: WS-06 reliability, Intel only (max over this tick's sightings)
+}
 
 pub struct Group { pub id: GroupId, pub owner: PolityId, pub kind: GroupKind /* Squadron | Fleet | Wing | AirForce | OrbitalGroup | JointTaskForce */,
                    pub name: String, pub members: Vec<UnitId>, pub subgroups: Vec<GroupId>,
@@ -217,7 +223,7 @@ pub struct GroundStats { pub o: Vec<f64> /* per weapon class, at s = 1 */, pub c
 - **`base_view`** `layers` are intrinsic base defenses only, and there are none in the MVP. Co-located batteries defend through their own unit layers, so nothing is counted twice (P-11-C1).
 - **`aew`** is true for air units whose root design carries the WS-05 `aew` flag (P-05g) (P-11-C6).
 - **Hooks.** The parameter-level use of s, r, y and q(x) is WS-07 §3.3 (P-07-F1, accepted with p_cap clamps and no q on soft kill). WS-11 supplies the values and never pre-multiplies them.
-- **From WS-07 (`engagements`, R6):** the WS-07 §3.4 `EngagementRecord` schema. WS-11 applies `UnitResult` and `BaseResult` and `MacroLoss` in R6b (§4.8). `FacilityResult`, `debris` and `dv_spent` are WS-08b's. `control` is WS-07's, written after WS-11's R6b function.
+- **From WS-07 (`engagements`, R6):** the WS-07 §3.4 `EngagementRecord` schema. WS-11 applies `UnitResult` and `BaseResult` and `MacroLoss` in R6b (§4.8). `FacilityResult`, `debris` and `dv_spent` are WS-08b's. `control` is WS-07's, written after WS-11's R6b function. The same records feed the contact log (§4.14.3): each side's units become contacts for the other side's high-fidelity polities.
 - **`forecast`** (WS-07 §3.6, P-07-F2) is the source for fitting `matchup_k` (§4.13.3).
 - **Postures:** WS-07 §4.2.3 defines what each posture does in combat; WS-11 owns legality, tempo and basing (§4.7.3).
 
@@ -243,7 +249,7 @@ pub struct GroundStats { pub o: Vec<f64> /* per weapon class, at s = 1 */, pub c
 ### 3.8 WS-06 contract
 
 - **From WS-06 (previous tick):** access matrix `a_ij`; treaty clauses `Basing { host, kinds, max_level }`, `Transit { host }` (land and air passage), `Access { host }` (allied supply and resupply, already used by WS-08b §4.9.6), all read through `dip::has_clause(world, host, guest, kind)` (P-11-D1); `absorbed` pairs written in R1 this tick (§4.8.4); hostility from `wars(world)` (WS-07 §3.2: two sides per war; stub `wars.ron` until WS-06 exists); runtime ownership `owner(region)`; posture orders for force-promoted macro polities (WS-07 §4.10.1, P-06-C1). **Occupation is not WS-06's:** `controller(world, r)` comes from WS-07's `control` block (WS-07 §3.5, P-11-C3), read at stage start.
-- **To WS-06:** `force_intel_truth(world, j) -> [f64; 6]`, the truth of j's six `force.intel` subjects in §4.14.2 order (potential Land, Sea, Air, Space; warheads; second strike), for WS-06's public baseline and espionage in I1 only (P-11-D1); `potential(world, p, weights)` and the per-domain vector; `matchup_odds(I_A, I_B, domain pair)` (§4.13); `deterrence(world, i, j)` and `believed_deterrence(view_j, i)` (pure, with breakdowns, §4.11.4); public events `MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed { region, domain }` (visible deployments), `BaseOpened`; ISR `Observation`s (§4.14). WS-06 owns espionage and the public-noise baseline for force subjects (P-06b). WS-11 hosts `force::ai_orders`, WS-06's `"frc"` policy entry (§4.15). Tick-0 overseas bases from `forces_start.ron` imply a `Basing` clause, which WS-06 generates at worldgen (P-11-D1).
+- **To WS-06:** `force_intel_truth(world, j) -> [f64; 6]`, the truth of j's six `force.intel` subjects in §4.14.2 order (potential Land, Sea, Air, Space; warheads; second strike), for WS-06's public baseline and espionage in I1 only (P-11-D1); `potential(world, p, weights)` and the per-domain vector; `matchup_odds(I_A, I_B, domain pair)` (§4.13); `deterrence(world, i, j)` and `believed_deterrence(view_j, i)` (pure, with breakdowns, §4.11.4); public events `MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed { region, domain }` (visible deployments), `BaseOpened`; ISR `Observation`s (§4.14); `sighting_truth(world, j) -> Vec<(RegionId, Domain, Echelon)>` over j's alive tracked units sorted by `UnitId`, truth for WS-06's R6 sighting draw only, no IDs (P-11-D2, §4.14.3). **From WS-06 (this tick):** `dip.sightings`, read at R6b stage start into the observer's contact log (§4.14.3). WS-06 owns espionage and the public-noise baseline for force subjects (P-06b). WS-11 hosts `force::ai_orders`, WS-06's `"frc"` policy entry (§4.15). Tick-0 overseas bases from `forces_start.ron` imply a `Basing` clause, which WS-06 generates at worldgen (P-11-D1).
 
 **Passable, friendly and hostile regions** (used throughout §4): a land region is *friendly* to polity p if `controller(r)` is p or a polity on p's side of every war p is in, or an ally with an `Access` clause; *hostile* if `controller(r)` is on the opposite side of an active war; otherwise *neutral* (passable only with a `Transit` clause).
 
@@ -541,7 +547,7 @@ Air units in Attack, Defend, Patrol, Blockade, Strike or Recon are present in th
 3. else the service doctrine's default for that posture (§4.2.4);
 4. else Engage (both thresholds `None`).
 
-`SetRoe` changes a group or a polity default from the next R6. WS-07 owns the semantics (P-07-R1): `evade_below` (ConOps "EvadeIf") declines or breaks off an engagement when its `forecast` p_win is below the threshold; `withdraw_below` ("WithdrawIf") withdraws a unit whose s falls below the threshold through the existing `withdraw_to` path (§4.8.1). One `Roe` may set both; Engage sets neither. A struct rather than an enum so that combining the two needs no interface change [D]. Core doctrine defaults [D]: Patrol, Recon and Transit → evade below 0.3; every other posture → Engage. AI polities and Auto delegation use the same fields; Core AI keeps the doctrine defaults and emits no `SetRoe` (§4.15) [D].
+`SetRoe` changes a group or a polity default from the next R6. WS-07 owns the semantics (P-07-R1): `evade_below` (ConOps "EvadeIf") declines **before** an engagement when its `forecast` p_win is below the threshold (WS-07 §4.2.5); breaking off by re-forecast inside an engagement is Full (WS-07 CBT-066). `withdraw_below` ("WithdrawIf") takes a unit whose s falls below the threshold out of the engagement: only ground units are relocated, through the existing `withdraw_to` path (§4.8.1); ships, aircraft and spacecraft disengage in place. An ROE exit never causes capture (§4.8.1 item 4 applies only to broken units) (P-11-C7). One `Roe` may set both; Engage sets neither. A struct rather than an enum so that combining the two needs no interface change [D]. Core doctrine defaults [D]: Patrol, Recon and Transit → evade below 0.3; every other posture → Engage. AI polities and Auto delegation use the same fields; Core AI keeps the doctrine defaults and emits no `SetRoe` (§4.15) [D].
 
 ### 4.8 Losses, munitions and supply links (R6b)
 
@@ -679,6 +685,23 @@ c_ij = Σ_spacecraft(ISR, EW) sensor × s × r × gs_i     (global; gs_i = min(1
 
 **4.14.2 Observations.** Each tick with c_ij > 0, WS-11 pushes one `Observation` per force subject of j (6 subjects: potential Land, Sea, Air, Space; warheads; second strike) with value = (truth + 1) × exp(N(0, σ²)), σ = 1.0 / √(1 + c_ij) on the Log scale (stream `"frc"`, entity = i·65,536 + j, purpose ISR) [D]. The "+1" keeps zero stocks on a Log scale. These subjects are a new WS-02 range `force.intel` (P-02h). `force_intel_truth(world, j)` returns their six truths in this order (P-11-D1); WS-06 calls it in I1 only, for the public baseline and espionage (ARC-012: never from D2). `isr_coverage(p, r)` for WS-07 detection (and the Lanchester note's j_side) is the same sum restricted to assets covering region r.
 
+**4.14.3 Contact log (P-11-U1 amended v0.2, P-11-D2; WS-09 D14, WS-06 §4.5.4).** What a polity has seen of foreign units, for the map (WS-09 UI-088). It is state, so the display age (a WS-09 setting) never changes the hash. Only high-fidelity polities keep one (the player is always one); macro polities' logs stay empty [D]. "Foreign" excludes the observer's own units and those of polities with a `Defense` alliance with it (WS-09 shows both as Friend from its own map state) [D].
+
+Refresh, at the end of R6b after losses (so destroyed and captured units are not seen), for each high-fidelity observer i in `PolityId` order:
+
+1. **Drop** entries with `now − seen > 3` (ages 0–3 are kept: P-11-U1's 3 ticks, WS-09's 0–3 months) [D].
+2. **Collect this tick's reports**, each a key (cell, domain, echelon_est, owner_est) with a source:
+   - *Engagement:* for every record where i is on a side, every alive, uncaptured unit of the other side, at the record's `cell`, true echelon and owner.
+   - *ISR:* for every cell c holding alive foreign tracked units, S_i(c) = Σ own units in c sensor·s·r + w_isr·`isr_coverage`(i, c); if S_i(c) > 0, each foreign unit v there (sorted by `UnitId`) is seen with p = 1 − exp(−λ[medium(v)]·S_i(c) / max(signature_v, sig_floor)), WS-07 §4.2.4's formula with WS-07's content constants, read-only (one detection physics; ground units sharing a land region with an own unit are seen with p = 1, as there). True echelon and owner. Draws use one stream per observer per tick (`"frc"`, entity i, purpose CONTACT), consumed in (cell, `UnitId`) order [D].
+   - *Intel:* each `dip.sightings` entry with observer i, as written by WS-06 (degraded ones carry `owner_est: None` and a shifted echelon), with its q.
+   An echelon "step" (WS-06's degraded report) moves along the domain's ladder: Element–Company–Battalion–Regiment–Brigade (Land, Strategic), Ship (Sea), Squadron (Air), Spacecraft–Constellation (Space); a one-rung ladder stays put [D].
+3. **Merge.** Reports with the same key form one entry: `count` = number of reports with that key this tick (Intel and Engagement/ISR reports of one unit can both count; the overstatement is accepted fog) [D], `source` = the best present (Engagement > Isr > Intel), `q` = max Intel q if the source is Intel, `seen` = now. It replaces any older entry with the same key; older entries with other keys stay (last known positions).
+4. **Cap** at 2,048 entries, dropping the oldest `seen` first, then the highest key [D]. Store sorted by key.
+
+`contacts(world, viewer) -> Vec<(Contact, u8 /* age = now − seen */)>` returns the viewer's log in key order, empty for a macro viewer. It takes `&World`, so D2 code can't call it (ARC-012); Core AI does not read contacts, and a `PolityView` form is Full [D]. `sighting_truth(world, j)` lists j's alive tracked units (detail or force-promoted) as (region, domain, echelon), sorted by `UnitId`; empty for an unpromoted macro j.
+
+Budget [D: arithmetic]: an entry is ≈ 16 B in postcard, so ≤ 6 high-fidelity observers (D-17a: player + 5) × 2,048 × 16 B ≈ 0.20 MB, inside FRC-141's 3.3 MB (wartime `force` ≈ 2.7 MB at FRC-141's 4-polity bench, + 0.20). Cost: ≤ 6 observers × ≈ 2,400 foreign tracked units (wartime) ≈ 15k draws from 6 streams plus a sort, ≪ 1 ms inside FRC-141's 5 ms. FRC-141's own polity count moves to 6 with WS-02's P-02-R6 (POAM #232).
+
 ### 4.15 AI order policy (`force::ai_orders`; WS-06 §3.7, §4.9.4, P-11-D1)
 
 WS-11 hosts the `"frc"` entry of WS-06's `AI_POLICIES`. It reads only `PolityView` and the `Strategy`, and runs for AI polities and for a player whose `frc` delegation is Auto (WS-06 §3.8). Core rule (WS-06 §4.9.4 default, adopted unchanged) [D]:
@@ -689,7 +712,7 @@ WS-11 hosts the `"frc"` entry of WS-06's `AI_POLICIES`. It reads only `PolityVie
 
 ## 5. Requirements
 
-Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 76 · Full 5 (FRC-024, 025, 027, 028, 029). Merged in v0.5: FRC-039 into FRC-018 (ID retired). New in v0.5: FRC-029, 066, 073, 092, 111, 143.
+Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 77 · Full 5 (FRC-024, 025, 027, 028, 029). New in v0.6: FRC-093. Merged in v0.5: FRC-039 into FRC-018 (ID retired). New in v0.5: FRC-029, 066, 073, 092, 111, 143.
 
 | ID | Requirement | Acceptance criterion (testable) | Trace | Tier |
 |---|---|---|---|---|
@@ -757,6 +780,7 @@ Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. C
 | FRC-090 | ISR coverage SHALL generate observations whose noise falls with coverage. | Observer with c_ij = 3 on a target with true Land potential P: 10,000 observations' log-errors have SD 0.5 ± 0.01; with c_ij = 0, no observation is pushed; I1 is the only belief writer (ARC-014 pattern). | P-2, §4.14 | Core |
 | FRC-091 | ISR SHALL use the WS-02 `force.intel` subject range, omitted by macro observers. | A high-fidelity observer holds 6 × n_polities force subjects; a macro observer's `BeliefBlock::get` returns `None` for them. | P-02h, ARC-016 | Core |
 | FRC-092 | `force_intel_truth` SHALL return the truth of the six `force.intel` subjects for WS-06's I1 (new v0.5). | For a fixture polity, the six values equal (I_Land, I_Sea, I_Air, I_Space, warheads, S2) within 1e-12 in that order; it is pure (same input → bit-identical); it is not reachable from `PolityView` (ARC-012 compile_fail). | §4.14.2, P-11-D1, WS-06 §4.5 | Core |
+| FRC-093 | Each high-fidelity polity's contact log SHALL be refreshed in R6b from engagements, the detection draw and `dip.sightings`, kept 3 ticks and capped, per §4.14.3; `contacts` and `sighting_truth` SHALL be pure and expose no unit ID (new v0.6). | Fixtures: (a) an engagement against 3 enemy brigades adds their keys with source Engagement; a destroyed one is absent; (b) a unit seen at tick t is in `contacts` with age 0–3 for ticks t to t+3 and gone at t+4; (c) a `dip.sightings` entry becomes an Intel contact with its q and `owner_est: None` when degraded; (d) two brigades of one owner in a region give one entry with count 2; (e) 10,000 draws with S/sig = 1 at λ = 0.5 give a seen share within 3 SE of 1 − e^−0.5; (f) a macro polity's log is empty and an allied unit never appears; (g) 3,000 reports cap the log at 2,048, oldest dropped; (h) `Contact` and `sighting_truth`'s output have no `UnitId` (grader grep), `sighting_truth` is sorted by `UnitId` and bit-identical on repeat; (i) `contacts` is not reachable from `PolityView` (ARC-012 compile_fail). | P-11-U1, P-11-D2, WS-09 UI-088, WS-06 DIP-045 | Core |
 | FRC-100 | Warhead production SHALL respect tech, capacity and fissile cost. | Rejected before fission gen-1 is `Proven`; rate capped at Σ NuclearComplex capacity; unit cost doubles at fissile self-sufficiency 0 (k_fis = 1). | §4.11.1, WS-08c §4.6, P-05b | Core |
 | FRC-101 | Second strike and deterrence SHALL follow §4.11.2. | The §4.11.2 fixture gives S2 = 29.599 and C = 0.15965 within 1e-4; the breakdown terms are the three legs and sum to S2; a = 0 under "no program". | §4.11, SYS-004 | Core |
 | FRC-102 | Believed deterrence SHALL use the viewer's belief, not truth. | Fixture where j's belief mean of i's second strike is 2 × truth: `believed_deterrence(view_j, i)` equals `deterrence` computed with 2 × S2; it reads only `PolityView` (ARC-012). | P-2 | Core |
@@ -771,8 +795,8 @@ Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. C
 | FRC-124 | `matchup_odds` SHALL be the calibrated logistic in log-index, fitted to forecast p_win. | k = 2, I_A/I_B = 2 → 0.8 exactly; equal indices → 0.5; odds(A, B) + odds(B, A) = 1 within 1e-12; k is read per domain pair from content; the fitting routine recovers k = 1.7 within 1e-6 from synthetic p_win generated with k = 1.7, and clips p_win of exactly 0 or 1 without error. | §4.13, P-11-C4 | Core |
 | FRC-125 | Force-only promotion and demotion SHALL conserve the domain potential. | A macro polity with P = (100, 50, 30, 0, 10), e = 1.01 and no pending value: promote_force then demote_force gives each I_d within 1e-6 rel, with economy, governance and R&D blocks untouched (state hash of those blocks unchanged); while promoted, φ_os = min(1, 0.7·spend/demand) within 1e-12; P_pending enters P_d at demotion. | §4.12.1, P-11-C5, ARC-081 | Core |
 | FRC-130 | The start state SHALL follow the WS-08a bands (§6.3) and use only Core-tranche presets. | For each `forces.size`/`navy`/`air` band and each `tech.nuclear` status, the generated force matches the §6.3 counts and stockpile; two polities with identical bands and no overrides get identical forces (WLD-021); with Core content loaded, every generated unit's template is in the §6.4 Core tranche. | WS-08a §3.5 | Core |
-| FRC-140 | WS-11 SHALL be deterministic and use only its registered RNG streams. | ARC-060 double run with forces active is hash-identical; WS-11 uses only the `"frc"` tag with RECRUIT and ISR purposes, and no stream key repeats in a tick (WS-02 §3.4). | SYS-002, P-4 | Core |
-| FRC-141 | WS-11 SHALL meet its share of the tick and memory budgets in peace and in the wartime variant. | ARC-090 bench at Core counts (4 high-fidelity polities, ~300 units each, preset mix, 20 bases each, 7 classes, supply and ISR on) and its wartime variant (plus 4 force-promoted macro polities × ~300 units and ~70 engagement records per tick, P-11-A1): R5b + R6b WS-11 functions ≤ 5 ms median on the reference machine in both; `force` blocks ≤ 3.3 MB of the postcard snapshot in both. | SYS-008, WS-02 §5, ARC-090, P-11-A1 | Core |
+| FRC-140 | WS-11 SHALL be deterministic and use only its registered RNG streams. | ARC-060 double run with forces active is hash-identical; WS-11 uses only the `"frc"` tag with RECRUIT, ISR and CONTACT purposes, and no stream key repeats in a tick (WS-02 §3.4). | SYS-002, P-4 | Core |
+| FRC-141 | WS-11 SHALL meet its share of the tick and memory budgets in peace and in the wartime variant. | ARC-090 bench at Core counts (4 high-fidelity polities, ~300 units each, preset mix, 20 bases each, 7 classes, supply, ISR and contact logs on) and its wartime variant (plus 4 force-promoted macro polities × ~300 units and ~70 engagement records per tick, P-11-A1): R5b + R6b WS-11 functions ≤ 5 ms median on the reference machine in both; `force` blocks ≤ 3.3 MB of the postcard snapshot in both. | SYS-008, WS-02 §5, ARC-090, P-11-A1 | Core |
 | FRC-142 | Unit-level variables SHALL be `Lazy` and explainable on query. | ARC-044 passes with WS-11's real unit variables (s, readiness, experience, supply, base damage) in place of the stub. | ARC-044, SYS-004 | Core |
 | FRC-143 | Every WS-11 warning band and report SHALL be a registered `frc.*` notification per §3.10 (new v0.5). | A stub run raises each Core kind of §3.10 once with severity, audience and a link (or same-tick event) as listed; a band re-arms only after its hysteresis; the batching rule gives at most one notification per kind, polity and tick; no WS-11 kind is Critical; ARC-027 passes for `"frc"`. | §3.10, ARC-027, SYS-012, D-2 | Core |
 
@@ -859,7 +883,13 @@ The M8 slice runs on this subset of the tranche 1 presets (the full list of 31 l
 
 ## 8. Edits to other documents (proposed, not made)
 
-### 8.1 Outbound (v0.5)
+### 8.1 Outbound (v0.6)
+
+| ID | To | Edit | Why |
+|---|---|---|---|
+| P-02-F2 | WS-02 §3.2, §5 | Text only. §3.2 `World.force` comment: add "contact logs (high-fidelity polities)". §5 snapshot mix: `force` row + ≤ 0.13 MB at the current 4 high-fidelity polities (≈ 1.4 / 2.8 MB peacetime / wartime; ≤ 2,048 contacts × ~16 B per observer, WS-11 §4.14.3), + ≤ 0.20 MB at D-17a's 6 when P-02-R6 rescales the table; source "WS-11 FRC-141, FRC-093". No subject range, stage, tag or `PolityView` change (`contacts` takes `&World`; its stream is WS-11's own purpose under `"frc"`) | §3.2, §4.14.3, FRC-093 |
+
+### 8.1a Outbound (v0.5)
 
 | ID | To | Edit | Why |
 |---|---|---|---|
@@ -869,7 +899,15 @@ The M8 slice runs on this subset of the tranche 1 presets (the full list of 31 l
 
 Earlier outbound (v0.1–v0.4): P-CON-F1/F2, P-02h/i, P-03l–o, P-04f–h, P-05c–g, P-06b/c, P-08d and P-08e are applied by their owners; P-07b, P-07-F1 and P-07-F2 are accepted in WS-07 v1.0. Wording and status: `docs/proposals.md`.
 
-### 8.2 Inbound answered in v0.5
+### 8.2 Inbound answered in v0.6
+
+| ID | From | Answer | Where |
+|---|---|---|---|
+| P-11-U1 | WS-09 (amended v0.2, Sean) | **Accepted with changes:** Core contact log in `ForceBlock`, high-fidelity polities only; `cell: Cell` instead of a region (space contacts sit at Sol nodes); identical reports merge into one entry with `count`; capped at 2,048; the detection rule is WS-07's search formula on own sensors plus ISR coverage, drawn by WS-11; pure `contacts(world, viewer)` returns entries with their age; display age stays WS-09's setting | §3.1, §3.2, §4.14.3, FRC-093 |
+| P-11-D2 | WS-06 | **Accepted:** pure `sighting_truth(world, j)`; `dip.sightings` read at R6b stage start as `source: Intel` with q; WS-11 defines the echelon ladder for WS-06's degraded step | §3.1, §3.8, §4.14.3, FRC-093 |
+| P-11-C7 | WS-07 | **Accepted** (text) | §4.7.4 |
+
+### 8.2a Inbound answered in v0.5
 
 | ID | From | Answer | Where |
 |---|---|---|---|

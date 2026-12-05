@@ -1,6 +1,6 @@
 # M2(e) — Forces prototype plan
 
-Workstream WS-11 · Spec: `docs/specs/WS-11-force-design.md` (Draft v0.4) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/governance/PLAN.md`: one function per stage, a leading `runs` axis, PCG64 generators per (scenario, run, purpose), every [D] constant in one params file.
+Workstream WS-11 · Spec: `docs/specs/WS-11-force-design.md` (Approved v0.5; v0.6 draft adds the contact log, which is not prototyped here) · Language: Python 3 + NumPy (+ matplotlib) · Same conventions as `prototypes/governance/PLAN.md`: one function per stage, a leading `runs` axis, PCG64 generators per (scenario, run, purpose), every [D] constant in one params file.
 
 ## 1. Goal
 
@@ -9,7 +9,7 @@ Show that the WS-11 model is **legible, conserved and stable over 1955–2060**,
 Exit criteria:
 1. The FRC acceptance fixtures marked (P) below pass in the prototype.
 2. Scenarios F1–F8 meet their pass criteria at full batch size.
-3. Every parameter in spec §7.1 has a tuned value (or a confirmed default) written back to spec §4 with its tag before the Rust port.
+3. Every parameter in the annex §J.1 tuning table (`docs/specs/full/WS-11-full.md`) has a tuned value (or a confirmed default) written back to spec §4 with its tag before the Rust port.
 
 ## 2. Layout
 
@@ -17,7 +17,7 @@ Exit criteria:
 prototypes/forces/
   PLAN.md        this file
   params.py      every [D] constant in spec §4 (classes, programs, accession bounds, readiness, supply, index, deterrence)
-  content.py     fixture designs (hand-made DesignStats per hull class), ≈ 12 elements, 8 preset templates, 7 classes, 3 programs, 4 doctrines
+  content.py     fixture designs (hand-made DesignStats per hull class), the spec §6.4 Core tranche (18 template lines / 22 versions, 6 ship templates, 15 elements, 7 classes with `standard` programs, 7 doctrines with ROE defaults); F4 adds 2 Full programs
   stubs.py       WS-03 cohorts/attainment/funded fractions; WS-04 laws; WS-05 deliveries; WS-06 hostility; a toy region graph
   rollup.py      flatten, operators, GroundStats, s = min(e, m), headline scalars, potential index
   manpower.py    pool, accession policy, intake, programs, pipelines, schools, transfers, separation, conscripts, mobilization
@@ -43,14 +43,14 @@ prototypes/forces/
 
 | ID | Scenario | Pass criterion (spec ID) |
 |---|---|---|
-| F1 | **Rollup fixtures.** Every preset version × fixture designs | FRC-003, 010–012, 016, 018, 019 (P): hand tables to 1e-12; ≤ 12 terms per brigade |
+| F1 | **Rollup fixtures.** Every Core-tranche preset version (§6.4) × fixture designs; ROE resolution fixture | FRC-003, 010–012, 016, 018, 019, 073 (P): hand tables to 1e-12; ≤ 12 terms per brigade; group → parent → JTF → polity default → doctrine → Engage chain |
 | F2 | **Peacetime baseline 1955–2060** (volunteer, standard programs, φ = 1) | Personnel within the pool; per-class conservation (FRC-037, P); O&S 30–50% of defense spend [R band]; readiness in (0.6, 1]; no negative stock |
-| F3 | **Specialist shock.** Cut nuclear and aircrew intake to 0 for 3 years, then restore | Nuclear-critical units' m falls toward 0 (FRC-039); recovery starts exactly at lag after restoration (FRC-033) |
-| F4 | **Mobilization surge.** General mobilization in 1970 with accelerated / standard / rigorous programs and fixed school seats | Accelerated fields more brigades by +12 months, at lower mean q(x); rigorous highest q(x) by +36 months; officer classes bind first (report); FRC-024, 025, 036 |
+| F3 | **Specialist shock.** Cut nuclear and aircrew intake to 0 for 3 years, then restore | Nuclear-critical units' m falls toward 0 (FRC-018 softmin manning; FRC-039 merged into it in v0.5); recovery starts exactly at lag after restoration (FRC-033) |
+| F4 | **Mobilization surge.** General mobilization in 1970: Core run with `standard` programs only (FRC-036); then a **Full (post-M8)** variant with accelerated / standard / rigorous programs and fixed school seats | Core: officer classes bind first (report), FRC-036. Full variant (FRC-024, 025, not needed for M8): accelerated fields more brigades by +12 months at lower mean q(x); rigorous highest q(x) by +36 months |
 | F5 | **Conscription vs. volunteer.** Same budget share, three regimes | Conscription: larger force and reserve pool, lower x, more labor withdrawn (to the WS-03 stub); conscripts never in non-`conscript_ok` classes (FRC-032) |
 | F6 | **Underfunding and deployment.** φ_os = 0.6 for 5 years; half the force in Patrol | Readiness follows FRC-041 time constants; deployed units don't recover (FRC-026); index falls with no substitution from supply (FRC-123) |
 | F7 | **Supply and blockade** on the toy graph | FRC-080, 081 fixtures; y saturates at 2 without adding to the index |
-| F8 | **Index calibration.** Latin hypercube over preset compositions; p_win from WS-07's `forecast` (stand-in until M2(f)) | Least-squares fit of logit(p_win) on ln(I_A/I_B) per domain pair (FRC-124, P-11-C4); residuals by pair; tier round trip conserves I_d (FRC-122) |
+| F8 | **Index calibration.** Latin hypercube over Core-tranche preset compositions (§6.4); p_win from WS-07's `forecast` (stand-in until M2(f)) | Least-squares fit of logit(p_win) on ln(I_A/I_B) per domain pair (FRC-124, P-11-C4); residuals by pair; tier round trip conserves I_d (FRC-122) |
 | F9 | **Force promotion and R6b.** A macro polity force-promoted for a 3-year war, then demoted; scripted record streams with multi-record units, withdrawals, unit and base captures, base damage | FRC-125 conservation; FRC-053, 054, 061, 065 fixtures; controlled-region passability and supply (FRC-070, 080) |
 
 The deterrence fixture (FRC-101, 102) and softmin sharpness p ∈ {−8, −20, −∞} run once, not batched.
@@ -62,4 +62,4 @@ The deterrence fixture (FRC-101, 102) and softmin sharpness p ∈ {−8, −20, 
 
 ## 6. Effort
 
-≈ 24–28 h: F1 4 h, manpower 6 h, readiness and supply 4 h, strategic 2 h, F9 and R6b 4 h, scenarios and report 6 h.
+≈ 24–28 h (unchanged; the F4 Full variant is ≈ 2 h and can be dropped): F1 4 h, manpower 6 h, readiness and supply 4 h, strategic 2 h, F9 and R6b 4 h, scenarios and report 6 h.
