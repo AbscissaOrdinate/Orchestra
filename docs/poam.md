@@ -164,7 +164,7 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 231 | WS-02 owner: P-02-F2 (text): `World.force` comment adds contact logs; §5 snapshot `force` row + ≤ 0.13 MB at 4 HF, + ≤ 0.20 MB at 6 (fold into the P-02-R6 rescale) | WS-02 owner (wave 2, v1.6) | ☐ |
 | 232 | WS-11 owner: move FRC-141's bench from 4 to D-17a's 6 high-fidelity polities (player + 5) and recheck the 3.3 MB / 5 ms shares once WS-02 v1.6 settles P-02-R6 (#199); no ledger row routed this to WS-11 | WS-11 owner (next WS-11 revision) | ☐ |
 | 290 | WS-04 owner: apply P-04-R2–R10 on PR #85 (v0.8): new blocs, multi-axis salience and climate-driven Overton drift, faction agency, opposition blocs, institutional autonomy and corporate stake, career judiciary. Prompt: `prompts/response/WS-04-factions.md` | WS-04 owner | ☐ |
-| 291 | M2(c) follow-up after #290: implement P-04-R2–R4, R7–R9 in `prototypes/governance`, rerun S1–S4 (with #112), run S12–S16 and report effect sizes; Sean decides the partial OQ-G14 (b) (10-year gap for drift only) | WS-04 M2(c) session; Sean | ☐ |
+| 291 | M2(c) follow-up after #290: implement P-04-R2–R4, R7–R9 in `prototypes/governance`, rerun S1–S4 (with #112), run S12–S16 and report effect sizes (Sean 2026-12-05: R7 option (c) and partial OQ-G14 (b) for drift adopted) | WS-04 M2(c) session | ☐ |
 
 ## Pending decisions (Sean)
 

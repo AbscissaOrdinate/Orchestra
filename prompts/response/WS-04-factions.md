@@ -5,7 +5,8 @@ Opus @ high · on PR #85 (branch `ws04/v0.7`; bump to v0.8 if #240 is approved f
 ```
 You are the WS-04 owner (governance and factions). Revise docs/specs/WS-04-governance.md
 v0.7 → v0.8 on PR #85 (branch ws04/v0.7: pull it, keep its v0.7 changes, add a v0.8 header
-block). Procedure: prompts/project-setup.md §5 (R0–R9), except R0: stay on ws04/v0.7.
+block). Procedure: prompts/project-setup.md §5 (R0–R9), except R0: stay on ws04/v0.7 and
+run `git fetch origin main && git merge origin/main` first (brings in PR #86).
 POAM IDs: #290 (this revision), #291 (M2(c) follow-up); new next actions use 241–249.
 Letter G for any outbound proposal.
 
@@ -18,7 +19,9 @@ Sean's decisions (2026-12-04; don't reopen): economic interest blocs only; three
 (transfer recipients, urban masses, financiers); faction and institutional agency from bloc
 size and cohesion; several opposition blocs by cohesion; multi-axis salience; Overton drift
 that reacts to the economy; no per-setting or per-era factions; no Economy axis split;
-Environment and Sovereignty axes Full; OQ-G13 closed until after the MVP. Independence may use
+Environment and Sovereignty axes Full; OQ-G13 closed until after the MVP.
+Sean 2026-12-05: concurs with every recommendation below, incl. R7 option (c) and the partial
+OQ-G14 (b) (10-year gap for drift only): record OQ-G14 as amended, not open. Independence may use
 the State Apparatus at your discretion; inquisitorial judiciaries are partly civil service.
 
 Inbound (recommended answer in brackets; constants are placeholders for M2(c)):
@@ -26,16 +29,14 @@ Inbound (recommended answer in brackets; constants are placeholders for M2(c)):
    Core row: unrepresented share ≤ 15% every tick of the stub run]
 2. P-04-R3 salience on 2–8 axes (amends GOV-016, v0.6 reproduced at s = 1) and the Overton
    window with climate g_f (12-month material, 10-year income gap, crisis persistence Z) [accept;
-   the 10-year gap applies to drift only: record it as a partial OQ-G14 (b) for Sean, default
-   adopt]
+   the 10-year gap applies to drift only (Sean: adopted)]
 3. P-04-R4 faction agency: cohesion, departure threshold, mobilization, campaign, demands,
    responsiveness in gov::ai_orders [accept; no new RNG purpose]
 4. P-04-R5 auto-labels [accept as Full; note MVP-eligible]
 5. P-04-R6 Environment and Sovereignty axes [accept as Full, content only]
 6. P-04-R7 institutional autonomy α_i and corporate stake ΔV_i in the veto; autonomous share
-   leaves the clout pool; institutional morale; corporate coup motive [accept option (c).
-   Option (a), routing independence through the State Apparatus' ideals, is your call; if you
-   choose it, say why and keep Σ c_f = 1. α ≡ 0 must reproduce v0.7 exactly]
+   leaves the clout pool; institutional morale; corporate coup motive [accept option (c),
+   decided by Sean. α ≡ 0 must reproduce v0.7 exactly]
 7. P-04-R8 career judiciary share ι per preset (inquisitorial vs. adversarial) [accept;
    per-polity values through the existing gov_start preset fields]
 8. P-04-R9 opposition blocs: deterministic partition, negative majority, constructive
