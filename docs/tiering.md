@@ -6,7 +6,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 |---|---|---|---|---|
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
-| WS-04 | 85 | 83 | 2 | confirmed v0.6 |
+| WS-04 | 86 | 84 | 2 | v0.6 approved 2026-12-02; v0.7 draft (+GOV-100) |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
@@ -15,7 +15,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **756** | **699** | **57** | |
+| **Total** | **757** | **700** | **57** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -199,7 +199,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-04
 
-Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; GOV-063 merged into GOV-076 (ID retired). The spec is the source of truth.
+v0.7 draft (WS-04 response session, 2026-12-04; v0.6 approved by Sean 2026-12-02). 86 rows: Core 84 · Full 2; GOV-063 merged into GOV-076 (ID retired); new GOV-100 (Core, `gate_preview`). The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -289,6 +289,7 @@ Confirmed v0.6 (WS-04 owner revision, 2026-12-01). 85 rows: Core 83 · Full 2; G
 | GOV-097 | 5. Requirements | R5 SHALL fit its budget. | Core |  |
 | GOV-098 | 5. Requirements | No faction, axis, institution, law, preset or status group SHALL be hard-coded. | Core |  |
 | GOV-099 | 5. Requirements | Every §3.7 warning band and crisis event SHALL raise its registered `gov.*` notification (v0.6, P-02 | Core | New v0.6 |
+| GOV-100 | 5. Requirements | `gate_preview` SHALL return `gate_orders`' gates with the veto margins, ethics slacks and PC cost behind them, and change nothing (v0.7, P-04-U2). | Core | New v0.7 (P-04-U2) |
 
 ## WS-05
 

@@ -218,8 +218,8 @@ From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows 
 | P-02-U3 | WS-09 | WS-02 §3.3 I2, §3.5 | Define `Recorder`: whole-run series of player-visible headline and chart keys, outside `World` and the hash; `series` query. **v0.2:** also the player-visible notification log (cable archive) | proposed (amended v0.2) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
 | P-02-U4 | WS-09 | WS-02 §3.1 | Dependency allowlist rows for the front end: milsymbol (MIT, runtime), Playwright (dev-only), bundled OFL fonts | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #180 |
 | P-03-U1 | WS-09 | WS-03 §3.16 | Full candidate: detailed incidence table and cohort pyramid screens (S-TRS-6); data and ECO-045 stay Core (D-18(b)) | applied (WS-03 v0.9 §3.16) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
-| P-04-U2 | WS-09 | WS-04 §3.4 | Pure `gate_preview`: per-order gate plus each vetoing institution's margin, ethics slack per axis, PC cost | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
-| P-04-U3 | WS-09 | WS-04 §3.5, §4.1 | `Institutions.preset: Option<PresetId>` (preset last applied; `None` if custom); shape only, for office names | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-04-U2 | WS-09 | WS-04 §3.4 | Pure `gate_preview`: per-order gate plus each vetoing institution's margin, ethics slack per axis, PC cost | applied with changes (WS-04 v0.7 §3.4, GOV-100: `vetoes` lists every institution whose scope covers the order, signed; `Veto` names the smallest margin; Core, new row) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
+| P-04-U3 | WS-09 | WS-04 §3.5, §4.1 | `Institutions.preset: Option<PresetId>` (preset last applied; `None` if custom); shape only, for office names | applied (WS-04 v0.7 §3.5, §4.1; start overrides keep their base preset) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-05-U1 | WS-09 | WS-05 §3.10 | `believed_stats_band(view, design)`: p10 and p90 `DesignStats` under the viewer's beliefs | applied (WS-05 v0.6 §3.10, RND-055; deterministic p10/p90 band) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-05-U2 | WS-09 | WS-05 annex §F | Full candidate: contractor register screen | applied (WS-05 v0.6 annex §F) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
 | P-06-U1 | WS-09 | WS-06 §3.8 | (a) Text: align `ai::advise` return type with WS-02 `advise`; (b) Full: per-order utility breakdown for Advisor memos | applied (WS-06 v0.4: (a) text §3.7, §3.8, DIP-112; (b) Full DIP-115, annex §A3) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #181 |
@@ -245,6 +245,14 @@ From the WS-04 owner revision (`docs/specs/WS-04-governance.md` §9.2).
 | P-11-G1 | WS-04 | WS-11 §3.7, §4.5 | Conscription term and draft band via `SetConscriptionTerms`; ordered `WomensStatus` enum | applied (WS-11 v0.5 §3.7, §4.5.4; FRC-030, FRC-032) | `docs/specs/WS-04-governance.md` §9.2 (v0.6) | #163 |
 | P-10-G1 | WS-04 | WS-10 gate plan | WS-04 §7.2 batch table (polity-runs, smoke vs. nightly) and per-preset coup/revolution bands for G1/G2 | proposed | `docs/specs/WS-04-governance.md` §9.2 (v0.6) | #132 |
 
+## WS-04 v0.7 proposals (2026-12-04)
+
+From the WS-04 response session (`docs/specs/WS-04-governance.md` §9.2).
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-02-G2 | WS-04 | WS-02 §3.3 (with P-02-U2) | Surface `gate_preview` and `GatePreview` to the front end: re-export with `Gate` and `BlockReason`; `validate_orders` returns each player order's `GatePreview`; own polity only; placement (session call on `&World` or a player `PolityView` accessor) is WS-02's call | proposed | `docs/specs/WS-04-governance.md` §9.2 (v0.7) | #241 |
+
 ## WS-11 v0.5 proposals (2026-12-01)
 
 From the WS-11 owner revision (`docs/specs/WS-11-force-design.md` §8.1).
@@ -268,7 +276,7 @@ From the WS-08c owner revision (`docs/specs/WS-08c-resources.md` §8.2).
 |---|---|---|---|---|---|---|
 | P-02-K1 | WS-08c | WS-02 §3.3, §3.4 (notifications) | Register the seven `wld.*` kinds (WS-08c §3.7; none Critical, all Core), source `"wld"` | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #189 |
 | P-03-K1 | WS-08c | WS-03 §2.2, §2.3, §3.6, §3.13 | `resource_development` and `exploration` pay min(appropriation, WS-08c demand) and publish funded fractions; capex input split `capex_state`/`capex_private` plus `exploration_due`; macro rents in real RC (e/P = 1); text: σ = current `state_own`, line `soe_resource_take` | applied (WS-03 v0.9) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2); WS-03 v0.9 §2.2, §2.3, §3.1, §3.6, §3.13, ECO-093, ECO-154 | #190 |
-| P-04-K1 | WS-08c | WS-04 §3.4 (`Survey`, `DevelopDeposit` gate row) | Text: WS-08c checks ownership and capability, not funds; underfunding slows progress | proposed | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #190 |
+| P-04-K1 | WS-08c | WS-04 §3.4 (`Survey`, `DevelopDeposit` gate row) | Text: WS-08c checks ownership and capability, not funds; underfunding slows progress | applied (WS-04 v0.7 §3.4 gate row, text) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #190 |
 | P-05-K1 | WS-08c | WS-05 §6.3 Core tranche | Core lines granting `cap.offshore`, `cap.orbital_spectrometry`, `cap.observatory.1` (recommended: `cap.arctic` with offshore); confirm a Core spacecraft hull carries `survey_sensor`; answers P-08b-T1's WS-08c half | applied (WS-05 v0.6 §6.3 flag table: `civ.offshore` g1/g2, `sen.eoir` g1/g2, `comp.sat.survey_sensor` on `hull.sc.isr`) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #191 |
 | P-06-K1 | WS-08c | WS-06 §3.4, §4.3.1 | `extraction_rights` ignores `Body`-scope clauses for Earth deposits; text only | applied (WS-06 v0.4, text: §3.4, §4.3.1, §4.7.5) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #192 |
 

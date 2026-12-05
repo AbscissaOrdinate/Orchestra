@@ -1,9 +1,15 @@
 # WS-04 — Governance & Factions
-Status: Draft v0.6 (owner revision; v0.5 review closed by Sean 2026-12-01, POAM #85) · Parent: ConOps v0.6 §3 (governance, nonstate, decolonization rows), §4, §5 (P-3, P-4, P-6, P-7, P-8, P-11, P-12), §6 governance/factions/services rows, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-010, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (notification contract, delegation), WS-03 Draft v0.7 (§2.4 contract, ECO-155), WS-05 v0.5 (P-04a), WS-06 v0.3 (P-04-D1–D6), WS-08a v0.5 (§3.5 field ownership, WLD-026), WS-08b v0.6 / WS-08c v0.1 (P-04a–e, P-04-S1), WS-11 v0.4 (P-04f–h) · Last updated: 2026-12-01
-Tiering: Core 83 SHALL · Full 2 SHOULD · annex: none
+Status: Draft v0.7 (response revision, 2026-12-04; **v0.6 approved by Sean 2026-12-02, #193 S2, main-file size ≈ 134 KB accepted**; v0.7 adds one Core row, GOV-100, and needs re-approval for that row only, POAM #240) · Parent: ConOps v0.6 §3 (governance, nonstate, decolonization rows), §4, §5 (P-3, P-4, P-6, P-7, P-8, P-11, P-12), §6 governance/factions/services rows, SYS-002, SYS-004, SYS-006, SYS-007, SYS-008, SYS-010, SYS-011, SYS-012 · Depends on: WS-02 v1.5 (notification contract, delegation), WS-03 Draft v0.7 (§2.4 contract, ECO-155), WS-05 v0.5 (P-04a), WS-06 v0.3 (P-04-D1–D6), WS-08a v0.5 (§3.5 field ownership, WLD-026), WS-08b v0.6 / WS-08c v0.2 (P-04a–e, P-04-S1, P-04-K1), WS-09 v0.2 (P-04-U1–U3), WS-11 v0.4 (P-04f–h) · Last updated: 2026-12-04
+Tiering: Core 84 SHALL · Full 2 SHOULD · annex: none (v0.7: +GOV-100)
 
 Tags: **[V]** verified (source linked) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in the M2(c) prototype).
 Prototype plan: `prototypes/governance/PLAN.md`. M2(c) results: `prototypes/governance/RESULTS.md`, findings G-0–G-34: `FINDINGS.md`.
+
+**v0.7 changes (response session, #195 wave 1; Sean's S2 answer recorded):**
+- **P-04-U2 (WS-09), accepted with changes.** New pure `gate_preview` beside `gate_orders` (§3.4, new Core GOV-100): per order the same `Gate`, plus a signed margin for **every** institution whose veto scope covers the order (not only the ones that block, so the budget editor can show headroom), the ethics slack per axis the order moves, and the PC cost. The `gate` names the institution with the smallest margin when several veto (ties: lowest `InstIdx`) [D]. It is Core because the M7 budget editor shows the live gate. This is the only changed requirement; the rest is text or shape.
+- **P-04-U3 (WS-09), accepted.** `Institutions.preset: Option<PresetId>` (§4.1, §3.5): the preset last applied, `None` after a custom change. Shape only: no requirement row, no behavior (office names read it, WS-09 UI-071).
+- **P-04-K1 (WS-08c), accepted (text).** The `Survey`/`DevelopDeposit` gate row says WS-08b/WS-08c check ownership and capability, not funds; an underfunded line slows progress (§3.4).
+- **Header.** v0.6 marked approved (Sean, 2026-12-02, #193 S2). Tiering Core 84 · Full 2.
 
 **v0.6 changes (owner revision, WS-01 reform D-1–D-18; Sean's #110 and #85 decisions, 2026-12-01):**
 - **Tiering (P-11, D-1).** Every row has a Tier and SHALL/SHOULD wording. Core 83 · Full 2: GOV-078 (the gradualism batch; the convex shift itself stays Core in GOV-073) and new GOV-017 (faction display fields). **GOV-063 merged into GOV-076** (both: more vetoes, fewer changes); ID retired. No annex: the two Full rows have no behavior text worth moving.
@@ -170,7 +176,24 @@ pub enum Gate { Allowed { pc_cost: f64 }, Blocked { reason: BlockReason } }
 pub enum BlockReason { Unconstitutional { axis: AxisIdx }, Veto { institution: InstIdx, overridable: bool },
                        NoPoliticalCapital, OutOfBand, InvalidTarget(String),
                        LawForbids { group: LawGroupIdx } }   // v0.6 (P-04f): e.g. nuclear posture `no program`
+
+/// v0.7 (P-04-U2): the gate plus the numbers behind it, for the budget editor (WS-09 §4.3.4) and `validate`.
+pub fn gate_preview(world: &World, orders: &[Order]) -> Vec<GatePreview>;   // one per order, in log order
+pub struct GatePreview {
+    pub gate: Gate,                      // equal to gate_orders(world, orders)[i]
+    pub vetoes: Vec<(InstIdx, f64)>,     // margin m_i for every institution whose veto_scope covers the order; ascending InstIdx
+    pub ethics: Vec<(AxisIdx, f64)>,     // slack per axis the order moves; ascending AxisIdx
+    pub pc_cost: f64,                    // PC the order charges if allowed (§4.7), also when it is blocked
+}
 ```
+
+**`gate_preview` (v0.7, P-04-U2, GOV-100).** It takes the same inputs as `gate_orders` and shares its arithmetic; the two never diverge, and the preview changes no state and draws no randomness. For each order:
+- `gate` is `gate_orders`' element, whichever check it reports. When several institutions veto, `Veto` names the one with the smallest margin (ties: lowest `InstIdx`) [D].
+- `vetoes` holds m_i = Σ_f q_fi·(ΔU_f + λ_i·1[f∈C]·Λ_f·u_s) + τ_i (§4.7) for every institution whose scope covers the order's kind (`budget`, `law`, `reform`, `war`; none for ungated orders). m_i ≥ 0 means i approves, m_i < 0 means it vetoes, so the editor can show headroom as well as blocks. `EnactBudget` calls `econ::project` exactly as `gate_orders` does.
+- `ethics` holds h_a − |p'_a − e_a| for each axis a the order moves (p' is the position after the order); negative means the order is unconstitutional on a. A forbidden instrument or law option has no axis; `gate` reports it as in `gate_orders`.
+- `pc_cost` includes the (1 + 0.25·n_veto) multiplier (§4.7). PC spent by earlier allowed orders in the list is deducted first (the log-order rule below).
+- Vetoes and ethics are computed for every order whatever `gate` says, except that an order with an invalid target has empty lists and `pc_cost` 0.
+- The preview of the player's tray equals R1's gate for the same orders: AI and delegated orders enter the queue after the player's (D1 before D2), so they cannot change the player's PC or the state before them.
 
 `veto_scope` (§4.1) gains a fourth scope, **`war`** (v0.6, P-04-D3): presets give it to the institution that must consent to war [D, R]: the legislature in `parliamentary_republic`, `presidential_republic` and `semi_presidential` (parliamentary consent, U.S. Article I [R]), security in `military_junta`. No other preset has a `war` scope, so the executive decides alone there. The veto rule is §4.7's, with ΔU_f^war = 0.05 − 0.1·ω_war,f − 0.03·φ_fj (rally, the expected burden of a short war, and the faction's lobby stance toward target j) [D].
 
@@ -181,19 +204,19 @@ pub enum BlockReason { Unconstitutional { axis: AxisIdx }, Veto { institution: I
 | `Supplemental` | PC cost 5 per 1% of GDP [D] |
 | `SetRegulation`, `PublicInvestment`, `IndustrialConversion` | Ethics box; `law` veto scope |
 | `SetMonetary` | None (WS-03 scales it by 1 − CBI) |
-| `Survey`, `DevelopDeposit` (WS-08b §3.4, WS-08c) | Ethics box (forbidden instruments may include `resource_development` or `exploration`); PC cost 0 by default [D]. The money was already appropriated, and vetted, in the annual budget; WS-08b/WS-08c check ownership, capability and funds themselves |
+| `Survey`, `DevelopDeposit` (WS-08b §3.4, WS-08c) | Ethics box (forbidden instruments may include `resource_development` or `exploration`); PC cost 0 by default [D]. The money was already appropriated, and vetted, in the annual budget. WS-08b/WS-08c check ownership and capability (and range) and **not funds**: neither order is rejected for lack of money, and an underfunded `resource_development` or `exploration` line slows progress (WS-08c §3.4 Funding; v0.7, P-04-K1) |
 | `RequestAcquisition`, `OfferAcquisition`, `RespondOffer`, `SetExportPolicy` (WS-05 §4.8, P-04a; v0.5) | Ethics box only (content may forbid instruments such as arms exports to a tier); PC cost 0 [D]. WS-05 checks the seller's catalog, tier and funds. A sale or grant moves the export-openness axis row (§6.4) and the buyer's procurement line |
 | `DeclareWar` (WS-06 §3.3; v0.6, P-04-D3) | Ethics box; every institution with `war` scope approves (§4.7); PC 10 [D]. `JoinWar` honoring a casus foederis: ethics box only, PC 0 (the treaty was ratified); any other `JoinWar` as `DeclareWar` |
 | `Mobilize { General }` (WS-11 §3 orders; v0.6, P-04f) | Ethics box; PC 10 [D]; moves the Military axis (§6.4 WS-11 rows). `Demobilize` and unit- or service-scope mobilization are ungated |
 | `NuclearTest`, `NuclearRelease` (WS-11 §4.11.3; v0.6, P-04f) | `LawForbids { nuclear posture }` under `no program`; ethics box (content may forbid `nuclear_release` kinds, e.g. countervalue). PC: test 5, release 0 [D] (release authority is the executive's alone [R]; a PC block must never stop retaliation). No veto scope applies |
 
-PC accumulates in log order within a tick. Every subsystem calls the same function on the same inputs, so they always agree (GOV-064).
+PC accumulates in log order within a tick. Every subsystem calls the same function on the same inputs, so they always agree (GOV-064); `gate_preview` returns the same gates (GOV-100).
 
 ### 3.5 Block layout
 
 ```rust
 pub struct GovBlock {
-    pub inst: Institutions,              // all tiers; public
+    pub inst: Institutions,              // all tiers; public (v0.7, P-04-U3: carries `preset: Option<PresetId>`, §4.1)
     pub laws: Vec<LawOption>,            // all tiers
     pub summary: GovSummary,             // all tiers: L, R, K, Σ, rho, regime_age, coup_history,
                                          // coalition_ideal[8], crisis flags (Tracked)
@@ -263,6 +286,7 @@ All quantities are per polity per monthly tick. Indices: k EconKey, f faction, i
 | `party_discipline` λ_C (v0.5, G-16) | [0, 1] | How far coalition members back the leadership's reform against their own clout loss (§4.9). Default 0; 0.8 for `single_party` and `hegemonic_party` [D] |
 | `extrication_constitution` (v0.5, G-13) | preset ID or none | Target of a negotiated exit (§4.6). `military_junta`: `presidential_republic` |
 | `independence_constitution` (v0.6, P-04-W1) | `{ preset, overlays }` or none | What a colonial administration adopts on `IndependenceDeclared` (§4.12). `colonial_administration` default: `parliamentary_republic`, no overlay [D]; per-polity overrides in `gov_start.ron` (§6.1b) |
+| `preset` (v0.7, P-04-U3) | `Option<PresetId>` | The preset last applied, or `None` if the set is custom. A field of the `Institutions` value, so it moves with every assignment of one: start (the `archetype_map.ron` preset, or the preset a §6.1b override names or tweaks: Khorathidin stays `military_junta` [D]), a reform target built from a preset, `Impose`, `Restore` (the `prior` set's own value), extrication and independence. A target that matches no preset carries `None`. Overlays (§6.1a) don't change it. Shape only: nothing in WS-04 reads it; WS-09 reads it for office names (UI-071) |
 
 Presets (§6.1) are named parameter sets. A custom government is any valid set.
 
@@ -479,7 +503,7 @@ Failure modes: **stall** (π ≤ 0 after ≥ 6 ticks, or Sup < θ_r for 12 conse
 
 ## 5. Requirements
 
-Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 83 · Full 2 (GOV-017, GOV-078). Merged in v0.6: GOV-063 into GOV-076 (ID retired). New in v0.6: GOV-017, 037, 038, 047–049, 068, 069, 082–084, 099.
+Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. Core 84 · Full 2 (GOV-017, GOV-078). Merged in v0.6: GOV-063 into GOV-076 (ID retired). New in v0.6: GOV-017, 037, 038, 047–049, 068, 069, 082–084, 099. New in v0.7: GOV-100 (Core, `gate_preview`).
 
 | ID | Requirement | Acceptance criterion (testable) | Trace | Tier |
 |---|---|---|---|---|
@@ -581,6 +605,7 @@ Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. C
 | GOV-097 | R5 SHALL fit its budget. | `orchestra bench` on the ARC-090 scenario with 12 factions × 9 institutions per high-fidelity polity: R5 median ≤ 10 ms (CI 20 ms). | SYS-008, ARC-091 | Core |
 | GOV-098 | No faction, axis, institution, law, preset or status group SHALL be hard-coded. | CI grep for every governance content ID in `crates/*/src/` returns nothing. | P-6, ARC-010 | Core |
 | GOV-099 | Every §3.7 warning band and crisis event SHALL raise its registered `gov.*` notification (v0.6, P-02-R4). | A stub-driven fixture raises each §3.7 kind once with its severity, audience and a link for which `explain` returns `Some`; R oscillating 0.29 ↔ 0.31 raises one `gov.unrest` until R falls below 0.25; a successful coup in the player's polity stops `advance` with an empty selected set and a failed one doesn't; macro polities raise only Public kinds; grep finds no `gov.` kind outside `notify::KINDS`. | SYS-012, ARC-027, D-2 | Core |
+| GOV-100 | `gate_preview` SHALL return `gate_orders`' gates with the veto margins, ethics slacks and PC cost behind them, and change nothing (v0.7, P-04-U2). | (a) For 1,000 random order lists (the GOV-064 generator): `gate_preview(..)[i].gate == gate_orders(..)[i]` for every i, `pc_cost` equals the `Allowed` cost where allowed, and a counting RNG stub sees 0 draws. (b) Hand fixture, `parliamentary_republic`, a `SetLaw` order (the legislature and judiciary both hold `law` scope): legislature m = +0.004 and judiciary m = −0.002 give `vetoes` = [(leg, +0.004), (jud, −0.002)] within 1e-12 and gate `Veto { jud }`; two vetoes at −0.003 and −0.001 name the −0.003 one; equal margins name the lower `InstIdx`; with `decree_powers`, `overridable` is true. An ungated order (`SetMonetary`) gives an empty `vetoes`. (c) With e_Mil = 0.2, h_Mil = 0.5: an order moving p_Mil to 0.6 gives slack 0.1 and passes; to 0.8 gives −0.1 and `Unconstitutional { Military }`; an order moving no axis gives an empty `ethics`. (d) Two orders affordable alone but not together: the second keeps its own `pc_cost` and its gate is `NoPoliticalCapital`; an `InvalidTarget` order has empty lists and `pc_cost` 0. (e) The world's state hash is identical before and after the call. (f) Median ≤ 5 ms for a 20-order tray on the GOV-097 scenario, excluding `econ::project` [D]. | §3.4, §4.7, UI-041, GOV-064 | Core |
 
 ## 6. Content/data
 
@@ -824,12 +849,15 @@ Estimated R5 cost per high-fidelity polity: 12 factions × ~240 keys membership,
 | OQ-G13 | Communal cleavages (ethnicity, religion, region) as key attributes, so franchise and factions can be communal (§6.1b gap b) | **Closed for the MVP (v0.6, WS-06 P-04-D2; Sean's provisional rule of 2026-11-29): economic status only.** Communal franchises and cleavages are proxied by income bins and sectors (Drakensia's and Mwenela's property franchises); communal identity and foreign backing of communal factions are post-MVP (WS-12, with covert action) |
 | OQ-G14 | Should a slow rise in inequality cost the regime anything? A faction's material utility is 12-month income growth, fully adaptive, so a 45-year drift barely registers (G-32). Options: (a) leave it to crises (inflation, squeeze); (b) a relative-income term vs. a ~10-year EMA; (c) ideological legitimacy falls with the measured top-10% share | **Closed (Sean, 2026-12-01): (a).** Inequality bites through crises, not levels; G-33 shows the crisis channel works (GOV-037). Revisit with M2(a) P5's W_hh identity |
 
-## 9. Proposals (v0.6)
+## 9. Proposals (v0.7)
 
 ### 9.1 Inbound, answered
 
 | ID | From | Answer | Where |
 |---|---|---|---|
+| P-04-U2 | WS-09 | **Accepted with changes (v0.7):** pure `gate_preview(world, orders)` with the same inputs and arithmetic as `gate_orders`; `vetoes` lists the signed margin of **every** institution whose scope covers the order (not only the blocking ones), so the editor shows headroom; `Veto` names the smallest margin when several veto (ties: lowest `InstIdx`) [D]; ethics slack per axis the order moves; `pc_cost` also for blocked orders. Core (new GOV-100) because the M7 budget editor shows the live gate | §3.4, GOV-100 |
+| P-04-U3 | WS-09 | **Accepted (v0.7), shape only:** `Institutions.preset: Option<PresetId>`; no requirement row, nothing in WS-04 reads it | §3.5, §4.1 |
+| P-04-K1 | WS-08c | **Applied (v0.7, text):** WS-08b/WS-08c check ownership and capability, not funds; an underfunded line slows progress | §3.4 |
 | P-04-R1 | WS-01 | **Accepted** with WS-06's P-04-D6 form; `colonial_administration` and `IndependenceDeclared` confirmed for all 16 colonial administrations, latent and grouped ones included (overlays at independence) | §4.6, §4.12, GOV-047, GOV-055 |
 | P-04-D1 | WS-06 | **Accepted** | §4.6, §4.12, GOV-047; OQ-G12 closed |
 | P-04-D2 | WS-06 | **Accepted** | OQ-G13 closed |
@@ -855,4 +883,5 @@ Estimated R5 cost per high-fidelity polity: 12 factions × ~240 keys membership,
 | P-03-G3 | WS-03 §2.4 | (Accepted in WS-03 v0.8.) State that `real_disp_income` and `disp_growth_12m` are net of `inflation_loss` (WS-04 §3.2 item 6, GOV-037) | G-33 |
 | P-06-G1 | WS-06 §3.4, §4.9.4, §4.14.4 | Text alignment: (a) the AI's Unity step is intensity 1 (integer); (b) `revolution_odds(b: &GovBelief, rs)` takes believed L, R, Σ and the target's public preset; (c) `JoinWar` under casus foederis is PC 0 and outside `war` vetoes, other `JoinWar` as `DeclareWar`; (d) `elected_executive` = `Elected`, universal franchise, φ ≥ 0.7 | P-04-D3, P-04-D6 |
 | P-11-G1 | WS-11 §3.7, §4.5 | Term and draft band arrive through WS-04's `SetConscriptionTerms` (bounds 6–36 months, 17–27 years); women's status is the ordered `WomensStatus` enum | P-04h |
+| P-02-G2 | WS-02 §3.3 (with P-02-U2, v1.6) | Surface `gate_preview` and `GatePreview` (§3.4) to the front end: re-export them with `Gate` and `BlockReason`; P-02-U2's `validate_orders` returns each player order's `GatePreview` in place of the bare `Gate`, so WS-09's `validate` and `gate_preview` are one call. The call is for the player's own polity only: margins and slacks are own-polity truth and never reach another polity's `PolityView`. WS-04 recommends a session call on `&World`, like `gate_orders`; a `PolityView` accessor on the player's own view is acceptable if WS-02 prefers it, and the placement is WS-02's decision | P-04-U2, GOV-100, UI-041 |
 | P-10-G1 | WS-10 gate plan | Take WS-04's §7.2 batch table (N in polity-runs, smoke vs. nightly, runtimes) into the G1/G2 plan; WS-04 coup and revolution bands are read per polity-year by current preset | P-10-R1, D-9 |
