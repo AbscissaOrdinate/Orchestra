@@ -167,6 +167,8 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 241 | WS-02 owner: P-02-G2, surface `gate_preview` and `GatePreview` with P-02-U2's `validate_orders` (own polity only; session call on `&World` or a player `PolityView` accessor, WS-02's call) | WS-02 owner (wave 2, v1.6) | ☐ |
 | 242 | WS-09 owner: P-04-U2 and P-04-U3 are applied in WS-04 v0.7. Drop the "until applied, the verdict only" caveat (§4.3.4) and UI-041's "Margins after P-04-U2"; align the `GatePreview` comments (`vetoes`: every scoped institution, signed; `ethics`: only axes the order moves); D11 and UI-071 read `Institutions.preset` | WS-09 owner (wave 2, after #240) | ☐ |
 | 243 | M5: implement `gate_preview` beside `gate_orders` on one shared arithmetic (GOV-100, GOV-064) and `Institutions.preset` (start, reform, `Impose`, `Restore`, extrication, independence; §4.1), before the M7 budget editor | M5 code session | ☐ |
+| 290 | WS-04 owner: apply P-04-R2–R11 on PR #85 (v0.8): new blocs, multi-axis salience and climate-driven Overton drift, faction agency, opposition blocs, institutional autonomy and corporate stake, career judiciary, party-state subordination, regions, media exposure. Prompt: `prompts/response/WS-04-factions.md` | WS-04 owner | ☐ |
+| 291 | M2(c) follow-up after #290: implement P-04-R2–R4, R7–R9, R11 in `prototypes/governance`, rerun S1–S4 and S11 (with #112), run S12–S16 and report effect sizes (Sean 2026-12-05: R7 option (c) and partial OQ-G14 (b) for drift adopted) | WS-04 M2(c) session | ☐ |
 
 ## Pending decisions (Sean)
 
@@ -179,6 +181,7 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | WS-01: proposals P-04-R2–R10 (factions, opposition blocs, institutional autonomy, career judiciary, climate-driven Overton drift, S12–S16; R11 media exposure added 2026-12-05) and P-03-R1 in `docs/proposals/P-04-R2-R10_factions_institutions.md`; prompt `prompts/response/WS-04-factions.md`; new #290, #291 |
 | 2026-12-04 | WS-04 v0.7 (response session, branch ws04/v0.7, wave 1): S2 recorded (v0.6 approved, #159; header marked); inbound P-04-U2 (accepted with changes: pure `gate_preview` with a signed margin for every institution whose scope covers the order, ethics slack per moved axis, PC cost; `Veto` names the smallest margin; new Core GOV-100), P-04-U3 (accepted, shape only: `Institutions.preset`), P-04-K1 (applied, text); Core 84 · Full 2; outbound P-02-G2 (#241). Closed #124, #190; #159, #181 (WS-04 part) updated; added #240–#243 |
 | 2026-12-04 | WS-11 v0.6 approved by Sean (#230); PR #84 |
 | 2026-12-04 | WS-11 v0.6 (response session, branch ws11/v0.6, wave 1): inbound P-11-U1 (accepted with changes: Core contact log §4.14.3, FRC-093; `cell: Cell`, merged entries with `count`, cap 2,048, high-fidelity polities only), P-11-D2 (accepted: `sighting_truth`, Intel contacts from `dip.sightings`), P-11-C7 (accepted, §4.7.4 text) applied; v0.5 change notes moved to annex §I; outbound P-02-F2 (#231); tiering WS-11 82 / 77 / 5. #176 and #212 closed; #181 WS-11 part done; #53 plan updated for v0.5 (`prototypes/forces/PLAN.md`). New #230 (re-approval), #231, #232 (FRC-141 at 6 HF) |
