@@ -1,5 +1,5 @@
 # WS-11 Full annex — Force Design, Manpower, Basing, Munitions & Strategic Forces
-Owner: WS-11 · Main spec: `docs/specs/WS-11-force-design.md` v0.5 · Last updated: 2026-12-01
+Owner: WS-11 · Main spec: `docs/specs/WS-11-force-design.md` v0.6 · Last updated: 2026-12-04
 
 Full behavior and reference text (ConOps P-11, D-14). Every requirement row, the interfaces (§3) and the Core model stay in the main spec; this file holds the text a post-M8 session ports, the full preset list, the M2(e) tuning detail and the design history. Excluded from the Project sync. Tags as in the main spec.
 
@@ -128,7 +128,15 @@ Full tranche lines need the Full WS-05 hulls (air-defense vehicle, TEL, APC, amp
 
 **D7 — Warheads (OQ-F4, accepted).** A WS-11 production abstraction at a `NuclearComplex` base, gated by WS-05 weapon techs and costed with WS-08b's fissile index (P-05b). Delivery systems (missiles, SSBNs, bombers) remain WS-05 designs.
 
-## I. Change history (v0.2–v0.4)
+## I. Change history (v0.2–v0.5)
+
+**v0.5 changes (owner revision, 2026-12-01; `prompts/WS-11.md`, decisions D-1, D-8, D-13, D-14, D-17, D-18(e)).** Earlier notes follow; the §2 options are in §H.
+- **Tiering.** Tier column; Core rows SHALL, Full rows SHOULD. Full: training programs (FRC-024), schools (FRC-025), accession policy by age, education and aptitude with the officer channel mix (FRC-027), doctrine personnel modifiers (FRC-028), and unit and equipment sales (new FRC-029, split from FRC-023 because WS-05's sale side is Full, RND-096). Core keeps one training program per class (`standard`) and the national pool (§4.5.2). **FRC-039 is merged into FRC-018** (both defined softmin manning); its ID is retired.
+- **Rules of engagement (P-11-R1, accepted with changes).** `Roe` (two optional thresholds: evade below a forecast p_win, withdraw below a strength) is stored on groups and as per-service posture defaults from doctrine, never on a unit (D-18(e)); new order `SetRoe`; the resolved value reaches WS-07 in `UnitCombatView.roe` (§3.2, §3.5, §4.7.4). New FRC-073.
+- **Absorption, intel truth and the AI rule (P-11-D1, accepted).** Absorbed polities' forces become captures (§4.8.4); pure `force_intel_truth`; clauses through `dip::has_clause`; no rejection on obligation grounds; WS-11 hosts `force::ai_orders` (§4.15). New FRC-066, FRC-092, FRC-111.
+- **Notifications (P-02-R4).** `frc.*` kinds, including deliveries as commissioned and formed units and readiness, manning, supply and basing warnings (§3.10). New FRC-143.
+- **Core content tranche (ConOps OQ-8, P-11-T1(b)).** 18 template lines and 22 versions on WS-05's 26 Core hulls; the full list moves to annex §G (§6.4).
+- **Other inbound:** P-11-T1 (ground firepower per weapon class, `crew_by_class`, `Procure.site`; age and yard limit Full), P-11-G1 (`SetConscriptionTerms`, `WomensStatus`), P-11-A1 (wartime bench, FRC-141), P-11-S1 (WS-08c citation), P-11-W1 (`frontage` optional, P-08e accepted), P-11e (staying power already in the view; hazards Full on WS-08b's side). Outbound: P-02-F1, P-07-F3, P-CON-F3 (§8).
 
 
 **v0.4 changes (2026-11-29, for approval, POAM #50, #66).**
