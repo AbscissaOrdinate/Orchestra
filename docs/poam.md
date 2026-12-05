@@ -163,8 +163,8 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 230 | Re-approve WS-11 v0.6 (PR ws11/v0.6), only what v0.6 adds: new Core FRC-093 and §4.14.3 (contact log: high-fidelity polities only; refreshed in R6b from engagements, a WS-11 detection draw using WS-07 §4.2.4's formula, and `dip.sightings`; kept 3 ticks; same-key reports merged with `count`; cap 2,048; pure `contacts` and `sighting_truth`), the `Contact`/`Echelon` types in §3.2, and the CONTACT stream purpose (FRC-140). §4.7.4 is text (P-11-C7). Counts Core 77 · Full 5 | Sean | ☑ approved v0.6 (Sean, 2026-12-04) |
 | 231 | WS-02 owner: P-02-F2 (text): `World.force` comment adds contact logs; §5 snapshot `force` row + ≤ 0.13 MB at 4 HF, + ≤ 0.20 MB at 6 (fold into the P-02-R6 rescale) | WS-02 owner (wave 2, v1.6) | ☐ |
 | 232 | WS-11 owner: move FRC-141's bench from 4 to D-17a's 6 high-fidelity polities (player + 5) and recheck the 3.3 MB / 5 ms shares once WS-02 v1.6 settles P-02-R6 (#199); no ledger row routed this to WS-11 | WS-11 owner (next WS-11 revision) | ☐ |
-| 290 | WS-04 owner: apply P-04-R2–R10 on PR #85 (v0.8): new blocs, multi-axis salience and climate-driven Overton drift, faction agency, opposition blocs, institutional autonomy and corporate stake, career judiciary. Prompt: `prompts/response/WS-04-factions.md` | WS-04 owner | ☐ |
-| 291 | M2(c) follow-up after #290: implement P-04-R2–R4, R7–R9 in `prototypes/governance`, rerun S1–S4 (with #112), run S12–S16 and report effect sizes (Sean 2026-12-05: R7 option (c) and partial OQ-G14 (b) for drift adopted) | WS-04 M2(c) session | ☐ |
+| 290 | WS-04 owner: apply P-04-R2–R11 on PR #85 (v0.8): new blocs, multi-axis salience and climate-driven Overton drift, faction agency, opposition blocs, institutional autonomy and corporate stake, career judiciary, party-state subordination, regions, media exposure. Prompt: `prompts/response/WS-04-factions.md` | WS-04 owner | ☐ |
+| 291 | M2(c) follow-up after #290: implement P-04-R2–R4, R7–R9, R11 in `prototypes/governance`, rerun S1–S4 and S11 (with #112), run S12–S16 and report effect sizes (Sean 2026-12-05: R7 option (c) and partial OQ-G14 (b) for drift adopted) | WS-04 M2(c) session | ☐ |
 
 ## Pending decisions (Sean)
 
@@ -177,7 +177,7 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
-| 2026-12-05 | WS-01: proposals P-04-R2–R10 (factions, opposition blocs, institutional autonomy, career judiciary, climate-driven Overton drift, S12–S16) and P-03-R1 in `docs/proposals/P-04-R2-R10_factions_institutions.md`; prompt `prompts/response/WS-04-factions.md`; new #290, #291 |
+| 2026-12-05 | WS-01: proposals P-04-R2–R10 (factions, opposition blocs, institutional autonomy, career judiciary, climate-driven Overton drift, S12–S16; R11 media exposure added 2026-12-05) and P-03-R1 in `docs/proposals/P-04-R2-R10_factions_institutions.md`; prompt `prompts/response/WS-04-factions.md`; new #290, #291 |
 | 2026-12-04 | WS-11 v0.6 approved by Sean (#230); PR #84 |
 | 2026-12-04 | WS-11 v0.6 (response session, branch ws11/v0.6, wave 1): inbound P-11-U1 (accepted with changes: Core contact log §4.14.3, FRC-093; `cell: Cell`, merged entries with `count`, cap 2,048, high-fidelity polities only), P-11-D2 (accepted: `sighting_truth`, Intel contacts from `dip.sightings`), P-11-C7 (accepted, §4.7.4 text) applied; v0.5 change notes moved to annex §I; outbound P-02-F2 (#231); tiering WS-11 82 / 77 / 5. #176 and #212 closed; #181 WS-11 part done; #53 plan updated for v0.5 (`prototypes/forces/PLAN.md`). New #230 (re-approval), #231, #232 (FRC-141 at 6 HF) |
 | 2026-12-04 | WS-03 v0.9 approved by Sean (#220); PR #83 |

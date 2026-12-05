@@ -1,9 +1,9 @@
-# Proposals P-04-R2 to P-04-R10 → WS-04: factions, opposition blocs, institutions, climate-driven Overton drift
+# Proposals P-04-R2 to P-04-R11 → WS-04: factions, opposition blocs, institutions, climate-driven Overton drift, media exposure
 
 **Status:** proposed (2026-12-05). Issuer WS-01 (letter R, continuing after P-04-R1). Target: WS-04 owner, applied on PR #85 (branch `ws04/v0.7`, becoming v0.8) or the next revision. Prompt: `prompts/response/WS-04-factions.md`. POAM #290, #291.
 **Tags:** [V] verified (repo run or linked source), [R] recalled, [D] design choice. Every constant is a placeholder tuned in M2(c).
 
-**Sean's decisions (2026-12-04), binding:**
+**Sean's decisions (2026-12-04, 2026-12-05), binding:** R7 option (c); the partial OQ-G14 (b) (10-year gap for drift only); R11 added.
 - Factions stay economic interest blocs. Close the coverage gaps with three blocs: transfer recipients, urban masses, financiers.
 - Factions and institutions get self-interest and basic agency, driven by coalition and opposition size and cohesion. Oppositions may form several blocs, by cohesion.
 - Salience on multiple axes. Ideals drift toward an Overton window, and the drift reacts to the economy: hard times push away from the window, good times pull toward it. Prototypes should reproduce historical patterns (the Great Depression, 2016).
@@ -21,6 +21,7 @@
 | R8 | Core | Career judiciary share ι (inquisitorial vs. adversarial) |
 | R9 | Core | Opposition blocs, negative majorities, no-confidence and floor-crossing |
 | R10 | Core (batches) | Calibration scenarios S12–S16 against historical patterns |
+| R11 | Core | Media exposure: a free press makes corruption rents cost legitimacy, opposition approval and corruption capacity |
 
 ## 1. P-04-R2: three new blocs (Core)
 
@@ -128,11 +129,24 @@ Add both to `axes.ron` as Full content (the axis count is already content, GOV-0
 | Bureaucracy | 0.6·(1 − K) (merit civil service, eroded by patronage) |
 | Security | civil-military relations: civilian control 0.2 / autonomous 0.5 / praetorian 0.8 |
 | Media | press: free 0.5 / restricted 0.2 / censored 0 |
-| Legislature, regions | 0.3 (institutional ambition) |
+| Legislature | 0.3·φ_eff (institutional ambition; φ_eff = φ if `Elected`, else 0: an appointed or rubber-stamp chamber defends nothing) |
+| Regions | 0.3·φ_eff + 0.3·(1 − φ_eff)·max(0, 0.5 − L)/0.5 (see §6a) |
 | Clergy | 0.3 |
 | Executive, industry, oligarchs | 0 |
 
 `cbi` stays as it is (WS-03 contract unchanged); the central bank is not one of the nine institutions.
+
+**Party-state subordination.** Under a preset with `party_discipline` λ_C > 0, a loyal disciplined party subordinates the state's corporate interests: α_i,eff = α_i·(1 − λ_C·s̄_C), where s̄_C is the coalition's clout-weighted support. This applies to every institution except the executive. While the party is loyal, the apparatus follows the leadership. As loyalty falls, the institutions reassert their corporate interest and block reforms that cut them: Slater and Wong's "embittered autocrats" (already cited in §4.9) and the party apparatus resisting Gorbachev [R]. This keeps the G-16 Taiwan result, where strength plus discipline lets staged reform pass.
+
+| Typical α_eff at start [D] | `single_party` | `hegemonic_party` | `parliamentary_republic` |
+|---|---|---|---|
+| Judiciary (captured / independent) | 0.1 → ≈ 0.04 | 0.1 → ≈ 0.04 | 0.7 |
+| Bureaucracy (K 0.05) | 0.57 → ≈ 0.2 | 0.57 → ≈ 0.2 | 0.57 |
+| Security (civilian control) | 0.2 → ≈ 0.07 | 0.2 → ≈ 0.07 | 0.2 |
+| Media (censored / restricted / free) | 0 | 0.2 → ≈ 0.07 | 0.5 |
+| Legislature | 0 (appointed) | 0.09 (φ 0.3) → ≈ 0.03 | 0.3 |
+
+(Arrows assume λ_C = 0.8 and s̄_C ≈ 0.8.) Party-states keep almost the whole clout pool, so their v0.7 calibration barely moves. A loyalty crisis raises α and turns the apparatus into a veto player. `military_junta` (praetorian security α 0.8, no discipline) defends its 0.45 weight against player-proposed civilianization. Extrication is a hazard, not a gated reform, so it is unaffected, which is the "exit guarantees" reading [R].
 
 **Corporate stake** of a change: ΔV_i = κ_W·ln(W_i′/W_i) + κ_A·(α_i′ − α_i) + κ_B·ln(B_i′/B_i) + ν_i.
 - B_i is the institution's own budget line: administration and enforcement for the bureaucracy and judiciary; defense plus internal security for security.
@@ -163,6 +177,16 @@ Add both to `axes.ron` as Full content (the axis count is already content, GOV-0
 - An override drops M_i by 0.5 and raises the coup logit by the formula.
 
 **Calibration.** α changes clout under every preset, so S1–S4 are rerun (with #112).
+
+### 6a. Regions under the new factions and autonomy
+
+- **Control.** The `Territorial` basis counts every member of every faction, so the three new blocs enter it. Urban Masses and Dependents now carry regional weight that the unrepresented population lacked. Financiers carry almost none. Rural overweight (γ = 1) still favors Rural Masses, Landowners and Traditionalists, but against a larger urban base. Rerun S11 (G-28): the oligarchic case where rural overweight favored franchise extension may weaken.
+- **Corporate stake.** ΔV_regions = κ_W·ln(W′/W) + κ_A·Δα, plus, under `confederal`, κ_B on the budget veto it already holds. There is no regional budget in the MVP (fiscal federalism is out of scope), so the stake is defending its weight and veto: federations block centralizing reforms whoever controls them, as with Article V and the Bundesrat [R].
+- **Dormant federalism.** With φ = 0 (a Soviet-type federation), regions are party patronage and α ≈ 0 while the center is legitimate. As L falls below 0.5, α rises to 0.3, so the republics' veto comes alive as the center weakens: the 1989–91 "parade of sovereignties" [R], the HK-15 reading already in §6.1a. Secession itself stays out of scope.
+- **Blocs.** Regions report bloc shares like any veto institution, so an opposition bloc that wins the regions produces divided government (R7).
+- **Media exposure.** It doesn't touch regions.
+
+**Test.** In a `single_party` + `federal` fixture, α_regions = 0 at L ≥ 0.5 and 0.3 at L = 0 within 1e-12. A reform cutting W_regions is vetoed under every faction mix in the `federal` fixture at φ = 1.
 
 ## 7. P-04-R8: career judiciary share ι (Core)
 
@@ -222,6 +246,19 @@ Per-polity overrides use the existing `gov_start.ron` preset-field mechanism; no
 - With economic blocs only, the model shows polarization both ways. It can't produce Funke's right-wing asymmetry, which needs identity or sovereignty (OQ-G13, R6, post-MVP).
 - Electoral thresholds, which de Bromhead finds matter, are not modeled (no party system).
 - WS-03 has no banking-distress band. Fiscal crisis and debt bands proxy for it. Outbound note P-03-R1 (below).
+
+## 9a. P-04-R11: media exposure (Core)
+
+A free press makes rents visible. Today corruption costs only public goods and growth, and voters never see it. Let x = α_med·(Rents/GDP)/0.01, rents in percent of GDP scaled by media autonomy (§6: free 0.5, restricted 0.2, censored 0).
+- **Legitimacy:** L* gains a labeled term −k_L·x, with k_L = 0.02 per 1% of GDP at full autonomy [D].
+- **Outrage:** factions outside C gain an exposure term exp_f = −k_U·x in U_f, with k_U = 0.01 [D]. Coalition factions receive the rents and see no term.
+- **Capacity:** the K_floor capacity gains + 0.15·α_med (inside the clamp). A free press is part of anti-corruption capacity.
+- **Agency link:** exposure raises the opposition's grievance and its blocs' mobilization (R4, R9). A coalition that buys loyalty with rents under a free press pays in legitimacy, so censorship (press law) becomes a rents-protection move with its own Oppression cost.
+
+**Tests.**
+- At α_med = 0 or Rents = 0, v0.7 is reproduced exactly.
+- Fixture at rents 2% of GDP, α 0.5: ΔL* = −0.02 and exp_f = −0.01 for every non-coalition faction within 1e-12.
+- GOV-035's regime ordering still holds: at K = 0.05 rents still win in `single_party`, `personalist` and `military_junta`, whose press is censored or restricted.
 
 ## 10. Proposed salience table [D]
 

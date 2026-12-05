@@ -43,12 +43,16 @@ Inbound (recommended answer in brackets; constants are placeholders for M2(c)):
    no-confidence, floor-crossing, N_eff [accept; hardliner/softliner split as Full]
 9. P-04-R10 batches S12–S16 with §7.2 bands [accept; orderings are Core pass criteria,
    magnitudes [D]]
+10. P-04-R11 media exposure: rents × media autonomy lower L*, cost non-coalition approval, add
+   corruption capacity [accept, decided by Sean]
+Also apply proposal §6 party-state subordination (α_eff = α·(1 − λ_C·s̄_C)), the φ-scaled
+legislature and regions autonomy, and §6a regions; rerun S11 (G-28) with the new blocs.
 
 Keep each new mechanic one labeled breakdown term per SYS-004 and add its GOV row with an
 analytic fixture. Register new gov.* kinds in §3.7 (outbound to WS-02 as one P-02-G row).
 Check the R5 cost estimate (15 factions, clustering ≤ 15² distances) stays ≪ 1 ms.
 
-Exit: v0.8 on PR #85; ledger rows P-04-R2–R10 answered; P-03-R1 noted for WS-03; P-02-G row for
+Exit: v0.8 on PR #85; ledger rows P-04-R2–R11 answered; P-03-R1 noted for WS-03; P-02-G row for
 the new kinds; POAM #290 done and #291 (prototype: R2–R4, R7–R9 in prototypes/governance, rerun
 S1–S4 with #112, run S12–S16, report effect sizes before approval) open; tiering.md updated;
 #240 re-approval scope extended to the new rows.
