@@ -1,5 +1,5 @@
 # WS-03 — Macroeconomy, Fiscal & Monetary Policy, Demographics
-Status: Draft v0.9 (v0.8 approved 2026-12-02, #165; v0.9 is a text and interface patch with two Core acceptance edits, light re-approval #220) · Parent: ConOps §3, §5 (P-1, P-2, P-3, P-7, P-8, P-11, P-12), §6 economy rows, §8 R-1/R-2/R-9, SYS-002, SYS-004, SYS-006, SYS-008, SYS-010–012 · Depends on: WS-02 v1.5, WS-04 Draft v0.6, WS-05 v0.5, WS-06 v0.3, WS-08a v0.5, WS-08c v0.2, WS-09 v0.1, WS-11 v0.4 · Last updated: 2026-12-04
+Status: Approved v0.9 (Sean, 2026-12-04, #220; v0.8 approved 2026-12-02, #165) · Parent: ConOps §3, §5 (P-1, P-2, P-3, P-7, P-8, P-11, P-12), §6 economy rows, §8 R-1/R-2/R-9, SYS-002, SYS-004, SYS-006, SYS-008, SYS-010–012 · Depends on: WS-02 v1.5, WS-04 Draft v0.6, WS-05 v0.5, WS-06 v0.3, WS-08a v0.5, WS-08c v0.2, WS-09 v0.1, WS-11 v0.4 · Last updated: 2026-12-04
 Tiering: Core 94 SHALL · Full 5 SHOULD · annex: `docs/specs/full/WS-03-full.md`
 
 **v0.9 changes (2026-12-04, response cycle 2026-12; no new mechanism, counts unchanged at Core 94 · Full 5):**
