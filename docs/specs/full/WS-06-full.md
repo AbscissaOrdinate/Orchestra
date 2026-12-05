@@ -1,5 +1,5 @@
 # WS-06 Full annex — Diplomacy, Intelligence & AI
-Owner: WS-06 · Main spec: `docs/specs/WS-06-diplomacy-ai.md` v0.3 · Last updated: 2026-11-30
+Owner: WS-06 · Main spec: `docs/specs/WS-06-diplomacy-ai.md` v0.4 · Last updated: 2026-12-04
 
 Full behavior only (ConOps P-11, D-14). Every requirement row, the interfaces (§3) and the Core model stay in the main spec; this file holds the text a post-M8 session ports. Excluded from the Project sync. Tags as in the main spec.
 
@@ -20,3 +20,14 @@ Full behavior only (ConOps P-11, D-14). Every requirement row, the interfaces (�
 - **`Align` aims.** Macro challengers may enumerate `Align(Neutralize | Bloc | Puppet)` toward their ≤ 5 dyads, valued by the §4.6.1 table with `macro_est` in place of beliefs (threat_xy from §4.1.3 on `macro_est`); the §4.6.4 protocol applies unchanged (the ladder is divisible: a lower rung is a counter-offer).
 - **Core default** (main §4.10.1): macro polities keep every treaty until it lapses or a peace or alignment bundle changes it, answer proposals made to them, and use only `Regions` and unification `Annex` aims.
 - **Risk.** DIP-102 ("stable but not frozen") is Core and now relies on high-fidelity polities and peace bundles for alliance change. If the M2(g) A2 baseline or the G2 batch misses its band, move the joining/leaving rule back to Core.
+
+## A3. Advisor rationale (DIP-115; main §3.8 rule 6; WS-09 P-06-U1(b), UI-129)
+
+```rust
+pub fn advise_explained(view: &PolityView, subsystem: Subsystem) -> Vec<(Order, Breakdown)>;
+```
+
+- Same call as Core `ai::advise` (same orders, purpose ADVISE, no state written), plus one `Breakdown` per order.
+- `dip`: the option's `AiDecision` terms (one per goal, or per §4.6 term), summing to U within 1e-9, with the runner-up named.
+- Other subsystems: the owner's policy may return its own terms (an owner's Full choice, proposed in its spec when ported); otherwise the breakdown lists the `Strategy` fields the policy read and their values (e.g. `def_share_target`, `domain_weights`, the threat it answered), so the memo can still cite why.
+- Cost: one advise call per Advisor subsystem per player request (≤ 200 ms each, WS-09 §3.3); nothing in the tick.
