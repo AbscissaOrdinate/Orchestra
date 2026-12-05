@@ -74,7 +74,7 @@ g_f = tanh( k₁·Ē₁₂[mat_f] + k₂·(ln Y_f − ln Ē₁₂₀[Y_f]) − k
 - **Democratic capital:** D_cap = 1 − 0.5·(1 − e^(−age/360)) for elected regimes and 1 otherwise. Older democracies radicalize less (de Bromhead et al., below).
 - The existing opposition-only drift (G-5) stays, and so does the ±0.5 cap around the content default (G-11), which becomes a parameter `drift_cap`. S14 decides whether it must widen.
 
-**OQ-G14 decision for Sean.** Using the 10-year gap here partly adopts option (b), but only for drift. Approval stays (a): inequality bites through crises. The 2016 scenario (S15) fails without it, which is the test that the term is needed. Default if unanswered: adopt it for drift only.
+**OQ-G14 (Sean, 2026-12-05): partial (b) adopted for drift only.** Approval stays (a): inequality bites through crises. The 2016 scenario (S15) fails without the 10-year gap, which is the test that the term is needed.
 
 **Tests.**
 - Climate and drift fixtures within 1e-12.
