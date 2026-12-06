@@ -6,7 +6,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 |---|---|---|---|---|
 | WS-02 | 55 | 53 | 2 | approved v1.5 |
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
-| WS-04 | 105 | 101 | 4 | v0.6 approved 2026-12-02; v0.8 draft (+GOV-100 v0.7; +17 Core, +2 Full v0.8) |
+| WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
