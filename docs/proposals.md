@@ -309,6 +309,22 @@ From the WS-06 response session (`docs/specs/WS-06-diplomacy-ai.md` §8.2). P-02
 | P-02-D5 | WS-06 | WS-02 §3.8 `PolityView`, ARC-012 | `PolityView` shows from `dip.rebel` only the viewer's own ops (as supporter) and from `dip.sightings` only the viewer's own; `dip.delegation` no longer exists | proposed | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.4) | #211 |
 | P-11-D2 | WS-06 | WS-11 §3.5, §4.14 (contact log) | Pure `sighting_truth(world, j)` (tracked units' region, domain, echelon, sorted by unit id); contact log reads `dip.sightings` at R6b as `source: Intel` with `q` | applied (WS-11 v0.6 §3.8, §4.14.3, FRC-093; echelon ladder for the degraded step defined there) | `docs/specs/WS-06-diplomacy-ai.md` §8.2 (v0.4) | #212 |
 
+## WS-01 design-variant proposals (2026-12-06)
+
+From WS-01 (`docs/proposals/P-05-R3-R7_design_variants.md`). P-05-R2 and its companions were drafted 2026-12-04 as a Project doc and had no ledger rows; they are added here.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-05-R2 | WS-01 | WS-05 §3.2, §3.3, §3.10, §3.11, §4.5.3, §4.6.3, §4.7, §4.8.5, §5–§7, annex §N | Capability requirements (threshold/objective KPPs), contractor competition, verification and waivers, APUC/PAUC and commitments, contractor draws, six derived stats, hull options | proposed | Project doc `claude/P-05-R2_capability_requirements.md` (WS-05 commits it with v0.7) | #300, #301 |
+| P-06-R5 | WS-01 | WS-06 §4.9.4 | Requirement-path AI design rule (companion to P-05-R2) | proposed | Project doc `claude/P-05-R2_capability_requirements.md` (WS-05 commits it with v0.7) | #300 |
+| P-09-R2 | WS-01 | WS-09 | Requirement editor, proposal comparison, KPP ticks, six `rnd.*` kinds (companion to P-05-R2) | proposed | Project doc `claude/P-05-R2_capability_requirements.md` (WS-05 commits it with v0.7) | #300 |
+| P-11-R2 | WS-01 | WS-11 | Carrier basing flag, `role_demand` query, Full availability/reach candidates (companion to P-05-R2) | proposed | Project doc `claude/P-05-R2_capability_requirements.md` (WS-05 commits it with v0.7) | #300 |
+| P-05-R3 | WS-01 | WS-05 §4.6.3 item 5, §3.2 | Revision development effort ∝ max(0.1, χ), months × max(0.25, √χ); RND-130 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
+| P-05-R4 | WS-01 | WS-05 §4.6.1, §4.6.3, §4.7.3, §6.3 | Hull options (`opt.stretch`, `opt.bay`, once each; absorbs `opt.naval`) and sibling hulls (`derivable_to`); refits only within hull and options; RND-131, RND-132 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
+| P-05-R5 | WS-01 | WS-05 §3.2, §3.3, §4.8.1–4.8.2 | Buyer-funded export variants: `Item::Variant`, `Sponsor::Buyer`, fixed price paid by buyer, seller owns and may adopt (F-15SA/QA → EX); RND-133 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
+| P-05-R6 | WS-01 | WS-05 §4.8.1–4.8.3 | Licensee revisions; royalty on unchanged share; re-export needs licensor's tier; RND-134 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
+| P-05-R7 | WS-01 | WS-05 §3.3 (with P-05-R2 §9) | Revisions inherit the base requirement by default (P-05-R2 OQ-3); RND-135; B11 batch RND-136 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300, #301 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)
