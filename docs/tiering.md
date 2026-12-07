@@ -11,11 +11,11 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
 | WS-08a | 41 | 41 | 0 | confirmed v0.5 |
-| WS-08b | 35 | 28 | 7 | confirmed v0.6 |
+| WS-08b | 36 | 29 | 7 | confirmed v0.7 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **776** | **717** | **59** | |
+| **Total** | **777** | **718** | **59** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -622,7 +622,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 
 ## WS-08b
 
-35 rows. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1).
+36 rows. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1). v0.7 (2026-12-07): new WLD-108 (`spc.*` notifications, P-08b-U1) Core; tiering otherwise unchanged.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -661,6 +661,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | WLD-104 | 5. Requirements | Debris follows §4.9.7. | Full | Debris |
 | WLD-105 | 5. Requirements | Hazards hit units and facilities, and debris kills feed debris. | Full | Debris hazards |
 | WLD-106 | 5. Requirements | The skyhook lift follows §4.9.1. | Full | Skyhook |
+| WLD-108 | 5. Requirements | The §3.6 `spc.*` notifications are raised through the WS-02 contract, edge-triggered where stated. | Core | New v0.7 (P-08b-U1); WLD-107 is WS-08c's |
 
 ## WS-08c
 

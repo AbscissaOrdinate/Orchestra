@@ -1,9 +1,15 @@
 # WS-08b — Solar System & Space Operations
-Status: Draft v0.6 (v0.5 Approved 2026-11-30, D-13; re-approval requested for the split and the inbound proposals) · Parent: ConOps §3 (space map row), §4 (Solar System), §5 P-1/P-2/P-4/P-7/P-10, §6 space row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-008 · Depends on: WS-02 v1.4, WS-05 v0.4.2 (§3.7), WS-06 v0.2 (§3.4 clauses, §4.9.4), WS-07 v1.0 (§3.2, §4.8), WS-11 v0.4 (§3.9), WS-08c v0.1 (resources), `docs/research/salvo-model.md` · Last updated: 2026-11-30
-Tiering: Core 28 SHALL · Full 7 SHOULD · annex: docs/specs/full/WS-08b-full.md
+Status: Draft v0.7 (v0.6 re-approved 2026-12-02, #193 S6; light re-approval requested for the one new Core row, WLD-108, #250) · Parent: ConOps §3 (space map row), §4 (Solar System), §5 P-1/P-2/P-4/P-7/P-10, §6 space row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-008 · Depends on: WS-02 v1.5 (§3.3 notification contract), WS-05 v0.6 (§3.7, §6.3 flag table), WS-06 v0.2 (§3.4 clauses, §4.9.4), WS-07 v1.0 (§3.2, §4.8), WS-11 v0.4 (§3.9), WS-08c v0.2 (resources; §3.7 is the notification pattern), WS-09 v0.2 (§4.5 bundling), `docs/research/salvo-model.md` · Last updated: 2026-12-07
+Tiering: Core 29 SHALL · Full 7 SHOULD · annex: docs/specs/full/WS-08b-full.md
 
 Tags: **[V]** checked against the cited source this session, or computed by `prototypes/ws08b-sol/sol.py` (marked "computed") · **[R]** recalled or secondary, not checked against a primary source · **[D]** design choice. Every [R] and [D] number is a calibration starting point that a prototype or scenario confirms or replaces.
-Requirement IDs WLD-050–056, WLD-060–073, WLD-093–106 (WLD-059 reserved). WLD-057, WLD-058 and WLD-074–092 moved to WS-08c with their IDs (v0.6). Nothing here edits another document; proposed edits are listed in §8.
+Requirement IDs WLD-050–056, WLD-060–073, WLD-093–106 and WLD-108 (WLD-059 reserved; WLD-107 is WS-08c's). WLD-057, WLD-058 and WLD-074–092 moved to WS-08c with their IDs (v0.6). Nothing here edits another document; proposed edits are listed in §8.
+
+**v0.7 (response revision, cycle 2026-12, 2026-12-07):**
+- **Approval:** Sean re-approved v0.6 on 2026-12-02 (#193 S6, #143). v0.7 adds one Core row (WLD-108), so it needs a light re-approval (#250). Every other edit is text.
+- **P-08b-U1 (WS-09) applied with changes:** new §3.6 registers six `spc.*` kinds (none Critical, all Core) and new Core row WLD-108. Change: `spc.mission_lost` (Warning) covers any failed maneuver draw, the launch included, so P-08b-U1's "launch failed" and a failed capture or landing share one kind; `spc.launch` is Info only. Audience is Own for all six: other polities see launches and facilities through the I1 observations (§3.3). Outbound P-02-S2.
+- **P-08b-T1 (WS-05) closed, applied:** WS-05 v0.6 §6.3 grants `cap.aerocapture` (`spc.reentry.g2`), the only flag a WS-08b Core row reads (WLD-067). `cap.isru` and `cap.lander` gate no WS-08b Core row (§3.5 corrected; `cap.lander` is WS-08c's in-situ survey). WS-05's text still lists WLD-096 as a `cap.isru` reader, so P-05-S2 (text only) fixes it. #93 was already closed.
+- Header dependencies now name the versions whose text v0.7 cites (WS-02 v1.5, WS-05 v0.6, WS-08c v0.2, WS-09 v0.2).
 
 **v0.6 (owner revision: tiering, WS-08c split, inbound proposals, 2026-11-30):**
 - **P-08b-R1 applied (D-18(c)): resources split into `docs/specs/WS-08c-resources.md`** (Draft v0.1): §4.4–§4.8 (taxonomy and deposits, prices, production and rent hook, commodity channels, prospecting), G-8, decisions D3, D4, D7, D9, and WLD-057, WLD-058, WLD-074–092 with their schemas, verification and open questions. WS-08c keeps the section numbers and IDs. WLD-057 went too, because body discoveries are written into `resources` in R2. WS-08b keeps world generation, Δv edges, windows, space operations and the macro tier, and writes only `space`.
@@ -105,7 +111,7 @@ pub fn extractor_view(world: &World, d: DepositId) -> Option<ExtractorView>;   /
 | Stage | WS-08b function | Writes | Reads (stage-start) |
 |---|---|---|---|
 | R1 | `wld::apply_space_order` | `space` order fields | orders |
-| R5b | `wld::space_ops` | `space` (launches and lifts, legs, arrivals, logistics, facility supply, ISRU into depots, resupply flows, debris hazards drawn from stage-start D) | `force` (units, launch sites), `rnd` (deliveries, v_e), `resources.deposits[].output` (this tick's R2, WS-08c), WS-06 clauses |
+| R5b | `wld::space_ops` | `space` (launches and lifts, legs, arrivals, logistics, facility supply, ISRU into depots, resupply flows, debris hazards drawn from stage-start D); `spc.*` notifications (§3.6) | `force` (units, launch sites), `rnd` (deliveries, v_e), `resources.deposits[].output` (this tick's R2, WS-08c), WS-06 clauses |
 | R6b | `wld::space_losses` | `space` (Δv spent, dead units' positions dropped; Full: facilities damaged or destroyed, hazard damage to facilities, then facility repair, debris D(t+1)) | `engagements`, `space.hazards` |
 | I1 | — | — | WS-08b pushes `Observation`s from R5b (launch and mission events); I1 applies them |
 
@@ -130,11 +136,27 @@ Lags: a spacecraft arriving at a node in R5b can fight in R6 of the same tick. `
 
 | Direction | Item | Notes |
 |---|---|---|
-| WS-05 → WS-08b | capability flags (`cap.lander`, `cap.aerocapture`, `cap.isru`; `cap.skyhook` Full), best v_e, launch-vehicle and spacecraft `DesignStats.space` (payload to LEO, dry mass, Δv, reliability, survey sensor class), deliveries to the site | P-05a (accepted, WS-05 §3.7) |
+| WS-05 → WS-08b | capability flags (Core: `cap.aerocapture` only, WLD-067; `cap.skyhook` Full; `cap.lander` and `cap.isru` gate no WS-08b row), best v_e, launch-vehicle and spacecraft `DesignStats.space` (payload to LEO, dry mass, Δv, reliability, survey sensor class), deliveries to the site | P-05a (accepted, WS-05 §3.7), P-08b-T1 (closed v0.7: WS-05 v0.6 §6.3 grants `cap.aerocapture` from `spc.reentry.g2`) |
 | WS-06 ↔ WS-08b | `Access` (allied resupply), `ExtractionRights` (`has_clause`, `extraction_rights`); `NoOrbitalWeapons`; launches and facilities are public events | P-06a (accepted), P-08b-D1 |
 | WS-08b → WS-07 | positions, co-location groups, reach rules, Δv stocks, adjacency with Δv; `facility_view` (Full: facility targets); debris and facility losses come back via `engagements` (`facilities`, `debris`, Full) | P-07a, P-08-C1 |
 | WS-11 ↔ WS-08b | `LaunchSite` bases (`pads = level`, `cadence`, `max_class`, latitude), `GroundStation` bases, spacecraft units; resupply flows (shared pure function); macro promotion stubs; hazards (Full) | P-11a–d (accepted, WS-11 §3.9), P-11e |
+| WS-08b → WS-02, WS-09 | `spc.*` notification kinds (§3.6) | P-08b-U1 applied; registration P-02-S2 |
 | WS-08b ↔ WS-08c | WS-08b → WS-08c: bodies and generated-body truth, `extractor_view`, `space.positions`. WS-08c → WS-08b: `resources.deposits[d].output` (volatiles to depots), `knows_body`, deposit beliefs for `BuildFacility` | WS-08c D10 |
+
+### 3.6 Notifications (v0.7, P-08b-U1; SYS-012, WS-02 §3.3 notification contract)
+
+WS-08b raises notifications only through the WS-02 contract (kind, severity, subject, audience, tick, source `"spc"`, breakdown link or same-tick event); display text is WS-09 content. All six are raised in R5b (§3.3). This table is the registration request to WS-02 (P-02-S2); the owner tag `spc` is WS-08b's (P-02-S1). Audience is Own, `Audience::Polity(owner)`, for every kind. Launches and facilities are public (WS-06), but other polities learn of them through the I1 observations of §3.3, not a notification, so a busy launch year does not flood every player [D]. Macro polities have no missions or facilities and raise none. WS-08b does not batch: one notification per occurrence (the struct has one subject); WS-09 §4.5 bundles (Info by kind per month, Warning by kind and subject).
+
+| Kind | Raised when (for polity x) | Severity | Subject | Breakdown link or event | Interrupt default | Tier |
+|---|---|---|---|---|---|---|
+| `spc.launch` | the launch maneuver of a mission of x succeeds (§4.9.2) | Info | `Base(site)` | the launch event | selectable | Core |
+| `spc.mission_arrived` | a mission of x reaches `Arrived`: a spacecraft or cargo is at its destination node | Info | `Node(destination)` | the arrival event | selectable | Core |
+| `spc.mission_lost` | any maneuver draw of a mission of x fails (launch, departure, capture, landing) and the mission becomes `Lost` | Warning | `Node(node of the maneuver)` | the loss event, naming the maneuver | ● selectable | Core |
+| `spc.facility_completed` | delivered mass of a facility of x reaches its template mass (§4.9.4) | Info | `Facility(f)` | the completion event | selectable | Core |
+| `spc.supply_low` | a facility's `supply_fraction` falls below `abandon_below`, on the tick `low_ticks` becomes 1; it re-arms when the fraction is back at or above `abandon_below` | Warning | `Facility(f)` | the `supply_fraction` breakdown (§3.2) | ● selectable (D-2 "warning bands") | Core |
+| `spc.facility_abandoned` | a facility of x is abandoned by the §4.9.4 rule, after `abandon_months` consecutive ticks below `abandon_below` | Warning | `Facility(f)` | the abandonment event | ● selectable | Core |
+
+No Critical kind, so WS-02's always-on set is unchanged. ● = suggested on by default (WS-09 owns defaults). An owner's own `Abandon` order raises nothing (the owner knows). Order rejections stay events (§3.4); they reach the player through the tick's rejected-order report (WS-09 P-02-U2), not a notification. A foreign extractor cleared by `ExtractionRights` (§4.9.5) also stays an event: it is not a band [D]. Every warning band in this spec maps to a kind above (WLD-108).
 
 ## 4. Model
 
@@ -277,6 +299,7 @@ Verification: **P** = prototype check in `prototypes/ws08b-sol/sol.py` (now); **
 | WLD-097 | The spacecraft resupply rule SHALL hold, with one writer per block. | A spacecraft at a node with an allied `Resupply` depot (WS-06 `Access`) refills min(reload_per_tick, stock) and the depot loses the same amount within 1e-12. With no `Access` clause, or the depot at another node, nothing moves. WS-11's magazine delta equals WS-08's depot delta. | §4.9.6, salvo §7.2, P-08b-D1 | M4 | Core |
 | WLD-098 | Engagement inputs SHALL follow §4.9.8 and the macro tier §4.10. | (a) Two hostile spacecraft at `node.earth.low` form one co-location group; a Transit unit forms none; a ground DA-ASAT battery gets `node.earth.low` in reach and not `node.earth.synchronous` without the tech. (b) Promote then demote a macro polity: assets per regime conserved within 1e-6 (ARC-081). (v0.6: the debris clause merged into WLD-104.) | §4.9.8, §4.10, P-7, SYS-006 | M4 | Core |
 | WLD-099 | WS-08b and WS-08c SHALL be deterministic, explainable and within the WS-08 budget. | Two 1,260-tick runs with the same seed and inputs give identical hashes (ARC-060). Every WS-08b and WS-08c `Tracked`/`Lazy` passes the ARC-041 sum check over a 120-tick run. `bench`: WS-08c R2 + WS-08b R5b + R6b median ≤ 2 ms on the reference machine. | SYS-002, SYS-004, SYS-008 | M4 | Core |
+| WLD-108 | WS-08b SHALL raise the §3.6 `spc.*` notifications through the WS-02 contract, edge-triggered where §3.6 says so (new v0.7, P-08b-U1). | Fixtures (reusing WLD-096 and WLD-094): a 20 t template completes the tick delivered mass reaches 20 t and raises one `spc.facility_completed` that tick for its owner, none before. With 0 deliveries and no ISRU, `spc.supply_low` is raised once at tick 3 (supply_fraction 0.125, the first value below 0.25; tick 2's 0.25 is not below) and not on ticks 4–8, and `spc.facility_abandoned` once at tick 8. With full supply on tick 4 (s = 0.5625) and none after, s = 0.28125 on tick 5 (no notification) and 0.140625 on tick 6: a second `spc.supply_low` is raised at tick 6 and the facility is not abandoned (`low_ticks` restarted). A 3-maneuver mission whose draws all pass raises `spc.launch` at launch and `spc.mission_arrived` on arrival and no `spc.mission_lost`; one whose launch draw fails raises `spc.mission_lost` and no `spc.launch`; one whose capture draw fails raises `spc.launch`, then `spc.mission_lost` at the capture tick, and never `spc.mission_arrived`. An owner `Abandon` order raises none. Every notification has audience `Polity(owner)`, source `"spc"`, and a breakdown link or a same-tick event; no other polity's list holds one; a macro polity raises none. `notify::KINDS` holds the six kinds with owner tag `spc` (ARC-027 (a)). | P-08b-U1, SYS-012, ARC-027 | M4 | Core |
 | **Facility damage, debris and lift (Full; annex)** ||||||
 | WLD-100 | `facility_view` SHOULD be pure and follow annex §4.9.9. | A 10 t facility at s = 1 → `staying_power` = 2.0; a 40 t one → 2·√4 = 4.0 (1e-12); `mass_t` = mass_full·s; `orbit_regime` = the node's regime; `target_class` = `facility`; `layers` empty. Two calls on one world return equal views, and the signature takes `&World` (compile check). A facility under construction is not a target. | P-08-C1, CBT-052 | M4 | Full |
 | WLD-101 | Facility results SHOULD apply in record order, through one R6b input path. | A facility at s = 1 with records d_damage 0.3 then 0.5 → s = 0.2 (1e-12); a third record of 0.2 → destroyed (removed, event). A record after destruction is ignored, and s never goes below 0. The `strength` breakdown has a `combat` term = Σ d_damage (ARC-041 sum check). Grader grep: `wld::space_losses` reads only `engagements` and `space.hazards`. | §4.9.9, ARC-024 | M4, R | Full |
@@ -289,6 +312,8 @@ Verification: **P** = prototype check in `prototypes/ws08b-sol/sol.py` (now); **
 WLD-059 is reserved.
 
 **Tier notes (v0.6).** First-pass tiers confirmed. WLD-055 stays Core: the class rules are the generator, so a Full tier would save no code. WLD-095 stays Core: a depot is the same mass-ratio formula from a second propellant source, and WLD-097's resupply needs depot stock. WLD-097 stays Core because WS-11 accepted P-11c as Core shape and the rule is one pure function. WLD-098 lost its debris clause to WLD-104 (merge, README rule 6). WLD-100–106 are Full with the §4.9 Core defaults (rule 2); WS-07 CBT-052 is Core for Earth bases only.
+
+**Tier note (v0.7).** WLD-108 is Core: ARC-027 requires every warning band to map to a registered kind, and WS-08c's WLD-107 sets the precedent. Core 29 · Full 7.
 
 ## 6. Content/data
 
@@ -347,7 +372,7 @@ Tests named `wld_0NN_*` in `sim-core`, one or more per requirement (POAM #114). 
 
 ## 8. Edits to other documents (proposals to other specs)
 
-Status (2026-11-30, v0.6): **P-02a–g applied** (WS-02 v1.2), **P-03a–k applied** (WS-03 v0.4), **P-04a–e applied** (WS-04 v0.4), **P-08a1/2 applied** (WS-08a v0.3), **P-CON applied** (ConOps v0.6). **P-05a/b accepted** (WS-05 §3.7), **P-06a accepted** (WS-06 §8.1), **P-07a closed** (WS-07 v1.0), **P-11a–d accepted** (WS-11 §3.9). Open: P-11e (WS-11), P-SAL (salvo note). The resource rows (P-03a–k, P-04a–e, P-05b, P-08a1/2 and the resource clauses of P-06a) now concern WS-08c; their ledger rows keep From = WS-08b, and their section references (§4.4–§4.8) now point to WS-08c. Received and applied in v0.6: P-08d (WS-11), P-08b (WS-05), P-08b-A1 (WS-02, with the tag change), P-08b-D1 (WS-06; resource parts in WS-08c), P-08b-R1 (WS-01). Earlier: P-08-C1 (WS-07) and P-08c (WS-05), v0.5.
+Status (2026-11-30, v0.6): **P-02a–g applied** (WS-02 v1.2), **P-03a–k applied** (WS-03 v0.4), **P-04a–e applied** (WS-04 v0.4), **P-08a1/2 applied** (WS-08a v0.3), **P-CON applied** (ConOps v0.6). **P-05a/b accepted** (WS-05 §3.7), **P-06a accepted** (WS-06 §8.1), **P-07a closed** (WS-07 v1.0), **P-11a–d accepted** (WS-11 §3.9). Open: P-11e (WS-11), P-SAL (salvo note). The resource rows (P-03a–k, P-04a–e, P-05b, P-08a1/2 and the resource clauses of P-06a) now concern WS-08c; their ledger rows keep From = WS-08b, and their section references (§4.4–§4.8) now point to WS-08c. Received and applied in v0.6: P-08d (WS-11), P-08b (WS-05), P-08b-A1 (WS-02, with the tag change), P-08b-D1 (WS-06; resource parts in WS-08c), P-08b-R1 (WS-01). Earlier: P-08-C1 (WS-07) and P-08c (WS-05), v0.5. **v0.7 (2026-12-07):** P-08b-U1 (WS-09) applied with changes (§3.6, WLD-108); P-08b-T1 (WS-05) closed, applied (§3.5); new outbound P-02-S2 and P-05-S2.
 
 | ID | Document | Edit | Why |
 |---|---|---|---|
@@ -395,19 +420,22 @@ Status (2026-11-30, v0.6): **P-02a–g applied** (WS-02 v1.2), **P-03a–k appli
 | P-08a-S1 | WS-08a §3.2, WLD-017, WLD-047 | New in v0.6. The resource layer, deposit IDs and `deposit_start.ron` values cite WS-08c (§3.1, §4.4). Text only | D-18(c) |
 | P-11-S1 | WS-11 §3.9, §4.11 | New in v0.6. The fissile index cites WS-08c §4.6 (P-05b). Text only | D-18(c) |
 | P-CON-S1 | ConOps §3 space map row | New in v0.6. Move "prospecting" from the space map row's Core column to the resources row (WS-08c); the space row keeps launches, outposts and the Δv graph | D-18(c) |
+| P-02-S2 | WS-02 §3.3, §3.4 (notifications) | New in v0.7. Register the six `spc.*` kinds of §3.6 in `notify::KINDS` with owner tag `spc` (none Critical, all Core): `spc.launch`, `spc.mission_arrived`, `spc.facility_completed` (Info); `spc.mission_lost`, `spc.supply_low`, `spc.facility_abandoned` (Warning); suggested interrupts ● on the three Warnings | P-08b-U1, SYS-012, ARC-027 |
+| P-05-S2 | WS-05 §3.7 (flag list), §6.3 (flag table) | New in v0.7. Text only: `cap.isru` has no Core reader (no WS-08b Core row gates on it; the Extract and ISRU mechanics of §4.9.4 need no capability flag), and `cap.lander` is read by WS-08c's `survey.in_situ`, not WS-08b. WS-08b's Core rows read only `cap.aerocapture` (WLD-067). The flags stay granted, no content or RND-059 change | P-08b-T1 |
 
-### 8.1 What each workstream needs to do (as of WS-08b v0.6)
+### 8.1 What each workstream needs to do (as of WS-08b v0.7)
 
 | Workstream | Remaining |
 |---|---|
-| WS-02 | P-02-S1 at v1.5 (#122); note the WS-08 snapshot ≈ 0.21 MB at 55 polities |
-| WS-03, WS-04, WS-05, WS-06, WS-08a, WS-11 | P-*-S1 reference renames at their next revisions (#123–#126, #128, #130) |
-| WS-05 | Confirm `cap.skyhook` and a cost per tonne to LEO per launch-vehicle design (#93; Full) |
+| WS-02 | P-02-S1 and P-02-S2 (`spc.*` kinds) at v1.6 (#251); note the WS-08 snapshot ≈ 0.21 MB at 55 polities |
+| WS-03, WS-04, WS-05, WS-06, WS-08a, WS-11 | P-*-S1 reference renames at their next revisions (#144) |
+| WS-05 | P-05-S2, text only (#252). `cap.skyhook` and c_LEO were confirmed in WS-05 v0.5 (#93, closed) |
+| WS-09 | Add the six `spc.*` kinds to the cable rows and the Notifications desk; apply the ● defaults (#253) |
 | WS-07 | CBT-052: space facility targets are Full (WLD-100–105); CBT-026 follows §4.9.8 (#94) |
 | WS-11 | P-11e: expose `staying_power` in `combat_view` for hazards (Full; #94, #130) |
 | WS-01 | P-CON-S1 at the next ConOps edit |
 
-No input from another workstream is needed to approve WS-08b v0.6.
+No input from another workstream is needed to approve WS-08b v0.7.
 
 ## 9. Open questions
 
