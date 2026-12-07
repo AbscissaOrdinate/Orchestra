@@ -1,6 +1,6 @@
 # M2(f) — Combat prototype plan
 
-Workstream WS-07 · Spec: `docs/specs/WS-07-combat.md` (Draft v0.3) · Language: Python 3 + NumPy + SciPy (+ matplotlib) · Same conventions as `prototypes/forces/PLAN.md`: one function per kernel step, a leading `trials` axis, PCG64 generators per (scenario, trial batch, purpose), every [D] constant in one params file, helpers at the bottom of each script.
+Workstream WS-07 · Spec: `docs/specs/WS-07-combat.md` (Draft v1.2; last full revision for Approved v1.1) · Language: Python 3 + NumPy + SciPy (+ matplotlib) · Same conventions as `prototypes/forces/PLAN.md`: one function per kernel step, a leading `trials` axis, PCG64 generators per (scenario, trial batch, purpose), every [D] constant in one params file, helpers at the bottom of each script.
 
 ## 1. Goal
 
@@ -18,7 +18,7 @@ Exit criteria:
 ```
 prototypes/combat/
   PLAN.md        this file
-  fixtures.py    reproduces every [V: computed] value cited in the spec (run first)
+  fixtures.py    reproduces every [V: computed] value cited in the spec (run first); region sizes come from `content/maps/earth/regions.ron` `area_km2` (WLD-039, spec §4.2.9), not a Voronoi estimate; re-run 2026-12-07: 44 / 26 / 62 regions at n = 1 / 2 / 3
   params.py      every [D] constant in spec §3.3, §4, §6 (salvo era, ground, terrain, detection, reach, macro)
   content.py     fixture munition, threat and target classes; pk, legal, K; hand-made UnitCombatViews per WS-11 §6.4 preset
   sampler.py     Draw (NumPy RNG) and Moments (μ, σ², clipped-normal) samplers with one interface
@@ -44,12 +44,12 @@ prototypes/combat/
 | C3 | **Hooks.** s, r, y, x varied one at a time on a destroyer, a strike squadron and an armored brigade | CBT-010–012 (P): each factor moves only its §3.3 parameter |
 | C4 | **Ground oracles.** Square and linear law; hard/soft reduction; EW isolation | CBT-040–043 (P) |
 | C5 | **Ground mechanics.** Frontage sweep; suppression; terrain and crossing π; salvo support before the ground phase; κ_ground spread at 3 vs 3 brigades | CBT-044–048 (P) |
-| C6 | **Generator statistics** on a toy map (6 land regions, 3 sea zones) and a Sol slice (LEO, MEO, GEO, LLO) | Detection and subsurface contact frequencies (CBT-023, 024, P); posture table (CBT-022); reach bands (CBT-025); space reach and Δv (CBT-026); evasion (CBT-027); surprise (CBT-019, P); contact groups and formation-pooled layers (CBT-029, P); subgrid sizing, positions, distance and horizon coverage, theater overlay (CBT-015–018, P); report monthly submarine contact rates under ASW coverage 0–5, and engagements per sea zone vs. formations present |
+| C6 | **Generator statistics** on a toy map (6 land regions, 3 sea zones) and a Sol slice (LEO, MEO, GEO, LLO) | Detection and subsurface contact frequencies (CBT-023, 024, P); posture table (CBT-022); reach bands (CBT-025); space reach and Δv (CBT-026); evasion (CBT-027); surprise (CBT-019, P); contact groups and formation-pooled layers (CBT-029, P); subgrid sizing, positions, distance and horizon coverage, theater overlay (CBT-015–018, P); report monthly submarine contact rates under ASW coverage 0–5, and engagements per sea zone vs. formations present. **ROE cases (v1.1, POAM #174):** evasion frequency vs. speed ratio and detection, with initiators always able to withhold and fixed or Garrison targets never evading (CBT-027); withdrawal vs. `withdraw_below`, ground through `withdraw_to`, others in place, never capture (CBT-065); and a **Core-doctrine patrol check**: with the WS-11 §6.4 default `evade_below` 0.3 for Patrol, Recon and Transit, run Patrol groups against the §6.4 presets over 1955–2060 mixes and report the share of hostile-pair ticks that still produce an engagement, failing the check if Patrol groups become unengageable (share below 0.5 of the no-ROE baseline) [D] |
 | C7 | **Forecast vs Monte Carlo.** Latin hypercube over preset compositions per domain pair (sea–sea, air–sea, air–air, air–land AD, land–land, space–space): ≥ 2,000 cases × 2,000 trials | |loss-share error| ≤ 0.05 and |p_win error| ≤ 0.10 in ≥ 90% of cases per pair (CBT-073, P); p_win symmetry (CBT-074, P). Report where moment propagation fails (near break thresholds, small salvos) and which pairs need the OQ-C4 fallback. Hand the forecast to M2(e) F8 |
 | C8 | **Historical-style sanity cases** (outcome bands, not reproductions) | See §4 |
 | C9 | **Macro tier.** Reduced-form fixture and front advance; force promotion of a macro polity in contact, with the cap at 4 and overflow to the reduced form; tracked-vs-reduced outcome comparison for the same matchup | CBT-080–083 (P); no unit counted in both; report how far the reduced form's loss fractions sit from the promoted kernels' for the same forces (feeds λ_d) |
 | C11 | **Open-source wargame comparisons** (CSIS, RAND) | See §4.2 |
-| C10 | **Performance estimate.** Draw counts and NumPy timings for the §4.12 reference load, with and without shooter pooling | Draw count and stream count per tick; projected Rust time at 50–100 ns per draw ≤ 10 ms (CBT-092 input) |
+| C10 | **Performance estimate.** Draw counts and NumPy timings for the §4.12 reference load, with and without shooter pooling | Draw count and stream count per tick; projected Rust time at 50–100 ns per draw ≤ 10 ms (CBT-092 input); P1 includes the ROE decision forecasts (`combat_view_as_seen` rollups for the evasion rule and the withdrawal check) in the draw and time budget |
 
 ## 4. Validation cases
 

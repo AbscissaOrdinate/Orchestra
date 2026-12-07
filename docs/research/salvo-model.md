@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | v0.4. Framework, gaps, F-5/G-5 (option C) and T-4 confirmed by Sean 2026-11-26. P-SAL-C1 applied 2026-11-29: the §5 and §8.1 readiness/supply/experience hooks are superseded by WS-07 §3.3, and WS-07 §4.4 records the kernel changes. Open: T-1/T-2 ConOps edits |
+| Status | v0.5. Framework, gaps, F-5/G-5 (option C) and T-4 confirmed by Sean 2026-11-26. P-SAL-C1 applied 2026-11-29: the §5 and §8.1 readiness/supply/experience hooks are superseded by WS-07 §3.3, and WS-07 §4.4 records the kernel changes. 2026-12-07: P-SAL (WS-08b) applied (§7.2, §8.1, §11); T-1 and T-2 closed (ConOps v0.6: P-CON-F2 Munitions row, P-CON-F1 P-10). Open: none |
 | Feeds | WS-07 (combat kernel spec), WS-11 (unit stats and munitions) |
 | Parent | ConOps §3 (Combat, Munitions rows), §5 P-4/P-9/P-10, §6 Combat row, SYS-009; WS-02 §3.3, ARC-024 |
 | Date | 2026-11-26 |
@@ -107,7 +107,7 @@ Excluded: ESM/SIGINT, emission control (beyond a posture flag that lowers signat
 
 | Holder | Stock | Refill |
 |---|---|---|
-| Ship, battery, spacecraft | `stock[u,w]` ≤ `cap[u,w]` (unit magazine) | From base/depot stock when in port or at depot, `reload_per_tick` (WS-11). Ships at sea only with an UNREP capability flag. Spacecraft never, unless WS-08 logistics allows |
+| Ship, battery, spacecraft | `stock[u,w]` ≤ `cap[u,w]` (unit magazine) | From base/depot stock when in port or at depot, `reload_per_tick` (WS-11). Ships at sea only with an UNREP capability flag. Spacecraft only at a node with an owned or `Access`-granted `Resupply` facility that holds stock, per WS-08b §4.9.6 (`resupply_flows`; WS-11 applies magazines, WS-08 depot stocks and Δv) (P-SAL, v0.5); otherwise never |
 | Air squadron | None at rest. Per sortie it carries `loadout[k]` drawn from the **base** stock | Unexpended rounds return to base stock after the engagement. Turnaround is in `sortie_rate` |
 | Base / depot (WS-11 facility) | `stock[b,w]` | WS-05 production deliveries; transfers along supply edges |
 
@@ -151,7 +151,7 @@ This is the contract. WS-11's rollup produces these from templates and designs; 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `target_class` | enum: `surface`, `subsurface`, `air`, `ground_mobile`, `ground_fixed`, `facility`, `space` (+ `orbit_regime`) | Legality and Pk lookups |
+| `target_class` | enum: `surface`, `subsurface`, `air`, `ground_mobile`, `ground_fixed`, `facility`, `space` (+ `orbit_regime`: WS-08b's `OrbitRegime` enum, WLD-060; P-SAL, v0.5) | Legality and Pk lookups |
 | `signature_fired` | f64 multiplier | Signature after the unit fires (a submarine's datum, a battery's launch plume); applies from the next round |
 | `s` | f64 (0, 1] | Strength fraction (WS-02) |
 | `staying_power` | f64, standard hits at s = 1 | Hits of lethality 1.0 that put the unit out of action |
@@ -243,7 +243,7 @@ Per engagement: participants; rounds run; first-strike side. Per unit: Δs, out-
 | G-4 | BDA between rounds | **Accept** perfect BDA in MVP; imperfect BDA (Atkinson & Kress) deferred |
 | G-5 | Munition vintages within a class | **Sean:** new designs must not upgrade existing stock. **Decided: option C** (§7.4) |
 | G-6 | Salvo hits on ground brigades → Lanchester strength | **Address** in WS-07: hits convert to the Lanchester strength loss via `staying_power` |
-| G-7 | Space: debris, regimes, co-orbital transit time, maneuver as defense | **Accept thin:** maneuver = soft layer spending a Δv stock; debris = a WS-08 hazard increment per kill. Flag for WS-08 |
+| G-7 | Space: debris, regimes, co-orbital transit time, maneuver as defense | **Accept thin:** maneuver = soft layer spending a Δv stock; debris = a WS-08 hazard increment per kill. Flag for WS-08. **Closed (v0.5, P-SAL):** WS-08b §4.9.7–4.9.8 own hazards and debris; WS-07 §4.8 and annex §B read the masses |
 | G-8 | Strikes on facilities and the economy (bases, infrastructure, cities) | **Address:** `facility` target class whose damage feeds WS-11 capacity and WS-03 capital |
 | G-9 | Area fire against dispersed targets | **Defer** (Armstrong 2013 variant) unless G-6 needs it |
 | G-10 | Nuclear use | **Out** (ConOps) |
@@ -252,8 +252,8 @@ Per engagement: participants; rounds run; first-strike side. Per unit: Δs, out-
 
 ## 12. Tensions with approved documents (proposed edits, not made)
 
-- **T-1 Munitions (ConOps §3):** "a few aggregate classes" holds if F-5 caps the list at about 12 classes with class-level stats. "Per-munition-type tracking" stays deferred. Proposed edit: add "held per unit or base".
-- **T-2 P-10:** offense and defense become small per-class structures (§8.2–8.3), not scalars. Proposed edit: "offense and defense as per-munition-class mounts and layers".
+- **T-1 Munitions (ConOps §3) — closed v0.5 (ConOps v0.6, P-CON-F2):** "a few aggregate classes" holds if F-5 caps the list at about 12 classes with class-level stats. "Per-munition-type tracking" stays deferred. Proposed edit: add "held per unit or base".
+- **T-2 P-10 — closed v0.5 (ConOps v0.6, P-CON-F1):** offense and defense become small per-class structures (§8.2–8.3), not scalars. Proposed edit: "offense and defense as per-munition-class mounts and layers".
 - **T-3 EW:** §6 is meant to stay at modifier level. Confirm that it does.
 - **T-4 Batteries (§6.1): decided 2026-11-26.** Missile and air-defense units are **brigade templates** (R-6 holds). A brigade with `mounts`/`layers` takes part in the salvo kernel; its maneuver elements stay in Lanchester (G-6).
 

@@ -1,10 +1,17 @@
 # WS-07 — Combat
-Status: Approved v1.1 (Sean, 2026-12-01; revises Approved v1.0.1) · Parent: ConOps v0.6 §3 (Combat, Munitions rows), §5 (P-2, P-3, P-4, P-6, P-7, P-9, P-10, P-11), §6 Combat row, OQ-10, SYS-002, SYS-004, SYS-006, SYS-008, SYS-009, SYS-012 · Depends on: WS-02 v1.5 (§3.2, §3.3 R6/R6b, §3.4, §3.5, notifications, ARC-024, ARC-026, ARC-027, §5), WS-11 v0.5 (§3.2, §3.5 incl. `roe`, §4.3, §4.7.3, §4.7.4, §4.8, §4.10, §4.12–4.14, FRC-073), WS-06 v0.3 (§3.2 `wars`, `owner`, `JoinWar`, §4.10.2, DIP-002, DIP-005), WS-05 v0.5 (§3.6, §4.6.4, §4.6.6), WS-08a v0.5 (§3.2 `area_km2`, `frontage`, WLD-039, WLD-047), WS-08b v0.6 (§3.2 `FacilityCombatView`, §4.9.6–4.9.8, WLD-100–105), salvo note v0.3 (`docs/research/salvo-model.md`), Lanchester note v0.1 (`docs/research/lanchester-ground.md`) · Last updated: 2026-12-01
-Tiering: Core 63 SHALL · Full 3 SHOULD · annex: `docs/specs/full/WS-07-full.md`
+Status: Draft v1.2 (WS-07 owner response, 2026-12-07; one Core row added, awaiting Sean's re-approval, POAM #270; revises Approved v1.1 of 2026-12-01) · Parent: ConOps v0.6 §3 (Combat, Munitions rows), §5 (P-2, P-3, P-4, P-6, P-7, P-9, P-10, P-11), §6 Combat row, OQ-10, SYS-002, SYS-004, SYS-006, SYS-008, SYS-009, SYS-012 · Depends on: WS-02 v1.5 (§3.2, §3.3 R6/R6b, §3.4, §3.5, notifications, ARC-024, ARC-026, ARC-027, §5), WS-11 v0.5 (§3.2, §3.5 incl. `roe`, §4.3, §4.7.3, §4.7.4, §4.8, §4.10, §4.12–4.14, FRC-073), WS-06 v0.3 (§3.2 `wars`, `owner`, `JoinWar`, §4.10.2, DIP-002, DIP-005), WS-05 v0.5 (§3.6, §4.6.4, §4.6.6), WS-08a v0.5 (§3.2 `area_km2`, `frontage`, WLD-039, WLD-047), WS-08b v0.7 (§3.2 `FacilityCombatView`, `OrbitRegime`, §4.9.6–4.9.8, WLD-060, WLD-100–105), WS-09 v0.2 (§3.2, UI-086), salvo note v0.5 (`docs/research/salvo-model.md`), Lanchester note v0.1 (`docs/research/lanchester-ground.md`) · Last updated: 2026-12-07
+Tiering: Core 64 SHALL · Full 3 SHOULD · annex: `docs/specs/full/WS-07-full.md`
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (tuned in the M2(f) combat prototype, `prototypes/combat/PLAN.md`).
 
 Requirement prefix: `CBT`.
+
+**v1.2 (draft, WS-07 response session, 2026-12-07; POAM #181, #270; one Core row, so re-approval).** Inbound answered in §3.7.
+- **`report_as_seen` (P-07-U1, WS-09; accepted with changes).** New §3.4a: pure `report_as_seen(world, record, viewer) -> SeenReport`. The viewer's own units and bases are exact; every other side is only what the viewer's WS-11 contact log holds for that cell and tick (source Engagement), or nothing. Change from the proposal: no "unit count only if none", since a count of unseen units is hidden truth; the report then gives public metadata only (sides, kind, cell, rounds, end reason). `UnitResult` gains `owner: PolityId` so a destroyed or captured unit is still attributable after R7. New CBT-095 (Core).
+- **P-07-U2 (WS-09; accepted, note only).** `hits`, `leakers` and `overkill` are already in the Core records (Σ Hit.ds − overkill = ds, §3.4); showing them in the engagement annex is WS-09's Full row UI-130. No WS-07 row changes.
+- **P-SAL (WS-08b → salvo note; accepted, applied to the note, v0.5).** `orbit_regime` is WS-08b's `OrbitRegime` (WLD-060); spacecraft refill is WS-08b §4.9.6 (`resupply_flows`, WS-11 magazines, WS-08 depot stocks). Salvo-note T-1/T-2 are closed (ConOps v0.6, P-CON-F2 and P-CON-F1).
+- **Verification (#174).** M2(f) plan updated: `fixtures.py` region sizes from `area_km2`, C6 ROE cases, C10 ROE forecasts (§7).
+- Outbound: P-09-C1 (§8.1a). No other Core row changes; counts Core 64 · Full 3.
 
 **v1.1 (approved, Sean, 2026-12-01; owner revision, POAM #127; WS-01 reform D-8, D-12, D-13, D-18(e)).** Defaults confirmed: the §4.2.5 decline rule; ships, aircraft and spacecraft withdraw in place (no relocation); break-off by forecast Full; main file ≈ 110 KB accepted (Full text already in the annex).
 - **Standing rules of engagement (P-07-R1 with WS-11's P-07-F3, accepted with changes).** WS-07 reads the resolved `UnitCombatView.roe` (two optional thresholds) and owns its meaning: `evade_below` declines an engagement before it starts (initiators withhold initiative; targets evade under the detection-and-speed rule, which answers ConOps OQ-10); `withdraw_below` takes a unit out of an engagement once its s falls below the threshold, through `withdraw_to` for ground units. Break-off by re-forecast inside an engagement is Full. AI and player units use the same fields (§3.8, §4.2.5, §4.4 item 10, §4.5). New CBT-013, CBT-065 (Core), CBT-066 (Full); CBT-027 rewritten. `UnitResult` gains `withdrew`.
@@ -178,7 +185,8 @@ pub struct EngagementRecord {
     pub debris: Vec<(NodeId, f64 /* t */)>, // Full (CBT-053), always empty in Core
 }
 pub struct UnitResult {
-    pub unit: UnitId, pub s_before: f64, pub ds: f64,   // 0 ≤ ds ≤ s_before; s_before = s after earlier records this tick
+    pub unit: UnitId, pub owner: PolityId,              // owner at resolution, so reports outlive R7's removal (v1.2)
+    pub s_before: f64, pub ds: f64,   // 0 ≤ ds ≤ s_before; s_before = s after earlier records this tick
     pub destroyed: bool, pub captured_by: Option<PolityId>, pub withdraw_to: Option<RegionId>,
     pub spent: Vec<Spent>,                               // munitions by (holder, class, lot)
     pub cm_spent: u32, pub dv_spent: f64,                // dv: spacecraft maneuver and co-orbital attack
@@ -200,6 +208,26 @@ Rules the appliers rely on:
 - **Bounds.** Σ ds over a unit's records ≤ its R6-start s. `destroyed` iff s after the record ≤ s_min (content, default 0) [D].
 - **Withdrawal and capture** are WS-07 decisions that WS-11 applies: `withdraw_to` sets `location` and clears `path`; `captured_by` follows FRC-053/§4.8.1 there. `evaded` and `withdrew` are explanatory only; WS-11 acts on `withdraw_to` alone (FRC-065), so an ROE exit without `withdraw_to` (salvo units) leaves the unit where it is.
 - **Explainability.** For each `UnitResult`, Σ_hits `Hit.ds` − overkill = ds exactly (within 1e-12). WS-11's `Lazy` s breakdown gets one term per record, labeled with the engagement and linked to it; the per-hit split is rebuilt by capture replay (WS-02 §3.5).
+
+### 3.4a As-seen report: `report_as_seen` (P-07-U1, v1.2)
+
+```rust
+pub struct SeenReport {
+    pub id: EngagementId, pub kind: EngKind, pub war: WarId, pub cell: Cell, pub tick: Tick,
+    pub sides: [Vec<PolityId>; 2], pub rounds: u8, pub end: EndReason, pub surprise: bool,   // public metadata
+    pub own_units: Vec<UnitResult>,      // owner == viewer, exact
+    pub own_bases: Vec<BaseResult>,      // base owner == viewer, exact
+    pub seen: Vec<Contact>,              // the viewer's contacts at `cell` with source Engagement and seen == tick (WS-11 §4.14.3); no unit IDs, no ds
+    pub control: Vec<ControlChange>,     // public: occupation is observable
+}
+pub fn report_as_seen(world: &World, record: &EngagementRecord, viewer: PolityId) -> SeenReport
+```
+
+- **Pure** (reads `world` and `record`, writes nothing, draws no RNG), callable from the UI thread on any ring snapshot that holds the record (WS-09 §3.3).
+- **Own side exact.** `own_units` is every `UnitResult` with `owner == viewer`, `own_bases` every `BaseResult` whose base the viewer owns, all fields as recorded, in record order. Allies' units are not own.
+- **Other sides only as observations.** `seen` is read from the viewer's contact log, which WS-11 refreshes in R6b from this tick's engagements; nothing about opposing units comes from the record. If the log has no entry (the viewer was not in contact, the log is older than 3 ticks, or the viewer is a macro polity), `seen` is empty and the report shows only the public fields. No count of unseen units is given (change from P-07-U1's "unit count only if none": the count is hidden truth).
+- **Not exposed to any viewer except the owner:** `s_before`, `ds`, `spent`, `hits`, `leakers`, `overkill`, `dv_spent`, `cm_spent`, `evaded`, `withdrew`, `first_strike`, and `macro_losses` of other polities. `end` is public (who broke off is observable).
+- **Full (P-07-U2):** the engagement annex's hits, leakers and overkill for own units (WS-09 UI-130) read `own_units` directly; they are already in the Core record, so no WS-07 Full row is added.
 
 ### 3.5 `control` block: temporary occupation (OQ-F7, OQ-C1; P-02-C1, P-06-C1)
 
@@ -259,6 +287,9 @@ Callers choose the inputs: WS-11's `matchup_k` calibration passes true views of 
 | P-07-F3 | WS-11 §8.1 (v0.5) | **v1.1, accepted:** WS-07 reads only the resolved `UnitCombatView.roe` (the enemy's from `combat_view_as_seen`), never groups or polity defaults |
 | P-07-W1 | WS-08a §8.1 | **v1.1, applied:** CBT-015 counts 44 / 26 / 62 and sub-cell sides from `area_km2`; §4.4 item 5 coverage re-derived [V: computed] |
 | P-07-W2 | WS-08a §8.1 | **v1.1, applied:** `frontage(r)` is the region attribute when set (§4.5) |
+| P-07-U1 | WS-09 §8 (v0.1) | **v1.2, accepted with changes:** §3.4a `report_as_seen`; `UnitResult.owner` added; no unit count when the viewer has no contact entry; CBT-095 (Core) |
+| P-07-U2 | WS-09 §8 (v0.1) | **v1.2, accepted, note only:** hits, leakers and overkill are Core record fields; the annex that shows them is WS-09's Full row UI-130 (§3.4a) |
+| P-SAL | WS-08b §8 | **v1.2, accepted, applied to the salvo note (v0.5):** `orbit_regime` is WS-08b's `OrbitRegime` (WLD-060); spacecraft refill per WS-08b §4.9.6; G-7 closed by §4.9.7–4.9.8 |
 | P-07-D1 | WS-06 §8.2 | **v1.1, applied:** `owner(world, r)` in `controller()` (§3.5); joiners in R1 without surprise (§3.1); §4.10.1 stub is the fallback for WS-06's rule |
 
 ### 3.8 Standing rules of engagement (P-07-R1, P-07-F3; D-8, D-18(e))
@@ -617,6 +648,7 @@ Reference wartime load: 50 salvo engagements × 3 rounds and 20 ground engagemen
 | CBT-092 | WS-07 SHALL meet its tick budget. | ARC-090 bench with the §4.12 reference wartime load plus 4 promoted macro force blocks: R6 combat ≤ 10 ms median on the reference machine; `forecast` ≤ 50 µs median for 2 × 15 units, 3 rounds. | SYS-008, WS-02 §5 | Core |
 | CBT-093 | `engagements` SHALL stay small. | In the wartime scenario, the postcard size of `engagements` ≤ 0.3 MB [D] and `control` ≤ 0.5 kB. | WS-02 §5 | Core |
 | CBT-094 | WS-07's warnings and reports SHALL be `Notification`s of the §3.9 `cbt.*` kinds. | Wartime fixture: a flip raises `cbt.region_lost` for the loser and `cbt.region_taken` for the new controller, each linked to its `RegionControlChanged`; an evasion and a withdrawal each raise one batched `cbt.roe_exit` for the owner; an out-of-reach Strike raises `cbt.strike_out_of_reach` with its `StrikeOutOfReach` event; every kind is registered with prefix `cbt.` and source `"cbt"` (WS-02 ARC-027); no `cbt.*` kind is Critical. | §3.9, ARC-027, SYS-012 | Core |
+| CBT-095 | `report_as_seen` SHALL be pure, show the viewer's own units and bases exactly, and show other sides only as the viewer's contact-log entries (§3.4a). | Fixture war (two polities A, B; B's brigade seen by A, B's frigate unseen): for viewer A, `own_units` equals A's `UnitResult`s field for field and `seen` holds exactly the A-log entry for B's brigade (count, `echelon_est`, no unit ID); for viewer B, B's units are exact and A's appear only if B's log holds them; no `ds`, `hits`, `spent` or `s_before` of another polity appears anywhere in the output (serialization scan); a viewer with an empty log gets `seen == []` and the public fields; a unit destroyed this tick and removed in R7 still appears in its owner's `own_units` (via `owner`); a third-party viewer sees no `own_*`; calling it twice leaves `world` hash-identical (ARC-060) and the function takes `&World`. | P-07-U1, UI-086, FRC-093, P-2 | Core |
 
 ## 6. Content/data
 
@@ -658,7 +690,7 @@ All are prototype starting points; M2(f) C8 tunes them against the historical-st
 - Unit and integration tests are named `cbt_NNN_*`, one or more per requirement, with fixtures in `crates/sim-core/tests/content/combat/`.
 - **M2(f) combat prototype** (P-9, before M6; `prototypes/combat/PLAN.md`, ≈ 24 h [D]): C1–C3 salvo oracles and properties; C4–C5 ground oracles; C6 generator statistics; C7 forecast vs Monte Carlo; C8 historical-style sanity cases; C9 macro form; C10 performance estimate. C11 compares campaign- and engagement-scale outcomes with open-source wargames from CSIS and RAND (below). It also supplies the forecast that WS-11's M2(e) F8 needs for `matchup_k`.
 - **Open-source wargame comparisons (C11): Full-tier verification** (annex §D). Outcome bands from CSIS and RAND games are a sanity check, not ground truth; they become gates only if WS-10 adopts some as G2 bands (P-10-C1). Until then M2(f) runs C11 and reports, and no Core row depends on it.
-- **ROE fixtures (v1.1).** M2(f) adds the CBT-027 and CBT-065 cases to C6 (generator statistics: evasion frequency vs. speed ratio and detection; withdrawal vs. threshold) and checks that the Core doctrine defaults don't make Patrol groups unengageable (POAM #174).
+- **ROE fixtures (v1.1; plan updated v1.2, POAM #174).** `prototypes/combat/PLAN.md` C6 adds the CBT-027 and CBT-065 cases (generator statistics: evasion frequency vs. speed ratio and detection; withdrawal vs. threshold) and the Core-doctrine patrol check; C10 includes the ROE decision forecasts in P1; `fixtures.py` takes region sizes from `area_km2` (§4.2.9). M2(f) runs them (#71).
 - Batch stability (WS-10): over 200 1955–2060 runs with scripted wars, no negative stock, Σ ds ≤ s for every unit and tick, no non-finite record field, and control changes only in land regions.
 
 ## 8. Edits to other documents
@@ -671,6 +703,12 @@ All are prototype starting points; M2(f) C8 tunes them against the historical-st
 | P-10-C1 | WS-10 gate plan (#132) | Decide whether any C11 CSIS/RAND outcome bands (`prototypes/combat/PLAN.md` §4.2) become G2 gate bands; until then they are Full-tier verification. Add the §7 combat batch check (no negative stock, Σ ds ≤ s, finite records, control only on land) to the G2 batch | §7, D-16 |
 | P-11-C7 | WS-11 §4.7.4 | Text only: `evade_below` declines before an engagement (WS-07 §4.2.5); break-off by re-forecast inside one is Full (CBT-066). `withdraw_below` gives `withdraw_to` only for ground units; ships, aircraft and spacecraft disengage in place (`withdrew`, no relocation). An ROE exit never causes capture | §3.8, P-07-R1 |
 | P-CON-C1 | ConOps §3 Combat row, OQ-10 | Close OQ-10: an initiator can always withhold; a target declines only if mobile (Sea, Air, Space; not Garrison or fixed), not surprised, it detected an opposing initiator and it is at least as fast (WS-07 §4.2.5, CBT-027). The Combat row's Full column already lists the theater overlay; add "break-off by re-forecast" there | §4.2.5, D7 |
+
+### 8.1a Outbound in v1.2 (proposed, not made)
+
+| ID | Document | Edit | Why |
+|---|---|---|---|
+| P-09-C1 | WS-09 §3.2, UI-086, §8 | Text only. P-07-U1 and P-07-U2 are answered (WS-07 §3.7): call `report_as_seen` (§3.4a) for engagement reports and drop the "before it, opposing units are listed without values" fallback; opposing sides come from the viewer's contact-log entries, with no count when there are none; reports for records older than 3 ticks show public fields only; UI-130 reads `own_units` | §3.4a, CBT-095 |
 
 ### 8.2 Outbound in v1.0 (all applied; see `docs/proposals.md`)
 

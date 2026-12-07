@@ -5,10 +5,8 @@ Run from the repo root: python prototypes/combat/fixtures.py
 import re
 
 import numpy as np
-from scipy.spatial import SphericalVoronoi
 from scipy.stats import norm
 
-EARTH_R = 6371.0
 SEA = ("Ocean", "Littoral", "IceSea")
 
 
@@ -86,14 +84,11 @@ def macro_losses(index_a, index_b, k, lam):
 
 
 def region_sizes(map_dir):
-    """Equivalent radius (km) of each region's spherical Voronoi cell, sea mask, and land/strait edge lengths."""
+    """Equivalent radius (km) of each region from its `area_km2` (WLD-039), sea mask, and land/strait edge lengths."""
     text = open(f"{map_dir}/regions.ron").read()
-    rows = re.findall(r'Region\(id: "([^"]+)", name: "[^"]+", lat: ([-\d.]+), lon: ([-\d.]+), terrain: (\w+)', text)
-    lat = np.radians([float(r[1]) for r in rows])
-    lon = np.radians([float(r[2]) for r in rows])
-    points = np.c_[np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]
-    area = SphericalVoronoi(points, radius=1.0).calculate_areas() * EARTH_R**2
-    sea = np.array([r[3] in SEA for r in rows])
+    rows = re.findall(r'Region\(id: "([^"]+)"[^\n]*?terrain: (\w+)[^\n]*?area_km2: (\d+)', text)
+    area = np.array([float(r[2]) for r in rows])
+    sea = np.array([r[1] in SEA for r in rows])
     edges = re.findall(r'RegionEdge\(kind: (\w+), cost: (\d+)', open(f"{map_dir}/edges.ron").read())
     edge_km = np.array([int(c) for k, c in edges if k in ("Land", "Strait")])
     return [r[0] for r in rows], np.sqrt(area / np.pi), sea, edge_km

@@ -9,13 +9,13 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
-| WS-07 | 66 | 63 | 3 | confirmed v1.1 |
+| WS-07 | 67 | 64 | 3 | draft v1.2 (CBT-095 awaits re-approval, #270) |
 | WS-08a | 46 | 45 | 1 | confirmed v0.6 |
 | WS-08b | 36 | 29 | 7 | confirmed v0.7 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **782** | **722** | **60** | |
+| **Total** | **783** | **723** | **60** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -500,7 +500,7 @@ v0.8 draft (WS-04 factions revision, 2026-12-05; v0.6 approved by Sean 2026-12-0
 
 ## WS-07
 
-Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. New CBT-013, 065, 094 (Core) and CBT-053, 066 (Full); no merges, no IDs retired. The spec is the source of truth.
+Draft v1.2 (WS-07 response session, 2026-12-07). 67 rows: Core 64 · Full 3. New CBT-095 (Core, `report_as_seen`, P-07-U1); v1.1's CBT-013, 065, 094 (Core) and CBT-053, 066 (Full) unchanged; no merges, no IDs retired. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -570,6 +570,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | CBT-065 | 5. Requirements | WithdrawIf per unit; ROE exits never capture (new v1.1) | Core | P-07-R1 |
 | CBT-066 | 5. Requirements | Break-off by re-forecast inside an engagement (new v1.1) | Full | P-07-R1; annex §C |
 | CBT-094 | 5. Requirements | `cbt.*` notification kinds (new v1.1) | Core | ARC-027 |
+| CBT-095 | 5. Requirements | `report_as_seen`: own side exact, other sides only as the viewer's contact-log entries (new v1.2) | Core | P-07-U1, UI-086 |
 
 ## WS-08a
 
