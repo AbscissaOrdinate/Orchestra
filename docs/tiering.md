@@ -10,12 +10,12 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
-| WS-08a | 45 | 44 | 1 | confirmed v0.6 |
+| WS-08a | 46 | 45 | 1 | confirmed v0.6 |
 | WS-08b | 36 | 29 | 7 | confirmed v0.7 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **781** | **721** | **60** | |
+| **Total** | **782** | **722** | **60** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -573,7 +573,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 
 ## WS-08a
 
-46 rows listed, 45 active. **Confirmed v0.6** (2026-12-07): 44 Core, 1 Full. New Core: WLD-018 (`Polity.flag`), WLD-019 (`Polity.color`), WLD-027 (display geometry); new Full: WLD-028 (`offices.ron`, P-08a-U1(c)); WLD-004, 005 reworded for D-17a (`ai_high` 5, eight-entry `default_high`); WLD-035 limited to `.ron` files. v0.5: all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
+47 rows listed, 46 active. **Confirmed v0.6** (2026-12-07): 45 Core, 1 Full. New Core: WLD-018 (`Polity.flag`), WLD-019 (`Polity.color`), WLD-027 (display geometry), WLD-050 (display adjacency, Diplomacy look, Sean OQ-W7); new Full: WLD-028 (`offices.ron`, P-08a-U1(c)); WLD-004, 005 reworded for D-17a (`ai_high` 5, eight-entry `default_high`); WLD-035 limited to `.ron` files. v0.5: all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -623,6 +623,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | WLD-048 | 5. Requirements | Adding, renaming or replacing a polity, or adding a region display alias, needs data edits only, and | Core |  |
 | WLD-028 | 5. Requirements | A setting may carry `offices.ron` of curated office names (WS-09 schema, UI-121); it follows WLD-035. | Full | New in v0.6 (P-08a-U1(c)) |
 | WLD-049 | 5. Requirements | A second setting on the same map, chosen only by a scenario file, loads alongside the default settin | Core |  |
+| WLD-050 | 5. Requirements | Display cells share a border exactly where `edges.ron` has a `Land`, `Coast` or `SeaLane` edge; borders follow real lines. | Core | New in v0.6 (Sean OQ-W7); checked by the generator (#262) |
 
 ## WS-08b
 
