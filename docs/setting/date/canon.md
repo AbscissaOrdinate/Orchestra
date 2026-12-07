@@ -1,5 +1,7 @@
 # Expanded DATE World — Canon, 1945–1955 back-history and 1955 start
-Status: Draft v0.2 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-11-30
+Status: Draft v0.3 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-12-07
+
+**v0.3 (WS-08a v0.6, P-08a-R3, D-17a):** the default AI high-fidelity list is eight polities in priority order, and a default game has the player + 5 (§4.1); no other change.
 
 **v0.2 (WS-08a v0.5):** eight latent colonial polities (§4.1, §4.2; D-5, D-15); Sunda's claim on Patani (§4.4, P-08a-D2); event hooks are documentation and calibration targets, with a G2 column (§6, P-08a-R2).
 
@@ -83,7 +85,7 @@ Hesperia and Lorande still hold large empires, but both are exhausted and facing
 
 ### 4.1 Roster (55)
 
-The high-fidelity candidates are marked ★. The default AI high-fidelity list, in priority order, is Atlantica, Donovia, Olvana and Himaldesh; the first three that are not the player start at high fidelity (WS-08a WLD-005, ConOps D-17). Every polity is a playable nation-state. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
+The high-fidelity candidates are marked ★. The default AI high-fidelity list, in priority order, is Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia, Hinode and Lorande; the first five that are not the player start at high fidelity, so a default game has six (WS-08a WLD-005, D13, ConOps D-17a). Tests and smoke runs use the first three. Every polity is a playable nation-state. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
 
 | ID | 1955 name | 1955 state | DATE present / trajectory | Prov |
 |---|---|---|---|---|

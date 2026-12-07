@@ -10,12 +10,12 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
 | WS-07 | 66 | 63 | 3 | confirmed v1.1 |
-| WS-08a | 41 | 41 | 0 | confirmed v0.5 |
+| WS-08a | 45 | 44 | 1 | confirmed v0.6 |
 | WS-08b | 36 | 29 | 7 | confirmed v0.7 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
 | WS-11 | 82 | 77 | 5 | confirmed v0.6 |
 | WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **777** | **718** | **59** | |
+| **Total** | **781** | **721** | **60** | |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -573,17 +573,19 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 
 ## WS-08a
 
-42 rows listed, 41 active. **Confirmed v0.5** (2026-11-30): all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
+46 rows listed, 45 active. **Confirmed v0.6** (2026-12-07): 44 Core, 1 Full. New Core: WLD-018 (`Polity.flag`), WLD-019 (`Polity.color`), WLD-027 (display geometry); new Full: WLD-028 (`offices.ron`, P-08a-U1(c)); WLD-004, 005 reworded for D-17a (`ai_high` 5, eight-entry `default_high`); WLD-035 limited to `.ron` files. v0.5: all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
 | WLD-001 | 5. Requirements | The default scenario `date_1955` selects map `earth` and setting `date`, runs 1955-01 to 2060-12, an | Core |  |
 | WLD-002 | 5. Requirements | The roster has 40–50 polities and includes all 29 DATE OE polities under their DATE names with prove | Core | Range 40–55 (v0.5); absorbs WLD-038's DATE spelling |
 | WLD-003 | 5. Requirements | Each polity is one file, `polities/<stem>.ron`, with `id = "polity.<stem>"` and every §3.3 field. | Core |  |
-| WLD-004 | 5. Requirements | Exactly the nine user-chosen polities are high-fidelity candidates. `default_high` is Atlantica, Don | Core | Priority order; `ai_high` = 3 (D-17, v0.5) |
-| WLD-005 | 5. Requirements | Every nation-state is playable. The player's chosen polity starts at High tier; the AI High set is ` | Core |  |
+| WLD-004 | 5. Requirements | Exactly the nine user-chosen polities are high-fidelity candidates. `default_high` is Atlantica, Don | Core | Priority order; `ai_high` 5, eight-entry `default_high` (D-17a, P-08a-R3, v0.6) |
+| WLD-005 | 5. Requirements | Every nation-state is playable. The player's chosen polity starts at High tier; the AI High set is ` | Core | Six High polities by default, tests at `ai_high` 3 (v0.6) |
 | WLD-006 | 5. Requirements | No polity `name` or `short_name` contains the name of a real sovereign state as a whole word or phra | Core |  |
 | WLD-007 | 5. Requirements | Each polity's capital is a land region it owns, and each polity owns at least one region. | Core |  |
+| WLD-018 | 5. Requirements | `Polity.flag` is optional; when set, `asset` names an existing `.svg` or `.png` under `settings/<s>/flags/` and `source`, `distribution` are non-empty. | Core | New in v0.6 (P-08a-U1(b)) |
+| WLD-019 | 5. Requirements | `Polity.color` is optional; when set it is `#RRGGBB` and neighbouring polities that both set one differ. | Core | New in v0.6 (P-08a-U1(d)) |
 | WLD-010 | 5. Requirements | Every land region has exactly one owner or is `Unowned`; sea zones have no owner; all references res | Core |  |
 | WLD-011 | 5. Requirements | `Colonial`, `Occupied` and `Trust` apply only to regions held directly by a non-subject polity; `Uno | Core | Unchanged: latent polities are subjects, so only Western New Guinea stays `Colonial` (WLD-026) |
 | WLD-012 | 5. Requirements | Claims reference known land regions and polities, never claim one's own region, and are unique. The  | Core |  |
@@ -604,11 +606,12 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | WLD-032 | 5. Requirements | Canon explains every alliance and every subject relation. | Core |  |
 | WLD-033 | 5. Requirements | Canon §6 lists ≥ 15 event hooks, each with a non-empty window, hook text, effect and provenance tag. | Core | Hooks are documentation and G2 calibration targets (P-08a-R2, applied v0.5) |
 | WLD-034 | 5. Requirements | Every polity and alliance entry carries a `provenance` value from the vocabulary. | Core |  |
-| WLD-035 | 5. Requirements | Every file of a setting begins (within its first 6 lines) with a comment header that contains the se | Core |  |
+| WLD-035 | 5. Requirements | Every file of a setting begins (within its first 6 lines) with a comment header that contains the se | Core | `.ron` files only; flag assets exempt (v0.6) |
 | WLD-036 | 5. Requirements | `setting.disclaimer` equals the ADR-0003 text exactly; the README carries the same text; the WS-09 c | Core |  |
 | WLD-037 | 5. Requirements | IDs follow `region.<snake>`, `polity.<snake>` and `alliance.<snake>`. Default region names and IDs a | Core |  |
 | WLD-038 | 5. Requirements | Merged in v0.5 into WLD-002 (DATE spelling) and WLD-048 (renaming by data); ID retired | — | Merged (v0.5) |
 | WLD-039 | 5. Requirements | Every region has `area_km2` (u32, km²): land area for land regions, water area for sea zones. Each i | Core |  |
+| WLD-027 | 5. Requirements | If `maps/<map>/display.geojson` exists it has one Feature per region, each land area within ±15% of `area_km2`, and `area_km2` is never derived from it. | Core | New in v0.6 (P-08a-U1(a)); checked by the generator and at M7 |
 | WLD-040 | 5. Requirements | The map has 100 ± 12 land regions and 18–26 sea zones. | Core |  |
 | WLD-041 | 5. Requirements | Terrain uses the §3.2 vocabulary; sea terrain marks sea zones; sea zones are never islands. | Core |  |
 | WLD-042 | 5. Requirements | Edges use `Land`/`Strait` (land–land), `Coast` (land–sea) and `SeaLane` (sea–sea) only, with no self | Core |  |
@@ -618,6 +621,7 @@ Confirmed v1.1 (WS-07 owner revision, 2026-12-01). 66 rows: Core 63 · Full 3. N
 | WLD-046 | 5. Requirements | No map file contains a polity ID. | Core |  |
 | WLD-047 | 5. Requirements | The reserved region attributes (`frontage`, `pop_weight`, `port_class`, `airfield_class`) are option | Core |  |
 | WLD-048 | 5. Requirements | Adding, renaming or replacing a polity, or adding a region display alias, needs data edits only, and | Core |  |
+| WLD-028 | 5. Requirements | A setting may carry `offices.ron` of curated office names (WS-09 schema, UI-121); it follows WLD-035. | Full | New in v0.6 (P-08a-U1(c)) |
 | WLD-049 | 5. Requirements | A second setting on the same map, chosen only by a scenario file, loads alongside the default settin | Core |  |
 
 ## WS-08b
