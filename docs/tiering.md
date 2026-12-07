@@ -9,7 +9,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
 | WS-06 | 82 | 76 | 6 | confirmed v0.4 |
-| WS-07 | 67 | 64 | 3 | draft v1.2 (CBT-095 awaits re-approval, #270) |
+| WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | confirmed v0.6 |
 | WS-08b | 36 | 29 | 7 | confirmed v0.7 |
 | WS-08c | 22 | 22 | 0 | confirmed v0.2 |
@@ -500,7 +500,7 @@ v0.8 draft (WS-04 factions revision, 2026-12-05; v0.6 approved by Sean 2026-12-0
 
 ## WS-07
 
-Draft v1.2 (WS-07 response session, 2026-12-07). 67 rows: Core 64 · Full 3. New CBT-095 (Core, `report_as_seen`, P-07-U1); v1.1's CBT-013, 065, 094 (Core) and CBT-053, 066 (Full) unchanged; no merges, no IDs retired. The spec is the source of truth.
+Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Full 3. New CBT-095 (Core, `report_as_seen`, P-07-U1); v1.1's CBT-013, 065, 094 (Core) and CBT-053, 066 (Full) unchanged; no merges, no IDs retired. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|

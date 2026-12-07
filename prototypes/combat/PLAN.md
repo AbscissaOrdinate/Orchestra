@@ -1,6 +1,6 @@
 # M2(f) — Combat prototype plan
 
-Workstream WS-07 · Spec: `docs/specs/WS-07-combat.md` (Draft v1.2; last full revision for Approved v1.1) · Language: Python 3 + NumPy + SciPy (+ matplotlib) · Same conventions as `prototypes/forces/PLAN.md`: one function per kernel step, a leading `trials` axis, PCG64 generators per (scenario, trial batch, purpose), every [D] constant in one params file, helpers at the bottom of each script.
+Workstream WS-07 · Spec: `docs/specs/WS-07-combat.md` (Approved v1.2; last full revision for Approved v1.1) · Language: Python 3 + NumPy + SciPy (+ matplotlib) · Same conventions as `prototypes/forces/PLAN.md`: one function per kernel step, a leading `trials` axis, PCG64 generators per (scenario, trial batch, purpose), every [D] constant in one params file, helpers at the bottom of each script.
 
 ## 1. Goal
 
