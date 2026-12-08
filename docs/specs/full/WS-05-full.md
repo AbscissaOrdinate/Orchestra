@@ -3,7 +3,15 @@ Owner: WS-05 · Main file: `docs/specs/WS-05-rnd.md` (Approved v0.4.2 → v0.5) 
 
 Full-tier behavior and reference text moved out of the main file (D-14, `docs/specs/README.md` § Tiering). The main file keeps every requirement row, §1, §3 interfaces in full shape and the Core model. Section numbers here match the main file. This annex is excluded from the Project sync; Claude Code sessions porting Full behavior read it.
 
-## A. Change history (v0.2–v0.6, moved verbatim)
+## A. Change history (v0.2–v0.7, moved verbatim)
+
+**v0.7 (P-05-R2, 2026-12-04; POAM #330; Core row count changed, so re-approval).** Applies the owner's capability-requirements proposal (`docs/design/P-05-R2-capability-requirements.md`, committed here; owner decisions: no component requirements in Core, competition in Core, the derived stats, requirements as the default design path).
+- **New §4.13:** capability requirements (threshold/objective, KPP/KSA, ≤ 8 parameters, mandatory sustainment and cost parameters), staff drafts, contractor competition with bids, priced trades, at-risk notices, requirement changes, verification and waivers. Requirements are the default design path; `StartDesign` with a hand draft stays as sole source.
+- **Elsewhere:** six derived stats (§4.6.3 item 7); design-margin and know-how terms in u (§4.5.3); APUC and PAUC (§4.7.5); contractor draws (§4.8.5); hull options with `opt.naval` (§4.6.7); orders, types, pure functions and five `rnd.*` kinds (§3.2, §3.3, §3.10, §3.11); AI rule pending P-06-R5 (§3.5).
+- **Trimmed to Full (P-05-R2 §14 order, first item):** multiyear commitments and their liability (annex §Q, RND-127). APUC and PAUC stay Core. Philosophy draws and the margin term stay Core: they are cheap and carry B10 V1(b) and the "just fits" lesson.
+- **§18 questions answered (§9, OQ-R7–R11):** IB reads the start-state GDP at worldgen (no P-03 row); one global speed unit, km/h; revisions re-verify by default; rivals aff < 0 with fallback to all; bid cap 3 kept.
+- **Fix on applying:** RND-115 tests the pre-clamp competence draw (the 1.5 clamp biases the post-clamp IB shift by ≈ 0.003 [V: computed]).
+- **Tiering:** Core 82 → 99 (+17: RND-110–126), Full 10 → 11 (RND-127). 110 rows.
 
 **v0.6 (response revision, 2026-12-02; POAM #200; Core content changed, so a light re-approval).**
 - **Core tranche (P-05-K1, P-08b-T1):** new line `civ.offshore` (2 generations: `cap.offshore`, then `cap.arctic`); `sen.eoir` grants `cap.observatory.1` (g1) and `cap.orbital_spectrometry` (g2) and carries the new `comp.sat.survey_sensor`; `spc.reentry.g2` grants `cap.aerocapture` (WS-08b WLD-067). Now 47 lines, 6 singletons, 125 nodes, 45 components (§6.3). `cap.lander` and `cap.observatory.2/3` stay Full.
@@ -275,7 +283,7 @@ Innovation should feel uncertain, and the uncertainty should have causes the pla
 | RND-096 | Fixture: a WS-11 `SellUnit` listing priced A(N_ref) × remaining life share × 0.6; on sale the buyer receives one `Delivery` with `age_months` = the unit's age and its O&S starts at that age; the listing is gone the same tick. Core: `SellUnit` listings are rejected. |
 | RND-127 | With Full enabled: `Multiyear` lot cost × 0.93 and stopping a line short of the commitment pays L = 0.07 × commitment value from `defense_procurement` to contractor capital (`rnd.multiyear_liability`); each other §Q item, when implemented, leaves the Core §4.13 types and orders unchanged (Core fixtures RND-110–126 still pass). |
 
-## Q. §4.13 Full: commitments and requirement extensions (v0.7, P-05-R2), RND-127
+## Q. §4.13 Full: commitments and requirement extensions (v0.7, P-05-R2; v0.8 variant items, P-05-R3–R7), RND-127
 
 Rationale and anchors: `docs/design/P-05-R2-capability-requirements.md` §5.4, §16.
 
@@ -291,4 +299,6 @@ Rationale and anchors: `docs/design/P-05-R2-capability-requirements.md` §5.4, �
 - contractor competence and know-how evolution (know-how gained on wins and lost in idle years, alongside annex §F's competence rule);
 - battle-damage repairability;
 - WS-07 and WS-11 use of `availability` and `combat_radius` (P-11-R2(c)).
+- **Buyer exclusivity on funded variants (v0.8, P-05-R5, OQ-R14):** `Variant { base, draft, exclusivity_months }`; the seller may not `Procure` the variant for itself, nor sell it to a third polity, until that many months after acceptance [D]. Core has no field and the seller adopts freely.
+- **Buyer-attached requirement on a variant (v0.8, P-05-R7):** the buyer names one of its requirements; the seller's project is verified against it at acceptance; a missed KPP blocks deliveries to the buyer (not the seller's own `Procure`) until the buyer waives it or a fixed-price revision passes, by the §4.13.6 rules.
 

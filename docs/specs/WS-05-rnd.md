@@ -1,19 +1,21 @@
 # WS-05 — R&D Uncertainty, Craft Design, Defense Industry & Market
-Status: Approved v0.7 (Sean, 2026-12-04, #330; covers the v0.6 changes of #200) · P-05-R2 capability requirements; Core 99 · Parent: ConOps v0.6 §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10, P-11), §6 (R&D, craft design, defense industry, notifications rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009, SYS-012 · Depends on: WS-02 v1.4, ADR-0006, ADR-0008, WS-03 Draft v0.7 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.5 (§3.3), WS-06 v0.3 (§4.5, §4.9.4), WS-07 v1.0.1 (§4.3), WS-08a v0.4 (§3.5), WS-08b v0.6 (§4.9.1, §8 P-05a/b), WS-08c v0.2 (§4.8, P-05-K1), WS-09 v0.1 (P-05-U1/U2), WS-11 v0.4 (§3.5, §3.9), salvo note v0.4 (§7.4, §8) · Last updated: 2026-12-04
-Tiering: Core 99 SHALL · Full 11 SHOULD (v0.7; was 82 · 10) · annex: `docs/specs/full/WS-05-full.md`
+Status: Draft v0.8 (P-05-R3–R7 design variants; Core 99 → 106, re-approval #336) · v0.7 approved by Sean 2026-12-04 (#330; covers the v0.6 changes of #200) · Parent: ConOps v0.6 §3 (R&D, craft design, defense market, corporations rows), §5 (P-1, P-2, P-3, P-4, P-6, P-7, P-8, P-10, P-11), §6 (R&D, craft design, defense industry, notifications rows), SYS-002, SYS-004, SYS-005, SYS-006, SYS-008, SYS-009, SYS-012 · Depends on: WS-02 v1.4, ADR-0006, ADR-0008, WS-03 Draft v0.7 (§2.2–2.3, §3.1, §3.6, §3.10), WS-04 Draft v0.5 (§3.3), WS-06 v0.3 (§4.5, §4.9.4), WS-07 v1.0.1 (§4.3), WS-08a v0.4 (§3.5), WS-08b v0.6 (§4.9.1, §8 P-05a/b), WS-08c v0.2 (§4.8, P-05-K1), WS-09 v0.1 (P-05-U1/U2), WS-11 v0.4 (§3.5, §3.9), salvo note v0.4 (§7.4, §8) · Last updated: 2026-12-07
+Tiering: Core 106 SHALL · Full 11 SHOULD (v0.8; was 99 · 11) · annex: `docs/specs/full/WS-05-full.md`
 
 Tags: **[V]** verified (source linked, or computed and reproducible) · **[R]** recalled, not checked · **[D]** design choice (to be tuned in M2(b)).
 Prototype plan and results: `prototypes/rnd/PLAN.md`, `prototypes/rnd/RESULTS.md`.
 
-**v0.7 (P-05-R2, 2026-12-04; POAM #330; Core row count changed, so re-approval).** Applies the owner's capability-requirements proposal (`docs/design/P-05-R2-capability-requirements.md`, committed here; owner decisions: no component requirements in Core, competition in Core, the derived stats, requirements as the default design path).
-- **New §4.13:** capability requirements (threshold/objective, KPP/KSA, ≤ 8 parameters, mandatory sustainment and cost parameters), staff drafts, contractor competition with bids, priced trades, at-risk notices, requirement changes, verification and waivers. Requirements are the default design path; `StartDesign` with a hand draft stays as sole source.
-- **Elsewhere:** six derived stats (§4.6.3 item 7); design-margin and know-how terms in u (§4.5.3); APUC and PAUC (§4.7.5); contractor draws (§4.8.5); hull options with `opt.naval` (§4.6.7); orders, types, pure functions and five `rnd.*` kinds (§3.2, §3.3, §3.10, §3.11); AI rule pending P-06-R5 (§3.5).
-- **Trimmed to Full (P-05-R2 §14 order, first item):** multiyear commitments and their liability (annex §Q, RND-127). APUC and PAUC stay Core. Philosophy draws and the margin term stay Core: they are cheap and carry B10 V1(b) and the "just fits" lesson.
-- **§18 questions answered (§9, OQ-R7–R11):** IB reads the start-state GDP at worldgen (no P-03 row); one global speed unit, km/h; revisions re-verify by default; rivals aff < 0 with fallback to all; bid cap 3 kept.
-- **Fix on applying:** RND-115 tests the pre-clamp competence draw (the 1.5 clamp biases the post-clamp IB shift by ≈ 0.003 [V: computed]).
-- **Tiering:** Core 82 → 99 (+17: RND-110–126), Full 10 → 11 (RND-127). 110 rows.
+**v0.8 (P-05-R3–R7, 2026-12-07; POAM #296, #336; Core rows added, so re-approval).** Applies WS-01's design-variant proposals (`docs/proposals/P-05-R3-R7_design_variants.md`) under Sean's 2026-12-06 decisions: modernized variants and upgrades in every domain are Core; AoA, baselines and variant families stay Full.
+- **R3 (§4.6.3 item 5):** revision effort ∝ max(χ_min, χ), months × max(0.25, √χ); χ_min = 0.10 [D, B11]. RND-130.
+- **R4 (§4.6.7, §4.7.3):** generic hull options (`opt.stretch`, `opt.bay`; `opt.naval` folded in), once each, applied before feasibility; sibling hulls by `derivable_to` (Core pairs only, OQ-R13); refit lots only within hull class and options (`RefitHullChanged`). RND-131, RND-132.
+- **R5 (§4.8.2a):** buyer-funded export variants (`Item::Variant`, `Sponsor::Buyer`), seller owns and may adopt. Changes: request-only in Core (no `Variant` offers, so WS-06 is untouched); a state bureau runs it as `Arsenal` and the seller government bears the overrun; no fixed-price contractor → refused. Seller adopts freely (OQ-R14); `exclusivity_months` is Full (annex §Q). RND-133.
+- **R6 (§4.8.1, §4.8.2b):** licensee revisions; royalty × `licensed_share` = Π(1 − χ_k) [D]; re-export needs the licensor's tier. RND-134.
+- **R7 (§4.13.6):** revisions inherit the base requirement unless the order names another or `None`. Change: a buyer-attached requirement on a `Variant` is Full. RND-135. P-05-R2 OQ-1–OQ-5 were all closed in v0.7 (OQ-R7–R11).
+- **B11 (§7):** V7–V9 in `prototypes/rnd/PLAN.md`; RND-136 (#301 runs B10 and B11). Outbound P-09-T1 (UI for the new orders, #337).
+- **Text rows:** P-05-S2 (`cap.isru` has no Core reader; `cap.lander` is WS-08c's), P-05-A2 (both Critical `rnd.*` kinds confirmed), P-06a/P-11a/P-11b marked applied (#295).
+- **Tiering:** Core 99 → 106 (+7: RND-130–136); Full 11. 117 rows.
 
-Earlier change notes (v0.2–v0.6) are in the annex (§A).
+Earlier change notes (v0.2–v0.7) are in the annex (§A).
 
 ---
 
@@ -25,9 +27,9 @@ Innovation should feel uncertain, and the uncertainty should have causes the pla
 
 WS-05 owns technology truth and every polity's knowledge of it; science programs; development and design projects; craft designs and their derived stats; production (learning, rate, capacity, lifecycle cost); and the defense market (spot buy, arms deal, license, in-house), with contractors as AI suppliers.
 
-**Core (M8 slice):** P-1 truth per tech sampled at worldgen (viability, performance, cost, hidden enabler edges); P-2 beliefs (estimate ± σ) narrowed by science, tests, espionage and observing others; the science/engineering split; lognormal cost and schedule growth scaled by immaturity; beta-distributed line viability, hard and soft dead ends, and binary test evidence; repeatable techs; mixture performance priors; physics bases and a Longshot class; per-generation gating schedules; funding-scaled project slots with diminishing returns per project; hull presets, component slots and derived stats for 8 craft domains; component provenance; Wright learning with flattening, rate effects, capacity, O&S; spot buy, arms deal, license and in-house, requested by buyers or offered by sellers; contractors with `Arsenal`, `CostPlus` and `FixedPrice` contracts; civil technology effects on WS-03; a macro-tier reduced form; the WS-08a `tech.level` mapping; the AI policy (§3.5); notifications (§3.11); the Core content tranche (§6.3); capability requirements as the default design path, with contractor competition, priced trades, at-risk notices, verification, program unit cost and the `opt.naval` hull option (§4.13, v0.7).
+**Core (M8 slice):** P-1 truth per tech sampled at worldgen (viability, performance, cost, hidden enabler edges); P-2 beliefs (estimate ± σ) narrowed by science, tests, espionage and observing others; the science/engineering split; lognormal cost and schedule growth scaled by immaturity; beta-distributed line viability, hard and soft dead ends, and binary test evidence; repeatable techs; mixture performance priors; physics bases and a Longshot class; per-generation gating schedules; funding-scaled project slots with diminishing returns per project; hull presets, component slots and derived stats for 8 craft domains; component provenance; Wright learning with flattening, rate effects, capacity, O&S; spot buy, arms deal, license and in-house, requested by buyers or offered by sellers; contractors with `Arsenal`, `CostPlus` and `FixedPrice` contracts; civil technology effects on WS-03; a macro-tier reduced form; the WS-08a `tech.level` mapping; the AI policy (§3.5); notifications (§3.11); the Core content tranche (§6.3); capability requirements as the default design path, with contractor competition, priced trades, at-risk notices, verification, program unit cost and the `opt.naval` hull option (§4.13, v0.7); design variants: revisions priced by changed share, hull options and sibling hulls, buyer-funded export variants, licensee revisions and re-export consent (v0.8).
 
-**Full (after M8; annex):** `SpecialAccess` and `CommercialMilestone` contracts; contractor capital beyond fixed-price margins and fees, distress and bailout; competence evolution; private ventures; reverse engineering; `SciBoost`; niche craft; second-hand sales; shipyard capacity; multiyear commitments, mission-level and joint requirements, competitive prototyping, bid costs, incentive fees, variant families and subsystem targets (annex §Q); the rest of tranche 1 and tranche 2.
+**Full (after M8; annex):** `SpecialAccess` and `CommercialMilestone` contracts; contractor capital beyond fixed-price margins and fees, distress and bailout; competence evolution; private ventures; reverse engineering; `SciBoost`; niche craft; second-hand sales; shipyard capacity; multiyear commitments, mission-level and joint requirements, competitive prototyping, bid costs, incentive fees, variant families and subsystem targets, buyer exclusivity on funded variants (annex §Q); the rest of tranche 1 and tranche 2.
 
 **Out:** movable external components having any stat effect (OQ-3: cosmetic only); 3D; supply chains beyond component provenance; contractor finance beyond a capital memo account (no equity, debt or share prices); per-munition-type stock (salvo F-5); doctrine (WS-11); combat resolution (WS-07); station and facility design (WS-08b templates); player-authored tech content at runtime.
 
@@ -96,7 +98,7 @@ pub struct TechState { pub status: TechStatus, pub m_sci: f64 /* science maturit
 
 pub struct Project {
     pub id: ProjectId, pub kind: ProjectKind, pub line: BudgetLine, pub funding: f64 /* requested, real per month */,
-    pub sponsor: Sponsor,            // Government | PrivateVenture(ContractorId)
+    pub sponsor: Sponsor,            // Government | PrivateVenture(ContractorId) | Buyer(PolityId) (v0.8, §4.8.2a)
     pub contractor: Option<ContractorId>, pub contract: ContractType,   // §4.8.5
     pub baseline: Estimate,          // BAC and months at start (point), plus P50/P80 shown at approval
     pub progress: f64, pub ev: f64, pub ac: Tracked, pub eac: Tracked, pub phase: Phase, pub frozen: bool,
@@ -114,8 +116,10 @@ pub struct Design {
     pub specified: DesignStats,           // believed at design time
     pub achieved: Option<DesignStats>,    // revealed to the owner at acceptance test
     pub origin: Provenance, pub sensitivity: Tier, pub status: DesignStatus,
-    pub options: Vec<HullOptionIdx>,      // §4.6.7, e.g. opt.naval
+    pub options: Vec<HullOptionIdx>,      // §4.6.7: sorted, each at most once (opt.naval, opt.stretch, opt.bay)
     pub requirement: Option<RequirementId>, pub waivers: Vec<u8>,   // §4.13.6: params fielded short
+    pub sponsored_by: Option<PolityId>,   // buyer that funded it as a Variant (§4.8.2a)
+    pub licensed_share: f64,              // royalty base share (§4.8.2b): 1 for a licensed design, Π(1 − χ_k) after licensee revisions, 0 if not licensed
 }
 pub struct SlotFill { pub slot: u8, pub component: ComponentIdx, pub provenance: Provenance }
 pub struct Provenance { pub origin: PolityId, pub source: Source /* InHouse | Licensed{licensor} | Imported{supplier} */ }
@@ -151,6 +155,7 @@ pub struct Bid { pub contractor: ContractorId, pub draft: Option<DesignDraft> /*
                  pub accepts_fixed_price: bool, pub trades: Vec<Trade>, pub no_bid: Option<NoBid /* param, gap, needs: Option<TechIdx> */> }
 pub struct Trade { pub param: u8, pub relaxed_to: f64, pub d_dev: f64, pub d_apuc: f64, pub d_months: f64 }
 pub enum ContractType { Arsenal, CostPlus, FixedPrice { price: f64 }, SpecialAccess /* Full */, CommercialMilestone { gov_share: f64 } /* Full */ }
+// Item (acquisition object) gains, v0.8: Variant { base: DesignId, draft: DesignDraft } (§4.8.2a; RequestAcquisition only in Core)
 pub struct Offer { pub seller: PolityId, pub buyer: PolityId, pub item: Item, pub path: Path, pub quantity: u32,
                    pub rate: f64, pub price_factor: f64 /* 0 = grant */, pub expires: Tick }
 ```
@@ -167,15 +172,15 @@ pub struct Offer { pub seller: PolityId, pub buyer: PolityId, pub item: Item, pu
 | `SetResearchPriority { tech, weight }` | Weight within its field's science effort (default 1) | none |
 | `SetClassification { field, classified }` | Classified science is not published but runs at 0.8× information rate [D] | none |
 | `StartDevelopment { tech, line, funding, contractor, contract }` | Development project, needs a free slot and `Known` with m_sci ≥ 1/3. Core accepts `Arsenal`, `CostPlus` and `FixedPrice` contracts | none |
-| `StartDesign { draft, line, funding, contractor, contract }` / `ReviseDesign { base, draft, ... }` | Design project; draft must pass feasibility (RND-051). `StartDesign` is the sole-source path: no requirement, no competition, no verification. `ReviseDesign` carries its base design's requirement and is verified against it (OQ-R9) | none |
+| `StartDesign { draft, line, funding, contractor, contract }` / `ReviseDesign { base, draft, ... }` | Design project; draft must pass feasibility (RND-051). `StartDesign` is the sole-source path: no requirement, no competition, no verification. `ReviseDesign { base, draft, requirement, ... }` (v0.8): `draft` may take unused hull options and a `derivable_to` sibling hull (§4.6.7) and is priced by χ (§4.6.3 item 5); `requirement` defaults to the base's (`Inherit`), or names another of the polity's requirements, or `None` (§4.13.6, OQ-R9); a licensee may revise a design it holds under license (§4.8.2b) | none |
 | `AdoptVenture { design }` | Full (annex §G): procure a contractor's private-venture design without development cost. Core rejects it | none |
 | `BailoutContractor { contractor, amount }` | Full (annex §F): cover a distressed contractor's negative capital from `defense_procurement`. Core rejects it | WS-04 (as `Supplemental`) |
 | `ChangeSpec { project, slot, component }` | Rework (§4.5.6) | none |
 | `SetProjectFunding { project, funding }` / `CancelProject { project }` | — | none |
-| `Procure { design, quantity, rate, site, destination, line, commitment }` / `SetRate` / `StopProduction` | Production line (§4.7). Rejected for a design with a missed, unwaived KPP (§4.13.6). `commitment`: `Annual` (default); `Multiyear` is Full (annex §Q), Core rejects it. `site`: WS-11 base where built, required (a `Shipyard`) for surface and subsurface hulls, else optional (P-05d). `destination`: where deliveries go; for a refit, `Unit(u)` with a `ReviseDesign` result (§4.7.3) | none |
-| `RequestAcquisition { seller, item, path, quantity, rate }` | Spot buy, arms deal or license (§4.8) | WS-04 (ethics only, PC 0; P-04a) |
+| `Procure { design, quantity, rate, site, destination, line, commitment }` / `SetRate` / `StopProduction` | Production line (§4.7). Rejected for a design with a missed, unwaived KPP (§4.13.6). `commitment`: `Annual` (default); `Multiyear` is Full (annex §Q), Core rejects it. `site`: WS-11 base where built, required (a `Shipyard`) for surface and subsurface hulls, else optional (P-05d). `destination`: where deliveries go; for a refit, `Unit(u)` with a `ReviseDesign` result of the same hull class and options (§4.7.3; else rejected `RefitHullChanged`) | none |
+| `RequestAcquisition { seller, item, path, quantity, rate }` | Spot buy, arms deal or license (§4.8); with `item: Variant { base, draft }` and path `Deal` or `License`, a buyer-funded variant (§4.8.2a) | WS-04 (ethics only, PC 0; P-04a) |
 | `SetExportPolicy { buyer or default, tier }` | Seller-side policy; AI polities get it from WS-06 | WS-04 (ethics only; P-04a) |
-| `OfferAcquisition { buyer, item, path, quantity, rate, price_factor }` / `RespondOffer { offer, accept }` | Seller-initiated deal, license or spot sale; price_factor ∈ [0, 1.5] (0 = grant aid paid from the seller's procurement line); expires after 3 months unanswered | WS-04 (ethics only; P-04a) |
+| `OfferAcquisition { buyer, item, path, quantity, rate, price_factor }` / `RespondOffer { offer, accept }` | Seller-initiated deal, license or spot sale; price_factor ∈ [0, 1.5] (0 = grant aid paid from the seller's procurement line); expires after 3 months unanswered. `item: Variant` is rejected in Core (offers deliver existing designs) | WS-04 (ethics only; P-04a) |
 | `ReverseEngineer { design }` | Full (annex §H): needs a design in `reverse_eligible`. Core rejects it | none |
 | `IssueRequirement { req }` | Opens a capability requirement (§4.13; a staff draft as edited, or new); solicitation closes in 3 months [D]. Rejected if > 8 params, a mandatory param is missing, a stat doesn't apply to the hull, or the objective is on the wrong side of the threshold | none |
 | `WithdrawRequirement { id }` | Closes an open requirement; bids are discarded | none |
@@ -183,7 +188,7 @@ pub struct Offer { pub seller: PolityId, pub buyer: PolityId, pub item: Item, pu
 | `ChangeRequirement { id, param, threshold, objective }` | Before award: edits the requirement. After award: applies the contractor's priced change plan (§4.13.5) | none |
 | `WaiveRequirement { design, param }` | Clears a design that missed a threshold for production, fielded short (§4.13.6) | none |
 
-Invalid orders become rejection events (ARC-022): no slot, unknown tech, infeasible draft, unaffordable line, policy refusal, malformed requirement, unverified design.
+Invalid orders become rejection events (ARC-022): no slot, unknown tech, infeasible draft, unaffordable line, policy refusal, malformed requirement, unverified design; v0.8: option repeated or not on the hull, hull not in `derivable_to`, `RefitHullChanged`, `LicensorRefused { licensor }`, `NoContractor` (variant).
 
 ### 3.4 WS-03 contract
 
@@ -197,8 +202,8 @@ Invalid orders become rejection events (ARC-022): no slot, unknown tech, infeasi
 | Sector production demand | Real value of this month's lots on defense and space lines (domestic orders plus export contracts) → ECO-015 demand | §4.7, RND-067 |
 | `M_s` per sector | exp(Σ_t e_ts · (a_tp − ā_t)): adoption relative to the world mean (OQ-R1) | §4.9, RND-091 |
 | Capital-quality and depreciation modifiers; health-tech, contraception-tech and skill-bias indices | Same adoption form, content effects | §4.9 |
-| Foreign procurement by seller | FX outflows: spot, deal deliveries, license fees, royalties, foreign spares | §4.8 |
-| Arms export receipts and license fees by buyer | FX inflows | §4.8 |
+| Foreign procurement by seller | FX outflows: spot, deal deliveries, license fees and variant development (§4.8.2a), royalties, foreign spares | §4.8 |
+| Arms export receipts and license fees by buyer | FX inflows, incl. variant development payments (§4.8.2a) | §4.8 |
 
 ### 3.5 WS-06 contract (espionage, intel, AI)
 
@@ -247,7 +252,7 @@ pub struct GroundStats { pub firepower: Vec<f64> /* per WS-07 ground weapon clas
 
 ### 3.7 WS-08b and WS-08c contract (P-05a/b, applied; P-05-S1)
 
-- Capability flags (`cap.offshore`, `cap.arctic`, `cap.observatory.{1,2,3}`, `cap.orbital_spectrometry`, `cap.lander`, `cap.aerocapture`, `cap.isru`) are content fields `grants: [CapFlag]` on techs, set when the tech is `Proven` by the polity. The resource flags (`cap.offshore`, `cap.arctic`, `cap.observatory.*`, `cap.orbital_spectrometry`) are WS-08c's interface (WS-08c §3, §4.8); `cap.lander`, `cap.aerocapture`, `cap.isru` and `cap.skyhook` are WS-08b's. Which flags Core content grants: §6.3 (P-05-K1).
+- Capability flags (`cap.offshore`, `cap.arctic`, `cap.observatory.{1,2,3}`, `cap.orbital_spectrometry`, `cap.lander`, `cap.aerocapture`, `cap.isru`) are content fields `grants: [CapFlag]` on techs, set when the tech is `Proven` by the polity. The resource flags (`cap.offshore`, `cap.arctic`, `cap.observatory.*`, `cap.orbital_spectrometry`) are WS-08c's interface (WS-08c §3, §4.8); `cap.aerocapture`, `cap.isru` and `cap.skyhook` are WS-08b's; `cap.lander` is read by WS-08c's `survey.in_situ`. Of these, WS-08b's Core rows read only `cap.aerocapture`; `cap.isru` stays granted but has no Core reader (P-05-S2, v0.8). Which flags Core content grants: §6.3 (P-05-K1).
 - Best exhaust velocity `v_e` = max over the polity's proven rocket-propulsion techs of `base_ve × perf_true` (true value; WS-08 uses it for logistics).
 - Launch-vehicle and spacecraft `DesignStats.space` (payload to LEO, dry mass, Δv, reliability, survey sensor class); deliveries to the launch site in `Procure.destination` (`Site(FacilityId)`), or to a constellation unit (`Unit`).
 - **Launch cost per tonne (#93).** Every launch-vehicle design publishes `unit_cost_ref` > 0 and `space.payload_leo` > 0 (RND-059), so WS-08b's c_LEO = min over the polity's launch-vehicle designs of `unit_cost_ref` / `payload_leo` (WS-08b §4.9.1) is defined whenever the polity has one. WS-05 adds no separate field.
@@ -315,7 +320,7 @@ WS-05 raises player-facing notifications only through WS-02's notification contr
 | `rnd.multiyear_liability` | A multiyear commitment is broken (annex §Q) | warning | line | liability L | Full |
 | `rnd.venture_result` | A private venture completes (annex §G) | info | contractor, tech or design | EAC | Full |
 
-Project gates are the review, block, test and completion kinds; deliveries are `rnd.first_delivery`, `rnd.delivery` and `rnd.delivery_halted` (D-2's interrupt list). The 0.10 and 0.02 bands are the §4.2.3 UI bands; `rnd.overrun` is the only band introduced here. Full kinds are listed so the kind set needs no change when the annex is ported. RND-107.
+**Critical kinds (P-05-A2, v0.8):** `rnd.dead_end_consensus` and `rnd.delivery_halted` stay `critical`, so they always stop the clock for the player (WS-02 §3.3 always-on rule): each is a once-per-tech or once-per-line decision point (stop funding; re-source or revise), rare enough (≈ 10 hard dead ends per world) not to nag. Project gates are the review, block, test and completion kinds; deliveries are `rnd.first_delivery`, `rnd.delivery` and `rnd.delivery_halted` (D-2's interrupt list). The 0.10 and 0.02 bands are the §4.2.3 UI bands; `rnd.overrun` is the only band introduced here. Full kinds are listed so the kind set needs no change when the annex is ported. RND-107.
 
 ## 4. Model
 
@@ -410,7 +415,7 @@ m_sci is capped at 1 (TRL 4). One full science phase cuts perf σ from ≈ 0.17 
 
 ### 4.5 Projects (engineering)
 
-**4.5.1 Slots.** N_slots = clamp(round(√(B/B_slot)), 1, 20), where B is the 12-month paid total of `defense_rnd` + `space_program` + the project share of `civil_rnd`, and `B_slot` (content, real RC) is the cost of a typical project-year in the era [D]. B = 25·B_slot gives 5 slots. Science programs use no slots. Starting a project beyond the slot count is rejected; a drop in slots never cancels running projects, it only blocks new ones. **Slot use (S-13, Sean 2026-12-02):** a paused project (funding 0) and a `Blocked` project hold no slot. Raising a paused project's funding above 0 needs a free slot, else the order is rejected (`rnd.order_rejected`). When a `Blocked` project's gate is satisfied and no slot is free, it becomes paused (funding 0) and waits for the owner's order; otherwise it resumes at its funding. Slots are counted at stage start, projects in ID order. M2(b) S-12's "pause on `Penalty`" pays only because of this rule.
+**4.5.1 Slots.** N_slots = clamp(round(√(B/B_slot)), 1, 20), where B is the 12-month paid total of `defense_rnd` + `space_program` + the project share of `civil_rnd`, and `B_slot` (content, real RC) is the cost of a typical project-year in the era [D]. B = 25·B_slot gives 5 slots. Science programs use no slots. Starting a project beyond the slot count is rejected; a drop in slots never cancels running projects, it only blocks new ones. **Slot use (S-13, Sean 2026-12-02):** a paused project (funding 0) and a `Blocked` project hold no slot. Raising a paused project's funding above 0 needs a free slot, else the order is rejected (`rnd.order_rejected`). When a `Blocked` project's gate is satisfied and no slot is free, it becomes paused (funding 0) and waits for the owner's order; otherwise it resumes at its funding. A `Sponsor::Buyer` project (§4.8.2a) holds no slot (v0.8). Slots are counted at stage start, projects in ID order. M2(b) S-12's "pause on `Penalty`" pays only because of this rule.
 
 **4.5.2 Funding response (diminishing returns per project).** Each project has a true efficient rate R* = E_phase / T_phase (§4.5.3). With requested funding f and x = f/R*:
 
@@ -459,12 +464,12 @@ The true final cost is never shown. Terms sum exactly (ARC-041).
 
 ### 4.6 Craft design
 
-**4.6.1 Domains and hull classes.** 8 domains, 57 hull classes, 26 of them in the Core tranche (§6.3). Rotary-wing is its own domain because a domain owns its structure line: rotor craft scale with the rotorcraft line, not with fixed-wing airframes. A hull class defines target class, slot list (kind, count, max size), mass capacity, base structure stats, the laws used and its sensitivity tier. Hull instances scale by the domain's structure tech generation (airframe, hull materials, armor), so there are 57 class templates, not one per generation.
+**4.6.1 Domains and hull classes.** 8 domains, 57 hull classes, 26 of them in the Core tranche (§6.3). Rotary-wing is its own domain because a domain owns its structure line: rotor craft scale with the rotorcraft line, not with fixed-wing airframes. A hull class defines target class, slot list (kind, count, max size), mass capacity, base structure stats, the laws used, its sensitivity tier, its hull options and its `derivable_to` siblings (§4.6.7). Hull instances scale by the domain's structure tech generation (airframe, hull materials, armor), so there are 57 class templates, not one per generation.
 
 **4.6.2 Components.** A component template belongs to a tech line; generation k's instance has stats `base × step^(k−1) × perf_true(tech)` for performance-scaled stats, and unit cost `base_cost × cost_step^(k−1) × κ_true`. Each has slot kind and size, mass, power, and contributions `(stat, op, value)`. Components with tech status below `Proven` can be placed if m_sci ≥ 1/3 (TRL ≥ 2); the design project then matures them concurrently at its u.
 
 **4.6.3 Derived stats.** Pure, ordered; every stat returns a `Breakdown`:
-1. **Feasibility:** each slot's kind matches and size ≤ max; Σ component mass + structure ≤ mass capacity × (1 − fuel_min); Σ power draw ≤ Σ power generation. Infeasible drafts are rejected with the binding constraint named.
+1. **Feasibility:** hull options apply first (capacity, added slots, structure mass; §4.6.7). Each slot's kind matches and size ≤ max; Σ component mass + structure ≤ mass capacity × (1 − fuel_min); Σ power draw ≤ Σ power generation. Infeasible drafts are rejected with the binding constraint named.
 2. **Combine:** `sum` (staying power add-ons, magazine capacity, channels, cm_cap), `max` (sensor, ew), `min` (reliability floors), `product` (signature multipliers).
 3. **Fill:** leftover mass becomes fuel or propellant where the domain has a fill law.
 4. **Laws** (code; constants in domain content):
@@ -478,7 +483,17 @@ The true final cost is never shown. Terms sum exactly (ARC-041).
 
 Fixtures [V: computed]: `StagedPayload` with n = 2, v_e = 3.0 km/s, ε = 0.1, m₀ = 100 t gives 1.460 t to LEO; with v_e = 4.4, 7.328 t. `LogMassRatio` with eff 3.1, m₀/m₁ = 10/4 gives 2.841 km/s.
 
-5. **Cost:** first-unit cost c1 = hull cost(mass) + Σ component costs; design development effort = k_dev(domain) × c1 × (1 + 0.5 × number of new components) [D].
+5. **Cost:** first-unit cost c1 = (hull cost(mass) + Σ component costs) × Π option `cost_mult` (v0.7's `opt.naval` unit-cost rule, kept for every option); design development effort = k_dev(domain) × c1 × (1 + 0.5 × number of new components) [D]. **Revisions (v0.8, P-05-R3):** for `Revise { base, draft }` (own, licensee or buyer-funded):
+
+   ```
+   χ       = changed cost share of the draft's c1: components not in the same slot in the base,
+             plus the structure cost if the hull class, hull options or structure generation changed
+   effort  = k_dev(domain) × c1_draft × max(χ_min, χ) × (1 + 0.5 × n_new),   χ_min = 0.10 [D, B11]
+   months  = T̂_design × max(0.25, √χ)                                         [D, B11]
+   n_new   = components in the draft that are not in the base
+   ```
+
+   χ_min is the floor for integration and test. u, growth (§4.5.3), tests (§4.5.5) and the margin term are unchanged, so a revision with proven components is also low risk through u alone. The effort breakdown gains a `revision_share` term (ARC-041). χ here is the same χ §4.7.3 and §4.8.2b use. RND-130.
 6. **Staying power:** hull base × (mass/mass_ref)^(1/3) + Σ armor and compartment contributions [D]. Surface and subsurface hull bases are set so the hull term is 0.1 · (mass in t)^(1/3) standard hits before add-ons (Hughes's cube root as WS-11 fits it: 9,000 t → 2.08; P-05e, FRC-015).
 7. **Requirement stats (v0.7, P-05-R2; all [D], tuned in B10):** pure functions of the draft with breakdowns, used by requirements (§4.13); WS-07 and WS-11 don't read them in Core (P-11-R2 lists Full uses).
 
@@ -491,7 +506,7 @@ Fixtures [V: computed]: `StagedPayload` with n = 2, v_e = 3.0 km/s, ε = 0.1, m�
 | `maintainability` | all but munitions | hull base × Π component `maint` (`product`, default 1.0; e.g. low-observable coating 0.7, steam plant 0.85, gas turbine 1.1, AESA 1.1, pulse radar 0.9) |
 | `availability` | all but munitions | A = r / (r + (1 − r)·k_dom/maintainability), r = `reliability`; k_dom air 4, rotary 5, surface and subsurface 2, ground 3, space 0. Fixture [V: computed]: r 0.9, maintainability 1, air → 0.692, near typical fighter mission-capable rates [R] |
 
-Requirement-only values (functions, not fields): `cost_per_tonne` = `unit_cost_ref`/`payload_leo`; `domestic_share` = share of unit cost from `InHouse` slots; `sensitivity` (§4.8.2 tier); `apuc`, `os_per_year`, `months` (§4.7.5, §4.5.7). Hull options (§4.6.7) apply their multipliers before step 5.
+Requirement-only values (functions, not fields): `cost_per_tonne` = `unit_cost_ref`/`payload_leo`; `domestic_share` = share of unit cost from `InHouse` slots; `sensitivity` (§4.8.2 tier); `apuc`, `os_per_year`, `months` (§4.7.5, §4.5.7). Hull options (§4.6.7) apply in steps 1 and 5 and to O&S (§4.7.4).
 
 **4.6.4 Specified vs. achieved.** `specified` = the stats computed from the owner's belief means at design time. `achieved` = the stats computed from truth, revealed to the owner at acceptance and used by WS-11 from then on. Any other polity's view is `believed_stats`: the same function over its own beliefs (prior means for techs it doesn't know). This needs no per-design belief subjects, and the Measured doctrine (salvo §7.3) reads it directly.
 
@@ -499,7 +514,25 @@ Requirement-only values (functions, not fields): `cost_per_tonne` = `unit_cost_r
 
 **4.6.6 Lift and roles.** Air and rotary hulls have one `lift` slot [D]. Fixed-wing hulls take wing components (straight, swept, delta, variable sweep) and the VTOL family (vectored thrust, lift fan, tailsitter); rotary hulls take rotor, compound and tiltrotor components. Lift components act through ordinary contributions: a tailsitter sets the `no_runway` flag and costs payload and reliability; a tiltrotor beats a rotor on speed and range and loses on unit cost and O&S. Each rotary hull has ≥ 2 role slots: scout (EO/IR, datalink), utility (cargo, troops), ASW (dipping sonar, torpedo), attack (gun, ATGM, armor) (RND-060). The ground-effect hull is an air-domain hull with `sea_only` and a high-L/D `LogMassRatio` [D] (Full content). Niche craft (hydrofoil, air cushion, parasite bay, supercruise) and the niche-dominance rule are Full (annex §D, RND-062).
 
-**4.6.7 Hull options (v0.7, P-05-R2).** `HullClass.options: Vec<HullOption { id, mass_mult, cost_mult, os_mult, grants: Vec<CapFlag> }>`; a draft lists the options it takes (`Design.options`). Core content: `opt.naval` on `hull.air.{fighter, strike, aewc}` (structure mass ×1.12, unit cost ×1.08, O&S ×1.05, grants `carrier_capable`) and on `hull.rotary.{utility, attack}` (same multipliers, grants `ship_capable`) [D; navalized variants are heavier [R]; carrier operations drive most of the F-35C's differences, e.g. larger wing and tail [V: FAS]]. This closes a content gap: no Core hull or component granted `carrier_capable` before. VTOL is not an option: `no_runway` stays a lift-component flag; a requirement asks for the flag, and `Rule::RequireLine` forces a technology. RND-124.
+**4.6.7 Hull options and sibling hulls (v0.7 `opt.naval`, P-05-R2; generalized v0.8, P-05-R4).**
+
+```rust
+pub struct HullOption { pub id: HullOptionIdx, pub capacity_mult: f64, pub add_slots: Vec<SlotSpec>,
+                        pub mass_mult: f64 /* structure */, pub cost_mult: f64 /* c1 */, pub os_mult: f64, pub grants: Vec<CapFlag> }
+// HullClass gains options: Vec<HullOption> and derivable_to: Vec<HullClassIdx> (same domain)
+```
+
+A draft lists the options it takes (`Design.options`, sorted, each at most once; a repeat or an option not on the hull is rejected). Options apply in §4.6.3 before feasibility: mass capacity × `capacity_mult`, `add_slots` appended, structure mass × `mass_mult`; then c1 × `cost_mult` (step 5) and O&S × `os_mult` (§4.7.4); `grants` add flags. Core content [D]:
+
+| Option | Core hulls | Effect [D] | Analogue |
+|---|---|---|---|
+| `opt.naval` | `hull.air.{fighter, strike, aewc}` (grants `carrier_capable`); `hull.rotary.{utility, attack}` (grants `ship_capable`) | capacity × 1; structure mass × 1.12; c1 × 1.08; O&S × 1.05 | Navalized variants are heavier [R]; carrier operations drive most of the F-35C's differences, e.g. larger wing and tail [V: FAS] |
+| `opt.stretch` | every Core air, rotary, surface, subsurface, ground and launch-vehicle hull (18) | capacity × 1.10; +1 slot of a kind the hull lists (content names it); structure mass × 1.06; c1 × 1.08 | Burke Flight IIA lengthened 505 → 509.5 ft, 90 → 96 VLS cells [V: Navy fact file]; launch-vehicle stretches [R] |
+| `opt.bay` | `hull.surface.{frigate, destroyer}` (hangar), `hull.air.{fighter, strike}` (conformal or internal bay), `hull.ground.{mbt, ifv}` (turret ring) | +1 slot of a kind the hull lists; structure mass × 1.04; c1 × 1.05 | Burke Flight IIA hangars [V: SURFPAC]; F-15E conformal tanks [R] |
+
+`opt.naval` closed a v0.7 content gap: no Core hull or component granted `carrier_capable` before. VTOL is not an option: `no_runway` stays a lift-component flag; a requirement asks for the flag, and `Rule::RequireLine` forces a technology. Because each option applies once, a family can only grow so far: once its options are used and its margin is thin (§4.5.3), the next requirement needs a new hull, the Burke Flight III lesson [V: SPY-6 is its core; R: margin limits]. RND-124, RND-131.
+
+**Sibling hulls (v0.8).** A revision may change `hull` to a class in the base hull's `derivable_to`. Every slot fill that fits the sibling's slot list carries over; the rest must be refilled; options not on the sibling drop. χ counts the structure cost. Target class, sensitivity tier and required stats follow the new hull. Core pairs [D], all among the §6.3 Core hulls (OQ-R13): `hull.air.fighter` ↔ `hull.air.strike` (F-15 → F-15E, a contractor-initiated derivative that won the 1981 Enhanced Tactical Fighter program [V, secondary]); `hull.surface.frigate` → `hull.surface.destroyer`; `hull.sub.ssn` → `hull.sub.ssbn`; `hull.rotary.utility` ↔ `hull.rotary.attack`; `hull.ground.ifv` → `hull.ground.spa`; `hull.sc.isr` ↔ `hull.sc.early_warning`. Production and refit rules for both: §4.7.3. RND-132.
 
 ### 4.7 Production and defense industry
 
@@ -522,7 +555,7 @@ The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ 
 
 **4.7.2 Rate, capacity and setup.** `Procure` sets a rate r (units/month); r_ref = the design's content reference rate. Tooling cost at setup = 6 · c1 · r [D], spread over the lead time. Monthly lot value is WS-03 sector demand; WS-03 returns a fill rate φ ≤ 1 (ECO-015), and next month's deliveries are r·φ (fractional units accumulate; whole units are delivered). Producibility ~ LogNormal(1.10, CV 0.20 + 0.20u_design) [D], drawn at line start and revealed at the first lot.
 
-**4.7.3 Revisions.** A production line switched to a revised design keeps N_eff = N·(1 − 0.5χ) [D] (χ = changed cost share) and uses slope b·1.2 for its next 0.2·N_f units, the steeper post-change learning AFIT found [V: AFIT AD1016823, qualitative]. **Refit lots (P-05e):** a line with `refit_of: Some(base)` and `destination: Unit(u)` delivers conversion lots for units already holding the base design; each lot costs χ × the lot cost of the revised design at the line's N [D], and WS-11 applies the result (§4.4.2 there).
+**4.7.3 Revisions.** A production line switched to a revised design keeps N_eff = N·(1 − 0.5χ) [D] (χ = changed cost share) and uses slope b·1.2 for its next 0.2·N_f units, the steeper post-change learning AFIT found [V: AFIT AD1016823, qualitative]. **Refit lots (P-05e):** a line with `refit_of: Some(base)` and `destination: Unit(u)` delivers conversion lots for units already holding the base design; each lot costs χ × the lot cost of the revised design at the line's N [D], and WS-11 applies the result (§4.4.2 there). **v0.8 (P-05-R4):** a sibling-hull or option revision may take over its base's line, with N_eff by the rule above at its larger χ. Refit lots stay limited to revisions with the base's hull class and options: conversions across hulls were rare and costly [R], so Core rejects such a line with `RefitHullChanged`. Block upgrades of fielded units (Burke Flight I/II modernization with ESSM [V, secondary]) are ordinary refit lots.
 
 **Production site (P-05d).** `ProductionLine.site` is the WS-11 base where a line builds; surface and subsurface lines need a `Shipyard` base and deliver there. The shipyard tonnage limit is Full (annex §I, RND-072); Core has no yard limit.
 
@@ -539,13 +572,24 @@ The local slope b/(1 + N/N_f) diminishes with N, so A flattens to a plateau ≈ 
 | In-house | own development + production | full | share of imported components | — |
 | Spot buy | listing price, or mc × 1.5 | 1–3 months | 1.0 | quantity ≤ listing or 5% of seller's 12-month output |
 | Arms deal | mc × 1.25 per delivery | seller lead + rate share | 0.8 | `ArmsDeal` event (WS-06 relations); the seller's N grows |
-| License | fee 0.15 × design dev effort; royalty 5% of buyer lot cost | `LicenseSetup` project: effort 0.25 × dev, months 0.5 × original, u = 0.33 | 0.3 (unlicensed sub-components stay imported) | buyer c1 = seller c1 × 1.3 × (wage ratio)^0.5; tech transfer: perf/cost precision 100, m_sci → 1, viability LR 50 |
+| License | fee 0.15 × design dev effort; royalty 5% of buyer lot cost × `licensed_share` (§4.8.2b) | `LicenseSetup` project: effort 0.25 × dev, months 0.5 × original, u = 0.33 | 0.3 (unlicensed sub-components stay imported) | buyer c1 = seller c1 × 1.3 × (wage ratio)^0.5; tech transfer: perf/cost precision 100, m_sci → 1, viability LR 50 |
 
 `mc` = the seller line's marginal unit cost at its current N; × (1 + 0.5·max(0, utilization − 0.8)) [D]. War Footing's ordering holds: deals are cheaper than spot buys, licensing is slow but cheapest per unit at volume [V: m1-findings §3.4]. With `component_rights` (×1.5 fee), licensed components can go into the buyer's own designs with `Licensed` provenance.
 
 **4.8.2 Seller behavior (minimal AI).** A request is accepted iff `export_policy[buyer] ≥ sensitivity(item)`, the buyer isn't embargoed (`a_ij ≥ 0.2`), and, for deals, the seller line has spare rate (otherwise the earliest start month is offered and auto-accepted if within 12 months) [D]. Sensitivity = hull class tier (content; e.g., SSBN and ICBM `Never`, fighters `Sensitive`, trucks `Surplus`) + 1 if any tech in the design was first fielded in the world < 5 years ago. Policy tiers: `None < Surplus < Standard < Sensitive < License`. Player sellers use the same rule with their own policy (OQ-R5), and get a notification per accepted request.
 
 **Offers (seller-initiated).** `OfferAcquisition` sets price = quote × price_factor (0–1.5); 0 is grant aid, paid by the seller from its `defense_procurement` line at its own marginal cost (US Military Assistance Program-style [R]). The offer needs the same capacity check as a request and lapses after 3 months. Accepting creates the same contract a request would. AI buyers answer through WS-06 (P-06a); a player buyer answers with `RespondOffer`.
+
+**4.8.2a Buyer-funded export variants (v0.8, P-05-R5).** A `RequestAcquisition` with `item: Variant { base, draft }` (path `Deal` or `License`) asks the seller to develop a variant of its design `base` for the buyer. The draft must pass feasibility and the §4.6.7 rules. The seller accepts by §4.8.2 on the **variant's** sensitivity, so a downgraded export model (older components, no tech fielded < 5 years ago) can pass where the base would not (F-15S pattern [R]). On acceptance:
+1. The seller starts `Revise { base, draft }` (effort and months by §4.6.3 item 5) with `sponsor: Sponsor::Buyer(buyer)`, priced P = the seller's P80 estimate × 1.10, the §4.8.5 fixed-price margin. The executor is the seller's highest-competence contractor in the domain that accepts P by the §4.8.5 fixed-price rule (ties by ID), under `FixedPrice { price: P }`; overruns fall on its capital. If the seller's contractors in the domain are state bureaus, the highest-competence bureau runs it as `Arsenal` and the seller government bears P − actual cost from `defense_rnd` [D; change from the proposal, since bureaus take only `Arsenal` in Core]. If no firm accepts and no bureau exists, the request is refused (`NoContractor`).
+2. The buyer pays P in FX as milestone payments by progress (§3.4 FX rows; no WS-03 change). The project holds no seller slot (§4.5.1) and uses no seller budget line (except the bureau overrun above).
+3. At acceptance the design belongs to the seller (`origin` seller, `InHouse`, `sponsored_by: Some(buyer)`). Deliveries then run on the chosen path: a deal from the seller's line, or license setup (§4.8.1).
+4. **Adoption.** The seller may `Procure` the variant for itself at once, on the same line, with no development cost of its own (F-15SA → QA → EX on the active export line [V, secondary: AIN 2021]). The buyer can't prevent it in Core (OQ-R14); buyer exclusivity (`exclusivity_months`) is Full (annex §Q).
+5. Events `ArmsDeal` or `LicenseGranted` as today, with `variant: true`.
+
+A `Variant` carries no requirement in Core; a buyer-attached requirement is Full (annex §Q). AI sellers accept by the §4.8.2 rule; AI buyers in Core don't originate `Variant` requests, and `OfferAcquisition` doesn't take `Variant`, so WS-06's AI rules are unchanged. RND-133.
+
+**4.8.2b Licensee revisions and re-export (v0.8, P-05-R6).** A licensee may `ReviseDesign` a design it holds under license; §4.6.3 item 5 prices it. Unchanged slots keep `Licensed { licensor }` provenance; changed slots get the licensee's. `licensed_share` = 1 for the licensed design and × (1 − χ) at each licensee revision, so χ_cum = 1 − Π(1 − χ_k) against the original [D; one revision gives exactly 1 − χ]; the royalty is 5% × lot cost × `licensed_share` (F-15J license production and later local upgrades [R]). **Re-export:** a request or offer to a third polity for any design with `Licensed` slots also needs the licensor's `export_policy[third] ≥ sensitivity`, a third-party transfer consent [R: US third-party transfer rules]; a refusal names the licensor (`LicensorRefused`). RND-134.
 
 **4.8.3 Provenance and embargo.** Every slot fill carries `Provenance`. If WS-06 access from the buyer to an origin polity drops below 0.2: production lines of designs with imported components from it halt (`DeliveryHalted`) until a `ReviseDesign` swaps the component (a spec change with its rework); open deals with it stop delivering; and foreign O&S shares are unfunded (§3.6). `arms_dependency` is reported to WS-04 (§3.8).
 
@@ -691,7 +735,7 @@ Cost: ≤ 3 × ~12 slots × ≤ 45 components × a few `design_stats` calls per 
   - `WaiveRequirement` records the parameter in `waivers` (fielded short);
   - or a `ReviseDesign` against the same requirement passes. Under `FixedPrice` that revision is obligatory for the contractor and runs at price 0: every cost falls on its capital by the §4.8.5 rule (the KC-46 pattern). Under `CostPlus` or `Arsenal` the government pays.
 
-`ReviseDesign` carries and re-verifies its base design's requirement by default (OQ-R9). Exceeding the objective earns nothing in Core; award and incentive fees are Full.
+`ReviseDesign` carries and re-verifies its base design's requirement by default (OQ-R9; P-05-R7, v0.8). The order may name another of the polity's requirements, which is then verified instead, or `None`, which skips verification. A licensee revision inherits nothing (the licensor's requirement isn't the licensee's); a `Variant` carries none in Core (§4.8.2a). RND-135. Exceeding the objective earns nothing in Core; award and incentive fees are Full.
 
 **4.13.7 Sole source.** `StartDesign` with a hand draft and named contractor stays valid. It has no requirement, no bids and no verification, and it is the path for player-authored designs. Over-thin margins still add to u (§4.5.3).
 
@@ -828,7 +872,15 @@ Tier per `docs/specs/README.md` § Tiering: Core rows SHALL, Full rows SHOULD. F
 | RND-124 | `opt.naval` SHALL apply its multipliers and grant its flag. | Fighter with and without it: structure mass, unit cost and O&S ratios 1.12, 1.08, 1.05; `carrier_capable` only with it; utility rotary with it has `ship_capable`. | §4.6.7 | Core |
 | RND-125 | Staff drafts SHALL follow §4.13.2 (threat-based thresholds, triggers, one open draft per hull class). | Fixture: a rival (aff < 0) fields a design beating own signature by 15% → one draft with T = the rival's believed signature, O = T/1.15 (improving direction for `AtMost`); a second trigger before close creates no second draft. | §4.13.2 | Core |
 | RND-126 | Requirement-level lessons SHALL emerge in batch (M2(b) B10). | B10: mean development growth rises with the number of KPPs set past `Proven`; at-risk and missed-KPP rates are lower at staff thresholds than at stretched ones; PAUC is monotone in quantity cuts; V1–V4 pass bands (`prototypes/rnd/PLAN.md`). | §4.13, §7 | Core |
-| RND-127 | Full: multiyear commitments, mission-level requirements, competitive prototyping, bid costs, incentive fees, variant families, joint requirements, subsystem targets, and competence and know-how evolution SHOULD keep the Core interfaces. | Annex §P (behavior: annex §Q) | P-05-R2 | Full |
+| RND-127 | Full: multiyear commitments, mission-level requirements, competitive prototyping, bid costs, incentive fees, variant families, buyer exclusivity and buyer-attached requirements on funded variants (v0.8), joint requirements, subsystem targets, and competence and know-how evolution SHOULD keep the Core interfaces. | Annex §P (behavior: annex §Q) | P-05-R2 | Full |
+| **Design variants (v0.8, P-05-R3–R7)** |||||
+| RND-130 | Revision effort and months SHALL scale with the changed share χ per §4.6.3 item 5. | Fixture base, c1 = 100: a revision swapping one component worth 20 (χ = 0.2, n_new = 1) has effort = 0.2 × 1.5 × k_dev × c1 and months = T̂ × √0.2 (1e-12); a revision changing only a 2% component uses χ_min = 0.10; a revision changing every slot and the hull (χ = 1) equals a new design's effort for the same draft (1e-12); the effort breakdown has a `revision_share` term. | P-05-R3, §0 | Core |
+| RND-131 | Hull options SHALL apply per §4.6.7, at most once each. | Destroyer with and without `opt.stretch`: capacity ratio 1.10, structure mass 1.06, c1 1.08 (1e-12) and one extra slot; a draft listing an option twice, or one not on the hull, is rejected; `opt.naval` still meets RND-124. | P-05-R4, §4.6.7 | Core |
+| RND-132 | Sibling-hull revisions SHALL follow §4.6.7 and §4.7.3. | Fighter → strike revision: fitting fills carry over, χ includes structure, target class and sensitivity are the strike hull's; a hull not in `derivable_to` is rejected; a refit line from it is rejected with `RefitHullChanged`; the line switch gives N_eff = N(1 − 0.5χ). Content check: every `derivable_to` entry is a Core hull of the same domain. | P-05-R4, §4.7.3 | Core |
+| RND-133 | Buyer-funded variants SHALL follow §4.8.2a. | Two-polity fixture: the buyer requests a variant of a seller fighter swapping one sensor (χ 0.2): a `Revise` project with `Sponsor::Buyer` starts without a seller slot; buyer FX falls by P over the project, seller government outlay 0; a forced overrun lowers the contractor's capital; at acceptance the seller owns the design (`sponsored_by` = buyer) and its `Procure` books no development cost; a variant with no tech fielded < 5 years ago is accepted under a `Standard` policy where the base was refused; with only a state bureau the overrun is paid from the seller's `defense_rnd`; `OfferAcquisition` with `Variant` is rejected. | P-05-R5, §4.8.2a | Core |
+| RND-134 | Licensee revisions, royalties and re-export SHALL follow §4.8.2b. | Licensed fighter, licensee revises 30% of cost: royalty per lot = 0.05 × lot × 0.7 (1e-12); a second 50% revision gives 0.35; unchanged slots keep `Licensed`; a sale of the revision to a polity the licensor ranks below its tier is rejected with `LicensorRefused` naming the licensor. | P-05-R6, §4.8.2b | Core |
+| RND-135 | A revision SHALL inherit its base's requirement unless the order names another or `None`. | A revision of a design built to requirement Q is checked against Q's thresholds at acceptance; naming requirement Q' checks Q' instead; `None` runs no check; a licensee revision and a `Variant` carry none. | P-05-R7, §4.13.6 | Core |
+| RND-136 | Variant lessons SHALL emerge in batch (M2(b) B11). | B11 report in `prototypes/rnd/RESULTS.md`: V7–V9 pass bands (`prototypes/rnd/PLAN.md`) met at 3 SE over ≥ 1,000 runs each. | P-05-R3–R7, §7 | Core |
 
 ## 6. Content/data
 
@@ -949,11 +1001,12 @@ Every `Tech` field except `id` and `domain` has a serde default, so M4b's test t
 | `cap.observatory.1` | `sen.eoir.g1` (1958, E) | WS-08c WLD-057 (telescopic discovery) | Baker-Nunn satellite-tracking cameras, 1958 [R] |
 | `cap.orbital_spectrometry` | `sen.eoir.g2` (1972, E); also unlocks `comp.sat.survey_sensor` | WS-08c WLD-092 (orbital survey) | Apollo 15 orbital gamma-ray spectrometer (1971), Landsat 1 multispectral scanner (1972) [R] |
 | `cap.aerocapture` | `spc.reentry.g2` (1980, P: uncertain on purpose) | WS-08b WLD-067 | Aerobraking flown (Magellan 1993); aerocapture proposed, never flown [R] |
-| `cap.isru` | `spc.isru` (2025, F) | WS-08b WLD-096 | unchanged |
+| `cap.isru` | `spc.isru` (2025, F) | none in Core: WS-08b WLD-096 doesn't gate on it (P-05-S2, v0.8) | unchanged |
 
   `civ.offshore` is one of tranche 1's civil energy lines (annex §J), so tranche 1 stays 339 nodes. It needs Hydro, Strength; provides Hydro; prerequisite `nav.hull`; #35 picks its 2–5 Core gate candidates under §6.4. Not granted in Core: `cap.lander` (no WS-08b Core row needs it; WS-08c's in-situ survey stays inert), `cap.observatory.2/3` (Full; WS-08c D50 uses tier 1), `cap.skyhook` (Full). The WS-08b Core rows (WLD-052–073, 093–099) name only `cap.aerocapture`; the WS-08c Core rows name the four resource flags.
 - **Survey sensor (P-05-K1).** `hull.sc.isr` has a sensor slot that accepts `comp.sat.survey_sensor` (`sen.eoir`), which sets `DesignStats.space.survey_sensor` > 0, so a Core spacecraft can run WS-08c's orbital survey. `hull.sc.early_warning` doesn't take it.
 - **Requirement content (v0.7, P-05-R2):** `requirements.ron` has one row per Core hull (26); `opt.naval` is on `hull.air.{fighter, strike, aewc}` and `hull.rotary.{utility, attack}`; every Core engine carries a `cruise_ratio` (supercruise-capable generations ≥ 0.75) and components with a maintenance burden carry `maint`. No new nodes or components; the counts above are unchanged. Authored after #35 (POAM #202).
+- **Variant content (v0.8, P-05-R4):** `opt.stretch` on the 18 Core air, rotary, surface, subsurface, ground and launch-vehicle hulls, each naming the slot kind it adds; `opt.bay` on `hull.surface.{frigate, destroyer}`, `hull.air.{fighter, strike}`, `hull.ground.{mbt, ifv}`; `derivable_to` per the §4.6.7 pairs. All [D], authored with the requirement content (#202). No new nodes, components or hulls.
 - **Gating schedule:** `aero.vtol` `[0.85, 0.5, 0.15]`. **Longshot:** `nuc.cold_fusion` (≥ 4 Core gate candidates, §6.4).
 - **Repeatables (4 of 12):** `line.rep.engine_efficiency`, `line.rep.computing_density`, `line.rep.manufacturing_productivity`, `line.rep.crop_yields`.
 - **Components (45 of ≈ 112):** `comp.engine.{turbojet, turbofan, turboshaft, scramjet}`; `comp.rocket.{liquid, solid, cryogenic, reusable_stage}`; `comp.lift.{wing_swept, wing_delta, rotor, vectored_thrust}`, `comp.coat.low_observable`; `comp.ship.{steam_plant, gas_turbine, quieting}`; `comp.armor.{steel, composite}`, `comp.fc.{tank_gun, howitzer}`, `comp.aps.hardkill`; `comp.radar.{pulse, aesa}`, `comp.sonar.hull`, `comp.eoir.turret`, `comp.sensor.quantum`; `comp.datalink`, `comp.computer.mission`; `comp.seeker.{radar, ir}`, `comp.guidance.{inertial, gps}`, `comp.dew.laser`, `comp.rv.hgv`; `comp.reactor.naval`, `comp.warhead.{fission, thermonuclear}`, `comp.bus.mirv`; `comp.sat.{bus, heatshield, life_support, survey_sensor}`; kit (P-05e): `comp.kit.{atgm, manpads, night_vision}`. #35 assigns each to a Core line (kit components to `wpn.ir_seeker` and `sen.eoir`; `comp.sat.survey_sensor` to `sen.eoir`).
@@ -986,6 +1039,7 @@ A player judges a tech tree by whether each requirement has a reason they can na
 - **Batch stability (WS-10):** in ≥ 600 polity-runs over 1955–2060 (D-9; e.g. 100 worlds × 6 high-fidelity AI polities (Core, D-17a) or 200 × 3 at `ai_high` = 3, WS-05 live, batch budget per WS-10 P-10-R1) with the B5 portfolio policy on the Core tranche: every WS-05 `f64` finite; ≥ 60% of non-dead-end techs with D ≤ 2040 proven by some polity by 2060; median proof date of funded Established techs within ±6 years of D [D]; no polity's dead-end spending exceeds 25% of its cumulative R&D [D].
 - **Core tranche:** M2(b) tuned against tranche 1. The B1 (RND-004/006) and B2 (RND-012/013) checks are rerun on the v0.6 Core tranche (125 nodes, §6.3) before #35 freezes it; any class-mix change follows OQ-R6's order (POAM #146).
 - **M2(b) B10 (v0.7, POAM #332):** `requirements.py` and `contractors.py`; synthetic program-shaped fixtures V1 ATF-like, V2 fixed-price shortfall, V3 requirements creep, V4 quantity spiral (pass bands in `prototypes/rnd/PLAN.md` and the design doc §16); RND-126 and the tuning of §4.6.3 item 7, the §4.5.3 margin term, the §4.8.5 draws and the §4.13.4 value weights. Runs after B3 and B8.
+- **M2(b) B11 (v0.8, POAM #301):** variant fixtures V7 Burke-like, V8 F-15-like, V9 export downgrade (pass bands in `prototypes/rnd/PLAN.md` and `docs/proposals/P-05-R3-R7_design_variants.md` §8); RND-136 and the tuning of χ_min, the √χ schedule and the option multipliers. Runs with B10.
 - **M2(b) part 1 (exists):** `python prototypes/rnd/report.py` reproduces B1, B2-lite and B3 and writes `RESULTS.md`; `pytest` in `prototypes/rnd/` runs the requirement-named tests.
 
 ## 8. Edits to other documents
@@ -999,9 +1053,9 @@ Outbound edits. Full text of the v0.4.2 rows is in the annex (§K); statuses as 
 | P-02c | WS-02 §5 | Memory mix: tech beliefs ≈ 0.49 MB | applied (WS-02 v1.4) |
 | P-03a–d | WS-03 | `M_s` relative to world mean; lines pay min(appropriation, demand); skill-bias index; contractor flows are sector profit | applied (WS-03 v0.5) |
 | P-04a | WS-04 | `gate_orders` covers the acquisition and export orders; export-openness row | applied (WS-04 v0.5) |
-| P-06a | WS-06 | `espionage_yield`, export tiers, `intel_q`, AI offers and responses | accepted (WS-06 v0.2, with AI contract choice delegated back as P-05-D1) |
-| P-11a | WS-11 | Unit aggregates from `DesignStats.achieved`; deliveries; non-personnel O&S | accepted (WS-11 v0.4) |
-| P-11b | WS-11 | Rotary units as squadrons or flights; basing flags | accepted (WS-11 v0.4) |
+| P-06a | WS-06 | `espionage_yield`, export tiers, `intel_q`, AI offers and responses | applied (WS-06 v0.2, with AI contract choice delegated back as P-05-D1) |
+| P-11a | WS-11 | Unit aggregates from `DesignStats.achieved`; deliveries; non-personnel O&S | applied (WS-11 v0.4) |
+| P-11b | WS-11 | Rotary units as squadrons or flights; basing flags | applied (WS-11 v0.4) |
 | P-SAL | salvo note §8 | `DesignStats` names source the salvo unit inputs | applied (WS-07 v1.0 §3, salvo note v0.4) |
 | P-07a | WS-07 | Rotary and ground-effect target classes | applied (closed by WS-07 v1.0, P-05-C1) |
 | P-08b | WS-08b §8 | Mark P-05a/b accepted with the §3.7 forms | applied (WS-08b v0.5 §8 status line) |
@@ -1010,10 +1064,15 @@ Outbound edits. Full text of the v0.4.2 rows is in the annex (§K); statuses as 
 | **P-02-T1** | WS-02 (with P-02-R4) | Register the `rnd.*` notification kinds of §3.11 (23 kinds, 2 of them Full) in the notification contract; severity info/warning/critical or WS-02's enum; suggested interrupt defaults marked ● | proposed (v0.5) |
 | **P-11-T1** | WS-11 | (a) P-05f: `GroundStats.firepower` is per weapon class in the design, so the template role `weapon` share drops out: o[w] = Σ auth × firepower[w] (restate FRC-019); (b) WS-11's Core force templates (#130, OQ-8) use only the 26 Core hulls of §6.3; (c) second-hand deliveries carry `age_months` (Full); (d) `crew_by_class` uses WS-11 `ClassIdx`; (e) ship lines name their Shipyard base in `Procure.site`; the yard limit is Full on both sides | proposed (v0.5) |
 | **P-08b-T1** | WS-08b | #93 answered: `cap.skyhook` confirmed; c_LEO = `unit_cost_ref` / `payload_leo`, both > 0 for every launch vehicle (RND-059); the skyhook line is Full content. Core content grants only `cap.isru` among the P-05a flags: if a WS-08b or WS-08c Core row needs another (`cap.offshore`, `cap.observatory.*`, `cap.lander`, …), say which and WS-05 adds its line to the Core tranche. Launch-vehicle deliveries go to `Procure.destination`. **v0.6:** both halves answered on the WS-05 side. WS-08c's flags come from P-05-K1; WS-08b's Core rows (WLD-052–073, 093–099) name only `cap.aerocapture`, now granted by `spc.reentry.g2` (§6.3); `cap.lander` is not needed in Core. WS-08b closes #93 and the row | proposed (v0.5; WS-05 side complete v0.6) |
-| **P-02-T2** | WS-02 (kind index) | v0.7: register 6 more `rnd.*` kinds from §3.11: `rnd.requirement_drafted`, `rnd.proposals_received`, `rnd.no_bid`, `rnd.requirement_at_risk`, `rnd.requirement_missed` (Core), `rnd.multiyear_liability` (Full). WS-05 now has 29 kinds, 3 of them Full | proposed (v0.7) |
-| P-06-R5 · P-09-R2 · P-11-R2 | WS-06 · WS-09 · WS-11 | Companions of P-05-R2, issued by WS-01 (`docs/design/P-05-R2-capability-requirements.md` §13): the requirement-path AI rule (§4.13.8); the requirement editor and proposal comparison, KPP ticks on plates and cards, and display units (km/h stored; knots at sea, Mach for air, OQ-R8); `carrier_capable` / `no_runway` basing and `role_demand(view, hull)` for staff drafts | proposed (WS-01, 2026-12-04) |
+| **P-02-T2** | WS-02 (kind index) | v0.7: register 6 more `rnd.*` kinds from §3.11: `rnd.requirement_drafted`, `rnd.proposals_received`, `rnd.no_bid`, `rnd.requirement_at_risk`, `rnd.requirement_missed` (Core), `rnd.multiyear_liability` (Full). WS-05 now has 29 kinds, 3 of them Full. v0.8 adds no kinds | proposed (v0.7; WS-02 v1.6 ran without it, owner row #335) |
+| P-06-R5 · P-09-R2 · P-11-R2 | WS-06 · WS-09 · WS-11 | Companions of P-05-R2, issued by WS-01 (`docs/design/P-05-R2-capability-requirements.md` §13): the requirement-path AI rule (§4.13.8); the requirement editor and proposal comparison, KPP ticks on plates and cards, and display units (km/h stored; knots at sea, Mach for air, OQ-R8); `carrier_capable` / `no_runway` basing and `role_demand(view, hull)` for staff drafts | proposed (WS-01, 2026-12-04); WS-06 v0.4 and WS-11 v0.6 ran without them: owner rows #333 (P-06-R5), #334 (P-11-R2); P-09-R2 rides with WS-09 v0.3 |
+| **P-09-T1** | WS-09 | v0.8 orders on the Design bureau and Procurement desks: hull options and sibling hull in the design/revision editor, with χ and the revision effort and months shown before ordering (§4.6.3 item 5, §4.6.7); the `ReviseDesign` requirement choice (inherit, another, none; §4.13.6); `Variant` in the acquisition request with the seller's price P and the adoption note (§4.8.2a); licensee revision and the re-export refusal naming the licensor (§4.8.2b). Fold into P-09-R2's Design bureau work | proposed (v0.8, #337) |
 
 **Inbound, closed in v0.5:** P-05-C2 (WS-07), P-05c, P-05d, P-05e, P-05f, P-05g (WS-11), P-05-D1 (WS-06), P-05-A1 (WS-02) applied; P-05a, P-05b (WS-08b) applied (§3.7); P-05-C1 applied in v0.4.2. Changes made while applying: P-05c's behavior is Full (annex §E); P-05d keeps a separate delivery `destination` beside `site` (launch sites and constellation units are not WS-11 bases) and its yard limit is Full (annex §I); P-05e's `yard` flag means the design can host refits, as WS-11 defines; P-05-D1 omits the `ReverseEngineer` branch in Core.
+
+**Inbound, closed in v0.8 (text):** P-05-S2 (WS-08b) applied in §3.7 and the §6.3 flag table; P-05-A2 (WS-02) answered: both kinds stay Critical (§3.11). P-06a, P-11a, P-11b set to applied (#295).
+
+**Inbound, closed in v0.8:** P-05-R3 (accepted; RND-130), P-05-R4 (accepted; OQ-R13: siblings only among §6.3 Core hulls; RND-131, RND-132), P-05-R5 (accepted with changes: request-only in Core, state bureaus run it as `Arsenal` with the seller government bearing the overrun, refused with no executor; OQ-R14 seller adopts freely, `exclusivity_months` Full; RND-133), P-05-R6 (accepted; χ_cum as Π(1 − χ_k), equal to the proposal for one revision; RND-134), P-05-R7 (accepted with one change: a buyer-attached requirement on a `Variant` is Full; RND-135); B11 batch row RND-136. All from WS-01 (`docs/proposals/P-05-R3-R7_design_variants.md`).
 
 **Inbound, closed in v0.7:** P-05-R2 (WS-01) applied as §4.13 and RND-110–127, with one change: multiyear commitments moved to Full (annex §Q), the first item of its §14 trim order. Its §18 questions are answered in §9 (OQ-R7–R11).
 
@@ -1021,7 +1080,7 @@ Outbound edits. Full text of the v0.4.2 rows is in the annex (§K); statuses as 
 
 ## 9. Open questions
 
-OQ-R1–R6 are closed; their resolutions are in the annex (§L). v0.5 and v0.6 open none. v0.7 opens and closes OQ-R7–R11 (P-05-R2 §18):
+OQ-R1–R6 are closed; their resolutions are in the annex (§L). v0.5 and v0.6 open none. v0.7 opens and closes OQ-R7–R11 (P-05-R2 §18, all five; none left open for v0.8). v0.8 opens and closes OQ-R12–R14 (P-05-R3–R7 §10):
 
 | OQ | Question | Resolution (v0.7) |
 |---|---|---|
@@ -1030,6 +1089,9 @@ OQ-R1–R6 are closed; their resolutions are in the annex (§L). v0.5 and v0.6 o
 | OQ-R9 | Requirements on revisions | `ReviseDesign` carries and re-verifies its base design's requirement by default (§4.13.6); a sole-source base has none |
 | OQ-R10 | Rivals for staff thresholds | Polities with aff < 0; all foreign polities if none (§4.13.2) |
 | OQ-R11 | Bid cap | Kept at 3, highest competence first; it binds only for setting rows with more than 3 contractors in a domain |
+| OQ-R12 | χ_min and the √χ schedule | Kept as placeholders [D] (χ_min 0.10, months floor 0.25); B11 tunes them against V7/V8 (#301) |
+| OQ-R13 | Sibling list | Restricted to §6.3 Core hulls; the six pairs of §4.6.7. Full hulls get siblings with their content (annex §J) |
+| OQ-R14 | Buyer veto on adoption | None in Core: the seller adopts freely. A Full `exclusivity_months` on the `Variant` is the fix if it reads wrong in play (annex §Q) |
 
 ## 10. Sources
 

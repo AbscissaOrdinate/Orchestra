@@ -201,7 +201,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-11-S1 | WS-08b | WS-11 §3.9, §4.11 | Fissile index cites WS-08c §4.6; text only | applied (WS-11 v0.5, text: §3.9, §4.11.1, FRC-100) | `docs/specs/WS-08b-space.md` §8 (v0.6) | #130 |
 | P-CON-S1 | WS-08b | ConOps §3 space map row | Move "prospecting" from the space map row to the resources row (WS-08c) | applied (ConOps v0.7 §3) | `docs/specs/WS-08b-space.md` §8 (v0.6) | #134 |
 | P-02-S2 | WS-08b | WS-02 §3.3, §3.4 (notifications) | Register the six `spc.*` kinds (WS-08b §3.6; none Critical, all Core), owner tag `spc`: `spc.launch`, `spc.mission_arrived`, `spc.facility_completed` (Info); `spc.mission_lost`, `spc.supply_low`, `spc.facility_abandoned` (Warning); suggested interrupts on the three Warnings | applied (WS-02 v1.6 §3.3 kind index) | `docs/specs/WS-08b-space.md` §8 (v0.7) | #251 |
-| P-05-S2 | WS-08b | WS-05 §3.7 (flag list), §6.3 (flag table) | Text only: `cap.isru` has no Core reader (no WS-08b Core row gates on it); `cap.lander` is read by WS-08c's `survey.in_situ`, not WS-08b; WS-08b's Core rows read only `cap.aerocapture`; flags stay granted, no content or RND-059 change | proposed | `docs/specs/WS-08b-space.md` §8 (v0.7) | #252 |
+| P-05-S2 | WS-08b | WS-05 §3.7 (flag list), §6.3 (flag table) | Text only: `cap.isru` has no Core reader (no WS-08b Core row gates on it); `cap.lander` is read by WS-08c's `survey.in_situ`, not WS-08b; WS-08b's Core rows read only `cap.aerocapture`; flags stay granted, no content or RND-059 change | applied (WS-05 v0.8 §3.7, §6.3 flag table; text) | `docs/specs/WS-08b-space.md` §8 (v0.7) | #252 |
 
 ## UI direction proposals (2026-12-01)
 
@@ -321,17 +321,17 @@ From WS-01 (`docs/proposals/P-05-R3-R7_design_variants.md`). P-05-R2 and its com
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-05-R3 | WS-01 | WS-05 §4.6.3 item 5, §3.2 | Revision development effort ∝ max(0.1, χ), months × max(0.25, √χ); RND-130 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
-| P-05-R4 | WS-01 | WS-05 §4.6.1, §4.6.3, §4.7.3, §6.3 | Hull options (`opt.stretch`, `opt.bay`, once each; absorbs `opt.naval`) and sibling hulls (`derivable_to`); refits only within hull and options; RND-131, RND-132 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
-| P-05-R5 | WS-01 | WS-05 §3.2, §3.3, §4.8.1–4.8.2 | Buyer-funded export variants: `Item::Variant`, `Sponsor::Buyer`, fixed price paid by buyer, seller owns and may adopt (F-15SA/QA → EX); RND-133 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
-| P-05-R6 | WS-01 | WS-05 §4.8.1–4.8.3 | Licensee revisions; royalty on unchanged share; re-export needs licensor's tier; RND-134 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300 |
-| P-05-R7 | WS-01 | WS-05 §3.3 (with P-05-R2 §9) | Revisions inherit the base requirement by default (P-05-R2 OQ-3); RND-135; B11 batch RND-136 | proposed | `docs/proposals/P-05-R3-R7_design_variants.md` | #300, #301 |
+| P-05-R3 | WS-01 | WS-05 §4.6.3 item 5, §3.2 | Revision development effort ∝ max(0.1, χ), months × max(0.25, √χ); RND-130 | applied (WS-05 v0.8 §4.6.3 item 5, RND-130; χ_min and √χ [D], OQ-R12) | `docs/proposals/P-05-R3-R7_design_variants.md` | #296, #301 |
+| P-05-R4 | WS-01 | WS-05 §4.6.1, §4.6.3, §4.7.3, §6.3 | Hull options (`opt.stretch`, `opt.bay`, once each; absorbs `opt.naval`) and sibling hulls (`derivable_to`); refits only within hull and options; RND-131, RND-132 | applied (WS-05 v0.8 §4.6.7, §4.7.3, §6.3, RND-131, RND-132; `opt.naval` folded in; OQ-R13 siblings among Core hulls only) | `docs/proposals/P-05-R3-R7_design_variants.md` | #296, #301 |
+| P-05-R5 | WS-01 | WS-05 §3.2, §3.3, §4.8.1–4.8.2 | Buyer-funded export variants: `Item::Variant`, `Sponsor::Buyer`, fixed price paid by buyer, seller owns and may adopt (F-15SA/QA → EX); RND-133 | applied with changes (WS-05 v0.8 §4.8.2a, RND-133: `RequestAcquisition` only, no `Variant` offers; state bureau runs it as `Arsenal`, seller government bears the overrun; `NoContractor` refusal; OQ-R14 seller adopts freely, `exclusivity_months` Full, annex §Q) | `docs/proposals/P-05-R3-R7_design_variants.md` | #296, #301 |
+| P-05-R6 | WS-01 | WS-05 §4.8.1–4.8.3 | Licensee revisions; royalty on unchanged share; re-export needs licensor's tier; RND-134 | applied (WS-05 v0.8 §4.8.1, §4.8.2b, RND-134; χ_cum = 1 − Π(1 − χ_k)) | `docs/proposals/P-05-R3-R7_design_variants.md` | #296, #301 |
+| P-05-R7 | WS-01 | WS-05 §3.3 (with P-05-R2 §9) | Revisions inherit the base requirement by default (P-05-R2 OQ-3); RND-135; B11 batch RND-136 | applied with one change (WS-05 v0.8 §3.3, §4.13.6, RND-135: the order may name another requirement or `None`; a buyer-attached requirement on a `Variant` is Full; B11 batch RND-136) | `docs/proposals/P-05-R3-R7_design_variants.md` | #296, #301 |
 
 ## WS-02 v1.6 proposals (2026-12-07)
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-05-A2 | WS-02 | WS-05 §3.11 | Confirm `rnd.dead_end_consensus` and `rnd.delivery_halted` as Critical (always on), or raise them as Warning with ● | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.6) | #281 |
+| P-05-A2 | WS-02 | WS-05 §3.11 | Confirm `rnd.dead_end_consensus` and `rnd.delivery_halted` as Critical (always on), or raise them as Warning with ● | applied (WS-05 v0.8 §3.11: both kinds stay Critical; text) | `docs/specs/WS-02-architecture.md` §9.2 (v1.6) | #281 |
 | P-06-A2 | WS-02 | WS-06 §3.9 | `dip.war_declared` Critical only for principals (Warning for other allies); register the three deadline kinds with `deadline: Some(Dip)` | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.6) | #282 |
 | P-08a-A1 | WS-02 | WS-08a §3.1, §6 | Ship a DATE scenario with `overrides: [AiHigh(3)]` for tests, G1 and CI smoke (answer to P-02-W4) | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.6) | #283 |
 | P-09-A1 | WS-02 | WS-09 §3.3 | IPC aligned to v1.6: `validate`/`gate_preview` → `validate_orders`; `TickReport`s from `sign`; observations without `tick`; `record`/`series`/`notification_log`; `EndOfRun` | proposed | `docs/specs/WS-02-architecture.md` §9.2 (v1.6) | #284 |
@@ -343,23 +343,25 @@ Issued by the owner session (WS-01, letter R) and committed by WS-05 v0.7 with i
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-05-R2 | WS-01 | WS-05 §3.2, §3.3, §3.10, §3.11, §4.5.3, §4.6.3, §4.7, §4.8.5, §5, §6, §7, annex §N | Capability requirements, competition, verification, quantity commitments, contractor draws, six derived stats, hull options | applied (WS-05 v0.7 §4.13, RND-110–127; multiyear commitments moved to Full, annex §Q; §18 answered as OQ-R7–R11) | `docs/design/P-05-R2-capability-requirements.md` §17 | #330 |
-| P-06-R5 | WS-01 | WS-06 §4.9.4 | Requirement-path design rule: issue staff draft on trigger, best-value award, relax-and-reissue once, develop the most-named `needs`; at-risk and missed-KPP defaults (WS-05 §4.13.8). Multiyear branch is Full | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #331 |
-| P-09-R2 | WS-01 | WS-09 | Requirement editor, proposal comparison, KPP ticks on S-RND-4 plates and S-RND-2 cards, the six new `rnd.*` kinds; display units for km/h-stored speeds (knots at sea, Mach for air; WS-05 OQ-R8) | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #331 |
-| P-11-R2 | WS-01 | WS-11 | (a) fixed-wing basing on `flight_deck` ships only with `carrier_capable` or `no_runway`; (b) pure `role_demand(view, hull) -> (u32, u32)` for staff drafts; (c) Full: `availability` scales equipment fill, `combat_radius` limits air reach | proposed | `docs/design/P-05-R2-capability-requirements.md` §17 | #331 |
-| P-02-T2 | WS-05 | WS-02 (kind index) | Register 6 more `rnd.*` kinds (5 Core, `rnd.multiyear_liability` Full); WS-05 total 29 kinds, 3 Full | proposed | `docs/specs/WS-05-rnd.md` §8 (v0.7) | #331 |
+| P-05-R2 | WS-01 | WS-05 §3.2, §3.3, §3.10, §3.11, §4.5.3, §4.6.3, §4.7, §4.8.5, §5, §6, §7, annex §N | Capability requirements, competition, verification, quantity commitments, contractor draws, six derived stats, hull options | applied (WS-05 v0.7 §4.13, RND-110–127; multiyear commitments moved to Full, annex §Q; §18 answered as OQ-R7–R11, none left open in v0.8) | `docs/design/P-05-R2-capability-requirements.md` §17 | #330, #301 |
+| P-06-R5 | WS-01 | WS-06 §4.9.4 | Requirement-path design rule: issue staff draft on trigger, best-value award, relax-and-reissue once, develop the most-named `needs`; at-risk and missed-KPP defaults (WS-05 §4.13.8). Multiyear branch is Full | proposed (WS-06 v0.4 ran without it; next WS-06 revision) | `docs/design/P-05-R2-capability-requirements.md` §17 | #333 |
+| P-09-R2 | WS-01 | WS-09 | Requirement editor, proposal comparison, KPP ticks on S-RND-4 plates and S-RND-2 cards, the six new `rnd.*` kinds; display units for km/h-stored speeds (knots at sea, Mach for air; WS-05 OQ-R8) | proposed (rides with WS-09 v0.3, `prompts/response/WS-09.md`) | `docs/design/P-05-R2-capability-requirements.md` §17 | #331, #196 |
+| P-11-R2 | WS-01 | WS-11 | (a) fixed-wing basing on `flight_deck` ships only with `carrier_capable` or `no_runway`; (b) pure `role_demand(view, hull) -> (u32, u32)` for staff drafts; (c) Full: `availability` scales equipment fill, `combat_radius` limits air reach | proposed (WS-11 v0.6 ran without it; next WS-11 revision) | `docs/design/P-05-R2-capability-requirements.md` §17 | #334 |
+| P-02-T2 | WS-05 | WS-02 (kind index) | Register 6 more `rnd.*` kinds (5 Core, `rnd.multiyear_liability` Full); WS-05 total 29 kinds, 3 Full | proposed (WS-02 v1.6 ran without it; next WS-02 revision) | `docs/specs/WS-05-rnd.md` §8 (v0.7) | #335 |
+
+## WS-05 v0.8 proposals (2026-12-07)
+
+Issued by WS-05 v0.8 (letter T) on applying P-05-R3–R7.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-09-T1 | WS-05 | WS-09 (Design bureau, Procurement) | UI for the v0.8 orders: hull options and sibling hull in the design/revision editor with χ, revision effort and months shown first; the `ReviseDesign` requirement choice (inherit, another, none); `Variant` requests with the seller's price and the adoption note; licensee revision and the `LicensorRefused` reason. Fold into P-09-R2 | proposed | `docs/specs/WS-05-rnd.md` §8 (v0.8) | #337 |
 
 ## Conflicts
 
 ### Different statuses for the same (ID, From)
 
-Status used is the most advanced. Rows whose own source still says proposed lag the later documents named here; owners update their rows. Reconciled 2026-12-07 (ConOps v0.7, #134): rows whose issuer now records the target's status were dropped; the three left are WS-05 §8 rows that still say accepted where the target says applied (WS-05 owner, next revision).
-
-| ID | From | Status used | Statuses stated (source) |
-|---|---|---|---|
-| P-06a | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
-| P-11a | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-11 §8 inbound proposals closed); applied (WS-11 v0.5 §8.2: in v0.4) |
-| P-11b | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-11 §8 inbound proposals closed); applied (WS-11 v0.5 §8.2: in v0.4) |
+Status used is the most advanced. Rows whose own source still says proposed lag the later documents named here; owners update their rows. Reconciled 2026-12-07 (ConOps v0.7, #134): rows whose issuer now records the target's status were dropped; the three left were WS-05 §8 rows that said accepted where the target says applied; WS-05 v0.8 set them to applied (2026-12-07, #295), so none remain.
 
 ### ID reuse (same ID, different issuers; kept as separate rows)
 
