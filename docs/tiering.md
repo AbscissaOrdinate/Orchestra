@@ -14,8 +14,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08b | 36 | 29 | 7 | approved v0.7 (2026-12-07) |
 | WS-08c | 22 | 22 | 0 | approved v0.2 (Sean 2026-12-02, #193 S6; the spec header still says Draft: WS-08c owner, #294) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
-| WS-09 | 97 | 80 | 17 | approved v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **817** | **756** | **61** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
+| **Total** | **825** | **764** | **61** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -824,4 +824,4 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 
 ## WS-09
 
-New spec, tiered at drafting (Draft v0.1, 2026-12-01; Approved v0.2, 2026-12-02): Core 80 (UI-001–116), Full 17 (UI-120–136). The spec's §5 is the list; no first-pass rows existed.
+New spec, tiered at drafting (Draft v0.1, 2026-12-01; Approved v0.2, 2026-12-02): Core 80 (UI-001–116), Full 17 (UI-120–136). The spec's §5 is the list; no first-pass rows existed. v0.3 (2026-12-08, approved): Core 88, adding UI-076 and UI-093–099 (P-09-G1, P-09-R2, P-09-T1); Full unchanged.
