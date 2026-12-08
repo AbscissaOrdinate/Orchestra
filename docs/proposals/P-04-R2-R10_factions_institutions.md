@@ -245,7 +245,7 @@ Per-polity overrides use the existing `gov_start.ron` preset-field mechanism; no
 **Known limits.**
 - With economic blocs only, the model shows polarization both ways. It can't produce Funke's right-wing asymmetry, which needs identity or sovereignty (OQ-G13, R6, post-MVP).
 - Electoral thresholds, which de Bromhead finds matter, are not modeled (no party system).
-- WS-03 has no banking-distress band. Fiscal crisis and debt bands proxy for it. Outbound note P-03-R1 (below).
+- WS-03 has no banking-distress band. Fiscal crisis and debt bands proxy for it. Outbound note P-03-R4 (below; first issued as P-03-R1, renumbered in ConOps v0.7).
 
 ## 9a. P-04-R11: media exposure (Core)
 
@@ -277,7 +277,7 @@ A free press makes rents visible. Today corruption costs only public goods and g
 | Disarmament | Nuclear −0.8, Military −0.4, Welfare +0.3, Oppression −0.3 |
 
 ## 11. Cross-spec notes
-- **P-03-R1 → WS-03 (Full):** a banking-distress warning band (bank losses or a credit crunch) when the financial sector is modeled. Meanwhile, confirm that spread, inflation and the §3.8 bands are read-only WS-04 inputs.
+- **P-03-R4 (was P-03-R1) → WS-03 (Full):** a banking-distress warning band (bank losses or a credit crunch) when the financial sector is modeled. Meanwhile, confirm that spread, inflation and the §3.8 bands are read-only WS-04 inputs.
 - **WS-09:** Government desk shows blocs, cohesion, agenda, divided-government flags, institutional morale and labels.
 - **WS-02:** register the new `gov.*` notification kinds with the WS-04 increment (as P-02-G1).
 - **WS-06:** no change; lobbies read the larger faction set.

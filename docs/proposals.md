@@ -164,7 +164,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-02-R4 | WS-01 | WS-02 | Notification contract for every subsystem; drop scripted events from R2 | applied with changes (WS-02 v1.5: + audience field) | ConOps SYS-012, D-3; WS-02 v1.5 §9.1 | #122 |
 | P-02-R5 | WS-01 | WS-02 | Start year from content; CI check against hard-coded years in sim code | applied (WS-02 v1.5) | ConOps SYS-007, D-11; WS-02 v1.5 §9.1 | #122 |
 | P-06-A1 | WS-02 | WS-06 §3.7 | ai::decide takes a SubsystemSet (AI polity: all; player: Auto set in D2; advise: one subsystem); player Strategy from player beliefs when any subsystem is non-Manual | applied (WS-06 v0.4 §3.7, §3.8, DIP-110; accepted with one clarification: macro narrowing to `dip` inside `ai::decide`; P-02-D4 amended to match) | `docs/specs/WS-02-architecture.md` §9.2 (v1.5) | #126, #141 |
-| P-CON-A1 | WS-02 | ConOps §11 | Close OQ-11: always-on interrupts = every Critical notification visible to the player, plus (v1.6) kinds registered with `deadline: Some(s)` while the player's s is not Auto; advance cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | proposed (amended WS-02 v1.6) | `docs/specs/WS-02-architecture.md` §9.2 (v1.5), OQ-A7 | #137 |
+| P-CON-A1 | WS-02 | ConOps §11 | Close OQ-11: always-on interrupts = every Critical notification visible to the player, plus (v1.6) kinds registered with `deadline: Some(s)` while the player's s is not Auto; advance cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | applied (ConOps v0.7 §2, §11; with the v1.6 amendment) | `docs/specs/WS-02-architecture.md` §9.2 (v1.5), OQ-A7 | #137 |
 | P-03-R1 | WS-01 | WS-03, WS-10 | §6.1 batch N restated in polity-runs with live subsystems and runtime | applied (WS-03 v0.8 §6.0; WS-10 part via P-10-E1) | prompts/WS-01-reform.md §6.1; applied: WS-03 v0.8 §6.0, ECO-130/131 | #123 |
 | P-03-R2 | WS-01 | WS-03 | Structural-belief memory at ≤ 55 polities; lazy beliefs for latent colonies if cheaper | applied (WS-03 v0.8: 1.45 MB, eager allocation; lazy declined) | ConOps §4, D-15; applied: WS-03 v0.8 §3.11 | #123 |
 | P-03-G1 | WS-04 (M2(c)) | WS-03 | Per-run tax schedules in prototypes/economy/distribution.py (prototype only) | accepted (prototype only; WS-03 v0.8 §8.1) | prototypes/governance/FINDINGS.md G-34 | #111, #166 |
@@ -179,7 +179,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-08b-R1 | WS-01 | WS-08b | Split resources (§4.4–4.8) into WS-08c; debris, facility damage, skyhook Full | applied (WS-08b v0.6, WS-08c v0.1; WLD-057 moved too; Full text in docs/specs/full/WS-08b-full.md) | D-18(c), §3.1 | #129 |
 | P-11-R1 | WS-01 | WS-11 | ROE field on groupings/postures with doctrine defaults; SetRoe order | applied with changes (WS-11 v0.5: `Roe` = two optional thresholds on groups and posture defaults; resolved in `UnitCombatView.roe`; FRC-073) | D-8, D-18(e) | #130 |
 | P-10-R1 | WS-01 | WS-10 | Batch budget (smoke vs nightly, N in polity-runs) and gate bands for G1, G2 | proposed | D-6, D-9, D-16 | #132 |
-| P-CON-R11 | WS-01 | ConOps §3 AI polities row, SYS-008 | D-17a: Core = player + 5 high-fidelity AI (6 HF, the benched maximum); tests, G1 and CI smoke at `ai_high` = 3; Full ceiling stays 6 until a bench rerun | proposed | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
+| P-CON-R11 | WS-01 | ConOps §3 AI polities row, SYS-008 | D-17a: Core = player + 5 high-fidelity AI (6 HF, the benched maximum); tests, G1 and CI smoke at `ai_high` = 3; Full ceiling stays 6 until a bench rerun | applied (ConOps v0.7 §3, SYS-008) | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
 | P-02-R6 | WS-01 | WS-02 §5 (target, ARC-090, snapshot mix) | Core counts become player + 5 HF AI: the 6-HF case that `bench` reported for information becomes the SYS-008 gate; re-check ≤ 100 ms and the 16 MB snapshot with the v1.6 additions | applied (WS-02 v1.6 §5, ARC-090: 6 HF is the SYS-008 gate; ≈ 8.1 / 9.8 MB) | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
 | P-03-R3 | WS-01 | WS-03 header, §6 budget, ECO-132 | Core counts player + 5 HF AI in the R2–R4 budget and the ECO-132 bench | applied (WS-03 v0.9) | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
 | P-05-R1 | WS-01 | WS-05 header, RND-012, §7 batch examples | Text: Core HF polities are player + 5; batch sizes stay in polity-runs (D-9), so only the examples change | applied (WS-05 v0.6 header, RND-012, §7; text only) | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
@@ -188,7 +188,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-09-R1 | WS-01 | WS-09 latency targets, UI-101, UI-102 | Core counts player + 5 HF for the snapshot and latency benches | proposed | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
 | P-09-C1 | WS-07 | WS-09 §3.2, UI-086 | Text only: use `report_as_seen` (WS-07 §3.4a) for engagement reports and drop the pre-U1 fallback; no unit count without a contact entry; records older than 3 ticks show public fields only; UI-130 reads `own_units` | proposed | `docs/specs/WS-07-combat.md` §8.1a (v1.2) | #271 |
 | P-10-R2 | WS-01 | WS-10 gate plan | Batch budget and G2 nightly at player + 5 HF AI (state the per-tick cost increase); G1, CI smoke and fixtures at `ai_high` = 3 | proposed | `prompts/WS-01-reform.md` D-17a (Sean, 2026-12-02) | #199 |
-| P-CON-E1 | WS-03 | ConOps | OQ-E5 ConOps §6 edits (single-year cohorts, payroll tax, IS-curve gap) | proposed — apply on WS-03 approval (OQ-E5 closed 2026-12-01) | docs/specs/WS-03-economy.md §9 OQ-E5; WS-03 v0.8 §7 OQ-E5, §8.2 | #168 |
+| P-CON-E1 | WS-03 | ConOps | OQ-E5 ConOps §6 edits (single-year cohorts, payroll tax, IS-curve gap) | applied (ConOps v0.7 §6; WS-03 approved, S1) | docs/specs/WS-03-economy.md §9 OQ-E5; WS-03 v0.8 §7 OQ-E5, §8.2 | #168 |
 | P-02-E1 | WS-03 | WS-02 §3.8, ARC-012 | D2 sees the economy as official statistics only: `PolityView::econ() -> EconView`; `gdp` in `own()`/`other()` reads `gdp_official`; compile_fail test (F-37) | applied (WS-02 v1.6 §3.8, ARC-012: `econ()`, `own()` → `OwnAggregates`, `gdp` reads `gdp_official`) | `docs/specs/WS-03-economy.md` §8.2 (v0.8) | #167 |
 | P-04-E1 | WS-03 | WS-04 §4.4 | `shortage` term in the material breakdown (Δln(1 + o) from the shortage index), not the residual (F-36) | applied (WS-04 v0.6, GOV-038) | `docs/specs/WS-03-economy.md` §8.2 (v0.8); WS-04 v0.6 §9 | — |
 | P-10-E1 | WS-03 | WS-10 gate plan | WS-03 batch table: N in polity-runs, live set "economy alone", runtime, CI smoke 32 vs. nightly 4,000 + 2,600 polity-runs | proposed | `docs/specs/WS-03-economy.md` §6.0, §8.2 (v0.8) | #132, #169 |
@@ -199,7 +199,7 @@ From the WS-01 reform pass (`prompts/WS-01-reform.md`). P-CON-R* are applied in 
 | P-06-S1 | WS-08b | WS-06 §3.4, §4.7.5, §4.9.4 | extraction_rights/SurveyAccess consumers WS-08c (and WS-08b for extractors); believed NPV = WS-08c deposit_npv; "spc" policy hosted by WS-08b calls WS-08c's rule; text only | applied (WS-06 v0.4, text: §3.4, §3.5, §3.7, §4.3.1, §4.6.1, §4.9.4) | `docs/specs/WS-08b-space.md` §8 (v0.6) | #126 |
 | P-08a-S1 | WS-08b | WS-08a §3.2, WLD-017, WLD-047 | Resource layer, deposit IDs and deposit_start.ron cite WS-08c; text only | applied (WS-08a v0.5, text only) | `docs/specs/WS-08b-space.md` §8 (v0.6); status also: WS-08a §8.2 (v0.5) | #128 |
 | P-11-S1 | WS-08b | WS-11 §3.9, §4.11 | Fissile index cites WS-08c §4.6; text only | applied (WS-11 v0.5, text: §3.9, §4.11.1, FRC-100) | `docs/specs/WS-08b-space.md` §8 (v0.6) | #130 |
-| P-CON-S1 | WS-08b | ConOps §3 space map row | Move "prospecting" from the space map row to the resources row (WS-08c) | proposed | `docs/specs/WS-08b-space.md` §8 (v0.6) | #134 |
+| P-CON-S1 | WS-08b | ConOps §3 space map row | Move "prospecting" from the space map row to the resources row (WS-08c) | applied (ConOps v0.7 §3) | `docs/specs/WS-08b-space.md` §8 (v0.6) | #134 |
 | P-02-S2 | WS-08b | WS-02 §3.3, §3.4 (notifications) | Register the six `spc.*` kinds (WS-08b §3.6; none Critical, all Core), owner tag `spc`: `spc.launch`, `spc.mission_arrived`, `spc.facility_completed` (Info); `spc.mission_lost`, `spc.supply_low`, `spc.facility_abandoned` (Warning); suggested interrupts on the three Warnings | applied (WS-02 v1.6 §3.3 kind index) | `docs/specs/WS-08b-space.md` §8 (v0.7) | #251 |
 | P-05-S2 | WS-08b | WS-05 §3.7 (flag list), §6.3 (flag table) | Text only: `cap.isru` has no Core reader (no WS-08b Core row gates on it); `cap.lander` is read by WS-08c's `survey.in_situ`, not WS-08b; WS-08b's Core rows read only `cap.aerocapture`; flags stay granted, no content or RND-059 change | proposed | `docs/specs/WS-08b-space.md` §8 (v0.7) | #252 |
 
@@ -209,7 +209,7 @@ From the WS-09 pre-kickoff (`docs/design/WS-09-ui-direction.md` §11).
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-CON-U1 | WS-09 | ConOps §3, §6, §7 | Symbology is APP-6 via milsymbol (was MIL-STD-2525) | proposed | `docs/design/WS-09-ui-direction.md` §8, §11 | #157 |
+| P-CON-U1 | WS-09 | ConOps §3, §6, §7 | Symbology is APP-6 via milsymbol (was MIL-STD-2525) | applied (ConOps v0.7 §3, §6, §7; S10) | `docs/design/WS-09-ui-direction.md` §8, §11 | #157 |
 | P-04-U1 | WS-09 | WS-04 §6 | Faction display fields `color` (hex) and `glyph` (one letter), unique per polity, validated | applied as Full (WS-04 v0.6 GOV-017) | `docs/design/WS-09-ui-direction.md` §6, §11 | #156 |
 | P-08a-U1 | WS-09 | WS-08a | (a) Natural Earth admin-1 display geometry merged to regions; (b) optional `Polity.flag` asset path, DATE flags as content; (c) optional `offices.ron` curated office names (Full); (d) optional `Polity.color` identity color (added in WS-09 v0.1) | applied with changes (WS-08a v0.6: (a) display geometry, display only, `area_km2` unchanged, D14, WLD-027; (b) `Flag { asset, source, distribution }`, WLD-018; (c) Full, WLD-028; (d) WLD-019; content and code pending: #261, #262, #154) | `docs/design/WS-09-ui-direction.md` §3, §4, §8, §11; `docs/specs/WS-09-ui.md` §8 (v0.1) | #155, #261, #262 |
 
@@ -236,8 +236,8 @@ From the WS-09 Draft v0.1 (`docs/specs/WS-09-ui.md` §8). "Full candidate" rows 
 | P-11-U1 | WS-09 | WS-11 §3.5, §4.14 | Pure `contacts(world, viewer)`: foreign units detected this tick or carried from earlier detections, by region; detection rule is WS-11's. **v0.2 (Sean):** a per-polity contact log (region, domain, echelon and owner estimates, source engagement/ISR/intelligence, month seen) kept 3 ticks; display age is a UI setting | applied with changes (WS-11 v0.6 §4.14.3, FRC-093: `cell: Cell` not region; same-key reports merged with `count`; cap 2,048; high-fidelity polities only; detection = WS-07 §4.2.4 formula drawn by WS-11) | `docs/specs/WS-09-ui.md` §8 (v0.2) | #181 |
 | P-02-U5 | WS-09 | WS-02 §3.3 | `Stop::EndOfRun(EndReason)` with `EndDate` and `PlayerPolityEnded`; `step`/`advance` refuse past it; end date from the scenario, default 2060-12 | applied (WS-02 v1.6 §3.3, §6, ARC-112; `header.end`) | `docs/specs/WS-09-ui.md` §8 (v0.2) | #180 |
 | P-06-U2 | WS-09 | WS-06 §4 (intelligence) | Intelligence collection yields `Sighting`s of the target's units into the collector's contact log (P-11-U1); rate and accuracy from Q_ij | applied (WS-06 v0.4 §4.5.4, DIP-045 Core; WS-11 side P-11-D2) | `docs/specs/WS-09-ui.md` §8 (v0.2) | #181 |
-| P-CON-U3 | WS-09 | ConOps §2 | The run also ends when the player's polity is absorbed or extinguished; observer mode is Full | proposed | `docs/specs/WS-09-ui.md` §8 (v0.2) | #185 |
-| P-CON-U2 | WS-09 | ConOps OQ-11 | Close OQ-11's WS-09 half: default interrupts = owners' ● marks + every Critical; WS-06 deadline kinds locked on unless `dip` is Auto | proposed | `docs/specs/WS-09-ui.md` §8 (v0.1) | #137 |
+| P-CON-U3 | WS-09 | ConOps §2 | The run also ends when the player's polity is absorbed or extinguished; observer mode is Full | applied (ConOps v0.7 §2; observer mode Full; with S9 countervalue end, Full) | `docs/specs/WS-09-ui.md` §8 (v0.2) | #185 |
+| P-CON-U2 | WS-09 | ConOps OQ-11 | Close OQ-11's WS-09 half: default interrupts = owners' ● marks + every Critical; WS-06 deadline kinds locked on unless `dip` is Auto | applied (ConOps v0.7 §2, §11) | `docs/specs/WS-09-ui.md` §8 (v0.1) | #137 |
 
 ## WS-04 v0.6 proposals (2026-12-01)
 
@@ -280,8 +280,8 @@ From the WS-11 owner revision (`docs/specs/WS-11-force-design.md` §8.1).
 | P-02-C3 | WS-07 | WS-02 §3.3, §3.4 (notifications) | Register the five `cbt.*` notification kinds (WS-07 §3.9; none Critical, all Core) | applied (WS-02 v1.6 §3.3 kind index) | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #175 |
 | P-10-C1 | WS-07 | WS-10 gate plan | Decide whether C11 CSIS/RAND outcome bands become G2 gates (else Full-tier verification); add the WS-07 §7 combat batch check to the G2 batch | proposed | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #132 |
 | P-11-C7 | WS-07 | WS-11 §4.7.4 | Text: evade_below declines before an engagement (break-off Full, CBT-066); withdraw_below relocates only ground units; ROE exits never capture | applied (WS-11 v0.6 §4.7.4, text) | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #176 |
-| P-CON-C1 | WS-07 | ConOps §3 Combat row, OQ-10 | Close OQ-10 with WS-07 §4.2.5 (decline rule); add break-off by re-forecast to the Combat row's Full column | proposed | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #177 |
-| P-CON-F3 | WS-11 | ConOps §11 | Close OQ-8: Core content tranches are WS-05 v0.5 §6.3 and WS-11 v0.5 §6.4 | proposed | `docs/specs/WS-11-force-design.md` §8.1 (v0.5) | #134 |
+| P-CON-C1 | WS-07 | ConOps §3 Combat row, OQ-10 | Close OQ-10 with WS-07 §4.2.5 (decline rule); add break-off by re-forecast to the Combat row's Full column | applied (ConOps v0.7 §3, §11) | `docs/specs/WS-07-combat.md` §8.1 (v1.1) | #177 |
+| P-CON-F3 | WS-11 | ConOps §11 | Close OQ-8: Core content tranches are WS-05 v0.5 §6.3 and WS-11 v0.5 §6.4 | applied (ConOps v0.7 §11) | `docs/specs/WS-11-force-design.md` §8.1 (v0.5) | #134 |
 
 ## WS-08c v0.2 proposals (2026-12-02)
 
@@ -302,7 +302,7 @@ From the WS-08c owner revision (`docs/specs/WS-08c-resources.md` §8.2).
 | P-04-R9 | WS-01 | WS-04 §4.5 | Opposition blocs: partition by cohesion, negative majority, constructive no-confidence, floor-crossing | applied (WS-04 v0.8, accepted with changes: seed by expected opposition vote, greedy negative-majority test; §4.5, §4.14, annex §C, GOV-101, GOV-105–107) | `docs/proposals/P-04-R2-R10_factions_institutions.md` | #290 |
 | P-04-R10 | WS-01 | WS-04 §7.2 | Calibration batches S12–S16 (cohesion, financial crisis vs. recession, Depression persistence, trade shock, boom) | applied (WS-04 v0.8 §7.2, GOV-108; orderings Core, magnitudes [D]; runs in #291) | `docs/proposals/P-04-R2-R10_factions_institutions.md` | #290 |
 | P-04-R11 | WS-01 | WS-04 §4.4, §4.6 | Media exposure: rents × media autonomy lower L*, add an opposition outrage term and corruption capacity | applied (WS-04 v0.8 §4.4, §4.6, GOV-039) | `docs/proposals/P-04-R2-R10_factions_institutions.md` | #290 |
-| P-03-R1 | WS-01 | WS-03 §3.8 | Banking-distress warning band when the financial sector is modeled (Full); confirm stress inputs read-only | proposed | `docs/proposals/P-04-R2-R10_factions_institutions.md` | #290; #246 (WS-03 answers; noted in WS-04 v0.8 §9.2) |
+| P-03-R4 | WS-01 | WS-03 §3.8 | Banking-distress warning band when the financial sector is modeled (Full); confirm stress inputs read-only | proposed | `docs/proposals/P-04-R2-R10_factions_institutions.md` | #290; #246 (WS-03 answers; noted in WS-04 v0.8 §9.2) |
 | P-05-K1 | WS-08c | WS-05 §6.3 Core tranche | Core lines granting `cap.offshore`, `cap.orbital_spectrometry`, `cap.observatory.1` (recommended: `cap.arctic` with offshore); confirm a Core spacecraft hull carries `survey_sensor`; answers P-08b-T1's WS-08c half | applied (WS-05 v0.6 §6.3 flag table: `civ.offshore` g1/g2, `sen.eoir` g1/g2, `comp.sat.survey_sensor` on `hull.sc.isr`) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #191 |
 | P-06-K1 | WS-08c | WS-06 §3.4, §4.3.1 | `extraction_rights` ignores `Body`-scope clauses for Earth deposits; text only | applied (WS-06 v0.4, text: §3.4, §4.3.1, §4.7.5) | `docs/specs/WS-08c-resources.md` §8.2 (v0.2) | #192 |
 
@@ -345,35 +345,13 @@ From WS-01 (`docs/proposals/P-05-R3-R7_design_variants.md`). P-05-R2 and its com
 
 ### Different statuses for the same (ID, From)
 
-Status used is the most advanced. Rows whose own source still says proposed lag the later documents named here; owners update their rows.
+Status used is the most advanced. Rows whose own source still says proposed lag the later documents named here; owners update their rows. Reconciled 2026-12-07 (ConOps v0.7, #134): rows whose issuer now records the target's status were dropped; the three left are WS-05 §8 rows that still say accepted where the target says applied (WS-05 owner, next revision).
 
 | ID | From | Status used | Statuses stated (source) |
 |---|---|---|---|
-| P-02b | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
 | P-06a | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
 | P-11a | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-11 §8 inbound proposals closed); applied (WS-11 v0.5 §8.2: in v0.4) |
-| P-02c | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-08c | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); applied (WS-08b header v0.5, §8 status line) |
 | P-11b | WS-05 | applied | proposed (WS-05 §8 Edits to other documents); accepted (WS-11 §8 inbound proposals closed); applied (WS-11 v0.5 §8.2: in v0.4) |
-| P-02-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-11-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-11-C2 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-11-C3 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-11-C4 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-05-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-05 header v0.4.2) |
-| P-08-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-08b header v0.5) |
-| P-06-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
-| P-08a-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-08a header v0.4) |
-| P-11-C6 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-02-C2 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-11-C5 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (WS-11 header v0.4 changes) |
-| P-SAL-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (docs/research/salvo-model.md status line) |
-| P-LAN-C1 | WS-07 | applied | proposed (WS-07 §8 Edits to other documents); applied (docs/research/lanchester-ground.md status line) |
-| P-02h | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-02i | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); applied (prompts/M4.md item 1 (WS-02 v1.4)) |
-| P-06b | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
-| P-06c | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-06 §8.1 Inbound proposals answered); applied (WS-06 v0.3 §8.1: in v0.2) |
-| P-08e | WS-11 | applied | proposed (WS-11 §8 Edits to other documents); accepted (WS-08a header v0.4 (WLD-047, D10)); applied (WS-08a v0.4, recorded v0.5 §8.2) |
 
 ### ID reuse (same ID, different issuers; kept as separate rows)
 
@@ -393,4 +371,4 @@ Status used is the most advanced. Rows whose own source still says proposed lag 
 | P-07a | WS-05, WS-08b |
 | P-11b | WS-05, WS-08b |
 | P-CON | WS-05, WS-08b |
-| P-03-R1 | WS-01 twice: the reform's batch-N row (2026-11-30, applied) and the banking-distress band (2026-12-05, proposed); noted by WS-04 v0.8, WS-01 to renumber the second |
+| P-03-R1 | Resolved (WS-01 ConOps v0.7): the 2026-12-05 banking-distress row is renumbered **P-03-R4**; WS-04 v0.8's "P-03-R1 noted" refers to it |

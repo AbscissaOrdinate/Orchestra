@@ -2,12 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Status | Baseline v0.6 (WS-01 reform pass) |
+| Status | Baseline v0.7 (2026-12 response cycle; v0.6 was the WS-01 reform pass). Confirmed by Sean 2026-12-07 (POAM #292) |
 | Owner | Sean |
 | Workstream | WS-01 |
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-07 |
 
 This is the top-level design document. Workstream specs (`docs/specs/`) derive from it and trace back to the `SYS-` requirements in §9. If a spec conflicts with this document, this document wins until it is formally revised (see `CLAUDE.md`).
+
+**v0.7 (2026-12-07, response cycle wave 2):** P-CON-A1 + P-CON-U2 close OQ-11 (§2, §11); P-CON-E1 (WS-03 OQ-E5) in §6; P-CON-C1 closes OQ-10 and adds break-off by re-forecast (Full); P-CON-F3 closes OQ-8 and WS-08a v0.5 D11 closes OQ-7; P-CON-S1 moves prospecting to the resources row; P-CON-U1 APP-6 via milsymbol (§3, §6, §7); P-CON-U3 and S9: the run ends on the player's polity ending (Core) or a countervalue collapse (Full) (§2); P-CON-R11 (D-17a): Core = player + 5 high-fidelity AI, SYS-008 bench at 6 HF; §10 order from here.
 
 **v0.6 in one line:** every requirement is now tiered **Core** (needed for the M8 vertical slice) or **Full** (ported after M8); the player can delegate subsystems and advance time to an interrupt; scripted events leave Core; decolonization, thin proxy support, standing rules of engagement and two integration gates join it. The reasoning and decisions are in `prompts/WS-01-reform.md` (findings RT-1–RT-11, decisions D-1–D-18).
 
@@ -35,10 +37,10 @@ The triad (1–3) is coupled, nondeterministic and explainable; defense economic
 
 ## 2. Core loop
 
-The game is turn-based with **monthly ticks**. It runs until the end date or until the player quits.
+The game is turn-based with **monthly ticks**. It runs until the end date, until the player quits, or until the player's polity is absorbed or extinguished (P-CON-U3; WS-02 ARC-112). Continuing as an observer after that is Full. **Countervalue collapse (Full, S9, POAM #170) [D]:** the run also ends when cumulative countervalue nuclear use has destroyed a content-set share of the world's capital and population (input: the WS-03 §3.3 destruction shares; threshold in content); owned here, implemented after M8 as a further end reason, unless the WS-10 G2 plan needs it in Core.
 
 1. **Decide.** Set the budget and tax schedule, monetary stance (if the central bank isn't independent), policies, R&D portfolio and design projects, diplomatic actions, and force posture with standing rules of engagement. **Any subsystem can be delegated** to its AI policy as an advisor (the AI proposes orders, the player accepts or edits) or on autopilot (the AI issues them) (SYS-011).
-2. **Advance.** End the turn, or advance until an **interrupt** fires: the player picks interrupt kinds from a small built-in list (warning band crossed, war or crisis, project gate, election, coup or revolution, delivery); a few are always on (SYS-011).
+2. **Advance.** End the turn, or advance until an **interrupt** fires: the player picks interrupt kinds from a small built-in list (warning band crossed, war or crisis, project gate, election, coup or revolution, delivery). Defaults are the owners' ● kinds plus every Critical kind (WS-09 §4.5.4). Always on: every Critical notification visible to the player, and every kind registered with a `deadline` for a subsystem the player hasn't set to Auto (the WS-06 decisions). The tick cap defaults to 12, chosen from {1, 3, 6, 12, 24, 60} (WS-02 OQ-A7; P-CON-A1, P-CON-U2; SYS-011).
 3. **Resolve.** R&D and design projects advance stochastically. The economy, demographics and factions update. AI polities and delegated subsystems act. Treaties are checked. Engagements are auto-resolved under the forces' standing rules of engagement; a short war can start and end inside one tick (D-8).
 4. **Inform.** Reports, notifications and intel updates. Every warning from every subsystem goes through one notification contract (SYS-012). Every reported value can be decomposed into what contributed to it (SYS-004). There are no scripted events in Core (D-3).
 
@@ -49,7 +51,7 @@ There are no win conditions. The game is a sandbox with optional retrospective s
 | Area | Core (M8 slice) | Full (after M8) | Out |
 |---|---|---|---|
 | Playable polity | Nation-state only. The polity data model stays generic | — | Corporations, national unions, nonstate actors as playable |
-| AI polities | Player + **3** high-fidelity AI + macro polities (DATE: 47 polities at start, ≤ 55 with latent colonial polities, WS-08a). Tiers can be promoted or demoted | Up to 6 high-fidelity polities including the player (WS-06 OQ-D4), set in content | — |
+| AI polities | Player + **5** high-fidelity AI + macro polities (DATE: 47 polities at start, ≤ 55 with latent colonial polities, WS-08a); `ai_high` = 5 in the setting; tests, fixtures, G1 and CI smoke use 3 (D-17a, which supersedes D-17's count of 3). Tiers can be promoted or demoted | Still at most 6 high-fidelity polities including the player; more needs a new SYS-008 bench | — |
 | Player automation | Delegation per subsystem (Manual / Advisor / Auto) and advance-to-interrupt (SYS-011) | Player-edited AI intent (`Strategy` overrides) | — |
 | Notifications and events | One notification contract for every subsystem's warnings and reports (SYS-012). Canon event hooks are documentation and calibration targets only | Lore popups (dynamic information presentation); a trigger → choice event framework | Freeform scripting |
 | Start scenarios | 1955 only. No spec hard-codes the start date (SYS-007) | "Simulated start": AI-only run from 1955 to a chosen year on the player's seed; authored later starts (peak Cold War, information age, space age) as content | — |
@@ -58,8 +60,8 @@ There are no win conditions. The game is a sandbox with optional retrospective s
 | Nonstate actors and proxy war | Thin proxy support: a `rebel_support` order mirroring `patron_support`, feeding revolution hazard and unrest, detected and judged through treaty compliance (D-4) | Insurgency, civil war, covert action, nonstate actors as macro AI and as playable (WS-12) | — |
 | Decolonization | Directly held colonial regions start as **latent subject polities** that can win independence through the existing revolution path (D-5) | — | Runtime creation of new polities |
 | Earth map | Abstract region graph of about 130 regions (110 land, 22 sea) on real geography | — | Polygon or tile map |
-| Space map | Solar System node graph with delta-v edges and launch windows; prospecting, outposts, launches | Debris, facility damage, skyhook (WS-08b) | Detailed orbital mechanics |
-| Resources and commodities | Earth and off-Earth deposits, world commodity prices, the rent hook into the economy (WS-08c) | — | Detailed trade networks |
+| Space map | Solar System node graph with delta-v edges and launch windows; outposts, launches | Debris, facility damage, skyhook (WS-08b) | Detailed orbital mechanics |
+| Resources and commodities | Earth and off-Earth deposits, prospecting, world commodity prices, the rent hook into the economy (WS-08c; P-CON-S1) | — | Detailed trade networks |
 | Governance | Parametric institutions, factions, and reform as a project | — | Freeform scripting |
 | Economy | Sectoral production, quantile income distribution, full tax suite with incidence outputs, bonds, monetary policy, cohort demographics, defense procurement, shadow economy and price controls | — | Detailed trade networks, finance sector |
 | R&D | World-level latent truth, polity beliefs, stochastic projects, hidden cross-field enablers; a cut first content tranche | Later content tranches | — |
@@ -71,8 +73,8 @@ There are no win conditions. The game is a sandbox with optional retrospective s
 | Basing & infrastructure | Naval, air, army, space (launch sites, ground stations) and production (shipyards, plants) facilities with capacity; overseas access by treaty | — | Base defense layouts; detailed logistics network (Core: abstract supply capacity along region edges) |
 | Munitions | Stockpiles in a few aggregate classes **held per unit or base, ≤ 2 lots per class**, consumed by combat and refilled by production (WS-11 P-CON-F2) | — | Per-munition-type tracking |
 | Strategic forces | Abstract: warhead stockpile, delivery systems, survivability and posture produce a deterrence-credibility value used by diplomacy and AI; nuclear use is a catastrophic escalation event; one nuclear-taboo scalar | — | Nuclear exchange modeling |
-| Combat | Auto-resolved operational engagements: salvo (naval, air, space) and Lanchester (ground) on the adaptive operational subgrid with altitude bands (D-12), consuming the structured unit combat view (WS-11 `UnitCombatView`). **Standing rules of engagement** per group or posture: engage, evade if the forecast win chance is below a threshold, withdraw below a strength threshold (D-8) | Pause-and-choose contact phase; theater missile-defense overlay | Any tactical layer; cyber/EW beyond a modifier |
-| UI | Text-first, SVG vector, MIL-STD-2525 symbols, ASCII fallback; maps are the only real graphics. Every spec's UI data fits a named screen (WS-09 paper design) | Data that fits no Core screen | 3D |
+| Combat | Auto-resolved operational engagements: salvo (naval, air, space) and Lanchester (ground) on the adaptive operational subgrid with altitude bands (D-12), consuming the structured unit combat view (WS-11 `UnitCombatView`). **Standing rules of engagement** per group or posture: engage, evade if the forecast win chance is below a threshold, withdraw below a strength threshold (D-8) | Pause-and-choose contact phase; theater missile-defense overlay; break-off by re-forecast (P-CON-C1) | Any tactical layer; cyber/EW beyond a modifier |
+| UI | Text-first, SVG vector, APP-6 symbols via milsymbol (P-CON-U1), ASCII fallback; maps are the only real graphics. Every spec's UI data fits a named screen (WS-09 paper design) | Data that fits no Core screen | 3D |
 | Saves | Compressed disk saves; in-memory snapshot budget 16 MB (WS-02 P-02-R1/R2) | — | — |
 
 ## 4. Setting
@@ -106,11 +108,11 @@ Every model choice below is provisional until its workstream spec is approved. D
 
 | System | MVP depth | Baseline model | WS |
 |---|---|---|---|
-| Macroeconomy | Deep | A few sectors with CES/Cobb-Douglas production and a tech multiplier; capital accumulation; stochastic shocks; Markov regime states | WS-03 |
-| Taxation | Deep | Lognormal-body/Pareto-tail income and wealth distributions in about 20 quantile bins. Any schedule can be applied: progressive income, wealth, corporate, VAT/sales, capital gains, estate, tariffs, subsidies. Behavioral response comes from an elasticity of taxable income. Incidence by tax × bin is an output | WS-03 |
+| Macroeconomy | Deep | A few sectors with CES/Cobb-Douglas production and a tech multiplier; capital accumulation; stochastic shocks; Markov regime states; IS-curve demand gap; per-polity structural beliefs (P-1) drive the budget projection (P-CON-E1) | WS-03 |
+| Taxation | Deep | Lognormal-body/Pareto-tail income and wealth distributions in about 20 quantile bins. Any schedule can be applied: progressive income, payroll (P-CON-E1), wealth, corporate, VAT/sales, capital gains, estate, tariffs, subsidies. Behavioral response comes from an elasticity of taxable income. Incidence by tax × bin is an output | WS-03 |
 | Public finance | Deep | Deficits financed by bonds. Yield = f(debt/GDP, inflation, credibility, risk), so debt spirals can emerge (TNO-inspired). | WS-03 |
 | Monetary | Medium | Central bank independence is a governance parameter. An independent bank follows a Taylor-type rule. Inflation comes from a simple Phillips curve. | WS-03 |
-| Demographics | Medium | Cohort-component model in 5-year bands. Fertility and mortality depend on income, tech, and policy. | WS-03 |
+| Demographics | Medium | Cohort-component model with single-year cohorts, two sexes, stepped annually; content and every interface use 5-year bands (P-CON-E1). Fertility and mortality depend on income, tech, and policy. | WS-03 |
 | Governance | Deep | Selectorate theory (S, W, public vs. private goods) plus veto players. A government type is a parameter set. Reform is a coalition-gated project with crisis risk. Colonial administrations run a macro preset and can win independence. | WS-04 |
 | Factions | Deep | Interest vectors over policy space plus power weights. They drive stability and economic behavior (investment, R&D talent, labor). | WS-04 |
 | R&D | Deep | P-1 latent truth; science fields vs. engineering projects; TRL-scaled lognormal cost and schedule growth; beta line viability; mixture performance; hidden enablers; funding-scaled slots (WS-05 P-CON) | WS-05 |
@@ -129,7 +131,7 @@ Every model choice below is provisional until its workstream spec is approved. D
 | Space | Thin | Hohmann Δv graph over orbit-regime nodes, synodic windows, launches, outposts and stations (WS-08b P-CON) | WS-08b |
 | Resources and commodities | Thin | Deposit truth and prospecting (P-2), world commodity prices and resource rents (WS-03 hook) (WS-08b P-CON) | WS-08c |
 | Nonstate actors | Full only | Insurgency, civil war, covert action | WS-12 |
-| UI | Thin | Tauri webview, SVG, MIL-STD-2525 symbology, text-first | WS-09 |
+| UI | Thin | Tauri webview, SVG, APP-6 symbology via milsymbol (P-CON-U1), text-first | WS-09 |
 
 ### 6.1 Force echelons
 
@@ -149,7 +151,7 @@ Variants such as marines and amphibious forces, airborne, carrier air wings, and
 
 - `crates/sim-core`: pure Rust simulation library (P-4, P-5).
 - `crates/cli`: headless runner, batch Monte Carlo, scenario I/O.
-- `app/`: Tauri shell with an HTML/CSS/JS front end consuming sim-core (ADR-0002). 2525 symbols likely via the `milsymbol` JS library (to be verified).
+- `app/`: Tauri shell with an HTML/CSS/JS front end consuming sim-core (ADR-0002). APP-6 symbols via the pinned `milsymbol` JS library (MIT; WS-09 UI-080, P-CON-U1).
 - `content/`: data files in RON, with prose in Markdown (ADR-0001).
 - `prototypes/`: model sketches in Python or MATLAB.
 
@@ -180,7 +182,7 @@ All `SYS-` rows are Core.
 | SYS-005 | Technology truth SHALL be sampled per world; polities hold beliefs. | The same seed gives the same truth for every polity. Beliefs converge toward truth as research increases. | Core |
 | SYS-006 | Polities SHALL run at high or macro fidelity and can switch tiers. | A tier switch conserves the key aggregates (GDP, population, military power) within tolerance. | Core |
 | SYS-007 | The setting (polities, ownership, start state, start date) SHALL be content data, separate from the map. | A test scenario adds a polity using data files only. A test scenario with a start year other than 1955 loads and runs one tick; a CI check finds no hard-coded start year in sim code. | Core |
-| SYS-008 | Performance: one monthly tick with the Core polity counts SHALL take under 100 ms on mid-range hardware (provisional). | Benchmark run in CI: player + 3 high-fidelity AI + macro polities to a total of 55, ~300 tracked units per high-fidelity polity. | Core |
+| SYS-008 | Performance: one monthly tick with the Core polity counts SHALL take under 100 ms on mid-range hardware (provisional). | Benchmark run in CI: player + 5 high-fidelity AI + macro polities to a total of 55, ~300 tracked units per high-fidelity polity (D-17a, P-CON-R11; WS-02 ARC-090). The 6-HF case is the gate: more high-fidelity polities need a new bench. | Core |
 | SYS-009 | Forces SHALL be composed from data-driven formation templates. Only the tracked echelon per domain (§6.1) exists as a map entity, and each tracked unit exposes aggregates with breakdowns. | A new template defined only in content files can be built and deployed. A unit's aggregates equal the rollup of its sub-units and equipment, with breakdown terms that sum to the value. | Core |
 | SYS-010 | Integration gates: AI-only batches SHALL fall inside world-level bands before the next milestone starts. **G1** after M5 (triad live; diplomacy and forces stubbed; the smallest polity set that tests the coupling): growth, debt-crisis frequency, coup and revolution rates by regime, tech-pace dates. **G2** after M6 (everything live, DATE setting, 1955–2060): G1's bands plus war frequency, decolonization timing, alliance reliability, and first-satellite and first-crewed-landing dates. | `cli batch` over the WS-10 gate scenarios; each band's statistic lies inside its range. Bands, N and runtime are set in the WS-10 gate plan [D]; specs settle before the gate runs. | Core |
 | SYS-011 | The player SHALL be able to delegate any subsystem to its AI policy (Manual, Advisor or Auto) and advance time until an interrupt fires. | With every subsystem on Auto, a full run is an AI-only run and passes SYS-002. Advisor shows the AI's proposed orders without applying them. Advance stops on the first tick that raises a selected interrupt kind, on an always-on kind, or after the tick cap. Delegation changes go through the input log; replay reproduces the state hash. | Core |
@@ -205,7 +207,7 @@ All `SYS-` rows are Core.
 | WS-11 | Force design, manpower, basing, munitions, strategic forces | Design → prototype → code |
 | WS-12 | Nonstate actors and covert action (Full; no spec until after M8) | Design → code |
 
-**Order from here:** the WS-01 reform → owner revisions (tiering pass plus inbound reform proposals) for WS-02, 03, 04, 05, 06, 07, 08a, 08b/08c and 11, in any order → WS-09 paper design and the WS-10 gate plan in parallel → M5 → G1 → M6 → G2 → M7 → M8. WS-10 runs throughout; WS-12 starts after M8.
+**Order from here (v0.7):** response waves (`prompts/response/README.md`) → WS-10 gates (G1/G2 plan) → M4f/M4g → M2 → M5 → G1 → M6 → G2 → M7 → M8. WS-10 runs throughout; WS-12 starts after M8.
 
 ## 11. Open questions
 
@@ -217,11 +219,11 @@ All `SYS-` rows are Core.
 | OQ-4 | Can the claude.ai Project sync from this repo, avoiding duplicated docs? | **Closed:** yes, for retrieval. The sync is filtered to `docs/`, `prompts/`, `.claude/`, `CLAUDE.md`, `README.md` and `.gitignore`; Full annexes go under `docs/specs/full/`, excluded from the sync once Sean adds the rule in `prompts/project-setup.md` (POAM #133). Sync is manual ("Sync now") |
 | OQ-5 | Tauri vs. a pure-Rust UI (egui/iced) for a text-heavy interface | **Closed:** Tauri (ADR-0002) |
 | OQ-6 | Where force state lives in the WS-02 world model | **Closed:** `force` block owned by WS-11, written in R5b and R6b; WS-07 writes `engagements` only (WS-02 §3.3, ARC-024) |
-| OQ-7 | Final grouping of the colonial regions into latent polities (≤ 8, total ≤ 55; federations and confederal forms allowed; fewer where a region is expected to be quiet) | WS-08a (P-08a-R1) |
-| OQ-8 | Size of the Core content tranche for R&D lines, components, hulls and force templates (target ≈ ⅓ of the current tranche 1 [D]) | WS-05, WS-11 owners, at their tiering pass |
+| OQ-7 | Final grouping of the colonial regions into latent polities (≤ 8, total ≤ 55; federations and confederal forms allowed; fewer where a region is expected to be quiet) | **Closed:** 8 latent colonial polities, Western New Guinea stays `Colonial` (WS-08a v0.5 D11, WLD-026) |
+| OQ-8 | Size of the Core content tranche for R&D lines, components, hulls and force templates (target ≈ ⅓ of the current tranche 1 [D]) | **Closed:** WS-05 §6.3 and WS-11 §6.4 (P-CON-F3) |
 | OQ-9 | Gate bands, N (in polity-runs) and runtime for G1 and G2, and the per-spec batch N | WS-10 gate plan |
-| OQ-10 | Who can decline an engagement under `EvadeIf` (detection and speed rule in the engagement generator) | WS-07 (P-07-R1) |
-| OQ-11 | Which notification kinds are always on for interrupts, and the default advance tick cap | WS-02 (P-02-R3), WS-09 |
+| OQ-10 | Who can decline an engagement under `EvadeIf` (detection and speed rule in the engagement generator) | **Closed:** an initiator can always withhold; a target declines only if mobile (Sea, Air, Space), not surprised, it detected the initiator and it is at least as fast (WS-07 §4.2.5, CBT-027; P-CON-C1) |
+| OQ-11 | Which notification kinds are always on for interrupts, and the default advance tick cap | **Closed:** every Critical kind visible to the player plus `deadline` kinds while the player's subsystem isn't Auto; defaults add the owners' ● kinds; cap 12 from {1, 3, 6, 12, 24, 60} (§2; WS-02 OQ-A7, WS-09 §4.5.4; P-CON-A1, P-CON-U2) |
 
 ## 12. Research backlog
 
