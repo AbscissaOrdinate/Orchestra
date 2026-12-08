@@ -3,7 +3,29 @@ Owner: WS-05 · Main file: `docs/specs/WS-05-rnd.md` (Approved v0.4.2 → v0.5) 
 
 Full-tier behavior and reference text moved out of the main file (D-14, `docs/specs/README.md` § Tiering). The main file keeps every requirement row, §1, §3 interfaces in full shape and the Core model. Section numbers here match the main file. This annex is excluded from the Project sync; Claude Code sessions porting Full behavior read it.
 
-## A. Change history (v0.2–v0.4.2, moved verbatim)
+## A. Change history (v0.2–v0.7, moved verbatim)
+
+**v0.7 (P-05-R2, 2026-12-04; POAM #330; Core row count changed, so re-approval).** Applies the owner's capability-requirements proposal (`docs/design/P-05-R2-capability-requirements.md`, committed here; owner decisions: no component requirements in Core, competition in Core, the derived stats, requirements as the default design path).
+- **New §4.13:** capability requirements (threshold/objective, KPP/KSA, ≤ 8 parameters, mandatory sustainment and cost parameters), staff drafts, contractor competition with bids, priced trades, at-risk notices, requirement changes, verification and waivers. Requirements are the default design path; `StartDesign` with a hand draft stays as sole source.
+- **Elsewhere:** six derived stats (§4.6.3 item 7); design-margin and know-how terms in u (§4.5.3); APUC and PAUC (§4.7.5); contractor draws (§4.8.5); hull options with `opt.naval` (§4.6.7); orders, types, pure functions and five `rnd.*` kinds (§3.2, §3.3, §3.10, §3.11); AI rule pending P-06-R5 (§3.5).
+- **Trimmed to Full (P-05-R2 §14 order, first item):** multiyear commitments and their liability (annex §Q, RND-127). APUC and PAUC stay Core. Philosophy draws and the margin term stay Core: they are cheap and carry B10 V1(b) and the "just fits" lesson.
+- **§18 questions answered (§9, OQ-R7–R11):** IB reads the start-state GDP at worldgen (no P-03 row); one global speed unit, km/h; revisions re-verify by default; rivals aff < 0 with fallback to all; bid cap 3 kept.
+- **Fix on applying:** RND-115 tests the pre-clamp competence draw (the 1.5 clamp biases the post-clamp IB shift by ≈ 0.003 [V: computed]).
+- **Tiering:** Core 82 → 99 (+17: RND-110–126), Full 10 → 11 (RND-127). 110 rows.
+
+**v0.6 (response revision, 2026-12-02; POAM #200; Core content changed, so a light re-approval).**
+- **Core tranche (P-05-K1, P-08b-T1):** new line `civ.offshore` (2 generations: `cap.offshore`, then `cap.arctic`); `sen.eoir` grants `cap.observatory.1` (g1) and `cap.orbital_spectrometry` (g2) and carries the new `comp.sat.survey_sensor`; `spc.reentry.g2` grants `cap.aerocapture` (WS-08b WLD-067). Now 47 lines, 6 singletons, 125 nodes, 45 components (§6.3). `cap.lander` and `cap.observatory.2/3` stay Full.
+- **AI triage (P-05-D2, S-12):** θ_kill 0.30, always pause on `Penalty`, start at m_sci ≥ 0.67, in `ai.ron` (§3.5, RND-108). Closes the WS-05 part of #141.
+- **Sean S7 (#193):** S-11, a science gate hint is conclusive viability evidence (§4.4, RND-026); S-13, paused and `Blocked` projects hold no slot (§4.5.1, RND-030).
+- **Text and shape:** `believed_stats_band` (P-05-U1, §3.10, RND-055); contractor register is Full (P-05-U2, annex §F); WS-08c citations (P-05-S1, §3.7); Core = player + 5 HF AI (P-05-R1, D-17a). Tiering unchanged: Core 82 · Full 10.
+
+**v0.5 (owner revision, 2026-11-30; POAM #125; re-approved 2026-12-02, #145).**
+- **Tiering (P-11, D-13, D-14).** Every row has a Tier. Full: contract types beyond `Arsenal`/`CostPlus`/`FixedPrice`, contractor capital beyond fixed-price outcomes and fees, distress and bailout (new RND-046), competence evolution, private ventures, reverse engineering, `SciBoost`, niche craft, second-hand sales (new RND-096), shipyard capacity (new RND-072); each keeps its interface shape with a Core default (§3.2). RND-066 merged into RND-065. `Arsenal` stays Core: cost-plus at zero fee for state bureaus, emitted by the WS-06 AI rule, no extra code path.
+- **Core content tranche (OQ-8, D-17)** by ID in §6.3: 123 of 339 nodes; POAM #35 authors only it.
+- **Annex** `docs/specs/full/WS-05-full.md`: Full behavior, Full-row criteria, §0 and §2.1, calibration evidence, full content lists, change history, closed §8/§9 text.
+- **Inbound applied** (§8): P-05-C2, P-05c–g, P-05-D1, P-05-A1; P-05a/b marked applied. **#93** answered (§3.7); **#120** noted (§6.2). Notifications mapped to `rnd.*` kinds (§3.11, RND-107); AI policy hosted (§3.5, RND-108).
+- Not here: M2(b) tuned values and S-11–S-13 (POAM #34). Batch sizes in polity-runs (D-9); Core high-fidelity polities: player + 3 AI (D-17; player + 5 from v0.6, D-17a).
+
 
 **v0.4.2 (WS-07 P-05-C1, 2026-11-29):** `TargetClass` is a WS-07 content index (`TargetClassIdx`, `content/core/combat/target_classes.ron`) carrying a code-level medium; every hull names one, rotary hulls `rotary` and the ground-effect hull `ground_effect` (§3.6, §6.3, RND-106). P-07a is closed by WS-07 v1.0. Structure and interfaces are frozen for approval; tuned §4 values follow in v1.x once M2(b) is done (POAM #34).
 
@@ -227,6 +249,18 @@ Innovation should feel uncertain, and the uncertainty should have causes the pla
 | Make, license or buy; supply-chain dependency | Four acquisition paths trade cost, lead time and dependency; component provenance carries embargo risk | 4.8 |
 | Fast-follower advantage | Fielding a design is public; everyone else learns that its technologies work | 4.2.4 |
 | Industrial base atrophy; a strong base creates options (Full) | Contractor competence decays without work; capital-rich firms with a strong home industrial base innovate privately | 4.8.5, 4.8.6 |
+| State the capability, not the solution (v0.7) | Requirements name `DesignStats` values and flags; contractors choose components; mandated components shrink the trade space and bids show the cost | main §4.13.1, §4.13.3 |
+| Threshold vs. objective; no gold plating | Value is linear from threshold to objective and flat above it | §4.13.4 |
+| The trade space is priced | Every bid quotes the cost and months saved by relaxing each binding KPP | §4.13.4 |
+| Hard requirements cost money and time through technology risk | A threshold past `Proven` forces immature components → higher u → §4.5.3 growth; beyond any `Known` generation → a no-bid naming the tech to develop | §4.13.3, §4.5.3 |
+| Design margin | Drafts that use nearly all mass or power carry extra growth (ATF's takeoff-weight goal rose from 50,000 to 60,000 lb [V]) | §4.5.3 |
+| More KPPs, fewer feasible designs | Each KPP constrains the bid search; cost comes from the constraints, not a penalty term | §4.13.3 |
+| Requirements creep after award | `ChangeRequirement` prices the needed `ChangeSpec`s; ×2 after design freeze | §4.13.5 |
+| Verification and waivers; contract type allocates performance risk | `achieved` is tested per threshold; a missed KPP is waived or revised, at the contractor's expense under fixed price (KC-46) | §4.13.6 |
+| Quantity and unit cost; the death spiral | Cost caps are APUC at a planned quantity; cuts raise APUC and PAUC (F-22: 750 planned, 187 bought [V]) | §4.7.5 |
+| Sustainment is a requirement | Availability and O&S are mandatory parameters (JCIDS Sustainment KPP [V]); maintainability is a design stat | §4.13.1, §4.6.3 |
+| Competition and industrial base | Contractor competence, specialties, capital and philosophy are drawn; a strong base gives better bids | §4.8.5 |
+| Multiyear commitment trades flexibility for price (Full) | Discount vs. termination liability | annex §Q |
 
 ## O. Sources for Full text (moved from main §10 in v0.5)
 
@@ -247,3 +281,24 @@ Innovation should feel uncertain, and the uncertainty should have causes the pla
 | RND-086 | c = 1.5 → mean excess and CV ÷ 1.5 (1e-12); +0.05 per completed project; 10 idle years → c decays by 1%/yr to the 0.5 floor. |
 | RND-087 | Requires a design in `reverse_eligible` (else rejected); effort 0.5 × (0.25 with blueprints); result has domestic provenance. |
 | RND-096 | Fixture: a WS-11 `SellUnit` listing priced A(N_ref) × remaining life share × 0.6; on sale the buyer receives one `Delivery` with `age_months` = the unit's age and its O&S starts at that age; the listing is gone the same tick. Core: `SellUnit` listings are rejected. |
+| RND-127 | With Full enabled: `Multiyear` lot cost × 0.93 and stopping a line short of the commitment pays L = 0.07 × commitment value from `defense_procurement` to contractor capital (`rnd.multiyear_liability`); each other §Q item, when implemented, leaves the Core §4.13 types and orders unchanged (Core fixtures RND-110–126 still pass). |
+
+## Q. §4.13 Full: commitments and requirement extensions (v0.7, P-05-R2; v0.8 variant items, P-05-R3–R7), RND-127
+
+Rationale and anchors: `docs/design/P-05-R2-capability-requirements.md` §5.4, §16.
+
+**Multiyear commitments** (moved from the proposal's Core on applying; first item of its §14 trim order). `ProductionLine.commitment = Multiyear { quantity, months }`: lot cost × (1 − d_MY), d_MY = 0.07 [D; CRS R41909: estimates mostly 5–10% [V]]. If the line stops, or a `SetRate` makes the commitment unreachable in its window, the government pays a termination liability L = d_MY × the commitment's value at contract prices (it gives the discount back) [D], from `defense_procurement` to the contractor's capital, with `rnd.multiyear_liability`. Anchors: GAO-06-991T, F-22 multiyear savings ≈ $225M (2.7%) vs. cancellation costs up to $201M [V]; FAR 49.202 pays for work done and preparations, not anticipated profit [V]. AI: `Multiyear` in Peace or Tension when the design is its only one in the hull class [D].
+
+**Other Full extensions** (each keeps the Core `Requirement`, `Bid` and order shapes):
+- mission-level requirements across hull classes;
+- competitive prototyping (fly-off) and bid and proposal costs (ATF teams spent ≈ $650–675M of their own money in Dem/Val [V, secondary]);
+- award and incentive fees for exceeding objectives;
+- variant families and commonality (validation case V5, JSF-like: planned ≈ 80% common parts, ≈ 20% by 2017 [V, secondary]);
+- joint multi-service requirements (V6, TFX-like [R]);
+- subsystem (component) targets;
+- contractor competence and know-how evolution (know-how gained on wins and lost in idle years, alongside annex §F's competence rule);
+- battle-damage repairability;
+- WS-07 and WS-11 use of `availability` and `combat_radius` (P-11-R2(c)).
+- **Buyer exclusivity on funded variants (v0.8, P-05-R5, OQ-R14):** `Variant { base, draft, exclusivity_months }`; the seller may not `Procure` the variant for itself, nor sell it to a third polity, until that many months after acceptance [D]. Core has no field and the seller adopts freely.
+- **Buyer-attached requirement on a variant (v0.8, P-05-R7):** the buyer names one of its requirements; the seller's project is verified against it at acceptance; a missed KPP blocks deliveries to the buyer (not the seller's own `Procure`) until the buyer waives it or a fixed-price revision passes, by the §4.13.6 rules.
+
