@@ -1,9 +1,11 @@
 # WS-02 — Architecture & Data Model
-Status: Approved v1.5 (2026-11-30; v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-11-30
-Tiering: Core 53 SHALL · Full 2 SHOULD · annex: none
+Status: Draft v1.6 (2026-12-07, response session; awaiting re-approval, POAM #280) · Approved v1.5 (2026-11-30; v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-12-07
+Tiering: Core 60 SHALL · Full 2 SHOULD · annex: none
 
 Tags: **[V]** verified (source or measurement given) · **[R]** recalled, not checked · **[D]** design choice.
 Decisions are recorded in ADR-0004 to ADR-0009. This spec is the contract that WS-03 to WS-09 code against.
+
+**v1.6 changes (response cycle 2026-12, wave 2; re-approval needed because Core interfaces change):** P-02-R6 (D-17a): Core is player + 5 high-fidelity AI, so the 6-HF case is the SYS-008 gate; §5 and ARC-090 restated at 6 HF with the v1.6 additions (still ≤ 100 ms, snapshot ≈ 8.1 / 9.8 MB of 16). Notification kinds (P-02-T1, G1, G3, F1, C3, K1, S2, D4(d)): registered by each owner's increment; §3.3 gains one index table (99 kinds, 8 prefixes) and a `deadline` flag, so the always-on rule covers WS-06's decisions that the player's silence settles. P-02-D4 (as amended in WS-06 v0.4): `SubsystemSet`, `advise` returns `ai::advise` (purpose ADVISE), `SetRebelSupport`; P-02-D5 (`DipView` hides others' rebel ops and sightings); `dip.compliance` corrected to 3 subjects. P-02-E1: `PolityView::econ()`, `own()`/`other()` read `gdp_official`. P-02-U1 (this tick's observations kept), U2 + G2 (`TickReport`, `validate_orders` returning `GatePreview`), U3 (`Recorder`, outside `World` and the hash), U4 (front-end allowlist), U5 (`Stop::EndOfRun`, `header.end`). P-02-W3 (UI-only files outside the content hash), P-02-W4 (accepted with change: an `AiHigh` scenario override instead of a CLI flag, so replay needs no new header field). P-02-F1 (`SetRoe`, `ForcesAbsorbed`, `BaseInactive`, R5b reads `dip.absorbed`), P-02-F2 and P-02-S1 (text). New Core rows ARC-005, 017, 055, 056, 110, 111, 112; changed ARC-012, 016, 027, 028, 029, 090. Outbound P-05-A2, P-06-A2, P-08a-A1, P-09-A1, P-11-A2 (§9.2).
 
 **v1.5 changes (WS-01 reform, D-1–D-18):** Tier column, SHALL/SHOULD wording. Applied P-02-R1 (16 MB snapshot, ≤ 55 polities, bench at Core counts), P-02-R2 (compressed disk saves, Full), P-02-R3 (delegation; interrupts as a session setting, not an order), P-02-R4 (notification contract), P-02-R5 (start date from content), P-02-D1 (`dip` block, `dip.*` ranges), P-02-D2 (public aggregates in `PolityView`), P-02-D3 (polity death). Recorded the M4d/M4e conventions (POAM #38, #101, #102, #115–#117). New rows ARC-027, 028, 029, 054, 064, 084; no merges, no IDs retired.
 
@@ -74,6 +76,14 @@ Dependencies for `sim-core` (each justified, all pinned in `Cargo.lock`, RNG cra
 
 **Lint scope (v1.5, POAM #38).** `clippy.toml` sits at the workspace root, so its ARC-004 bans apply to every member. A member outside `sim-core` may opt out for one item with an item-scoped `#[allow(clippy::disallowed_types, clippy::disallowed_methods)]` and a comment giving the reason: the CLI `bench` timer (`Instant`, §3.9) and the Tauri crate's generated `HashMap`. `sim-core` has no such `allow` (ARC-004).
 
+**Front-end allowlist (v1.6, P-02-U4; ARC-005).** The `app/` front end (WS-09) may use only these packages and assets; `app/package.json` pins exact versions:
+
+| Package or asset | Version | License | Scope | Why |
+|---|---|---|---|---|
+| `milsymbol` | 3.0.x [V 3.0.6, npm registry 2026-12-07] | MIT [V: npm] | runtime | APP-6 unit symbols (WS-09 §4.7; Sean S10) |
+| `@playwright/test` | 1.65.x [V 1.65.2, npm registry 2026-12-07] | Apache-2.0 [V: npm] | dev only (`devDependencies`) | Headless front-end tests against a mock IPC (WS-09 D12) |
+| Liberation Serif, Courier Prime, IBM Plex Mono, VT323 | as bundled | SIL OFL 1.1 [V: WS-09 §2.2 license table] | bundled font files under `app/` | WS-09 D7 typography; no network font loading |
+
 `cli` adds `clap` (derive) 4.6.x [V 4.6.9] and `serde_json` 1.0.x [V 1.0.154]. Graph search (delta-v shortest path) uses `std::collections::BinaryHeap`; no `petgraph` [D]. Errors are a hand-written enum; no `thiserror`/`anyhow` in sim-core [D].
 
 ### 3.2 World state model
@@ -96,6 +106,7 @@ pub struct Tick(pub u32);      // months since scenario start; Date derived from
 pub struct WorldHeader {
     pub seed: u64, pub scenario: String, pub content_hash: [u8; 32], pub tick: Tick,
     pub start: YearMonth,                 // scenario start, copied from content at worldgen (v1.5, P-02-R5)
+    pub end: YearMonth,                   // last month played, copied from `Scenario.end` (v1.6, P-02-U5, §3.3)
     pub player: Option<PolityId>,         // None = headless (every polity AI); in the state hash (v1.5, #116)
     pub delegation: [Delegation; SUBSYSTEMS],   // the player's per-subsystem mode (v1.5, P-02-R3, §3.3)
     pub subject_ranges: Vec<SubjectRange>,      // §3.2 order (ARC-016)
@@ -113,9 +124,11 @@ pub struct World {
     pub econ: Vec<EconBlock>,             // WS-03 (stub in M4)
     pub gov:  Vec<GovBlock>,              // WS-04 (stub in M4)
     pub rnd:  Vec<RndBlock>,              // WS-05 (stub in M4)
-    pub force: Vec<ForceBlock>,           // WS-11 (stub in M4): units, groupings, manpower, munitions, bases
-    pub resources: ResourceState,         // world-level, WS-08 (v1.2, P-02b): prices, deposits, rents
-    pub space: SpaceState,                // world-level, WS-08 (v1.2, P-02b): positions, Δv, missions, facilities, debris, orbital assets
+    pub force: Vec<ForceBlock>,           // WS-11 (stub in M4): units, groupings, manpower, munitions, bases,
+                                          // contact logs (high-fidelity polities; v1.6, P-02-F2)
+    pub resources: ResourceState,         // world-level, WS-08c (v1.2, P-02b; v1.6, P-02-S1): prices, deposits, rents,
+                                          // surveys, body discoveries; written in R1 (order fields) and R2
+    pub space: SpaceState,                // world-level, WS-08b (v1.2, P-02b): positions, Δv, missions, facilities, debris, orbital assets
     pub engagements: Vec<EngagementRecord>, // WS-07, this tick only; schema: WS-07 §3.4 (v1.4, P-02-C1)
     pub control: ControlState,            // world-level, WS-07 (v1.4, P-02-C1): military occupation per region, WS-07 §3.5
     pub dip: DipState,                    // world-level, WS-06 (v1.5, P-02-D1): relations, runtime ownership, treaties,
@@ -124,6 +137,7 @@ pub struct World {
                                           // pub(crate) I1 writer (ARC-014; v1.4, POAM #48)
     pub events: Vec<Event>,               // this tick only
     pub notifications: Vec<Notification>, // this tick only (v1.5, P-02-R4, §3.3)
+    pub observations: Vec<Observation>,   // this tick's observations as I1 applied them, in push order (v1.6, P-02-U1)
 }
 
 pub struct Polity {
@@ -154,10 +168,10 @@ Rules: every collection in `World` is a `Vec` or `BTreeMap`. Subsystem blocks ho
 | 1 | `eco.structural` | WS-03 | 6 per polity | hold it |
 | 2 | `rnd.tech` | WS-05 | 3 per tech (viability, perf, cost; `tech_base + 3·t + k`) | omit |
 | 3 | `rnd.repeatable` | WS-05 | 1 per repeatable line, level-bound (RND-105) | omit |
-| 4 | `wld.deposits` | WS-08b | 1+ per deposit | hold it |
+| 4 | `wld.deposits` | WS-08c (v1.6, P-02-S1) | 1+ per deposit | hold it |
 | 5 | `force.intel` | WS-11 | 6 per polity, every polity observed (potential Land/Sea/Air/Space, warheads, second strike; Log scale on value + 1) | omit |
 | 6 | `dip.polity` | WS-06 | 3 per polity (legitimacy L, unrest R: Logit; net support Σ: Linear) | omit |
-| 7 | `dip.compliance` | WS-06 | 2 per polity (Strategic, Presence obligation violated; binary mixture, WS-05 §4.2.3) | omit |
+| 7 | `dip.compliance` | WS-06 | 3 per polity (Strategic, Presence obligation violated, supporting rebels (`Subversion`); binary mixture, WS-05 §4.2.3; 3 since WS-06 v0.3, corrected in v1.6) | omit |
 
 The ranges are recorded in `World.header` and are identical for every polity. A subsystem may own more than one range. A polity's `BeliefBlock` stores one optional slice per range, so a macro polity omits the ranges marked "omit": it holds only `MacroRnd { level: [f64; 12] }` and WS-06's `macro_est`, and no tech, repeatable, force-intel or `dip.*` beliefs. Ranges 6–7 are added by the WS-06 increment's PR (as built, M4d has ranges 1–5).
 
@@ -190,6 +204,8 @@ pub struct Observation { pub polity: PolityId, pub subject: SubjectIdx, pub valu
 
 Subsystems never call `observe` directly: they push `Observation`s, and the Observe stage (I1) applies them all in push order. That keeps one belief mechanic (P-2) and one writer for `beliefs`.
 
+**Kept observations (v1.6, P-02-U1, accepted with one change).** After applying them, I1 moves the tick's list into `World.observations` (I1 is its only writer; the next tick replaces it, like `events`). The ring therefore holds 12 ticks of "evidence on file" for a belief annex (WS-09 UI-034), and older ticks come back by replay like any other state. Change: `Observation` gets no `tick` field, since the snapshot that holds the list dates it (snapshot n holds tick n − 1's observations, §3.5 convention). Every polity's observations are in the list; a reader shows a polity only its own (`polity == viewer`), and `PolityView` does not expose the list (P-2). ≈ 3,000 per tick at 6 high-fidelity observers × ~48 B ≈ 0.15 MB per snapshot [D: WS-09's estimate rescaled].
+
 **I1 post-observation hooks (v1.4, P-02b).** After every observation of the tick is applied, I1 runs a fixed, hand-written list of hooks, each `fn(world: &World, beliefs: &mut BeliefsWriter, ctx: &mut TickCtx)`. A hook sees this tick's post-observation beliefs and the I1 stage-start state of everything else, and may only re-bind or re-initialize subjects in its own ranges. The MVP list has one entry: WS-05's repeatable re-bind (a line whose level advanced this tick gets its subject reset to the next level's prior). Hooks are part of the single I1 writer, so the one-writer rule holds. `BeliefsWriter` is the `pub(crate)` handle that I1 uses for both steps. As built (M4d, #117(d)): I1 takes the beliefs out of `World` while the hooks run, so `world.beliefs(p)` is empty inside a hook; a hook reads this tick's post-observation beliefs through its `BeliefsWriter`.
 
 ### 3.3 Tick pipeline
@@ -201,16 +217,16 @@ Stages run in this fixed order every tick [D]:
 | D1 Orders | Take player orders for this tick from the input log/UI; validate | `orders` queue | all |
 | D2 AiDecide | AI polities emit orders (WS-06 `ai::decide`, `AI_POLICIES`); the player's delegated (Auto) subsystems emit orders the same way (v1.5, P-02-R3) | `orders` queue | `PolityView` only (ARC-012) |
 | R1 ApplyOrders | Route each validated order to the owning subsystem's `apply_order`; rejected orders become events; `SetDelegation` writes `header.delegation` | each block, for its own orders; `dip` (WS-06); `header.delegation` (WS-02) | all |
-| R2 Exogenous | Shocks and regime switches (WS-03); commodity prices, deposit production, rents, discoveries (WS-08b). No scripted events (D-3, v1.5) | `econ` shock state (WS-03), `resources` (WS-08) | stage-start |
+| R2 Exogenous | Shocks and regime switches (WS-03); commodity prices, deposit production, rents, surveys, discoveries (WS-08c; v1.6, P-02-S1). No scripted events (D-3, v1.5) | `econ` shock state (WS-03), `resources` (WS-08c) | stage-start |
 | R3 Production | Output, industry learning, R&D project progress | `econ` (production part), `rnd` | stage-start |
 | R4 Finance | Tax revenue, budget, bonds, monetary, demographics | `econ` (finance part) | R3 results |
 | R5 Politics | Factions, stability, reform | `gov` | R4 results |
-| R5b Forces | Readiness and upkeep, mobilization and manpower draw, unit deliveries and lifecycle, deployments (WS-11); space movement, launches, logistics, facility supply, orbital-asset refresh (WS-08) | `force` (WS-11), `space` (WS-08) | R5 results |
-| R6 External | Diplomacy, treaties, engagements (WS-06/07). Combat reads `force` and `space` and writes `engagements`; it never writes `force` or `space`. WS-08 has no R6 function. | `dip` (WS-06), `engagements` (WS-07) | R5b results |
-| R6b Losses | Apply `engagements` to `force`: casualties, destroyed units, munitions drawdown, captured bases (WS-11); to `space`: Δv spent, facilities damaged, debris added, dead units' positions dropped (WS-08); to `control`: region occupation changes (WS-07 `cbt::apply_control`, called last) | `force` (WS-11), `space` (WS-08), `control` (WS-07) | R6 results |
+| R5b Forces | Absorbed polities' forces first (WS-11 §4.8.4), then readiness and upkeep, mobilization and manpower draw, unit deliveries and lifecycle, deployments (WS-11); space movement, launches, logistics, facility supply, orbital-asset refresh (WS-08b) | `force` (WS-11), `space` (WS-08b) | R5 results, incl. this tick's `dip.absorbed` as R1 wrote it (v1.6, P-02-F1) |
+| R6 External | Diplomacy, treaties, engagements (WS-06/07). Combat reads `force` and `space` and writes `engagements`; it never writes `force` or `space`. WS-08b and WS-08c have no R6 function. | `dip` (WS-06), `engagements` (WS-07) | R5b results |
+| R6b Losses | Apply `engagements` to `force`: casualties, destroyed units, munitions drawdown, captured bases (WS-11); to `space`: Δv spent, facilities damaged, debris added, dead units' positions dropped (WS-08b); to `control`: region occupation changes (WS-07 `cbt::apply_control`, called last) | `force` (WS-11), `space` (WS-08b), `control` (WS-07) | R6 results |
 | R7 Tier | Refresh `Polity.agg` from detail; polity death from `dip.absorbed` (§3.2); execute tier switches, and force-only promotion and demotion from WS-07's contact list (§3.8) | `polities[].agg`, `alive`, `tier`, detail `Option`s | R6b results |
-| I1 Observe | Apply all `Observation`s to `beliefs`, then run the post-observation hooks (§3.2) | `beliefs` | all |
-| I2 Report | Finalize events and notifications, record time series | `events`, `notifications`, `Recorder` | all |
+| I1 Observe | Apply all `Observation`s to `beliefs`, then run the post-observation hooks (§3.2); keep the applied list (v1.6, P-02-U1) | `beliefs`, `observations` | all |
+| I2 Report | Finalize events and notifications | `events`, `notifications` | all |
 
 A subsystem's entry point is a plain function. The pipeline calls these in a hand-written, static `stage_*` function (no runtime registry, no inventory/linker magic) [D]. "Registering" a subsystem means adding its block field to `World` and one line to the stage it belongs in.
 
@@ -238,33 +254,52 @@ fn stage_r3(world: &mut World, ctx: &mut TickCtx) {
 }
 
 pub fn step(world: &mut World, orders: &[Order]) -> TickReport; // runs D1..I2, increments tick
+
+// v1.6 (P-02-U2, P-02-G2): what the player's tick did, and a pure preview of a draft tray.
+pub struct TickReport {
+    pub tick: Tick,                          // the tick that ran
+    pub delegated: Vec<(Order, Gate)>,       // orders D2 emitted for the player's Auto subsystems, with their R1 gate
+    pub gates: Vec<(Order, Gate)>,           // the player's own (D1) orders that reached R1, with their gate
+    pub rejected: Vec<(Order, Rejection)>,   // the player polity's orders rejected this tick (D1, D2 or an owner's R1 check)
+}
+pub struct Rejection { pub reason: Cow<'static, str> }   // the `OrderRejected` event's reason (ARC-022)
+pub fn validate_orders(world: &World, orders: &[Order]) -> Vec<Result<GatePreview, Rejection>>;
+// `Gate`, `BlockReason`, `GatePreview` and `gate_preview` are WS-04's (WS-04 §3.4), re-exported by sim-core.
 ```
+
+**Tick report and order preview (v1.6, P-02-U2, P-02-G2).**
+- `TickReport` is empty when `header.player` is `None`. Its gates are `gov::gate_orders` on the R1 stage-start state and the tick's queue (D1 orders, then D2's), the call every owner makes in R1, so they equal what was applied (WS-04 GOV-064). `rejected` comes from the tick's `OrderRejected` events whose polity is the player. Before the WS-04 increment the stub gate is `Allowed { pc_cost: 0 }`.
+- `validate_orders` is pure and takes `&World` (the committed state the orders will meet). It runs the D1 validator on each order (dead polity, wrong tick, out-of-range value, `"delegated"`, and `"not player"` for any order whose polity isn't `header.player`), then `gov::gate_preview` on the orders that pass, in log order, so PC spent by earlier orders is deducted (WS-04 §3.4). Owners' R1 checks that need the tick's state (e.g. a crisis already closed) are not previewed; they appear in the next `TickReport.rejected`.
+- Placement [D] (WS-04's recommendation): a session call on `&World`, like `gate_orders`, not a `PolityView` accessor. Veto margins and ethics slacks are the player's own-polity truth; keeping them off `PolityView` keeps them out of D2 (ARC-012), and the player's `"not player"` rule keeps another polity's margins out of the client. WS-09's `validate` and `gate_preview` commands are both this call (P-09-A1).
 
 **Force state (ConOps OQ-6).** WS-11 owns `force` and writes it in two stages: R5b (its own dynamics) and R6b (applying combat results). WS-07 only ever writes `engagements`. Losses therefore reach `force` and `agg.military_power` in the same tick, and the one-writer-per-block-per-stage rule holds. Known lag: manpower drawn in R5b reduces the labor force seen by WS-03 the following tick.
 
-**Space and resource state (v1.2, P-02b/c).** WS-08 owns `resources` (written in R2) and `space` (written in R5b and R6b), so combat in R6 sees this tick's positions. Known lags: R2 reads last tick's `f_g`, GDP and FX; WS-08 in R5b reads `force` at stage start, so a unit WS-11 delivers in R5b gets a position, and can launch or fight, from the next tick (WS-08b §3.3).
+**Space and resource state (v1.2, P-02b/c; v1.6, P-02-S1).** WS-08c owns `resources` (written in R1 for its order fields and in R2) and WS-08b owns `space` (written in R1, R5b and R6b), so combat in R6 sees this tick's positions. Known lags: R2 reads last tick's `f_g`, GDP and FX; WS-08 in R5b reads `force` at stage start, so a unit WS-11 delivers in R5b gets a position, and can launch or fight, from the next tick (WS-08b §3.3).
 
 **Control state (v1.4, P-02-C1).** WS-07 owns `control` and writes it only in R6b, from this tick's `engagements` and WS-06's published settlements and ownership transfers. Like every R6b function it reads the stage-start state (ARC-021), so calling it after WS-11 and WS-08 fixes only the order of R6b events, not any value. Every change emits `RegionControlChanged`, which serves as the breakdown of this discrete variable (SYS-004). As built (M4d, #117(c)): `ControlState.controller` stores the occupier directly (`None` = the region's owner controls it), and R6b runs `combat::apply_control` last. The owner is `dip.owner` (WS-06 `owner(world, r)`, P-02-D1) once the WS-06 increment lands; until then it is the tick-0 `ownership.ron` value.
 
-**Events (v1.4, P-02i, P-02-C1; v1.5, P-02-D1).** `EventKind` gains, by PR from the owning increment: WS-11 `MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed`, `BaseOpened`, `UnitFormed`, `UnitCaptured`, `InvariantViolated`; WS-07 `RegionControlChanged`, `StrikeOutOfReach`; WS-06 `CrisisOpened`, `CrisisClosed`, `WarDeclared`, `WarEnded`, `CasusFoederis`, `TreatySigned`, `TreatyLapsed`, `ViolationAlleged`, `SpyExposed`, `AiDecision`, `PolityAbsorbed`. Payloads are defined in the owning spec. Events are the state-change log; what the player is warned about is a `Notification` (below).
+**Events (v1.4, P-02i, P-02-C1; v1.5, P-02-D1).** `EventKind` gains, by PR from the owning increment: WS-11 `MobilizationDeclared`, `NuclearTest`, `NuclearUse`, `UnitDeployed`, `BaseOpened`, `UnitFormed`, `UnitCaptured`, `InvariantViolated`; WS-07 `RegionControlChanged`, `StrikeOutOfReach`; WS-06 `CrisisOpened`, `CrisisClosed`, `WarDeclared`, `WarEnded`, `CasusFoederis`, `TreatySigned`, `TreatyLapsed`, `ViolationAlleged`, `SpyExposed`, `AiDecision`, `PolityAbsorbed`; WS-11 `ForcesAbsorbed`, `BaseInactive` (v1.6, P-02-F1). Payloads are defined in the owning spec. Events are the state-change log; what the player is warned about is a `Notification` (below).
 
 Within a stage, subsystems run sequentially in the listed order. Sinks (`events`, `observations`, `notifications`) are appended in that order, so they're deterministic. A subsystem that needs a value computed later in the same stage must move to a later stage instead.
 
-**Orders.** `Order { polity: PolityId, tick: Tick, kind: OrderKind }`. `OrderKind` is one enum in sim-core that each WS extends with its own variants by PR, and `OrderKind::subsystem(&self) -> Option<Subsystem>` names the delegable subsystem each variant belongs to (`None` for WS-02's own `SetDelegation` and `SetTier`). Only player orders go in the input log (including `SetDelegation`). AI orders, and the orders D2 emits for the player's delegated subsystems, are recomputed deterministically on replay. D2 validates AI orders exactly as D1 validates player orders: an invalid AI order becomes an `OrderRejected { ai: true }` event, never a panic (ARC-022; v1.4, POAM #48).
+**Orders.** `Order { polity: PolityId, tick: Tick, kind: OrderKind }`. `OrderKind` is one enum in sim-core that each WS extends with its own variants by PR, and `OrderKind::subsystem(&self) -> Option<Subsystem>` names the delegable subsystem each variant belongs to (`None` for WS-02's own `SetDelegation` and `SetTier`). **Rule (v1.6):** a variant's subsystem is its owning spec's: WS-03 `Eco`, WS-04 `Gov`, WS-05 `Rnd`, WS-06 `Dip`, WS-11 and WS-07 `Frc`, WS-08b and WS-08c `Spc` (WS-06 §3.7 hosts the resource orders under `spc`). So WS-04's `SetConscriptionTerms` is `Gov` (P-02-G1), WS-11's `SetRoe` is `Frc` (P-02-F1) and WS-06's `SetRebelSupport { target, level }` is `Dip` (P-02-D4(c)); an owner adds its variants by its increment's PR and needs no WS-02 row per order. `BlockReason::LawForbids { group }` is WS-04's gate type, re-exported (P-02-G1). Only player orders go in the input log (including `SetDelegation`). AI orders, and the orders D2 emits for the player's delegated subsystems, are recomputed deterministically on replay. D2 validates AI orders exactly as D1 validates player orders: an invalid AI order becomes an `OrderRejected { ai: true }` event, never a panic (ARC-022; v1.4, POAM #48).
 
 **Delegation (v1.5, P-02-R3; ConOps P-12, SYS-011).**
 
 ```rust
 pub enum Subsystem { Dip, Eco, Gov, Rnd, Frc, Spc }      // WS-06 AI_POLICIES order; SUBSYSTEMS = 6
 pub enum Delegation { Manual, Advisor, Auto }             // default Manual
+pub struct SubsystemSet(u8);                              // bit set over Subsystem (v1.6, P-02-D4(a))
+impl SubsystemSet { pub const ALL: Self; pub const EMPTY: Self;
+                    pub fn one(s: Subsystem) -> Self; pub fn contains(&self, s: Subsystem) -> bool; }
 // OrderKind::SetDelegation { subsystem: Subsystem, mode: Delegation }   (WS-02's own variant)
 pub fn advise(world: &World, subsystem: Subsystem) -> Vec<Order>;   // Advisor: a query, nothing applied
 ```
 
-- `SetDelegation` is a player order: logged, validated in D1 (rejected unless `polity == header.player`), applied in R1 to `header.delegation`. Since D2 precedes R1, a change takes effect from D2 of the next tick [D].
-- **Auto.** In D2, if any player subsystem is `Auto`, WS-06 `ai::decide` runs for the player on the player's own `PolityView` with the set of `Auto` subsystems, and only their policies emit orders (D-18(f); WS-06 P-06-R1, P-06-A1). WS-06 computes the player's `Strategy` from the player's beliefs whenever any subsystem is not `Manual`. These orders are validated as AI orders (`ai: true`) and are not logged.
+- `SetDelegation` is a player order: logged, validated in D1 (rejected unless `polity == header.player`), applied by WS-02 in R1 to `header.delegation`. Since D2 precedes R1, a change takes effect from D2 of the next tick [D]. The mode lives only in `header.delegation`; WS-06 keeps no copy (v1.6, P-02-D4(a) as amended in WS-06 v0.4).
+- **D2 calls (v1.6, P-02-D4(a); WS-06 §3.7).** For every alive AI polity, D2 calls `ai::decide(view, SubsystemSet::ALL)` (WS-06 narrows a macro polity to `dip` itself). For the player, when any `header.delegation` entry is not `Manual`, D2 calls `ai::decide(player_view, set)` with `set` = the `Auto` entries (possibly `EMPTY`: Advisor only, which refreshes the player's `Strategy` and emits nothing else); with every entry `Manual` it does not call it. Only the policies in `set` emit orders (D-18(f); WS-06 P-06-R1, P-06-A1). These orders are validated as AI orders (`ai: true`) and are not logged.
 - One source per subsystem per tick: D1 rejects a player order whose `subsystem()` is `Auto` (reason `"delegated"`) [D].
-- **Advisor** is `Manual` inside the simulation. `advise` runs the same policy for one subsystem on the committed world (player's `PolityView`, a throw-away `RngFactory` keyed for tick `header.tick`) and returns the proposed orders without applying anything. The player accepts or edits them and submits them as ordinary player orders, which are logged. `advise` takes `&World`, so it cannot change the state hash.
+- **Advisor** is `Manual` inside the simulation. `advise(world, s)` builds the player's `PolityView` on the committed world and returns WS-06 `ai::advise(&view, s)` (v1.6, P-02-D4(b)): the stored strategy (refreshed in memory if due, with no `SetStrategy`), that one policy, orders wrapped for the player at `header.tick`. Its draws come from a throw-away `RngFactory` under tag `"dip"` with purpose ADVISE (9), which no sim stage ever uses, so it never collides with a tick stream. The player accepts or edits the orders and submits them as ordinary player orders, which are logged. `advise` takes `&World`, so it cannot change the state hash. Up to the policy's random draw it proposes what `Auto` would issue (WS-06 §3.8).
 - With `player: None` every polity is AI. With a player and all six subsystems `Auto`, the run is an AI-only run through the same code path (ConOps P-12): this is the path for AI-only batches and simulated starts.
 
 **Notifications (v1.5, P-02-R4; SYS-012).** One contract for every subsystem's warnings and reports:
@@ -281,24 +316,48 @@ pub struct Notification {
     pub source: Cow<'static, str>,   // emitting subsystem's tag from rng::TAGS
     pub link: Option<VarKey>,        // the breakdown to open (SYS-004); None only for a discrete fact that has an Event
 }
-pub const KINDS: &[(&str, &str)] = &[ /* (kind, owner tag) */ ];   // notify.rs: the only place a kind is defined
+pub struct KindDef { pub kind: &'static str, pub owner: &'static str,   // owner = RNG tag in rng::TAGS
+                     pub deadline: Option<Subsystem> }                    // v1.6: see always-on below
+pub const KINDS: &[KindDef] = &[ /* … */ ];   // notify.rs: the only place a kind is defined
 ```
 
 - Every subsystem emits through `ctx.notifications`; the sink is appended in stage order, so it is deterministic, and I2 moves it to `World.notifications` (this tick only, like `events`).
-- Every warning band named in a spec maps to one kind, which its owner registers in `KINDS` by PR. Emitting an unregistered kind panics in debug and test builds (as `TAGS` does). Display text is WS-09 content keyed by kind (P-6).
+- Every warning band named in a spec maps to one kind, which its owner registers in `KINDS` **by its own increment's PR**, with the severities, audiences and links of its spec table; WS-02 keeps no per-kind row (v1.6). Emitting an unregistered kind panics in debug and test builds (as `TAGS` does). Display text and interrupt defaults (the owners' ● marks) are WS-09's (P-6).
+- Severity belongs to each notification, not to the kind: an owner may raise one kind as `Critical` in one case and `Warning` in another (`gov.coup` succeeds or fails) [D, v1.6].
 - Edge or level triggering is the owner's choice per kind; the default is edge (on entering a band) [D].
 - There is no scripted-event stage (D-3). Lore popups and a trigger→choice framework are Full and would consume notifications, not add a stage.
+
+**Kind index (v1.6; P-02-T1, G1, G3, F1, C3, K1, S2, D4(d)).** The registration requests, by owner. Counts and Critical cases are as the owner's table states at the version cited; the owner's table governs.
+
+| Prefix (owner tag) | Owner spec section | Kinds | Raised as `Critical` (always on) | `deadline` (on unless delegated) | Ledger |
+|---|---|---|---|---|---|
+| `eco` | WS-03 §3.8 (v0.9) | 9 | `eco.hyperinflation`, `eco.debt_critical`, `eco.fiscal_crisis` | — | WS-03 v0.8 (by increment) |
+| `gov` | WS-04 §3.7 (v0.8) | 21 | `gov.coup` and `gov.revolution` when they succeed; `gov.extrication`; `gov.no_confidence` | — | P-02-G1, P-02-G3 |
+| `rnd` | WS-05 §3.11 (v0.5; v0.6 draft) | 23 (2 Full) | `rnd.dead_end_consensus`, `rnd.delivery_halted`; Full `rnd.contractor_distress` (P-05-A2 asks WS-05 to confirm) | — | P-02-T1 |
+| `dip` | WS-06 §3.9 (v0.4) | 15 | `dip.war_declared` when x is a principal (P-06-A2), `dip.nuclear_use`, `dip.regime_imposed` and `dip.polity_absorbed` when x is the target | `dip.casus_foederis`, `dip.crisis_demand`, `dip.peace_offered`: `Dip` | P-02-D4 |
+| `cbt` | WS-07 §3.9 (v1.2) | 5 | none | — | P-02-C3 |
+| `wld` | WS-08c §3.7 (v0.2) | 7 | none | — | P-02-K1 |
+| `spc` | WS-08b §3.6 (v0.7) | 6 | none | — | P-02-S2 |
+| `frc` | WS-11 §3.10 (v0.6) | 13 (1 Full) | none | — | P-02-F1 |
+
+99 kinds (96 Core, 3 Full). A Full kind is registered when its annex is ported.
 
 **Advance and interrupts (v1.5, P-02-R3; SYS-011; answers ConOps OQ-11).**
 
 ```rust
 pub struct InterruptSet { pub kinds: BTreeSet<Cow<'static, str>>, pub cap: u16 }  // session setting
-pub enum Stop { Interrupt(Vec<Notification>), Cap }
-impl History { pub fn advance(&mut self, orders: &[Order], set: &InterruptSet) -> (Tick, Stop); }
+pub enum Stop { Interrupt(Vec<Notification>), Cap, EndOfRun(EndReason) }   // EndOfRun: v1.6, P-02-U5
+pub enum EndReason { EndDate, PlayerPolityEnded }
+impl History {
+    pub fn step(&mut self, orders: &[Order]) -> Result<TickReport, EndReason>;   // Err: the run has ended; nothing runs
+    pub fn advance(&mut self, orders: &[Order], set: &InterruptSet) -> (Tick, Stop, Vec<TickReport>);  // one report per tick
+    pub fn ended(&self) -> Option<EndReason>;
+}
 ```
 
 - `advance` runs `step` with `orders` on the first tick and no player orders after, and stops after the first tick whose notifications visible to the player (audience = the player's polity, or `Public`) include a selected kind or an always-on one, or after `cap` ticks.
-- **Always on** [D]: every `Critical` notification visible to the player. Owners mark `Critical` only what must stop the clock, e.g. war declared on or by the player, the player's government overthrown, nuclear use anywhere, `InvariantViolated`.
+- **Always on** [D]: a notification visible to the player stops `advance` whatever the interrupt set holds if (a) its kind has `deadline: None` and it is raised as `Critical`, or (b) its kind has `deadline: Some(s)` and the player's `header.delegation[s]` is not `Auto` (v1.6, P-02-D4(d)). A deadline kind marks a decision that the player's silence settles (WS-06 casus foederis, demands, peace offers); while `s` is `Auto` the AI answers it, so it stops the clock only if selected, whatever its severity. Owners raise `Critical` only for what must stop the clock, e.g. war declared on or by the player, the player's government overthrown, nuclear use anywhere, `InvariantViolated`.
+- **End of run (v1.6, P-02-U5).** `ended()` is `Some(EndDate)` once the tick for month `header.end` has run (`header.date()` > `end`), and `Some(PlayerPolityEnded)` once the player's polity is not `alive` (R7, §3.2). From then on `History::step` returns `Err` and `advance` returns `EndOfRun` at once without running a tick; after a tick that ends the run, `advance` returns `EndOfRun` even if that tick also raised an interrupt (the notifications are in its report). `header.end` comes from `Scenario.end` (§6; the 1955 Core scenario ends 2060-12, ConOps timeframe). With `player: None` only `EndDate` applies. The pipeline `step(world, orders)` and the CLI (`run --ticks`, `batch`) are not bounded by it [D]: tests and batches choose their own length.
 - **Cap** [D]: default 12 ticks; allowed {1, 3, 6, 12, 24, 60}. WS-09 may change both defaults without a WS-02 revision.
 - The interrupt set is not an `OrderKind` (P-02-R3 accepted with this change): like `HistoryConfig` it is a session setting, not in `World`, not hashed and not logged, because it never changes simulated state. The UI's "set interrupts" action edits it. With `player: None`, `advance` stops only on the cap.
 
@@ -324,15 +383,15 @@ impl WorldgenRng {                       // one per world generation; records is
 
 pub const TAGS: &[(&str, &str)] = &[    // tag → owning spec; the only place a tag is defined
     ("eco", "WS-03"), ("gov", "WS-04"), ("rnd", "WS-05"), ("dip", "WS-06"), ("cbt", "WS-07"),
-    ("wld", "WS-08b"), ("spc", "WS-08b"), ("frc", "WS-11"),
+    ("wld", "WS-08c"), ("spc", "WS-08b"), ("frc", "WS-11"),     // "wld" owner WS-08c since v1.6 (P-02-S1)
 ];                                       // test-only stub tags are registered under the `stubs` feature
 ```
 
 - Fresh keyed streams make every draw independent of how many draws any other subsystem, polity or tick made. Adding a polity, reordering subsystems inside a stage, or parallelizing later can't perturb other streams [D].
 - World truth is keyed by (tag, content string ID, purpose), so adding a tech to content doesn't change any other tech's truth, and two subsystems that key truth by the same ID (WS-03 and WS-04 both use polity IDs) can't share a stream, because their tags differ [D] (v1.4, #79). Before v1.4 the key was (content ID, purpose) only, so `eco` and `gov` truth drawn at equal purpose for one polity would have been identical.
 - Domain separation: worldgen uses its own `derive_key` context and length-prefixes both strings, so no worldgen key material can equal a tick-stream key material or another worldgen key with a different (tag, id) split.
-- Tag registry: `rng::TAGS` lists every tag with its owner. `stream` and `WorldgenRng::stream` debug-assert that the tag is registered; a new subsystem adds its tag there by PR. WS-07 uses `"cbt"` with the purposes in WS-07 §4.11 (P-02-C1).
-- Duplicate worldgen draws: `WorldgenRng` records every issued `(tag, id, purpose)` and panics on a repeat in debug and test builds, mirroring the per-tick check. A value meant to be shared (e.g., WS-08b's public deposit observation, identical for every polity) is drawn once and copied, never re-drawn.
+- Tag registry: `rng::TAGS` lists every tag with its owner. `stream` and `WorldgenRng::stream` debug-assert that the tag is registered; a new subsystem adds its tag there by PR. Purposes under a tag are listed in the owning spec, not here: e.g. WS-07 `"cbt"` in WS-07 §4.11 (P-02-C1); WS-06 `"dip"` in WS-06 §4.12, including SIGHT (10) for R6 sightings and ADVISE (9), which only `advise`'s throw-away factory uses (§3.3; v1.6, P-02-D4(b)(e)).
+- Duplicate worldgen draws: `WorldgenRng` records every issued `(tag, id, purpose)` and panics on a repeat in debug and test builds, mirroring the per-tick check. A value meant to be shared (e.g., WS-08c's public deposit observation, identical for every polity) is drawn once and copied, never re-drawn.
 - Spec text that writes `worldgen_stream(seed, id, purpose)` (WS-03, WS-04, WS-05, WS-08b at v1.4) means `WorldgenRng::stream` with that subsystem's own tag from `TAGS` (proposals P-03-A1, P-04-A1, P-05-A1, P-08b-A1 in §9 align the text).
 - Cost: 288 ns per stream creation [V: measured, release build, x86-64 container, 2026-11-22]. About 1,000 streams per tick is ≈ 0.3 ms.
 - The factory records issued keys and panics if one is requested twice in the same tick (that would silently correlate draws). This check runs in debug and test builds.
@@ -367,7 +426,7 @@ impl Lazy {
 pub struct VarKey { pub owner: Owner, pub block: Cow<'static, str>, pub field: Cow<'static, str> }
 pub enum Owner { World, Polity(PolityId), Region(RegionId), Body(BodyId), Unit(UnitId),
                  Deposit(DepositId), Facility(FacilityId), Node(NodeId), Base(BaseId) }
-        // UnitId, BaseId: WS-11 (Base for base-level Lazy vars; v1.4, P-02i); DepositId, FacilityId: WS-08b (v1.2, P-02d)
+        // UnitId, BaseId: WS-11 (Base for base-level Lazy vars; v1.4, P-02i); DepositId: WS-08c, FacilityId: WS-08b (v1.2, P-02d; v1.6, P-02-S1)
 
 pub trait Explain {                         // implemented by hand for each block type
     fn tracked(&self) -> Vec<(&'static str, &Tracked)>;
@@ -397,6 +456,18 @@ pub struct HistoryConfig { pub ring: u8, pub autosave_every: u8, pub autosaves_k
 - `explain_at` resolution order: ring → nearest earlier autosave → nearest earlier user save → replay from scenario start (always possible, since every save carries the full input log). Only the first is instant; the UI should show "recomputing" for the others.
 - **Snapshot convention (v1.4, #64).** A snapshot with `header.tick = n` is the committed state *after* tick n−1 has run (so `n = 0` is the post-worldgen start state). `explain_at(t)` returns the breakdown computed *during* tick t, i.e. the one stored in snapshot t+1 (`Tracked`) or rebuilt by replaying tick t from snapshot t (`Lazy`). An autosave with `header.tick = n` is written before tick n runs, for every n that is a positive multiple of `autosave_every`.
 - `HistoryConfig` is a run setting, not world state: it isn't saved in `World`, isn't hashed, and can't change any simulated value.
+- **Recorder (v1.6, P-02-U3, amended by WS-09 v0.2).** Whole-run series for charts and the cable archive, kept in `History`, outside `World` and the state hash:
+
+```rust
+pub struct Recorder { keys: Vec<VarKey>, values: Vec<Option<f64>> /* tick-major */, log: Vec<Notification> }
+impl History {
+    pub fn record(&mut self, keys: &[VarKey]);   // session setting: adds keys (never removes); earlier months read None
+    pub fn series(&self, keys: &[VarKey], months: u16) -> Vec<Vec<Option<f64>>>;   // the last `months` values per key
+    pub fn notification_log(&self) -> &[Notification];   // every notification visible to the player, whole run
+}
+```
+
+  `History::step` appends one row after each tick: each key's committed value (`Tracked::get` or `Lazy::get`; `None` if the variable doesn't exist that tick, e.g. a dead polity's detail) and the tick's notifications visible to `header.player` (none with `player: None`). It reads the committed `World` only, so it can't change any simulated value, and it is rebuilt exactly by replay (SYS-002). The client chooses the keys (WS-09: ≈ 300 headline and chart keys). Size ≈ 1,272 months × 300 × 9 B ≈ 3.4 MB plus a log of ≈ 50 a month × 64 B ≈ 4.1 MB, so ≤ 8 MB once per run, not per snapshot [D: WS-09's estimate]. It is written with saves (§3.7) so that loading needs no full replay.
 - **Disk writes (as built, M4e, #102).** With a save directory set, autosaves and user saves are written as `Save` files (§3.7). A failed write is collected in `History::io_errors()` and never stops or alters the run.
 
 ### 3.6 Content loading
@@ -407,6 +478,7 @@ pub struct HistoryConfig { pub ring: u8, pub autosave_every: u8, pub autosaves_k
 - Setting/map separation: setting files may reference map region IDs but never define geography; map files never mention polities.
 - Validation of files that fail to parse stops there: a parse failure suppresses cross-reference validation, so one bad file does not cascade into reference errors (as built, M4d, #117(e)). "All errors" (ARC-051) means every error in the files that parse, plus every parse error.
 - **Content hash (v1.5, replaces the v1.4 file-bytes rule; as built, M4d, #115).** blake3 in `derive_key` mode (context `"orchestra content v1"`) over the postcard bytes of the canonical parsed content. Canonical form: every collection is sorted by its ID or key tuple (ownership by region; edges by (from, to); claims by (region, polity)); vectors whose order is meaningful keep file order (a region's resource tags, generations, path lists). Unordered lists inside one entity (an alliance's members, a facility's regimes) also keep file order, so reordering them changes the hash [D]; content authors keep them sorted. Comments, whitespace and file order don't change the hash, which ARC-053 requires and the v1.4 file-bytes rule could not meet. It goes in the world header and the save header.
+- **UI-only content (v1.6, P-02-W3).** `maps/<map>/display.geojson`, `settings/<s>/flags/*` and `settings/<s>/offices.ron` are read by the front end only. `sim-core` checks that each `Polity.flag` names an existing file (WS-08a WLD-018) and never opens it. Their bytes are outside the content hash, and `Polity.flag` and `Polity.color` are `#[serde(skip_serializing)]`, so the canonical form omits them: a flag, color or office-name edit doesn't change `content_hash` and doesn't invalidate saves (ARC-055). Additive fields; no format bump.
 - Dense-index IDs that content implies but does not write: a `TechLine`'s generation techs are `<line>.g<k>` [D] (as built, M4d, #117(f)).
 
 ### 3.7 Save, load, replay, hash
@@ -417,11 +489,13 @@ Save file = postcard( SaveHeader { magic: *b"ORCH", format: u32, sim_core: Strin
                                    platform: String /* std::env::consts::{OS, ARCH} */,
                                    codec: Codec /* v1.5, P-02-R2 */ } )
           ‖ codec( postcard( World,
-                             InputLog { orders: Vec<Order>, checkpoints: Vec<(Tick, [u8; 32])> } ) )
+                             InputLog { orders: Vec<Order>, checkpoints: Vec<(Tick, [u8; 32])> },
+                             Recorder /* v1.6, P-02-U3: not hashed; replay rebuilds it */ ) )
 pub enum Codec { None, Lz4 }    // Lz4 = lz4_flex block format, size prepended (ARC-064, Full)
 state_hash(world) = blake3(postcard(world))   // always the uncompressed bytes
 ```
 
+- **One format bump for v1.5 and v1.6 (POAM #135).** The serialized additions not yet built (v1.5: `WorldHeader.start`, `delegation`, `SaveHeader.codec`, `World.notifications`, `Polity.alive` if absent; v1.6: `WorldHeader.end`, `World.observations`, the `Recorder` section) land in one code increment that bumps `SAVE_FORMAT_VERSION` once and regenerates the fixture once.
 - `SAVE_FORMAT_VERSION` must be bumped whenever any serialized type changes. A committed fixture (`tests/fixtures/save_v{N}.bin`) of a tiny fixed world catches unbumped changes. The fixture is written with `Codec::None`, so it stays byte-comparable.
 - **Compression (v1.5, P-02-R2; Full).** Disk saves SHOULD be written with `Codec::Lz4`; the header stays uncompressed, so magic, format and content-hash checks run before any decompression. The hash and replay never see compressed bytes, so determinism is untouched. Until ARC-064 is built every save is `Codec::None`; the `codec` field is Core shape now so that compression needs no format change later.
 - Load rejects a format or content-hash mismatch with a clear error. No migration in the MVP.
@@ -436,7 +510,8 @@ state_hash(world) = blake3(postcard(world))   // always the uncompressed bytes
 pub enum Tier { High, Macro }
 pub struct Aggregates { pub gdp: Tracked, pub population: Tracked, pub military_power: Tracked,
                         pub orbital_assets: Tracked,   // v1.2, P-02g: Σ of WS-08 per-regime assets
-                        /* WS-03..07 may add fields by spec revision */ }
+                        pub gov_debt: Tracked, pub treasury: Tracked, pub gdp_official: Tracked,   // WS-03 ECO-004, public
+                        /* WS-03..11 may add fields by spec revision */ }
 pub trait Tiered {                          // implemented by each subsystem block with detail
     fn aggregate(detail: &Self::Detail) -> Self::Macro;                       // High → Macro
     fn disaggregate(m: &Self::Macro, template: &Self::Template) -> Self::Detail; // Macro → High
@@ -445,16 +520,23 @@ pub trait Tiered {                          // implemented by each subsystem blo
 ```
 
 - Every polity always has `agg`. For high-fidelity polities R7 recomputes it from detail each tick, so diplomacy, AI and combat can compare polities of any tier through one interface.
-- **Public and private fields (v1.5, P-02-D2).** `PolityView` exposes the decider's own full `Aggregates`, but for every other polity only the public subset: `gdp`, `population`, and WS-03's `gov_debt` and `treasury` when added (OQ-A4). `military_power` and `orbital_assets` of other polities are private: AI reads them through beliefs (`force.intel`, P-2). A field WS-03–WS-11 add to `Aggregates` is private unless its spec revision marks it public. Combat (R6) and R7 still read full `agg` from `&World`; the restriction is on D2 only.
+- **Public and private fields (v1.5, P-02-D2).** `PolityView` exposes the decider's own `Aggregates`, but for every other polity only the public subset: `gdp`, `population`, and WS-03's `gov_debt` and `treasury` (ECO-004, closing OQ-A4). `military_power` and `orbital_assets` of other polities are private: AI reads them through beliefs (`force.intel`, P-2). A field WS-03–WS-11 add to `Aggregates` is private unless its spec revision marks it public. Combat (R6) and R7 still read full `agg` from `&World`; the restriction is on D2 only.
 
 ```rust
-pub struct PublicAggregates<'a> { pub gdp: &'a Tracked, pub population: &'a Tracked /* + WS-03 public fields */ }
+pub struct PublicAggregates<'a> { pub gdp: &'a Tracked /* = agg.gdp_official */, pub population: &'a Tracked,
+                                  pub gov_debt: &'a Tracked, pub treasury: &'a Tracked }
+pub struct OwnAggregates<'a> { /* every Aggregates field by reference, except that `gdp` = &agg.gdp_official
+                                  and the true `gdp` is absent */ }
 impl PolityView<'_> {
-    pub fn own(&self) -> &Aggregates;
+    pub fn own(&self) -> OwnAggregates<'_>;                     // v1.6, P-02-E1 (was &Aggregates)
     pub fn other(&self, p: PolityId) -> PublicAggregates<'_>;   // replaces M4b's polities() -> full Aggregates
-    pub fn dip(&self) -> DipView<'_>;   // all of `dip` except other polities' `strategy`, `intel` rows, `macro_est` rows (WS-06 §3.2)
+    pub fn econ(&self) -> EconView<'_>;                         // v1.6, P-02-E1: WS-03's official-statistics view (WS-03 §3.11)
+    pub fn dip(&self) -> DipView<'_>;   // all of `dip` except other polities' `strategy`, `intel` rows, `macro_est` rows (WS-06 §3.2),
+                                        // `rebel` ops whose supporter isn't the viewer, `sightings` whose observer isn't the viewer (v1.6, P-02-D5)
 }
 ```
+- **Official statistics in D2 (v1.6, P-02-E1; F-37, WS-03 ECO-104).** Decide-stage code sees the economy only as official statistics: `own().gdp` and `other(p).gdp` read `agg.gdp_official`, and the rest of the economy comes through `econ()`, a WS-03 type with no accessor for true π, true or shadow GDP, the seed or `Truth`. R6, R7, combat and every R-stage function keep reading true `agg.gdp` from `&World`. The client's snapshot builder takes the same view (WS-09 UI-020), so the player sees official figures too.
+- **Covert `dip` rows (v1.6, P-02-D5).** A target learns of rebel support only through `Subversion` evidence (WS-06 §4.4.2) and a sighting is its collector's intelligence, so `DipView` filters both by viewer.
 - Tier switches are requested by order (`OrderKind::SetTier`, normally emitted by WS-06 AI) and executed only in R7.
 - Demotion drops detail; `agg` already holds the aggregates. Promotion calls `disaggregate` with a content-defined template (e.g., age pyramid shape, quantile shares), rescales to hit the conserved values, then re-aggregates and checks them.
 - `military_power` is WS-11's potential index (WS-11 §4.13: Σ over units of I_u, one term per unit, with a per-domain vector), which is the rollup of tracked-unit aggregates (ConOps P-10/SYS-009) [v1.4, P-02i]. Tracked engagements never use it; WS-07 uses it only in its macro reduced form (WS-07 §4.10.2). Until M6 the stub is the sum of stub unit strengths.
@@ -493,14 +575,16 @@ Every row is Core except ARC-064 and ARC-072 (Full: the M8 slice, the `SYS-` acc
 | ARC-002 | `sim-core` SHALL have no UI, async-runtime, or I/O-framework dependency. | CI step: `cargo tree -p sim-core -e normal` contains none of `tauri`, `wry`, `tokio`, `serde_json`, `clap`. | P-5 | Core |
 | ARC-003 | Third-party dependencies SHALL be limited to the table in §3.1, with RNG crates pinned with `=` and `Cargo.lock` committed. | CI step compares `cargo tree -p sim-core --depth 1 -e normal` against an allowlist file and fails on any addition. | ADR-0004, ADR-0006 | Core |
 | ARC-004 | `sim-core` SHALL NOT use `HashMap`/`HashSet`, `SystemTime`, `Instant`, thread-local/OS RNG, or `unsafe`. | `clippy.toml` `disallowed-types`/`disallowed-methods` lists them; `#![forbid(unsafe_code)]`; `cargo clippy -p sim-core -- -D warnings` passes; a CI `grep` finds no `allow(clippy::disallowed_` in `crates/sim-core/` (v1.5, §3.1 lint scope). | P-4, SYS-002 | Core |
+| ARC-005 | The `app/` front end SHALL use only the packages and bundled assets of the §3.1 front-end allowlist (v1.6). | CI step compares the `dependencies` and `devDependencies` of `app/package.json` with the allowlist and fails on any addition; `@playwright/test` appears only under `devDependencies`; every bundled font file is one the table names. | P-5, WS-09 D7, D12 | Core |
 | **State model** |||||
 | ARC-010 | Polities SHALL be a single generic type with `kind` and `tier` fields; no polity, tech, region or name is hard-coded. | Test: loading the test setting creates polities only from data; a CI `grep` for every setting/content ID in `crates/*/src/` returns no matches. | P-6, P-7 | Core |
 | ARC-011 | World truth SHALL be immutable after world generation. | Test: `blake3(postcard(world.truth()))` is identical at tick 0 and after a 120-tick run with stub subsystems. A `compile_fail` doc test shows no `&mut Truth` is reachable from `World`. | P-1, SYS-005 | Core |
-| ARC-012 | Decide-stage code SHALL see only its polity's own state, its beliefs and public information. | `PolityView` has no accessor returning `&Truth`, another polity's detail block, or another polity's `military_power` or `orbital_assets` (`compile_fail` doc tests); `other(p)` returns `PublicAggregates` (v1.5, P-02-D2). | P-1, P-2 | Core |
+| ARC-012 | Decide-stage code SHALL see only its polity's own state, its beliefs and public information. | `PolityView` has no accessor returning `&Truth`, another polity's detail block, or another polity's `military_power` or `orbital_assets` (`compile_fail` doc tests); `other(p)` returns `PublicAggregates` (v1.5, P-02-D2). v1.6 (P-02-E1, P-02-D5): `PolityView` has no accessor for true `agg.gdp` (`compile_fail`); with a stub `gdp_official` = 1.2 × `gdp`, `own().gdp` and `other(p).gdp` both return `gdp_official`; `econ()` returns WS-03's `EconView` (its own `compile_fail` tests are WS-03 ECO-104); with stub `dip.rebel` ops (a→c, b→c) and sightings by a and b, `dip()` seen by a lists only a's op and a's sightings. | P-1, P-2, F-37 | Core |
 | ARC-013 | `Belief` SHALL support 1–3 Gaussian components on a linear, log or logit scale, with moment-matched mean and σ; observations are in natural units with σ on the belief's scale. | Unit tests: (a) a single-component update matches the Kalman closed form within 1e-12; (b) a two-component belief observed near one mode shifts > 90% weight to that mode; (c) mean/σ of a mixture equal analytic moments within 1e-12; (d) 100 unbiased observations of a truth bring σ below 10% of its prior and the mean within 3σ of truth; (e) on a Log belief, 100 observations of truth × exp(N(0, 0.3)) bring the log-space mean within 3σ of ln(truth). | P-2, SYS-005 | Core |
 | ARC-014 | All belief updates SHALL go through `Observation`s applied in stage I1. | Test: a stub subsystem's observations change `beliefs` only after I1; `World.beliefs` is private and its only writer is the `pub(crate)` `BeliefsWriter` used by I1 (`compile_fail` doc test for writing from outside the crate; grader check inside it). | P-2 | Core |
 | ARC-015 | The region graph and the Sol node graph SHALL support neighbor queries and minimum-cost paths. | Test: on a 5-node fixture graph (Sol nodes: surface/orbit regimes of the test bodies), `shortest_path` returns the known optimum delta-v path and cost; adjacency lists are sorted. | ConOps §3 | Core |
-| ARC-016 | `SubjectIdx` ranges SHALL be assigned in the fixed order of §3.2, and a polity may omit a range. | Tests: (a) the test setting's ranges are `eco.structural`, `rnd.tech`, `rnd.repeatable`, `wld.deposits`, `force.intel`, `dip.polity`, `dip.compliance` in that order, contiguous, with the §3.2 sizes, and identical across two worldgens with shuffled content files (the two `dip.*` ranges from the WS-06 increment on; until then the first five); (b) a macro polity's `BeliefBlock::get` returns `None` for every subject of a range marked "omit" and stores no slice for it; (c) `BeliefBlock` storage is private (only `get` and the I1 writer touch it). | P-2, WS-05 P-02a/b, WS-11 P-02h, WS-06 P-02-D1 | Core |
+| ARC-016 | `SubjectIdx` ranges SHALL be assigned in the fixed order of §3.2, and a polity may omit a range. | Tests: (a) the test setting's ranges are `eco.structural`, `rnd.tech`, `rnd.repeatable`, `wld.deposits`, `force.intel`, `dip.polity`, `dip.compliance` in that order, contiguous, with the §3.2 sizes (v1.6: `dip.compliance` 3 per polity), and identical across two worldgens with shuffled content files (the two `dip.*` ranges from the WS-06 increment on; until then the first five); (b) a macro polity's `BeliefBlock::get` returns `None` for every subject of a range marked "omit" and stores no slice for it; (c) `BeliefBlock` storage is private (only `get` and the I1 writer touch it). | P-2, WS-05 P-02a/b, WS-11 P-02h, WS-06 P-02-D1 | Core |
+| ARC-017 | After each tick `World.observations` SHALL hold exactly the observations I1 applied that tick, in push order (v1.6). | Test: a stub subsystem pushes 3 observations at tick t and none at t+1; after t the list equals the 3 in push order and is in the `state_hash` input; after t+1 it is empty; `explain_at`-style replay of tick t rebuilds the same list; `PolityView` has no accessor for it (`compile_fail`). | P-2, WS-09 UI-034 | Core |
 | **Pipeline** |||||
 | ARC-020 | Each tick SHALL run stages D1, D2, R1–R5, R5b, R6, R6b, R7, I1, I2 in that order. | Test: stub subsystems append their stage name to an event list; the per-tick sequence equals the table in §3.3. | ConOps §2 | Core |
 | ARC-021 | Within a stage, every subsystem SHALL read the stage-start state; blocks commit at stage end; each block has exactly one writer per stage. | Test: two stub subsystems in one stage each read the other's block; results are identical when their call order is swapped. Ownership holds because subsystem functions take `&World` (compile-enforced). | P-4 | Core |
@@ -509,9 +593,9 @@ Every row is Core except ARC-064 and ARC-072 (Full: the M8 slice, the `SYS-` acc
 | ARC-024 | Combat losses SHALL reach `force` and aggregates in the same tick, and only WS-11 functions write `force`. | Test: a stub combat function in R6 records the destruction of one stub unit in `engagements`; after R7 of the same tick the unit is gone from `force`; `explain_change(agg.military_power)` for that tick has a term for that unit equal to minus its strength (within 1e-9 relative); and the R6b removal event references the engagement record. Grader check: no WS-07 function returns a `ForceBlock`. | SYS-009, P-4 | Core |
 | ARC-025 | I1 SHALL run post-observation hooks after all of the tick's observations, and hooks touch only their own ranges. | Test: a stub `rnd.repeatable` subject receives an observation and its line advances a level in the same tick; after I1 the subject equals the next level's prior (1e-12), not the observed posterior. A stub hook that writes a subject outside its own range panics in debug builds. | P-2, WS-05 RND-105 | Core |
 | ARC-026 | Only WS-07 SHALL write `control`, only in R6b, and every change emits `RegionControlChanged`. | Test: a stub R6 engagement record carrying one `ControlChange` sets `control[r]` after R6b of the same tick and emits exactly one `RegionControlChanged` naming the engagement; swapping the R6b call order changes event order only, not any state hash. Grader check: no non-WS-07 function returns a `ControlState`. | SYS-004, P-4 | Core |
-| ARC-027 | Every subsystem's warnings and reports SHALL be `Notification`s of a registered kind, carrying severity, subject, audience, tick, source and breakdown link (v1.5). | Tests: (a) `notify::KINDS` has no duplicate kind, and every kind's prefix is its owner tag, which is in `rng::TAGS`; (b) a stub subsystem raises every registered kind once, and each is in that tick's `World.notifications` with all fields set, `source` equal to the stub's tag, and either a `link` for which `explain` returns `Some` or a same-tick event; (c) emitting an unregistered kind panics in a debug build. | SYS-012, D-3 | Core |
-| ARC-028 | The player SHALL be able to set each subsystem to `Manual`, `Advisor` or `Auto`; `Auto` runs the subsystem's AI policy on the player's `PolityView` in D2, and only `SetDelegation` is logged (v1.5). | Tests: (a) a 120-tick stub run whose input log is six `SetDelegation { Auto }` orders at tick 0 has player-polity orders from D2 (`ai: true`) every tick from tick 1, the saved log holds only those six orders, and `replay` matches every checkpoint; (b) a player order for an `Auto` subsystem is rejected with reason `"delegated"` and leaves state unchanged; (c) `SetDelegation` from a non-player polity is rejected; (d) on a world where subsystem s is `Auto`, `advise(world, s)` equals the orders D2 emits for s in the next `step`, and `advise` leaves `state_hash` unchanged. | SYS-011, P-12, SYS-002 | Core |
-| ARC-029 | `History::advance` SHALL stop after the first tick that raises a selected or always-on notification visible to the player, or after the tick cap; the interrupt set never affects state (v1.5). | Test with a stub that raises kind K (Warning, player audience) at tick 5 and a Critical `Public` notification at tick 9: set {K} stops at 5 with K; set {} stops at 9; cap 3 stops at 3 with `Cap`; K with another polity's audience does not stop it. State hashes at every tick equal a plain `step` run. `cap` accepts exactly {1, 3, 6, 12, 24, 60}. | SYS-011, SYS-002 | Core |
+| ARC-027 | Every subsystem's warnings and reports SHALL be `Notification`s of a registered kind, carrying severity, subject, audience, tick, source and breakdown link (v1.5; v1.6: `KindDef` with `deadline`). | Tests: (a) `notify::KINDS` has no duplicate kind, and every kind's prefix is its owner tag, which is in `rng::TAGS`; (b) a stub subsystem raises every registered kind once, and each is in that tick's `World.notifications` with all fields set, `source` equal to the stub's tag, and either a `link` for which `explain` returns `Some` or a same-tick event; (c) emitting an unregistered kind panics in a debug build. | SYS-012, D-3 | Core |
+| ARC-028 | The player SHALL be able to set each subsystem to `Manual`, `Advisor` or `Auto`; `Auto` runs the subsystem's AI policy on the player's `PolityView` in D2, and only `SetDelegation` is logged (v1.5). | Tests: (a) a 120-tick stub run whose input log is six `SetDelegation { Auto }` orders at tick 0 has player-polity orders from D2 (`ai: true`) every tick from tick 1, the saved log holds only those six orders, and `replay` matches every checkpoint; (b) a player order for an `Auto` subsystem is rejected with reason `"delegated"` and leaves state unchanged; (c) `SetDelegation` from a non-player polity is rejected; (d) on a world where subsystem s is `Auto` and s's stub policy draws no randomness, `advise(world, s)` equals the orders D2 emits for s in the next `step`; with a stub policy that draws, `advise` draws only under (`"dip"`, ADVISE), calling it twice gives equal results, and `state_hash` is unchanged (v1.6, P-02-D4(b)); (e) D2 passes `SubsystemSet::ALL` for an AI polity, the player's `Auto` set when any entry is not `Manual` (`EMPTY` with only `Advisor` entries), and makes no player call when all are `Manual` (stub `ai::decide` records its arguments; v1.6). | SYS-011, P-12, SYS-002 | Core |
+| ARC-029 | `History::advance` SHALL stop after the first tick that raises a selected or always-on notification visible to the player, or after the tick cap; the interrupt set never affects state (v1.5). | Test with a stub that raises kind K (Warning, player audience) at tick 5 and a Critical `Public` notification at tick 9: set {K} stops at 5 with K; set {} stops at 9; cap 3 stops at 3 with `Cap`; K with another polity's audience does not stop it. State hashes at every tick equal a plain `step` run. `cap` accepts exactly {1, 3, 6, 12, 24, 60}. v1.6 (P-02-D4(d)): a stub deadline kind D (`deadline: Some(Dip)`, Warning, player audience) raised at tick 4 stops set {} at 4 while `Dip` is `Manual` or `Advisor`, and does not stop it while `Dip` is `Auto`; a Critical raise of D with `Dip` on `Auto` does not stop set {} either. `advance` returns one `TickReport` per tick run. | SYS-011, SYS-002 | Core |
 | **RNG** |||||
 | ARC-030 | All randomness SHALL come from `RngFactory::stream` or `WorldgenRng::stream`, as specified in §3.4. | Grader check plus ARC-004 lint; no other `SeedableRng` constructor in `sim-core` outside `rng.rs` (CI `grep`). | P-4, SYS-002 | Core |
 | ARC-031 | RNG golden values SHALL be pinned. | Test `arc_031_rng_golden`: `ChaCha8Rng::seed_from_u64(42)` first three `u64`s = `12578764544318200737, 17529487244874322312, 7886285670807131020`; `LogNormal::new(0.0, 0.5)` first sample from seed 42 = `1.2699666231939588`; `stream(seed 42, tag "eco", entity 3, tick 0, purpose 0)` first `u64` = `16460933805651989612`, first `f64` after it = `0.9772430632731485`. [V: measured 2026-11-22, x86-64 Linux, the pinned versions] `WorldgenRng::new(42).stream({tag "rnd", id "tech.x.g1", purpose 0})` first `u64` = `3836930447119007349`, first `f64` after it = `0.22075548803030975`; the same key with tag `"gov"` gives first `u64` = `17605137790745200010`. [V: measured 2026-11-29, x86-64 Linux, the pinned versions; v1.4] The `u64` and uniform `f64` values must match exactly on every platform. The `LogNormal` value uses `exp`, so it must match exactly on x86-64 Linux (CI) and within 1e-12 relative elsewhere (e.g., the Windows dev machine). That still catches any sampler-algorithm change. | SYS-002 | Core |
@@ -533,6 +617,8 @@ Every row is Core except ARC-064 and ARC-072 (Full: the M8 slice, the `SYS-` acc
 | ARC-052 | Setting and map SHALL be separate; a polity can be added with data only. | Test (SYS-007): copying the test setting and adding one polity file plus an ownership entry yields a world with N+1 polities and no code change. A map file mentioning a polity ID fails validation. | SYS-007, ADR-0003 | Core |
 | ARC-053 | Content indices and the content hash SHALL be deterministic. | Test: shuffling file order and entries within files yields the same content hash (§3.6 canonical form) and the same dense indices. | P-4 | Core |
 | ARC-054 | The scenario start date SHALL come from content, and sim code SHALL contain no calendar year (v1.5). | Tests: (a) a second test scenario on the same setting starting 1980-01 loads and runs one tick, after which `header.date()` = 1980-02; (b) CI `ci/arc_054_no_literal_year.sh`: no integer literal in 1800–2199 on a non-comment line of `crates/sim-core/src/` or `crates/cli/src/` outside `#[cfg(test)]` code, unless the line ends with `// arc-054: not a year` (ARC-010 style). | SYS-007, D-11 | Core |
+| ARC-055 | UI-only content SHALL stay outside the content hash (v1.6). | Test: on the test setting, editing a flag file's bytes, a polity's `flag` or `color`, or `offices.ron` leaves `content_hash` unchanged and a save made before the edit loads; editing any other polity field changes it. | WS-08a P-02-W3, ARC-062 | Core |
+| ARC-056 | A scenario's `AiHigh(n)` override SHALL replace `Setting.ai_high` at worldgen (v1.6). | Test: two scenarios on one test setting with `ai_high` 3 in the setting, one carrying `AiHigh(1)`: worldgen gives 3 and 1 AI high-fidelity polities (WS-08a D13 order); the override scenario saves, and `replay` matches every checkpoint; `AiHigh(6)` fails validation. | WS-08a P-02-W4, D-17a | Core |
 | **Save / replay** |||||
 | ARC-060 | Two runs with the same seed, scenario and input log SHALL produce identical state hashes at every tick. | Test: 2 × 120-tick runs with stub subsystems and a scripted input log; hashes equal every tick. CI also runs `orchestra run` twice and compares output. | SYS-002 | Core |
 | ARC-061 | Save → load → continue SHALL equal an uninterrupted run. | Test: run 60, save, load, run 60 more; final hash equals a straight 120-tick run. | SYS-002 | Core |
@@ -549,15 +635,19 @@ Every row is Core except ARC-064 and ARC-072 (Full: the M8 slice, the `SYS-` acc
 | ARC-082 | Tier switches SHALL happen only in R7 and only by order. | Test: a `SetTier` order issued in D1 changes `tier` only after R7 of the same tick; no other stage changes `tier`. | SYS-006 | Core |
 | ARC-083 | A macro polity's `force` block SHALL be promotable and demotable alone, in R7, conserving each domain potential. | Test: a stub contact list names one macro polity with P = (100, 50, 30, 0, 10); after R7 its `force` detail is `Some`, `tier` is still `Macro`, every other block's postcard bytes are unchanged, and each I_d is within 1e-6 relative; clearing the contact list demotes it with the same tolerance. No other stage changes `force` detail presence. | SYS-006, WS-07 §4.10.1 | Core |
 | ARC-084 | A polity absorbed this tick SHALL be dead from R7 on: `alive = false`, detail dropped, ID slot kept, no further change (v1.5). | Test: a stub `dip.absorbed = [(y, x)]` at tick t: after R7 of t, `alive` is false and every detail `Option` of y is `None`; at t+1 an order from y is rejected as a player order and as an AI order; y's blocks' postcard bytes are unchanged over the next 12 ticks; `polities.len()` is unchanged. | WS-06 P-02-D3, DIP-069, P-4 | Core |
+| **Session API (v1.6)** |||||
+| ARC-110 | `step` SHALL return the player's `TickReport`, and `validate_orders` SHALL preview a draft tray purely (v1.6). | Tests with a stub gate (blocks orders whose value is odd): (a) after a tick with two player orders (one blocked) and one delegated order, the report's `gates` and `delegated` hold their gates in log order and `rejected` holds an out-of-range order's rejection; (b) for the same tray before the tick, `validate_orders` gives the same gate per order and the D1 rejection, an order for another polity gives `"not player"`, and `state_hash` is unchanged; (c) with `player: None` the report is empty. | SYS-001, SYS-004, WS-09 UI-043, WS-04 GOV-100 | Core |
+| ARC-111 | `History` SHALL record the selected keys and the player-visible notifications for the whole run, outside `World` and the hash (v1.6). | Test: 120 stub ticks with 3 recorded keys, one added at tick 60: `series` returns 120 values for the first two and `None` before tick 60 for the third; the log holds every notification with audience = the player or `Public` and no other; state hashes equal a run with no keys; save at 60, load, run 60: `series` and the log equal the straight run's; `replay` rebuilds them equal. | SYS-002, SYS-004, WS-09 UI-025, UI-067 | Core |
+| ARC-112 | A run SHALL end after the scenario's end month or when the player's polity dies, and `History` SHALL refuse to run past it (v1.6). | Tests: a test scenario 1955-01 → 1955-12: after 12 ticks `ended()` is `EndDate`, `advance` returns `EndOfRun(EndDate)` without running and `step` returns `Err`; `advance` from tick 10 with cap 12 stops at 12 with `EndOfRun`; a stub absorption of the player at tick 3 gives `EndOfRun(PlayerPolityEnded)` after tick 3; with `player: None` only the end date applies. | WS-09 UI-115, SYS-011 | Core |
 | **Performance** |||||
-| ARC-090 | Pipeline overhead (stubs that touch every tracked variable) SHALL be ≤ 5 ms/tick at Core scale, and one `World` snapshot ≤ 16 MB. | `orchestra bench` on a synthetic scenario (v1.5, P-02-R1: 1 player + 3 high + 51 macro = 55 polities, 132 regions, the Sol node graph (≤ 70 nodes, ≤ 129 deposits), 300 techs, ~300 stub tracked units per high-fidelity polity with ~8 `Lazy` variables each, ~1,300 polity-level `Tracked` vars), release build: median ≤ 5 ms on the reference machine (§5); CI threshold 10 ms. `bench` also reports the postcard size of one `World`, which must be ≤ 16 MB in both this peacetime scenario and a wartime variant with 4 force-promoted macro polities (~300 stub units each) and ~70 stub engagement records per tick (P-11-A1). | SYS-008 | Core |
+| ARC-090 | Pipeline overhead (stubs that touch every tracked variable) SHALL be ≤ 5 ms/tick at Core scale, and one `World` snapshot ≤ 16 MB. | `orchestra bench` on a synthetic scenario (v1.6, P-02-R6: 1 player + 5 high + 49 macro = 55 polities, 132 regions, the Sol node graph (≤ 70 nodes, ≤ 129 deposits), 300 techs, ~300 stub tracked units per high-fidelity polity with ~8 `Lazy` variables each, ~3,100 polity-level `Tracked` vars, ~3,000 kept observations per tick), release build: median ≤ 5 ms on the reference machine (§5); CI threshold 10 ms. `bench` also reports the postcard size of one `World`, which must be ≤ 16 MB in both this peacetime scenario and a wartime variant with 4 force-promoted macro polities (~300 stub units each) and ~70 stub engagement records per tick (P-11-A1). | SYS-008 | Core |
 | ARC-091 | Per-subsystem budgets SHALL sum to the SYS-008 total. | Budget table (§5) is in this spec; each WS spec states its own budget; `bench` prints per-stage medians. | SYS-008 | Core |
 | **Tauri stub** |||||
 | ARC-100 | The Tauri app SHALL build and call sim-core. | Manual check on the dev machine: the window shows the version and a world hash that matches `orchestra run --ticks 0 --seed <same>`. | ADR-0002 | Core |
 
 ## 5. Performance budget (SYS-008) [D]
 
-Target: median ≤ 100 ms per tick, release build, at the Core polity counts (v1.5, P-02-R1; ConOps SYS-008): 1 player + 3 high-fidelity AI + macro polities to 55 in total. The Full configuration (up to 6 high-fidelity polities including the player, WS-06 OQ-D4) SHOULD meet the same target; `bench` reports it for information only.
+Target: median ≤ 100 ms per tick, release build, at the Core polity counts (v1.6, P-02-R6, D-17a; ConOps SYS-008): 1 player + 5 high-fidelity AI + macro polities to 55 in total. That 6-HF case, which v1.5 reported for information only, is now the SYS-008 gate. Tests, fixtures, G1 and CI smoke run at `ai_high` 3 (§6 `AiHigh`); they are cheaper and are not the gate.
 
 **Reference machine (OQ-A3):** Lenovo Legion 5 laptop (older generation), AMD Ryzen 7 5800H (8 cores), 16 GB DDR4-3200, Windows 11 Home. A single run is single-threaded, so per-core speed is what counts; the extra cores serve `batch`. Bench on mains power in the laptop's performance power mode, so results are repeatable. CI (Linux, shared runners) uses the looser CI thresholds; the reference-machine number is the one SYS-008 is judged on.
 
@@ -569,46 +659,49 @@ Target: median ≤ 100 ms per tick, release build, at the Core polity counts (v1
 | R3 R&D, design, industry (WS-05) | 15 |
 | D2 AI (all owners' policies, incl. the player's delegated subsystems) + R6 diplomacy (WS-06; split in WS-06 §4.13) | 20 |
 | R6 combat, R6b control (WS-07) | 10 |
-| R2 resources, R5b/R6b space (WS-08) | 5 |
+| R2 resources (WS-08c), R5b/R6b space (WS-08b) | 5 |
 | R5b forces, R6b losses (WS-11) | 5 |
 | I1 Observe and hooks, I2 Report, R7 Tier and force-only promotion | 5 |
 | Margin | 5 |
 
-Memory budget [D]: ≤ 16 MB per `World` snapshot, measured as postcard size (v1.5, P-02-R1, D-10; was 8 MB). Ring memory is `(ring + 1) × snapshot`: ≤ 208 MB at the default of 12 and ≤ 400 MB at the maximum of 24, both small next to 16 GB. If a WS pushes the snapshot past 16 MB, move its bulk state to `Lazy` or share unchanged data between snapshots before raising the budget. Disk saves are compressed (ARC-064, Full); the in-memory ring is not.
+Memory budget [D]: ≤ 16 MB per `World` snapshot, measured as postcard size (v1.5, P-02-R1, D-10; was 8 MB). Ring memory is `(ring + 1) × snapshot`: ≤ 208 MB at the default of 12 and ≤ 400 MB at the maximum of 24, both small next to 16 GB; the `Recorder` adds ≤ 8 MB once per run (§3.5; v1.6, P-02-U3). If a WS pushes the snapshot past 16 MB, move its bulk state to `Lazy` or share unchanged data between snapshots before raising the budget. Disk saves are compressed (ARC-064, Full); the in-memory ring is not.
 
-Snapshot mix (v1.5, 55 polities, 4 high-fidelity: player + 3) [D unless tagged; per-subject ~80 B as since v1.0]:
+Snapshot mix (v1.6, 55 polities, 6 high-fidelity: player + 5; 49 macro) [D unless tagged; per-subject ~80 B and per-`Tracked` ~240 B as since v1.0]:
 
 | Item | Peacetime | Wartime worst case | Source |
 |---|---|---|---|
-| Beliefs, allocation | 4.5 MB | 4.5 MB | §5 allocation (v1.5; was 3.6 MB) |
+| Beliefs, allocation | 4.5 MB | 4.5 MB | §5 allocation (v1.5) |
 | · of which `eco.structural` | ≈ 1.45 MB | | 55 observers × 55 polities × 6 × ~80 B [V: computed]; WS-03 P-03-R2's figure |
-| · of which `rnd.tech` + `rnd.repeatable` | ≈ 0.33 MB | | WS-05 P-02c (0.49 MB at 6 observers) × 4/6, + P-02b (≈ 4 KB) |
-| · of which `wld.deposits` | ≈ 0.84 MB | | WS-08b §4.12 (0.72 MB at 47 observers) × 55/47 |
-| · of which `force.intel` | ≈ 0.11 MB | | 4 × 55 × 6 × ~80 B (WS-11 P-02h) |
-| · of which `dip.polity` + `dip.compliance` | ≈ 0.09 MB | | 4 × 55 × 5 × ~80 B (WS-06 P-02-D1, §3.6) |
-| · unassigned reserve (WS-04, latent-colony beliefs, Full 6-HF config ≈ +0.25 MB) | ≈ 1.7 MB | | remainder |
-| Polity-level breakdowns | ≈ 0.31 MB | ≈ 0.31 MB | D2 method: (4 × 200 + 51 × 10) scalars × 6 terms × ~40 B |
-| `force` | ≈ 1.3 MB | ≈ 2.7 MB | WS-11 FRC-141 (2.0 MB at 6 polities) × 4/6; wartime + 4 force-promoted polities × 300 units, scaled linearly |
-| `dip` | ≈ 0.13 MB | ≈ 0.13 MB | WS-06 §3.2 (0.10 MB at 47) rescaled: n² pair rows ≈ 51 kB, `macro_est` ≈ 22 kB, treaties, wars, crises, strategies ≈ 55 kB |
-| `resources` + `space` | ≈ 0.20 MB | ≈ 0.20 MB | WS-08b §4.12 with POAM #95 (+24 kB) |
+| · of which `rnd.tech` + `rnd.repeatable` | ≈ 0.49 MB | | WS-05 P-02c (0.49 MB at 6 observers), + P-02b (≈ 4 kB) |
+| · of which `wld.deposits` | ≈ 0.84 MB | | WS-08c §4.12 (≤ 192 subjects × 55 × ~80 B; 1.04 MB at the `max_candidates` ceiling) |
+| · of which `force.intel` | ≈ 0.16 MB | | 6 × 55 × 6 × ~80 B (WS-11 P-02h) |
+| · of which `dip.polity` + `dip.compliance` | ≈ 0.16 MB | | 6 × 55 × 6 × ~80 B (WS-06 §3.6) |
+| · unassigned reserve (WS-04, latent-colony beliefs, the `wld.deposits` ceiling) | ≈ 1.4 MB | | remainder |
+| Polity-level breakdowns | ≈ 0.92 MB | ≈ 0.92 MB | D2 method, v1.6 (P-02-G3): per HF polity WS-04 ≈ 85 kB (≈ 230 `Tracked`, WS-04 §9.2) + ≈ 200 other `Tracked` × 240 B ≈ 48 kB; × 6, + 49 macro × 10 × 240 B |
+| `force` | ≈ 2.2 MB | ≈ 3.6 MB | WS-11 FRC-141: 2.0 MB at 6 polities, + contact logs ≤ 0.20 MB (P-02-F2, WS-11 §4.14.3); wartime + 4 force-promoted polities × 300 units (≈ 1.4 MB, v1.5's increment) |
+| `dip` | ≈ 0.14 MB | ≈ 0.14 MB | WS-06 §3.2 (v0.4, incl. rebel ops and ≈ 11 kB of sightings) |
+| `resources` + `space` | ≈ 0.21 MB | ≈ 0.21 MB | WS-08b §4.12 (`space` ≈ 125 kB) + WS-08c §4.12 (`resources` ≈ 80 kB) |
+| `observations` (this tick) | ≈ 0.15 MB | ≈ 0.15 MB | §3.2 (v1.6, P-02-U1) |
 | `engagements` | ≈ 0 | ≤ 0.3 MB | WS-07 CBT-093 |
 | `control` | < 0.5 kB | < 0.5 kB | WS-07 CBT-093 |
-| **Total** | **≈ 6.5 MB** | **≈ 8.1 MB** | within 16 MB |
+| **Total** | **≈ 8.1 MB** | **≈ 9.8 MB** | within 16 MB |
 
-Headroom is ≈ 7.9 MB in the wartime case even with the belief allocation fully used. ARC-090's wartime variant measures it. The ≤ 55 count is an upper bound: latent colonial polities that are not yet independent may hold lazily initialized beliefs (WS-03 P-03-R2), which only lowers the figures.
+Headroom is ≈ 6.2 MB in the wartime case even with the belief allocation fully used; ARC-090's wartime variant measures it. The ≤ 55 count is an upper bound: latent colonial polities that are not yet independent may hold lazily initialized beliefs (WS-03 P-03-R2), which only lowers the figures. The wartime `force` estimate (≈ 3.6 MB) passes WS-11's 3.3 MB FRC-141 share, which was set at 4 HF; WS-02's total still fits, and P-11-A2 asks WS-11 to move its share with its 6-HF bench (#232).
 
-Tick-time recheck (v1.5): the Core counts (4 high-fidelity polities, 51 macro) cost less than the v1.4 bench (6 high-fidelity, 40 macro), since high-fidelity work dominates every row; no budget row changes. Notifications, delegation and polity death add no stage: the player's `Auto` subsystems cost one high-fidelity AI polity's policies in D2, inside WS-06's 20 ms (WS-06 §4.13 assumed 5 high-fidelity AI polities; Core has 3 plus the player). Risk carried from v1.4: force-only promotion adds up to 1,200 units to WS-11's 1,200 Core units (+100%); P-11-A1 asks WS-11 to bench that case, and the 5 ms margin absorbs an overrun until then. WS-07 already includes promoted units in CBT-092.
+Tick-time recheck (v1.6, P-02-R6). The budget table was sized in v1.4 for 6 high-fidelity polities (40 macro), and v1.5 only noted that 4 cost less, so going back to 6 changes no row. The owners' shares already hold at 6: WS-03 keeps 20 ms (≈ 3 ms per HF polity, P-03-R3), WS-06's D2 budget counts the player as one of six HF deciders (WS-06 §3.8, §4.13), WS-11 benched 6 before v1.5 (FRC-141 moves back to 6, #232). The v1.6 additions add no stage and ≪ 1 ms: I1 moves its list into `World` (P-02-U1); the `Recorder` row (≈ 300 values and a notification filter) is written by `History` outside the tick (P-02-U3); `TickReport` reuses the R1 gate call and the tick's events (P-02-U2); `validate_orders` and `advise` run between ticks. The risk carried from v1.4 stays: force-only promotion can add up to 1,200 units to WS-11's 1,800 Core units at 6 HF (+67%), and the 5 ms margin absorbs an overrun until FRC-141's 6-HF wartime bench reports.
 
 ## 6. Content/data
 
 The schemas themselves belong to each WS. WS-02 fixes only these:
 
-- `content/scenarios/<id>.ron`: `Scenario { id, map: String, setting: String, start: (year, month), end: (year, month), overrides: [...] }`. `start` is the only source of the calendar (copied to `header.start`, ARC-054); 1955 is the only Core start (D-11), later starts are Full content.
+- `content/scenarios/<id>.ron`: `Scenario { id, map: String, setting: String, start: (year, month), end: (year, month), overrides: [Override] }`. `start` is the only source of the calendar (copied to `header.start`, ARC-054) and `end` sets `header.end` (§3.3 end of run; v1.6); 1955 is the only Core start (D-11), later starts are Full content.
+- `enum Override { AiHigh(u8) }` (v1.6, P-02-W4, accepted with change; ARC-056): `AiHigh(n)`, n ≤ 5, replaces `Setting.ai_high` (WS-08a D13) at worldgen. Tests, fixtures, G1 and CI smoke run the shipped setting at 3 through a scenario that carries `AiHigh(3)` (P-08a-A1), instead of a `--ai-high` CLI flag. The scenario is content, so it is in the content hash and `Save::start_world` regenerates the same start with no new header field; a CLI flag would have needed one. Further overrides are added by spec revision.
 - Optional and required files (as built, M4d, #117(h)): `start.ron` and `bodies.ron` are required; status, claims, subjects, alliances, region names, deposit start, gen rules, surveys, space files, resource kinds and size classes may be absent (empty).
+- UI-only files (front end only, outside the content hash; v1.6, P-02-W3, §3.6): `content/maps/<map>/display.geojson` (WS-08a), `content/settings/<s>/flags/*` (WS-08a), `content/settings/<s>/offices.ron` (WS-09 §6.1)
 - `content/maps/earth/regions.ron`: `[Region { id, name, lat, lon, terrain, ... }]`, `edges.ron`: `[(from_id, to_id, RegionEdge { kind, cost, chokepoint })]` (`chokepoint` optional, default empty; added in v1.1 per WS-08a OQ-W2)
 - `content/settings/<setting>/polities/*.ron` (one per polity), `ownership.ron`: `[(region_id, polity_id)]`, `start.ron`: start values keyed by polity ID
 - `content/maps/sol/bodies.ron`, `transfers.ron`, `gen_rules.ron`: template bodies with their nodes, override/Lagrange edges, and hypothetical-body rules; WS-08b defines the seeded variant
-- `content/core/resources/{kinds, size_classes, body_deposits, surveys}.ron` and `content/maps/earth/resources.ron`: resource kinds and deposits (WS-08b §3.1); `content/settings/<setting>/deposit_start.ron` (WS-08a)
+- `content/core/resources/{kinds, size_classes, body_deposits, surveys}.ron` and `content/maps/earth/resources.ron`: resource kinds and deposits (WS-08c §3.1; v1.6, P-02-S1); `content/settings/<setting>/deposit_start.ron` (WS-08a)
 - `crates/sim-core/tests/content/`: a minimal test setting (3 polities, 6 regions, 4 bodies, 5 techs) used by every ARC test. The 4 bodies are a star, a planet, a moon of that planet, and a small body (v1.2, P-02f; WS-08b WLD-063/066). It has two scenarios on the same setting: the default and one starting 1980-01 (v1.5, ARC-054)
 
 ## 7. Verification
@@ -616,7 +709,8 @@ The schemas themselves belong to each WS. WS-02 fixes only these:
 - Unit and integration tests named `arc_NNN_*`, one or more per requirement.
 - Stub subsystems in `sim-core/src/stubs.rs` (test feature only): each writes one `Tracked` per polity per stage with a random-walk breakdown. They exercise the pipeline, RNG, breakdowns, tiers and hashing before any real model exists.
 - CI: `fmt --check`, `clippy -D warnings`, `test`, the ARC-002/003 dependency checks, the ARC-004 and ARC-054 `grep` checks, the ARC-060 double-run hash comparison, and `bench` against the ARC-090 CI threshold.
-- Stubs also raise one notification of a stub kind per stage and run a stub `AiPolicy` per `Subsystem`, so ARC-027–029 run before the real subsystems exist.
+- Stubs also raise one notification of a stub kind per stage (one stub kind with `deadline: Some(Dip)`), run a stub `AiPolicy` per `Subsystem` and a stub gate, so ARC-027–029 and ARC-110–112 run before the real subsystems exist.
+- CI also runs the ARC-005 front-end allowlist check once `app/package.json` exists (M7).
 - Determinism scope (OQ-A1 closed: no): bit-identical results are guaranteed for the same target triple and the same build. `f64` transcendental functions (`ln`, `exp`, `powf`) come from the platform math library and may differ across platforms [R], and `rand_distr` uses them. Development is on Windows and CI is on Linux, so every determinism test compares runs *on the same platform*. Tests never compare a Windows result to a Linux golden value, except for the platform-independent cases ARC-031 lists.
 
 ## 8. Open questions
@@ -626,14 +720,42 @@ The schemas themselves belong to each WS. WS-02 fixes only these:
 | OQ-A1 | Is cross-platform determinism needed (e.g., shared saves between Windows and Linux, or MP lockstep)? If yes: route all transcendental functions through the `libm` crate and replace `rand_distr` samplers with in-house ones. | **Closed (2026-11-25): no.** Same-platform only; §7 and ARC-031/062 adjusted for Windows dev + Linux CI |
 | OQ-A2 | Is the 12-tick ring and 12-tick autosave interval right for "why did X change?" UX (WS-09)? | **Closed:** both are user settings from {1, 2, 3, 6, 12, 18, 24}, default 12; keep the newest 3 autosaves; user saves persist (§3.5, ARC-046) |
 | OQ-A3 | Reference hardware for SYS-008. | **Closed:** Ryzen 7 5800H, 16 GB DDR4-3200, Windows 11 (§5) |
-| OQ-A4 | Should `Aggregates` include government debt and treasury from the start, so WS-06 AI can compare fiscal strength across tiers? | **Closed:** wait. The WS-03 spec must add debt and treasury to `Aggregates` |
+| OQ-A4 | Should `Aggregates` include government debt and treasury from the start, so WS-06 AI can compare fiscal strength across tiers? | **Closed:** wait. The WS-03 spec must add debt and treasury to `Aggregates` (done: WS-03 ECO-004 adds `gov_debt`, `treasury` and `gdp_official`, all public; §3.8 v1.6) |
 | OQ-A5 | ConOps §7 says the architecture is to be confirmed in an ADR during WS-02. ADR-0004 does that; ConOps §7 should cite it and drop "provisional". | **Closed:** ConOps §7 edited in this PR, effective when the PR is approved |
 | OQ-A6 | Unit-level state (~1,800 units × readiness/strength/experience) would multiply the D2 inline-breakdown estimate several-fold and push the snapshot ring past 64 MB. Should unit-level variables store plain values and build breakdowns on query (stock form: the previous snapshot's value + this tick's flows), keeping inline breakdowns for polity-level aggregates only? | **Closed: yes**, via the `Lazy` type with capture replay (§3.5), with ARC-044 proving equivalence to inline storage. D2, ADR-0007, §5 and ARC-090 updated. Unit rollups (`military_power`) stay `Tracked`; "why did it change?" uses `explain_change` (ARC-045) |
 | OQ-A7 | ConOps OQ-11: which notification kinds are always on for interrupts, and the default advance tick cap? | **Answered (v1.5) [D]:** every `Critical` notification visible to the player is always on; cap default 12 ticks from {1, 3, 6, 12, 24, 60} (§3.3). Owners choose which kinds are `Critical`; WS-09 may change the defaults. ConOps OQ-11 closure proposed as P-CON-A1 |
 
 ## 9. Proposals
 
-### 9.1 Inbound proposals answered (v1.5)
+### 9.1 Inbound proposals answered
+
+**v1.6 (response cycle 2026-12, wave 2).** Kinds rule, one decision for every kind request: each owner registers its kinds in `notify::KINDS` with its own increment's PR (§3.3 already said so); WS-02 adds the §3.3 kind index, the `deadline` flag and the per-notification severity rule, not one row per kind. Order variants follow the §3.3 subsystem rule.
+
+| ID | From | Decision | Where |
+|---|---|---|---|
+| P-02-R6 | WS-01 (D-17a) | Accepted: Core = player + 5 HF AI; the 6-HF case is the SYS-008 gate; ≤ 100 ms holds (budget rows were sized at 6 in v1.4); snapshot ≈ 8.1 / 9.8 MB with the v1.6 additions; tests and smoke at `ai_high` 3 | §5, ARC-090 |
+| P-02-T1 | WS-05 | Accepted per the kinds rule (23 `rnd.*`, 2 Full). WS-05's two Core Criticals stop the clock under OQ-A7; P-05-A2 asks WS-05 to confirm or downgrade | §3.3 index |
+| P-02-G1 | WS-04 | Accepted: 15 `gov.*` kinds per the rule; `SetConscriptionTerms` is `Gov` by the subsystem rule; `BlockReason::LawForbids` is WS-04's type, re-exported | §3.3 |
+| P-02-G2 | WS-04 | Accepted: `validate_orders` returns `GatePreview`; placement: a session call on `&World` (WS-04's recommendation), own polity only | §3.3, ARC-110 |
+| P-02-G3 | WS-04 | Accepted: six more `gov.*` kinds per the rule; D2 breakdown estimate raised (≈ 230 `Tracked`, ≈ 85 kB per HF polity) | §3.3 index, §5 |
+| P-02-F1 | WS-11 | Accepted: 13 `frc.*` kinds per the rule; `SetRoe` is `Frc`; `ForcesAbsorbed`, `BaseInactive` events; R5b reads this tick's `dip.absorbed` | §3.3 |
+| P-02-F2 | WS-11 | Accepted (text): `World.force` comment; §5 `force` row + 0.20 MB at 6 HF | §3.2, §5 |
+| P-02-C3 | WS-07 | Accepted: 5 `cbt.*` kinds per the rule | §3.3 index |
+| P-02-K1 | WS-08c | Accepted: 7 `wld.*` kinds per the rule | §3.3 index |
+| P-02-S1 | WS-08b | Accepted (text): `resources` and `wld.deposits` cite WS-08c; `TAGS` `("wld", "WS-08c")`; `DepositId` WS-08c's; content list. The code rename in `rng.rs` rides with #135 | §3.2, §3.3, §3.4, §3.5, §5, §6 |
+| P-02-S2 | WS-08b | Accepted: 6 `spc.*` kinds per the rule | §3.3 index |
+| P-02-D4 | WS-06 | Accepted as amended in WS-06 v0.4: (a) mode stays in `header.delegation`; `SubsystemSet`; D2 calls as WS-06 §3.7; (b) `advise` returns `ai::advise`, purpose ADVISE (9) on a throw-away factory; (c) `SetRebelSupport` is `Dip`; (d) `dip.*` kinds per the rule; always-on: Critical raises plus the new `deadline` flag for the three decisions silence settles, which needed a WS-02 rule change; `dip.war_declared` stays Critical only for principals (P-06-A2); (e) SIGHT (10) is WS-06's purpose. Also corrected `dip.compliance` to 3 subjects (WS-06 v0.3) | §3.2, §3.3, §3.4, ARC-016, ARC-028, ARC-029 |
+| P-02-D5 | WS-06 | Accepted: `DipView` filters `rebel` by supporter and `sightings` by observer | §3.8, ARC-012 |
+| P-02-E1 | WS-03 | Accepted (Core): `econ()`; `own()` now returns `OwnAggregates` (a `&Aggregates` can't hide the true `gdp`) and `own().gdp`/`other(p).gdp` read `gdp_official`; `Aggregates` lists WS-03's three public fields | §3.8, ARC-012 |
+| P-02-U1 | WS-09 | Accepted with one change: `World.observations` (this tick, written by I1); no `tick` field on `Observation`, since the snapshot dates it; ≈ 0.15 MB | §3.2, §3.3, §5, ARC-017 |
+| P-02-U2 | WS-09 | Accepted: `TickReport` (also the player's own orders' gates) and pure `validate_orders` (with P-02-G2) | §3.3, ARC-110 |
+| P-02-U3 | WS-09 (amended v0.2) | Accepted: `Recorder` with series and the player-visible notification log, in `History` and in saves, outside `World` and the hash; ≤ 8 MB per run, not in the snapshot | §3.5, §3.7, §5, ARC-111 |
+| P-02-U4 | WS-09 | Accepted: front-end allowlist (milsymbol 3.0.x MIT, `@playwright/test` 1.65.x dev-only, four OFL fonts) | §3.1, ARC-005 |
+| P-02-U5 | WS-09 | Accepted: `Stop::EndOfRun(EndReason)`; `header.end` from `Scenario.end`; `History` refuses past it; pipeline and CLI unbounded | §3.2, §3.3, §6, ARC-112 |
+| P-02-W3 | WS-08a | Accepted: UI-only files registered in §6, outside the content hash; `flag`, `color` skipped in the canonical form | §3.6, §6, ARC-055 |
+| P-02-W4 | WS-08a | Accepted with change: WS-08a's alternative, `Scenario.overrides` entry `AiHigh(n)`, not a `--ai-high` flag: the scenario is content, so replay regenerates the same start without a new header field. P-08a-A1 asks WS-08a for the `AiHigh(3)` scenario | §6, ARC-056 |
+
+**v1.5.**
 
 | ID | From | Decision | Where |
 |---|---|---|---|
@@ -654,10 +776,15 @@ POAM #100: WS-05 v0.4.2 and WS-11 v0.4 were approved with P-02b, P-02c, P-02h an
 
 | ID | Target | Change | Why | Status |
 |---|---|---|---|---|
-| P-03-A1 | WS-03 §3.11 (truth) | Read `worldgen_stream(seed, polity_id, purpose)` as `WorldgenRng::stream({tag: "eco", id: polity_id, purpose})` | §3.4 tag namespace (#79) | proposed (v1.4); in #98, #123 |
-| P-04-A1 | WS-04 (truth draws) | Same, with tag `"gov"` | §3.4 (#79) | proposed (v1.4); in #98, #124 |
-| P-05-A1 | WS-05 §4.1.2, §4.11 | Same, with tag `"rnd"` | §3.4 (#79) | proposed (v1.4); in #98, #125 |
-| P-08b-A1 | WS-08b §4.2 G-2/G-3/G-8, §4.8, §4.11 | Same, with tag `"wld"`. The public start observation per deposit (`P_PUBLIC`) is drawn once and copied to every polity, never re-drawn, so the ARC-035 duplicate check passes | §3.4 (#79), ARC-035 | proposed (v1.4); in #98, #129 |
-| P-11-A1 | WS-11 FRC-141 | Extend the bench to the wartime variant (4 force-promoted macro polities × ~300 units): R5b + R6b ≤ 5 ms and `force` ≤ 3.3 MB. v1.5: at Core counts the expected `force` is ≈ 2.7 MB, so 3.3 MB stays a safe cap | §5 recheck | proposed (v1.4); in #99, #130 |
-| P-06-A1 | WS-06 §3.7 | `ai::decide` takes the set of subsystems to run (`SubsystemSet`): all six for an AI polity (`dip` only for macro), the player's `Auto` set in D2, and one subsystem for `advise`; the player's `Strategy` is computed from the player's beliefs whenever the player has any non-`Manual` subsystem (D-18(f)) | §3.3 delegation (P-02-R3) | proposed (v1.5); in #126 |
-| P-CON-A1 | ConOps §11 | Close OQ-11 with WS-02 OQ-A7: always-on = every `Critical` notification visible to the player; cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | P-02-R3 | proposed (v1.5); in #137 |
+| P-03-A1 | WS-03 §3.11 (truth) | Read `worldgen_stream(seed, polity_id, purpose)` as `WorldgenRng::stream({tag: "eco", id: polity_id, purpose})` | §3.4 tag namespace (#79) | applied (WS-03 v0.8) |
+| P-04-A1 | WS-04 (truth draws) | Same, with tag `"gov"` | §3.4 (#79) | applied (WS-04 v0.6, text) |
+| P-05-A1 | WS-05 §4.1.2, §4.11 | Same, with tag `"rnd"` | §3.4 (#79) | applied (WS-05 v0.5) |
+| P-08b-A1 | WS-08b §4.2 G-2/G-3/G-8, §4.8, §4.11 | Same, with tag `"wld"`. The public start observation per deposit (`P_PUBLIC`) is drawn once and copied to every polity, never re-drawn, so the ARC-035 duplicate check passes | §3.4 (#79), ARC-035 | applied (WS-08b v0.6 with tag `"spc"` for Sol; WS-08c v0.1 `"wld"`) |
+| P-11-A1 | WS-11 FRC-141 | Extend the bench to the wartime variant (4 force-promoted macro polities × ~300 units): R5b + R6b ≤ 5 ms and `force` ≤ 3.3 MB. v1.5: at Core counts the expected `force` is ≈ 2.7 MB, so 3.3 MB stays a safe cap | §5 recheck | applied (WS-11 v0.5, FRC-141) |
+| P-06-A1 | WS-06 §3.7 | `ai::decide` takes the set of subsystems to run (`SubsystemSet`): all six for an AI polity (`dip` only for macro), the player's `Auto` set in D2, and one subsystem for `advise`; the player's `Strategy` is computed from the player's beliefs whenever the player has any non-`Manual` subsystem (D-18(f)) | §3.3 delegation (P-02-R3) | applied (WS-06 v0.4) |
+| P-CON-A1 | ConOps §11 | Close OQ-11 with WS-02 OQ-A7: always-on = every `Critical` notification visible to the player, **plus (v1.6) a kind registered with `deadline: Some(s)` while the player's s is not `Auto`** (WS-06's three decisions; matches P-CON-U2); cap default 12 ticks, set {1, 3, 6, 12, 24, 60} | P-02-R3, P-02-D4(d) | proposed (v1.5; amended v1.6); in #137 |
+| P-05-A2 | WS-05 §3.11 | Confirm that `rnd.dead_end_consensus` and `rnd.delivery_halted` should stop the clock for the player (`Critical` is always on, OQ-A7, which WS-05 v0.5 wrote before P-02-R4 landed); if not, raise them as `Warning` with ● (on by default, deselectable). Text only | §3.3 always-on | proposed (v1.6); #281 |
+| P-06-A2 | WS-06 §3.9 | Raise `dip.war_declared` as `Critical` only when x is a principal and as `Warning` when x is an ally that isn't (its decision is `dip.casus_foederis`); register `dip.casus_foederis`, `dip.crisis_demand`, `dip.peace_offered` with `deadline: Some(Dip)` (no severity change). Text only | §3.3 per-notification severity and `deadline` | proposed (v1.6); #282 |
+| P-08a-A1 | WS-08a §3.1, §6 | Ship a scenario on the DATE setting carrying `overrides: [AiHigh(3)]` (name WS-08a's, e.g. `date_1955_ai3`) for tests, fixtures, G1 and CI smoke, in place of P-02-W4's `--ai-high` flag; content goes with #153 | P-02-W4 answer | proposed (v1.6); #283 |
+| P-09-A1 | WS-09 §3.3 | Align the IPC to v1.6: `validate` and `gate_preview` both call `validate_orders` (`Result<GatePreview, Rejection>` per order); `sign` returns `advance`'s `TickReport`s; `belief` takes evidence from `World.observations` in the ring (no `tick` field: the snapshot dates it) and replay beyond it; `series` and the cable archive call `History::series` / `notification_log` after `record(keys)`; `Stop::EndOfRun` as P-02-U5. Text only | §3.3, §3.5 | proposed (v1.6); #284 |
+| P-11-A2 | WS-11 FRC-141 | Bench at 6 HF (player + 5) and its wartime variant; WS-02's wartime `force` estimate at 6 HF is ≈ 3.6 MB (2.0 + 1.4 promoted + 0.20 contacts), above the 3.3 MB share set at 4 HF: set the share from the 6-HF bench (WS-02 suggests ≤ 4.0 MB [D]; the snapshot total stays ≤ 10.2 MB) | §5 recheck (P-02-R6) | proposed (v1.6); #232 |
