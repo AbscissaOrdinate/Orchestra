@@ -4,7 +4,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
-| WS-02 | 55 | 53 | 2 | approved v1.5 |
+| WS-02 | 62 | 60 | 2 | confirmed v1.6 (draft, re-approval #280) |
 | WS-03 | 99 | 94 | 5 | confirmed v0.8 |
 | WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
 | WS-05 | 92 | 82 | 10 | confirmed v0.5 |
@@ -31,7 +31,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 
 ## WS-02
 
-55 rows. Confirmed v1.5 (2026-11-30): first-pass tiers kept; six rows added (ARC-027, 028, 029, 054, 084 Core; ARC-064 Full); no merges.
+62 rows. **Confirmed v1.6** (2026-12-07): seven Core rows added (ARC-005, 017, 055, 056, 110, 111, 112); no merges, no IDs retired. v1.5 (2026-11-30): first-pass tiers kept; six rows added (ARC-027, 028, 029, 054, 084 Core; ARC-064 Full).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -39,6 +39,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-002 | 4. Requirements | `sim-core` has no UI, async-runtime, or I/O-framework dependency. | Core |  |
 | ARC-003 | 4. Requirements | Third-party dependencies are limited to the table in §3.1; RNG crates pinned with `=`; `Cargo.lock`  | Core |  |
 | ARC-004 | 4. Requirements | Banned in `sim-core`: `HashMap`/`HashSet`, `SystemTime`, `Instant`, thread-local/OS RNG, `unsafe`. | Core |  |
+| ARC-005 | 4. Requirements | The `app/` front end SHALL use only the §3.1 front-end allowlist (v1.6) | Core | P-02-U4 |
 | ARC-010 | 4. Requirements | Polities are a single generic type with `kind` and `tier` fields; no polity, tech, region or name is | Core |  |
 | ARC-011 | 4. Requirements | World truth is immutable after world generation. | Core |  |
 | ARC-012 | 4. Requirements | Decide-stage code sees a polity's own state, its beliefs and public information only. | Core |  |
@@ -46,6 +47,7 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-014 | 4. Requirements | All belief updates go through `Observation`s applied in stage I1. | Core |  |
 | ARC-015 | 4. Requirements | The region graph and the Sol node graph support neighbor queries and minimum-cost paths. | Core |  |
 | ARC-016 | 4. Requirements | `SubjectIdx` ranges are assigned in the fixed order of §3.2, and a polity may omit a range. | Core |  |
+| ARC-017 | 4. Requirements | `World.observations` SHALL hold this tick's applied observations (v1.6) | Core | P-02-U1 |
 | ARC-020 | 4. Requirements | Each tick runs stages D1, D2, R1–R5, R5b, R6, R6b, R7, I1, I2 in that order. | Core |  |
 | ARC-021 | 4. Requirements | Within a stage, every subsystem reads the stage-start state; blocks commit at stage end; each block  | Core |  |
 | ARC-022 | 4. Requirements | Player (D1) and AI (D2) orders are validated the same way before application; invalid orders are rej | Core |  |
@@ -74,6 +76,8 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-052 | 4. Requirements | Setting and map are separate; a polity can be added with data only. | Core |  |
 | ARC-053 | 4. Requirements | Content indices are deterministic. | Core |  |
 | ARC-054 | 4. Requirements | The scenario start date SHALL come from content; no calendar year in sim code (v1.5) | Core | SYS-007 |
+| ARC-055 | 4. Requirements | UI-only content SHALL stay outside the content hash (v1.6) | Core | P-02-W3 |
+| ARC-056 | 4. Requirements | A scenario's `AiHigh(n)` override SHALL replace `Setting.ai_high` at worldgen (v1.6) | Core | P-02-W4, D-17a |
 | ARC-060 | 4. Requirements | Two runs with the same seed, scenario and input log produce identical state hashes at every tick. | Core |  |
 | ARC-061 | 4. Requirements | Save → load → continue equals an uninterrupted run. | Core |  |
 | ARC-062 | 4. Requirements | Saves carry a versioned header and are rejected on mismatch. | Core |  |
@@ -87,7 +91,10 @@ Owners: change Tier/Note freely in your revision, then set Status to "confirmed 
 | ARC-082 | 4. Requirements | Tier switches happen only in R7 and only by order. | Core |  |
 | ARC-083 | 4. Requirements | A macro polity's `force` block can be promoted and demoted alone, in R7, conserving each domain pote | Core |  |
 | ARC-084 | 4. Requirements | A polity absorbed this tick SHALL be dead from R7 on (v1.5) | Core | WS-06 P-02-D3, DIP-069 |
-| ARC-090 | 4. Requirements | Pipeline overhead (stubs that touch every tracked variable) is ≤ 5 ms/tick at MVP scale. | Core |  |
+| ARC-110 | 4. Requirements | `step` SHALL return the player's `TickReport`; `validate_orders` previews a tray purely (v1.6) | Core | P-02-U2, P-02-G2 |
+| ARC-111 | 4. Requirements | `History` SHALL record selected keys and player-visible notifications outside `World` (v1.6) | Core | P-02-U3 |
+| ARC-112 | 4. Requirements | A run SHALL end at the scenario end month or the player polity's death (v1.6) | Core | P-02-U5 |
+| ARC-090 | 4. Requirements | Pipeline overhead (stubs that touch every tracked variable) is ≤ 5 ms/tick at MVP scale. | Core | v1.6: bench at 1 + 5 HF (P-02-R6) |
 | ARC-091 | 4. Requirements | Per-subsystem budgets sum to the SYS-008 total. | Core |  |
 | ARC-100 | 4. Requirements | The Tauri app builds and calls sim-core. | Core |  |
 
