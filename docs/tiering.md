@@ -7,7 +7,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-02 | 62 | 60 | 2 | approved v1.6 (2026-12-07) |
 | WS-03 | 99 | 94 | 5 | approved v0.9 (2026-12-04) |
 | WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
-| WS-05 | 117 | 106 | 11 | v0.8 drafted 2026-12-07 (P-05-R3–R7; re-approval #336); v0.7 approved 2026-12-04 (#330) |
+| WS-05 | 117 | 106 | 11 | approved v0.8 (2026-12-07, #336) |
 | WS-06 | 82 | 76 | 6 | approved v0.4 (2026-12-04) |
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
@@ -15,7 +15,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08c | 22 | 22 | 0 | approved v0.2 (Sean 2026-12-02, #193 S6; the spec header still says Draft: WS-08c owner, #294) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 97 | 80 | 17 | approved v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **815** | **754** | **61** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 drafted (#336) 2026-12-07. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| **Total** | **815** | **754** | **61** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
@@ -319,7 +319,7 @@ v0.8 draft (WS-04 factions revision, 2026-12-05; v0.6 approved by Sean 2026-12-0
 
 ## WS-05
 
-117 rows. **v0.8** (2026-12-07, drafted, re-approval POAM #336): Core 106, Full 11; RND-130–136 Core new (P-05-R3–R7 design variants). **Confirmed v0.7** (2026-12-04, approved by Sean, POAM #330): Core 99, Full 11; RND-110–126 Core and RND-127 Full new (P-05-R2, multiyear commitments in RND-127). **v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
+117 rows. **Confirmed v0.8** (2026-12-07, approved by Sean, POAM #336): Core 106, Full 11; RND-130–136 Core new (P-05-R3–R7 design variants). **Confirmed v0.7** (2026-12-04, approved by Sean, POAM #330): Core 99, Full 11; RND-110–126 Core and RND-127 Full new (P-05-R2, multiyear commitments in RND-127). **v0.5** (2026-11-30): Core 82, Full 10; RND-066 merged into RND-065; RND-046, 072, 096, 107, 108 new. The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
