@@ -5,17 +5,17 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | Spec | Rows | Core | Full | Status |
 |---|---|---|---|---|
 | WS-02 | 62 | 60 | 2 | approved v1.6 (2026-12-07) |
-| WS-03 | 99 | 94 | 5 | confirmed v0.8 |
+| WS-03 | 99 | 94 | 5 | approved v0.9 (2026-12-04) |
 | WS-04 | 105 | 101 | 4 | approved v0.8 (2026-12-06) |
-| WS-05 | 92 | 82 | 10 | confirmed v0.5 |
-| WS-06 | 82 | 76 | 6 | confirmed v0.4 |
+| WS-05 | 92 | 82 | 10 | confirmed v0.6 (v0.5 approved; v0.6 awaiting re-approval, #200) |
+| WS-06 | 82 | 76 | 6 | approved v0.4 (2026-12-04) |
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
-| WS-08a | 46 | 45 | 1 | confirmed v0.6 |
-| WS-08b | 36 | 29 | 7 | confirmed v0.7 |
-| WS-08c | 22 | 22 | 0 | confirmed v0.2 |
-| WS-11 | 82 | 77 | 5 | confirmed v0.6 |
-| WS-09 | 97 | 80 | 17 | confirmed v0.2 (tiered by the owner; rows in the spec) |
-| **Total** | **783** | **723** | **60** | |
+| WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
+| WS-08b | 36 | 29 | 7 | approved v0.7 (2026-12-07) |
+| WS-08c | 22 | 22 | 0 | approved v0.2 (Sean 2026-12-02, #193 S6; the spec header still says Draft: WS-08c owner, #294) |
+| WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
+| WS-09 | 97 | 80 | 17 | approved v0.2 (tiered by the owner; rows in the spec) |
+| **Total** | **790** | **730** | **60** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); every spec header has a Tiering line. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 ## Method (WS-01, Opus, 2026-11-30)
 
