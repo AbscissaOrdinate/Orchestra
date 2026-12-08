@@ -76,5 +76,7 @@ Write the answer in the last column, or say "defaults" in one message. A blank c
 | WS-09 | 300–309 | U |
 | WS-08c | 310–319 | K |
 | WS-10 | 320–329 | V |
+| WS-05 v0.8 (`WS-05-variants.md`) | 330–339 | T |
+| WS-04 review (`WS-04-review.md`) | 340–349 | G |
 
 Proposal IDs keep the existing pattern `P-<target>-<issuer letter><n>`, continuing after the issuer's highest number in the ledger (e.g. WS-06's next is `P-02-D5`).
