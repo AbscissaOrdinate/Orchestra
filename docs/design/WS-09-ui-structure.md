@@ -25,7 +25,7 @@ Three levels: department → desk → document. Annexes are a fourth, transient 
 | Department (key) | Desks | Main data source |
 |---|---|---|
 | Desk (F1) | Cable traffic · Pending directive · Staff recommendations · Delegation | WS-02 notification contract (SYS-012), delegation (SYS-011) |
-| Treasury (F2) | Bulletin and budget · Taxes · Debt and monetary · Incidence (detail) | WS-03 §3.16 summary and detail sets, ECO-110 |
+| Treasury (F2) | Bulletin · Budget · Taxes and distribution · Debt and monetary · Regulation and industry · Resources · Incidence (detail) (WS-09 v0.3, D18) | WS-03 §3.16 summary and detail sets, ECO-110 |
 | Government (F3) | Situation report · Institutions and laws · Coalition · Reform projects · Unity program | WS-04 §4.1–4.9 tracked values |
 | Research and design (F4) | Register · Projects · Science · Design bureau | WS-05 §3.10 query functions, beliefs |
 | Forces (F5) | Order of battle · Procurement · Templates · Basing · Munitions · Manpower · Strategic forces | WS-11 views, WS-05 `market_quotes` |
@@ -82,7 +82,7 @@ Institutions matter in three ways (WS-04 §4.2, §4.7): their **weight** turns c
 
 1. Frame, headline strip, rail, annex drawer, directive tray, console.
 2. Desk (cable traffic, recommendations).
-3. Treasury bulletin and budget editor.
+3. Treasury bulletin, budget editor, taxes and distribution.
 4. Government situation report.
 5. R&D register and projects.
 6. Map (Earth) with APP-6 units; order of battle.
