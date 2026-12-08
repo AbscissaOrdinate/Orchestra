@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Baseline v0.7 (2026-12 response cycle; v0.6 was the WS-01 reform pass). SYS-008's acceptance and two Core lines changed: confirmation item POAM #292 |
+| Status | Baseline v0.7 (2026-12 response cycle; v0.6 was the WS-01 reform pass). Confirmed by Sean 2026-12-07 (POAM #292) |
 | Owner | Sean |
 | Workstream | WS-01 |
 | Last updated | 2026-12-07 |
