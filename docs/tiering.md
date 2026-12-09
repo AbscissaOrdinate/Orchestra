@@ -15,7 +15,7 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-08c | 22 | 22 | 0 | approved v0.2 (Sean 2026-12-02, #193 S6; the spec header still says Draft: WS-08c owner, #294) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
-| WS-10 | 18 | 16 | 2 | draft v0.1 (2026-12-08; approval #320; tiered by the owner) |
+| WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
 | **Total** | **843** | **780** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 ## Method (WS-01, Opus, 2026-11-30)

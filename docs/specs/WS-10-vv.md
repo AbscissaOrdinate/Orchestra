@@ -1,6 +1,8 @@
 # WS-10 — Verification & validation: batch budget and integration gates
-Status: Draft v0.1 (re-approval item for Sean: POAM #320) · Parent: ConOps §8 (R-2, R-7, R-9), §9 SYS-003, SYS-008, SYS-010; D-6, D-9, D-16, D-17a · Last updated: 2026-12-08
+Status: Approved v0.1 (Sean, 2026-12-09; POAM #320) · Parent: ConOps §8 (R-2, R-7, R-9), §9 SYS-003, SYS-008, SYS-010; D-6, D-9, D-16, D-17a · Last updated: 2026-12-08
 Tiering: Core 16 SHALL · Full 2 SHOULD · annex: none
+
+**Approval (Sean, 2026-12-09):** v0.1 approved as drafted, with two directions for the next revision, both to be re-confirmed by WS-01 (#350): (1) OQ-V2 takes the alternative: a thin crewed space capability (crewed lander, stations, bases) is Core, so P-CON-V1 (a) is withdrawn and v0.2 restores the first-crewed-landing band (VV-051 to Core; D-V7 and G2-14 retired). (2) Core playable polities are Atlantica and Donovia only (others from the high-fidelity candidates in Full), which settles OQ-V1: v0.2 alternates the G2 player between the two (same 6-HF set either way). Until v0.2, the v0.1 rows stand.
 
 **v0.1 (2026-12-08, response cycle 2026-12 wave 3, branch `ws10/vv-v0.1`):** first version. It answers P-10-R1 (the budget and the G1/G2 bands), P-10-E1 (WS-03 §6.0), P-10-G1 (WS-04 §7.2), P-10-D1 (WS-06 §7.2), P-10-W1 (canon §6), P-10-C1 (WS-07 C11) and P-10-R2 (D-17a), and decides S9 (#170): G2 does not need a countervalue end condition. It closes ConOps OQ-9 (P-CON-V1). Outbound: P-02-V1, P-CON-V1, P-05-V1, P-06-V1, P-07-V1, P-08a-V1, P-08b-V1, P-11-V1 (§8.2). `prompts/WS-10.md` is still the PR-review and spec-readiness prompt. This spec covers the batch and gate layer only.
 
@@ -229,8 +231,8 @@ The polity sets (decolonization set D, nuclear start set) are listed by ID in `g
 
 | ID | Question | Default until decided |
 |---|---|---|
-| OQ-V1 | Should the gate rotate the player polity across `default_high` by run index instead of fixing Atlantica? | Fixed `polity.atlantica`. Rotation changes the HF set between runs and mixes two effects in one band |
-| OQ-V2 | Instead of the heavy-lift surrogate (D-V7), add a crewed spacecraft hull, `cap.lander` and an AI prestige goal to Core content so G2 can measure the crewed landing itself? | No (surrogate, P-CON-V1). Adding them costs WS-05 content, WS-08b crewed missions and a WS-06/WS-08b AI goal before M6 |
+| OQ-V1 | *(Sean 2026-12-09: Core playable = Atlantica, Donovia; v0.2 alternates the player, pending WS-01 #350.)* Should the gate rotate the player polity across `default_high` by run index instead of fixing Atlantica? | Fixed `polity.atlantica`. Rotation changes the HF set between runs and mixes two effects in one band |
+| OQ-V2 | *(Sean 2026-12-09: alternative chosen, crewed lander, stations and bases in Core, pending WS-01 #350.)* Instead of the heavy-lift surrogate (D-V7), add a crewed spacecraft hull, `cap.lander` and an AI prestige goal to Core content so G2 can measure the crewed landing itself? | No (surrogate, P-CON-V1). Adding them costs WS-05 content, WS-08b crewed missions and a WS-06/WS-08b AI goal before M6 |
 | OQ-V3 | Night window and runner budget (8 h, 6 h) | As stated. Sean can change them; §4.3 shows the headroom |
 
 ## 10. Sources
