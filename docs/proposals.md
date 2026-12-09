@@ -386,6 +386,22 @@ Decisions D-19 and D-20 (`prompts/WS-01-reform.md` §6.2). Wave plan and session
 | P-10-R3 | WS-01 | WS-10 v0.2 (#352) | VV-051 → Core: first-crewed-landing band (retire D-V7; G2-14 heavy lift becomes a diagnostic or is dropped); add the first crewed orbital flight as a band or diagnostic (owner's call) and first station and base as diagnostics; G2 alternates the all-Auto player Atlantica/Donovia by seed parity (OQ-V1); SYS-001 run for each playable polity; restate the batch cost only if > 1% | proposed | D-19, D-20 | #352 |
 | P-05-R9 | WS-01 | WS-05 §4.4, annex (Full, MVP-eligible) | Gated-project spillover ("spin-offs"): while a project runs on a gated tech whose enabler hint is known (incl. `Blocked` and unpaid-penalty cases), a share s_spill ≈ 0.1–0.2 [D] of its monthly spend counts as science effort in each hinted enabler field; one labeled field-effort breakdown term; speeds knowledge of the enabler (discovery, precision, hints), not its engineering. Full: tune against G1 tech-pace bands in M2(b) before any move to Core. Science from exploration itself stays Full | proposed | Sean 2026-12-09 (#350 follow-up) | #355 |
 
+## WS-08c v0.3 proposals (2026-12-09)
+
+From the WS-08c owner revision v0.3 (`docs/specs/WS-08c-resources.md` §8.3; realism review brief, Project doc `claude/WS-08c-v0.3-brief.md`).
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-02-K2 | WS-08c | WS-02 §3.3 (kind index, orders), §5 (memory) | Register `wld.supply_disruption`, `wld.strategic_shortfall` (Warning, Core, source `"wld"`); `SetStockpileTarget { tag, months }` order variant; `wld.deposits` memory row 0.84 → 0.92 MB (1.11 MB at the ceiling) | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-03-K2 | WS-08c | WS-03 §2.2, §2.3, §3.1, §3.6 | (a) New demand-billed budget line `strategic_stockpile` (P-03b rule), φ_stk to WS-08c; (b) reserve the S4 hook, sector TFP × (1 − k_s(1 − ss_g)), k_s = 0 in Core; (c) text: purchases in n_k and on the line; tagged demand in D_k | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-04-K2 | WS-08c | WS-04 §3.4, §6.4 | `SetStockpileTarget` through `gate_orders` like `DevelopDeposit`; policy-map row for `strategic_stockpile`; text: WS-08c reads unrest R for outage hazards | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-05-K2 | WS-08c | WS-05 §3.7, P-05b, RND-094, content | P-05b per strategic tag (k_cost from `strategic.ron`; fissile 1.0 keeps RND-094) reading `strategic_self_sufficiency`; publish tagged spend per (polity, tag); tag Core lines using critical inputs (permanent magnets at least); Compute reserved as the S3 source (Full) | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-06-K2 | WS-08c | WS-06 §4.2, §4.9.4 | (a) Text: a_ij is the access for strategic imports; (b) Full: AI trade policy may weigh targets' dependence on its strategic exports (`strategic_sources`); (c) text: the `spc` rule's resources part issues `SetStockpileTarget` | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-08b-K1 | WS-08c | WS-08b §4.9.4 | Text: every `Rent` kind (metals, fissile, pgm) is returned to Earth; no formula change | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-09-K1 | WS-08c | WS-09 §4.5.5, resources displays | Display the two new `wld.*` kinds, the strategic self-sufficiency breakdown, the `SetStockpileTarget` control and outages in deposit and price breakdowns | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-11-K1 | WS-08c | WS-11 §4.11.1, FRC-100 | Warhead cost reads `strategic_self_sufficiency` for the warhead's tag; warhead-production spend published as tagged spend; FRC-100 acceptance unchanged | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+| P-CON-K1 | WS-08c | ConOps §3, §6 resources rows | Text: add strategic inputs with import dependence and stockpiles, and supply outages, to the resources rows | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)

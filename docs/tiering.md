@@ -12,11 +12,11 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
 | WS-08b | 36 | 29 | 7 | approved v0.7 (2026-12-07) |
-| WS-08c | 22 | 22 | 0 | approved v0.2 (Sean 2026-12-02, #193 S6; the spec header still says Draft: WS-08c owner, #294) |
+| WS-08c | 27 | 27 | 0 | Draft v0.3 (2026-12-09, re-approval #453; v0.2 approved 2026-12-02, #193 S6; header fixed, #294) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
-| **Total** | **843** | **780** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| **Total** | **848** | **785** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (2026-12-09, Draft). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 **Expected Core growth from D-19/D-20 (WS-01 #350, 2026-12-09; estimates [D], exact counts come with each revision, recount in #359):** WS-05 0–1 (two hulls join the Core content tranche, 26 → 28; RND rows reworded); WS-08b +3 to +5 (crewed missions, habitat occupancy, `CrewedMilestone`, crew loss, two `spc.*` kinds); WS-08a +1 Core (`Setting.playable`), +1 Full (every nation-state playable, split from WLD-005); WS-04 0–1; WS-06 0–1; WS-09 0–1; WS-10 +1 to +2 (VV-051 Full → Core, crewed-flight band); WS-02 0 (registration); WS-11 0. Total about +6 to +12 Core, +1 Full. ConOps SYS rows: 12, unchanged (SYS-001 reworded).
 
@@ -708,14 +708,14 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 
 ## WS-08c
 
-22 rows. Split from WS-08b v0.5 with their IDs; confirmed v0.1 (2026-11-30). Confirmed v0.2 (2026-12-02): all Core after the owner's recheck (tier notes in the spec §5); new WLD-107 (`wld.*` notifications, P-08c-U1) Core; WLD-078/079 merge considered, not made. Off-Earth and discovery rows depend on Core-content flags asked for in P-05-K1. The spec is the source of truth.
+22 rows. Split from WS-08b v0.5 with their IDs; confirmed v0.1 (2026-11-30). Confirmed v0.2 (2026-12-02): all Core after the owner's recheck (tier notes in the spec §5); new WLD-107 (`wld.*` notifications, P-08c-U1) Core; WLD-078/079 merge considered, not made. Off-Earth and discovery rows depend on Core-content flags asked for in P-05-K1. **Confirmed v0.3 (2026-12-09):** 27 rows, all Core; new WLD-120–124 (strategic feeds, tagged demand, PGM, outages, stockpiles; Sean's R1–R3, S1, S2 as Core); WLD-075, 076, 078, 079, 107 reworded; S3–S5 are Full notes without rows (spec §4.15). The spec is the source of truth.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
 | WLD-057 | 5. Requirements | Generated bodies, and template bodies discovered after the start, begin unknown; other template bodi | Core | `cap.observatory.1` in Core content (P-05-K1) |
 | WLD-058 | 5. Requirements | Extraction value added is published per polity for WS-03's `extraction_share`. | Core |  |
 | WLD-074 | 5. Requirements | Private resource equity is published per polity and matches the annuity formula. | Core |  |
-| WLD-075 | 5. Requirements | The taxonomy has exactly the four kinds, each with ≥ 1 mechanic, and the code names no kind. | Core |  |
+| WLD-075 | 5. Requirements | The taxonomy has exactly the six kinds, each with ≥ 1 mechanic; strategic tags valid; the code names no kind or tag. | Core | v0.3 |
 | WLD-076 | 5. Requirements | Resource tags follow the grammar. | Core |  |
 | WLD-077 | 5. Requirements | Earth deposit truth follows the prior. | Core |  |
 | WLD-078 | 5. Requirements | Off-Earth candidates follow `body_deposits.ron`. | Core | WS-08b Core ISRU reads it; merge with WLD-079 not made |
@@ -733,7 +733,12 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 | WLD-090 | 5. Requirements | Surveys push observations with the content σ, and beliefs converge. | Core |  |
 | WLD-091 | 5. Requirements | Discovery creates beliefs and never touches truth. | Core |  |
 | WLD-092 | 5. Requirements | Space surveys run by presence. | Core | `cap.orbital_spectrometry` in Core content (P-05-K1) |
-| WLD-107 | 5. Requirements | WS-08c raises the §3.7 `wld.*` notifications through the WS-02 contract (new v0.2). | Core | P-08c-U1 |
+| WLD-107 | 5. Requirements | WS-08c raises the §3.7 `wld.*` notifications through the WS-02 contract (new v0.2). | Core | P-08c-U1; v0.3 adds 2 kinds (P-02-K2) |
+| WLD-120 | 5. Requirements | Strategic self-sufficiency follows §4.13 per (polity, tag), with surplus allocated through WS-06 access. | Core | New v0.3 (R1) |
+| WLD-121 | 5. Requirements | Tagged demand and stockpile purchases enter world demand and the commodity allocation. | Core | New v0.3 (R2) |
+| WLD-122 | 5. Requirements | Platinum-group metals are a kind of their own on and off Earth. | Core | New v0.3 (R3) |
+| WLD-123 | 5. Requirements | Supply outages follow §4.14. | Core | New v0.3 (S1, replaces R4) |
+| WLD-124 | 5. Requirements | Strategic stockpiles fill toward target, bill on delivery and draw on shortfall; AI rule. | Core | New v0.3 (S2) |
 
 ## WS-11
 
