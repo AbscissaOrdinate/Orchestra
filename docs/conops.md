@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft v0.8 (WS-01 decision session #350, 2026-12-09: D-19, D-20). v0.7 confirmed by Sean 2026-12-07 (#292); v0.8 changes SYS-001 and the scope rows, so it needs Sean's re-approval (POAM #354) |
+| Status | Baseline v0.8 (WS-01 decision session #350, 2026-12-09: D-19, D-20). Approved by Sean 2026-12-09 with WS-01's recommendations as defaults (POAM #354) |
 | Owner | Sean |
 | Workstream | WS-01 |
 | Last updated | 2026-12-09 |
