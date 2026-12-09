@@ -59,7 +59,7 @@ PT-0 is cheap and early, and it tests the loops: are the fiscal and political di
    PT-1 does **not** wait for the WS-10 G1/G2 plan, because no gate applies to a single-polity build.
 6. **M4f/M4g** (#135, #30): notifications, delegation, run end and recorder. These are prerequisites for interrupts, `why` and logging.
 7. **Playtest setting and stubs** [D] (#299 follow-up, WS-01 with owner sign-off). Add `content/settings/playtest/`:
-   - **Polity and regions:** one polity on a handful of regions, enough for bases and demography. This is a pure data setting (SYS-007).
+   - **Polity and regions:** one polity on a handful of regions, enough for bases and demography. This is a pure data setting (SYS-007). The polity uses **Atlantica**'s 1955 start data (a Core playable polity, ConOps D-20); a second script may use Donovia's. Crewed space (D-19) stays out of PT-1 with the rest of space.
    - **Rest-of-world stub:** a scenario input series for what the in-scope specs read from other polities and WS-06/07/08c. That covers partner demand, import and commodity prices (WS-03 §3.10), `threat[j]` and alignment (WS-04 §3.2), and stance (WS-11). It goes through the existing stub layer (`crates/sim-core/src/stubs.rs` [V]).
    - **Owner sign-off:** each owner confirms its stubbed inputs by grep of §3. The WS-04 review step 4 does this for WS-04.
    - **Alternative:** one macro "rest of world" polity, used only once the macro path exists (later).

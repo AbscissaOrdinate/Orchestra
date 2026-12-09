@@ -18,6 +18,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
 | **Total** | **843** | **780** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
+**Expected Core growth from D-19/D-20 (WS-01 #350, 2026-12-09; estimates [D], exact counts come with each revision, recount in #359):** WS-05 0–1 (two hulls join the Core content tranche, 26 → 28; RND rows reworded); WS-08b +3 to +5 (crewed missions, habitat occupancy, `CrewedMilestone`, crew loss, two `spc.*` kinds); WS-08a +1 Core (`Setting.playable`), +1 Full (every nation-state playable, split from WLD-005); WS-04 0–1; WS-06 0–1; WS-09 0–1; WS-10 +1 to +2 (VV-051 Full → Core, crewed-flight band); WS-02 0 (registration); WS-11 0. Total about +6 to +12 Core, +1 Full. ConOps SYS rows: 12, unchanged (SYS-001 reworded).
+
 ## Method (WS-01, Opus, 2026-11-30)
 
 Rules: `docs/specs/README.md` § Tiering. Default Core; a row is Full only where the M8 slice, a `SYS-` acceptance and the G1/G2 bands all pass without it (or with a documented default behind a whole interface). The first pass is deliberately conservative: it marks Full only the clear prunes, so owners can move more rows to Full but should rarely need to move rows back.

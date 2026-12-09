@@ -79,5 +79,14 @@ Write the answer in the last column, or say "defaults" in one message. A blank c
 | WS-05 v0.8 (`WS-05-variants.md`) | 330–339 | T |
 | WS-04 review (`WS-04-review.md`) | 340–349 | G |
 | WS-01 crewed space + playable set (`WS-01-crewed-playable.md`) | 350–359 | R |
+| WS-05 crewed (`crewed-playable.md`) | 360–369 | T |
+| WS-08b crewed | 370–379 | S |
+| WS-08a playable + hooks | 380–389 | W |
+| WS-11 crew (text) | 390–399 | F |
+| WS-04 prestige | 400–409 | G |
+| WS-06 crewed ladder | 410–419 | D |
+| WS-09 start screen + crewed display | 420–429 | U |
+| WS-02 `spc.*` registration | 430–439 | A |
+| WS-10 v0.2 | 440–449 | V |
 
 Proposal IDs keep the existing pattern `P-<target>-<issuer letter><n>`, continuing after the issuer's highest number in the ledger (e.g. WS-06's next is `P-02-D5`).
