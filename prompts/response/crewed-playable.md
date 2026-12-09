@@ -26,6 +26,7 @@ Apply P-05-R8 (D-19 (c), (d)). Read §3.6 crew fields, §4.6.8, §6.3, RND-059/0
 - RND-137/138: ≥ 2 references each with [V] stats (e.g. Vostok, Mercury; Apollo LM, LK). Extend #338.
 - cap.lander stays Full (only reader is WS-08c's inert in-situ survey): no change to RND-061 text
   beyond the hull count.
+Also P-05-R9 (Full, annex only): gated-project spillover into the hinted enabler fields; no Core row.
 Exit: version per R5 (Core content changes → draft, re-approval row from your block).
 ```
 
