@@ -113,6 +113,8 @@ Spread display (gap 9); warning set and levels (gap 10); free political capital 
 
 ## 7. Before S-B and S-C
 
+**Decided 2026-12-10:** Sean chose a fuller pass, PT-0.1 (`prompts/PT-0.1.md`, POAM #464–#467). It covers items 1–3 below and his own two blockers, opacity and fiscal levers. The list is kept as the record.
+
 For Sean to decide; none of it is done here (`play.py` was frozen for this pass).
 
 1. Fix gap 9 (a one-line label change) before S-B: it taught Sean that the breakdown was wrong.
