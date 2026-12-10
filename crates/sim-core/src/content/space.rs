@@ -198,12 +198,69 @@ pub struct GenRules {
 
 // ───────────────────────────── core/resources ─────────────────────────────
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Mechanic {
     Rent,
     CommodityFactor,
-    NuclearFeed,
+    /// Strategic self-sufficiency for a `strategic.ron` tag (WS-08c §4.13; v0.2 `NuclearFeed`).
+    StrategicFeed {
+        tag: String,
+    },
     Propellant,
+}
+
+/// Per-deposit supply-outage rule of a kind (WS-08c §4.14).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OutageRule {
+    /// Base monthly hazard λ0.
+    pub hazard: f64,
+    pub cut_alpha: f64,
+    pub cut_beta: f64,
+    /// Median outage length, months.
+    pub len_median: f64,
+    pub len_sigma: f64,
+}
+
+/// Reserved industrial source of a strategic tag (S3, Full; WS-08c §4.15). `None` in Core content.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IndustrialSource {
+    /// WS-05 capability-line tag.
+    pub capability: String,
+}
+
+/// `core/resources/strategic.ron`: one strategic tag (WS-08c §4.13, WLD-075).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct StrategicFeed {
+    pub tag: String,
+    pub name: String,
+    /// WS-05/WS-11 cost multiplier 1 + k_cost (1 − self-sufficiency).
+    pub k_cost: f64,
+    /// Kind units per real RC bn of tagged program spend.
+    pub units_per_rc: f64,
+    /// Kind units per RC bn of GDP (annual rate) per fielded tagged tech.
+    pub units_per_gdp: f64,
+    pub stock_max_months: u32,
+    pub industrial: Option<IndustrialSource>,
+}
+
+/// `core/resources/params.ron`: WS-08c v0.3 constants (§4.8.1, §4.13, §4.14).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResourceParams {
+    pub outage_k_unrest: f64,
+    pub outage_k_war: f64,
+    pub outage_len_cap: u32,
+    pub stock_fill_months: u32,
+    pub stock_release_months: u32,
+    pub ai_stock_months: u32,
+    pub ai_stock_months_shock: u32,
+    pub ai_shock_window: u32,
+    pub ai_stock_below: f64,
+    pub shortfall_band: (f64, f64),
+    pub disruption_public_share: f64,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -225,6 +282,10 @@ pub struct ResourceKind {
     pub capex_months: u32,
     /// Required field; `None` where the kind has no off-Earth use.
     pub t_per_unit: Option<f64>,
+    /// Share of 1955 capacity met by GDP-driven demand (WS-08c §4.5).
+    pub gdp_demand_share: f64,
+    /// Required field; `None` = the kind has no outages.
+    pub outage: Option<OutageRule>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -525,6 +586,7 @@ pub struct ResourceFiles<'a> {
     pub bodies: &'a [Body],
     /// `(region, land?, tags)` from `maps/<map>/resources.ron`.
     pub earth: &'a [(String, bool, Vec<String>)],
+    pub strategic: &'a [StrategicFeed],
 }
 
 pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
@@ -539,6 +601,24 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
                 k.id
             ));
         }
+        if !(0.0..=1.0).contains(&k.gdp_demand_share) {
+            errs.push(format!(
+                "core/resources/kinds.ron: {}: gdp_demand_share outside [0, 1]",
+                k.id
+            ));
+        }
+        if let Some(o) = &k.outage
+            && (!(0.0..=1.0).contains(&o.hazard)
+                || !pos(o.cut_alpha)
+                || !pos(o.cut_beta)
+                || !pos(o.len_median)
+                || !pos(o.len_sigma))
+        {
+            errs.push(format!(
+                "core/resources/kinds.ron: {}: outage hazard outside [0, 1] or a parameter ≤ 0",
+                k.id
+            ));
+        }
         if k.off_earth && k.t_per_unit.is_none_or(|t| !pos(t)) {
             errs.push(format!(
                 "core/resources/kinds.ron: {}: off_earth kind needs t_per_unit > 0",
@@ -546,6 +626,7 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
             ));
         }
     }
+    validate_strategic(r.kinds, r.strategic, errs);
     let sizes = r.sizes;
     let classes: BTreeSet<(&str, &str)> = sizes
         .classes
@@ -691,6 +772,46 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
         .into();
         if covered != want || p.debris.by_regime.len() != want.len() {
             errs.push("core/space/params.ron: debris by_regime must cover every regime but Transit exactly once".into());
+        }
+    }
+}
+
+/// WLD-075 (v0.3): every `StrategicFeed` mechanic names a `strategic.ron` tag, no tag is carried by two
+/// kinds, and the reserved industrial source stays `None` (WS-08c §4.13, §4.15).
+fn validate_strategic(kinds: &[ResourceKind], strategic: &[StrategicFeed], errs: &mut Vec<String>) {
+    let file = "core/resources/strategic.ron";
+    let tags: BTreeSet<&str> = strategic.iter().map(|f| f.tag.as_str()).collect();
+    if tags.len() != strategic.len() {
+        errs.push(format!("{file}: duplicate tag"));
+    }
+    for f in strategic {
+        if f.industrial.is_some() {
+            errs.push(format!(
+                "{file}: {}: industrial is reserved for Full (S3) and must be None",
+                f.tag
+            ));
+        }
+        if f.k_cost < 0.0 || f.units_per_rc < 0.0 || f.units_per_gdp < 0.0 {
+            errs.push(format!("{file}: {}: k_cost and units must be ≥ 0", f.tag));
+        }
+    }
+    let mut carried: BTreeMap<&str, &str> = BTreeMap::new();
+    for k in kinds {
+        for m in &k.mechanics {
+            let Mechanic::StrategicFeed { tag } = m else {
+                continue;
+            };
+            if !tags.contains(tag.as_str()) {
+                errs.push(format!(
+                    "core/resources/kinds.ron: {}: unknown strategic tag {tag} (WLD-075)",
+                    k.id
+                ));
+            } else if let Some(other) = carried.insert(tag, &k.id) {
+                errs.push(format!(
+                    "core/resources/kinds.ron: {}: strategic tag {tag} already carried by {other} (WLD-075)",
+                    k.id
+                ));
+            }
         }
     }
 }

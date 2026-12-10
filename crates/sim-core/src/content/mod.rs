@@ -75,6 +75,10 @@ pub struct Content {
     pub facilities: Vec<space::FacilityTemplate>,
     pub reach: Vec<space::ReachRule>,
     pub space_params: Option<space::SpaceParams>,
+    /// `core/resources/strategic.ron` (WS-08c v0.3).
+    pub strategic: Vec<space::StrategicFeed>,
+    /// `core/resources/params.ron` (WS-08c v0.3).
+    pub resource_params: Option<space::ResourceParams>,
     // WS-05 lines
     pub lines: Vec<rnd::LineEntry>,
     // derived once at load
@@ -170,6 +174,8 @@ impl Content {
             facilities: parse_optional(&space_dir.join("facilities.ron"), &mut errs),
             reach: parse_optional(&space_dir.join("reach.ron"), &mut errs),
             space_params: parse_some(&space_dir.join("params.ron"), &mut errs),
+            strategic: parse_optional(&res_dir.join("strategic.ron"), &mut errs),
+            resource_params: parse_some(&res_dir.join("params.ron"), &mut errs),
             lines,
             tech_ids: Vec::new(),
             repeatable_ids: Vec::new(),
@@ -231,6 +237,7 @@ impl Content {
                 params: self.space_params.as_ref(),
                 bodies: &self.bodies,
                 earth: &earth,
+                strategic: &self.strategic,
             },
             errs,
         );
@@ -282,6 +289,7 @@ impl Content {
         if let Some(p) = &mut self.space_params {
             p.debris.by_regime.sort_by_key(|r| r.regime);
         }
+        self.strategic.sort_by(|a, b| a.tag.cmp(&b.tag));
         self.lines.sort_by(|a, b| a.id().cmp(b.id()));
 
         self.tech_ids = self.lines.iter().flat_map(tech_ids_of).collect();
@@ -332,6 +340,8 @@ impl Content {
             facilities,
             reach,
             space_params,
+            strategic,
+            resource_params,
             lines,
             tech_ids: _,
             repeatable_ids: _,
@@ -367,6 +377,8 @@ impl Content {
         put(&mut h, facilities);
         put(&mut h, reach);
         put(&mut h, space_params);
+        put(&mut h, strategic);
+        put(&mut h, resource_params);
         put(&mut h, lines);
         *h.finalize().as_bytes()
     }

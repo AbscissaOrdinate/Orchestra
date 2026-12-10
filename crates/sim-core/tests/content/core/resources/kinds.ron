@@ -2,5 +2,6 @@
 [
     ResourceKind(id: "res.metals", name: "Metals", unit: "Mt-eq", mechanics: [Rent, CommodityFactor], on_earth: true, off_earth: true,
         price_ref: 0.95, cost_ref: 0.6, fg_loading: 0.6, demand_elasticity: 0.4, intensity_decline: 0.008,
-        extraction_rate: 0.025, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e6)),
+        extraction_rate: 0.025, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e6),
+        gdp_demand_share: 1.0, outage: None),
 ]

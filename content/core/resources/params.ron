@@ -1,0 +1,14 @@
+// content/core/resources/params.ron — WS-08c v0.3 constants (§4.8.1, §4.13, §4.14). Values [D]; M2(d) tunes them (§7.2 items 10–11).
+ResourceParams(
+    outage_k_unrest: 4.0,          // hazard × (1 + k × owner unrest R)
+    outage_k_war: 9.0,             // hazard × (1 + k) when the region saw fighting last tick
+    outage_len_cap: 36,            // months
+    stock_fill_months: 12,         // purchases close the target gap over this many months
+    stock_release_months: 3,       // stock above target is sold over this many months
+    ai_stock_months: 6,            // HF AI target where it imports
+    ai_stock_months_shock: 12,     // HF AI target after a shortfall
+    ai_shock_window: 60,           // months a shortfall is remembered
+    ai_stock_below: 0.8,           // self-sufficiency (without stock) below which the HF AI stockpiles
+    shortfall_band: (0.5, 0.6),    // wld.strategic_shortfall fires below 0.5, re-arms at 0.6
+    disruption_public_share: 0.05, // a public wld.supply_disruption when outages remove ≥ 5% of world capacity of a kind
+)

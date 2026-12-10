@@ -6,6 +6,8 @@
 //   [JPL-SP]  JPL SSD, Planetary Satellite Physical Parameters: GM, mean radius (and planet GM table)
 //   [JPL-SE]  JPL SSD, Planetary Satellite Mean Elements: a, i
 //   [NSSDC-A] NASA NSSDC Asteroid Fact Sheet: a, i, mass, dimensions;  [IMCCE] Psyche a, i;  [PDS-E] Eros elements, mass
+//   [SILT]    Siltala & Granvik 2021, ApJL 909 L14 (arXiv:2103.01707): Psyche mass and bulk density 3.88 ± 0.25 g/cm3
+//   [SHEP21]  Shepard et al. 2021, PSJ 2, 125: Psyche shape 278 × 238 × 171 km, D_eff 222 km
 //   [R] recalled/secondary, not checked against a primary source;  [D] design choice
 // Units: gm km^3/s^2; radius_km, alt_km km; a: Au(..) heliocentric or Km(..) planetocentric; angles deg.
 // mean_lon: Some((L0 at J2000, rate deg/century)); None = phase sampled at worldgen (WS-08b §4.1 G-2).
@@ -69,9 +71,9 @@
          orbit: Some(Orbit(a: Au(2.362), inc_deg: 7.14, mean_lon: None)),                                              // [NSSDC-A]
          composition: Stony, atmosphere: Airless,
          nodes: [Node(regime: Surface), Node(regime: Low, alt_km: 200.0, hub: true)]),
-    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.53, radius_km: 111.5,    // [R] mass ~2.3e19 kg; D 223 km (secondary)
+    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.528, radius_km: 111.0,   // [V: SILT] mass (2.29 ± 0.14)e19 kg; [V: SHEP21] D_eff 222 km
          orbit: Some(Orbit(a: Au(2.9235), inc_deg: 3.1, mean_lon: None)),                                              // [IMCCE]
-         composition: Metallic, atmosphere: Airless,
+         composition: Metallic, atmosphere: Airless,                                                                    // M-type; ρ ≈ 3.9 g/cm3 [V: SILT] → 30–60 vol% metal [V: Elkins-Tanton et al. 2020, JGR Planets]
          nodes: [Node(regime: Surface, hub: true)]),
     Body(id: "body.eros", name: "Eros", parent: Some("body.sun"), class: Asteroid, gm: 0.000446, radius_km: 8.4,      // [PDS-E] mass 6.687e15 kg; D 16.8 km [R]
          orbit: Some(Orbit(a: Au(1.4579), inc_deg: 10.828, mean_lon: None)),                                           // [PDS-E]

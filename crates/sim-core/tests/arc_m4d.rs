@@ -458,35 +458,71 @@ fn wld_060_regime_enum_and_node_ids() {
 
 // ── WLD-075 ─────────────────────────────────────────────────────────────────
 
-/// WLD-075: four kinds, each with at least one mechanic; a kind with none is rejected.
+/// WLD-075 (WS-08c v0.3): six kinds, each with at least one mechanic, and two strategic tags each carried
+/// by one kind. Each fixture is rejected with exactly one error: no mechanic, an unknown strategic tag, a
+/// tag carried by two kinds, and a reserved `industrial` source set. The grep half is
+/// `ci/arc_010_no_hardcoded_ids.sh` (kind IDs and strategic tags).
 #[test]
-fn wld_075_taxonomy_has_four_kinds_with_mechanics() {
+fn wld_075_taxonomy_six_kinds_and_strategic_tags() {
     let c = real();
-    assert_eq!(c.kinds.len(), 4);
+    assert_eq!(c.kinds.len(), 6);
     assert!(c.kinds.iter().all(|k| !k.mechanics.is_empty()));
-    let dir = fixture(&real_root(), "wld_075");
-    edit(
-        &dir,
-        "core/resources/kinds.ron",
-        "mechanics: [Propellant]",
-        "mechanics: []",
-    );
-    let errs = errors(&dir);
-    assert_eq!(errs.len(), 1, "{errs:#?}");
-    assert!(
-        errs[0].contains("res.volatiles") && errs[0].contains("mechanic"),
-        "{errs:?}"
-    );
+    assert_eq!(c.strategic.len(), 2);
+    let feeds = c
+        .kinds
+        .iter()
+        .flat_map(|k| &k.mechanics)
+        .filter(|m| matches!(m, sim_core::content::space::Mechanic::StrategicFeed { .. }))
+        .count();
+    assert_eq!(feeds, c.strategic.len());
+    let tag = c.strategic[0].tag.clone();
+    let cases = [
+        (
+            "wld_075_none",
+            "core/resources/kinds.ron",
+            "mechanics: [Propellant]".to_string(),
+            "mechanics: []".to_string(),
+            "mechanic",
+        ),
+        (
+            "wld_075_unknown",
+            "core/resources/kinds.ron",
+            format!("StrategicFeed(tag: \"{tag}\")"),
+            "StrategicFeed(tag: \"unobtainium\")".to_string(),
+            "unknown strategic tag unobtainium",
+        ),
+        (
+            "wld_075_twice",
+            "core/resources/kinds.ron",
+            "mechanics: [Propellant]".to_string(),
+            format!("mechanics: [Propellant, StrategicFeed(tag: \"{tag}\")]"),
+            "already carried",
+        ),
+        (
+            "wld_075_industrial",
+            "core/resources/strategic.ron",
+            "industrial: None".to_string(),
+            "industrial: Some(IndustrialSource(capability: \"compute\"))".to_string(),
+            "reserved",
+        ),
+    ];
+    for (name, file, from, to, needle) in cases {
+        let dir = fixture(&real_root(), name);
+        edit(&dir, file, &from, &to);
+        let errs = errors(&dir);
+        assert_eq!(errs.len(), 1, "{name}: {errs:#?}");
+        assert!(errs[0].contains(needle), "{name}: {errs:?}");
+    }
 }
 
 // ── WLD-076 ─────────────────────────────────────────────────────────────────
 
-/// WLD-076: the 66 default tags load; `oil.giant`, `metals.supergiant` and
+/// WLD-076: the 82 default tags load (WS-08c v0.3: 66 + 11 critical + 5 pgm); `oil.giant`, `metals.supergiant` and
 /// `hydrocarbons.major.underwater` are exactly three errors naming kind, size class and
 /// qualifier; a tag on a sea zone is rejected.
 #[test]
 fn wld_076_resource_tag_grammar() {
-    assert_eq!(real().earth_deposits, 66);
+    assert_eq!(real().earth_deposits, 82);
     let dir = fixture(&real_root(), "wld_076");
     edit(
         &dir,
@@ -530,15 +566,15 @@ fn wld_076_resource_tag_grammar() {
 
 // ── WLD-079 ─────────────────────────────────────────────────────────────────
 
-/// WLD-079, the part content fixes: 66 Earth deposits and one candidate per real-body rule keep
-/// the deposit count and the subject range (1 per Earth deposit, 2 per off-Earth candidate)
-/// within 129 and 192. The generated-body half ("any seed") is the WS-08b generation increment.
+/// WLD-079, the part content fixes (WS-08c v0.3): 82 Earth deposits and one candidate per real-body rule
+/// (30) keep the deposit count and the subject range (1 per Earth deposit, 2 per off-Earth candidate)
+/// within 152 and 222. The generated-body half ("any seed") is the WS-08b generation increment.
 #[test]
 fn wld_079_belief_subjects_within_budget() {
     let c = real();
-    assert_eq!(c.earth_deposits, 66);
-    assert_eq!(c.off_earth_deposits, 27);
-    assert!(c.earth_deposits + c.off_earth_deposits <= 129);
+    assert_eq!(c.earth_deposits, 82);
+    assert_eq!(c.off_earth_deposits, 30);
+    assert!(c.earth_deposits + c.off_earth_deposits <= 152);
     let world = worldgen(&c, 1).unwrap();
     let r = world
         .header
@@ -546,8 +582,8 @@ fn wld_079_belief_subjects_within_budget() {
         .iter()
         .find(|r| r.owner == "wld.deposits")
         .unwrap();
-    assert_eq!(r.len, 66 + 2 * 27);
-    assert!(r.len <= 192);
+    assert_eq!(r.len, 82 + 2 * 30);
+    assert!(r.len <= 222);
 }
 
 // ── ARC-034 / ARC-035 (WorldgenRng and the tag registry) ────────────────────

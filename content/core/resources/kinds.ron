@@ -1,7 +1,11 @@
-// content/core/resources/kinds.ron — resource taxonomy (WS-08b §4.4, WLD-075). Keep it small: every kind names its mechanics.
+// content/core/resources/kinds.ron — resource taxonomy (WS-08c §4.4, WLD-075; schema from WS-08b §6). Keep it small: every kind names its mechanics.
 // t_per_unit: tonnes per kind unit (None where no off-Earth use; hydrocarbons are not a mass unit).
 // Mechanics: Rent (WS-03 extraction rent, §4.6) · CommodityFactor (price loads on WS-03 f_g, §4.5) ·
-//            NuclearFeed (fissile self-sufficiency index to WS-05/WS-11) · Propellant (in-space ISRU, §4.9).
+//            StrategicFeed { tag } (strategic self-sufficiency per strategic.ron tag, to WS-05/WS-11; WS-08c §4.13) ·
+//            Propellant (in-space ISRU, §4.9).
+// v0.3 (WS-08c): gdp_demand_share = share of 1955 capacity met by GDP-driven demand (the rest comes from tagged
+// programs and the industrial base, §4.5, §4.13); outage = per-deposit supply-outage rule (§4.14), None = no outages.
+// Names are what the player sees.
 // Prices are 1955 world prices in reference currency (RC = WS-03 world unit at 1955 PPP), billions per unit.
 // Values are [D] calibration starting points unless tagged; the M2(d) prototype tunes them (prototypes/ws08b-sol/README.md).
 [
@@ -13,19 +17,35 @@
         demand_elasticity: 0.25,   // ε in the scarcity term [R: short-run oil demand is inelastic]
         intensity_decline: 0.010,  // per-year fall in demand per unit of world GDP; demand otherwise scales with world GDP (§4.5) [D]
         extraction_rate: 0.02,     // max annual production / remaining ultimate reserve; ≈ 7 Gboe/yr from the known 1955 tags vs ≈ 5.6 real [R]
-        dev_months: 36, capex_months: 24, t_per_unit: None),   // development lag; capex = capex_months × full monthly output value at price_ref
+        dev_months: 36, capex_months: 24, t_per_unit: None,    // development lag; capex = capex_months × full monthly output value at price_ref
+        gdp_demand_share: 1.0, outage: Some(OutageRule(hazard: 0.002, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),
     ResourceKind(id: "res.metals", name: "Metals", unit: "Mt-eq",                    // million tonnes of copper-equivalent value
         mechanics: [Rent, CommodityFactor], on_earth: true, off_earth: true,
         price_ref: 0.95,           // [R] copper ≈ US$0.43/lb in 1955
         cost_ref: 0.6, fg_loading: 0.6, demand_elasticity: 0.4, intensity_decline: 0.008,
-        extraction_rate: 0.025, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e6)),   // 1 Mt-eq = 1e6 t (off-Earth extractors, §4.9.4)
+        extraction_rate: 0.025, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e6),    // 1 Mt-eq = 1e6 t (off-Earth extractors, §4.9.4)
+        gdp_demand_share: 1.0, outage: Some(OutageRule(hazard: 0.004, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),
     ResourceKind(id: "res.fissile", name: "Fissile ores", unit: "kt U",
-        mechanics: [Rent, NuclearFeed], on_earth: true, off_earth: true,
+        mechanics: [Rent, StrategicFeed(tag: "fissile")], on_earth: true, off_earth: true,
         price_ref: 0.02,           // [R] ≈ US$8–10/lb U3O8 government purchase price, 1950s
         cost_ref: 0.012, fg_loading: 0.2, demand_elasticity: 0.3, intensity_decline: 0.0,
-        extraction_rate: 0.03, dev_months: 36, capex_months: 24, t_per_unit: Some(1.0e3)),   // 1 kt U = 1e3 t
-    ResourceKind(id: "res.volatiles", name: "Volatiles (water ice)", unit: "Mt",
+        extraction_rate: 0.03, dev_months: 36, capex_months: 24, t_per_unit: Some(1.0e3),    // 1 kt U = 1e3 t
+        gdp_demand_share: 0.2, outage: Some(OutageRule(hazard: 0.002, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),     // mostly programs and the reactor fleet (§4.13)
+    ResourceKind(id: "res.critical", name: "Rare earths", unit: "kt REO-eq",       // basket: rare earths, cobalt, lithium, niobium, valued as REO
+        mechanics: [Rent, StrategicFeed(tag: "critical")], on_earth: true, off_earth: true,
+        price_ref: 0.005,          // ≈ US$5/kg mixed oxide, 1950s [D]
+        cost_ref: 0.003, fg_loading: 0.3, demand_elasticity: 0.3, intensity_decline: 0.0,
+        extraction_rate: 0.03, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e3),    // 1 kt = 1e3 t
+        gdp_demand_share: 0.1, outage: Some(OutageRule(hazard: 0.004, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),     // mostly the industrial base (GDP × fielded tagged techs)
+    ResourceKind(id: "res.pgm", name: "Noble metals", unit: "kt",                  // platinum-group metals
+        mechanics: [Rent, CommodityFactor], on_earth: true, off_earth: true,
+        price_ref: 2.6,            // [R] platinum ≈ US$80/troy oz, 1955 (≈ 2,700 × copper per tonne)
+        cost_ref: 1.6, fg_loading: 0.5, demand_elasticity: 0.5, intensity_decline: 0.0,
+        extraction_rate: 0.02, dev_months: 48, capex_months: 30, t_per_unit: Some(1.0e3),    // 1 kt = 1e3 t; world mine output ≈ 0.25 kt/yr in 1985 [V: USGS MY 1985]
+        gdp_demand_share: 1.0, outage: Some(OutageRule(hazard: 0.004, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),
+    ResourceKind(id: "res.volatiles", name: "Volatiles (ices, methane)", unit: "Mt",   // incl. Titan methane/ethane as methalox feedstock
         mechanics: [Propellant], on_earth: false, off_earth: true,
         price_ref: 0.0, cost_ref: 0.0, fg_loading: 0.0, demand_elasticity: 0.0, intensity_decline: 0.0,
-        extraction_rate: 0.0, dev_months: 0, capex_months: 0, t_per_unit: Some(1.0e6)),   // 1 Mt = 1e6 t; valued in space only, by avoided launch mass (§4.9)
+        extraction_rate: 0.0, dev_months: 0, capex_months: 0, t_per_unit: Some(1.0e6),    // 1 Mt = 1e6 t; valued in space only, by avoided launch mass (§4.9)
+        gdp_demand_share: 1.0, outage: None),
 ]
