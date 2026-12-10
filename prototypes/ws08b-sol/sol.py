@@ -90,12 +90,16 @@ def main(content):
     sizes = np.array(sizes)
     print(f"  generated per world: mean {np.mean(counts):.2f}, max {max(counts)}; constraint violations {violations}")
     print(f"  classes present per world: mean {np.mean(present):.2f} of {len(rules['classes'])}")
+    kept = [truncated_mean(c["count_mean"], c["max"]) / c["count_mean"] for c in rules["classes"]]
+    total = sum(truncated_mean(c["count_mean"], c["max"]) for c in rules["classes"]) / sum(c["count_mean"] for c in rules["classes"])
+    print(f"  truncated mean keeps {total:.3f} of Σλ (weakest class {min(kept):.3f})")
     print(f"  bodies max {sizes[:, 0].max()}, nodes max {sizes[:, 1].max()}, directed edges max {sizes[:, 2].max()}")
     for cid, gs in groups.items():
         shares = {k: round(gs.count(k) / len(gs), 3) for k in sorted(set(gs))}
         print(f"  {cid}: n = {len(gs)}, shares {shares}")
     ca = np.array([a for a, _ in centaurs]); cr = np.array([r for _, r in centaurs])
-    print(f"  gen.centaur: n = {len(ca)}, unreachable from LEO {1 - cr.mean():.3f} (a > {ca[cr].max():.2f} AU is unreachable, a < {ca[~cr].min():.2f} AU is reachable)")
+    edge = f", unreachable above a = {ca[~cr].min():.2f} AU" if (~cr).any() else ""
+    print(f"  gen.centaur: n = {len(ca)}, a max {ca.max():.2f} AU, unreachable from LEO {1 - cr.mean():.3f}{edge}")
     inner = [c for a, c in belt if a < 2.5]
     outer = [c for a, c in belt if a > 2.82]
     print(f"  belt Stony share: inner (<2.5 AU) {inner.count('Stony') / len(inner):.2f}, outer (>2.82 AU) {outer.count('Stony') / len(outer):.2f}")
@@ -454,9 +458,16 @@ def choose(rng, weighted):
 
 
 def centaur_ok(body):
-    """WLD-055: a in [10, 30] AU, q >= 5.2 AU, e < 0.48, D in [20, 250] km."""
+    """WLD-055: a in [10, 23] AU, q >= 5.2 AU, e < 0.48, D in [20, 250] km."""
     a, e = body["orbit"]["a"][1][0], body["orbit"]["ecc"]
-    return 10 <= a <= 30 and a * (1 - e) >= 5.2 and e < 0.48 and 20 <= 2 * body["radius_km"] <= 250
+    return 10 <= a <= 23 and a * (1 - e) >= 5.2 and e < 0.48 and 20 <= 2 * body["radius_km"] <= 250
+
+
+def truncated_mean(lam, cap):
+    """E[min(N, cap)] for N ~ Poisson(lam)."""
+    k = np.arange(cap)
+    pmf = np.exp(-lam + k * math.log(lam) - np.array([math.lgamma(i + 1) for i in k]))
+    return float(np.sum(k * pmf) + cap * (1 - pmf.sum()))
 
 
 def reachable(nodes, edges, src, dst):

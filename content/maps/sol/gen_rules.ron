@@ -3,7 +3,7 @@
 // COUNTS are a gameplay sample of the notable tail that could still be undiscovered in 1955, not a census [D].
 // Draws use worldgen_stream(seed, "<class id>#<k>", purpose): adding a class never changes another class's bodies.
 // Count ~ Poisson(count_mean) truncated at max. Each max is the smallest value with P(N > max) <= 5% (v0.8, Sean 2026-12-10), so the
-// truncated means keep ≈ 96% of the class mix (v0.7: 87%). Maxes sum to 32, so a world holds at most 34 + 32 = 66 bodies (WLD-056, ARC-090).
+// truncated means keep ≈ 97% (96.6%) of the class mix (v0.7: 87%). Maxes sum to 34, so a world holds at most 34 + 34 = 68 bodies (WLD-056, ARC-090).
 // Every generated body starts undiscovered by every polity (WLD-057).
 // Sources (WS-08b §10): [STEFFL] arXiv:1301.3804; [DURDA] arXiv:astro-ph/9911249; [GRANVIK] Icarus 312 (2018) 181;
 // [SZABO] Szabó et al. 2007 via Li et al., A&A 2023; [WIKI-JT], [WIKI-HILDA] secondary; [GRAD] arXiv:2506.02721;
@@ -50,8 +50,9 @@ GenRules(
                  orbit: Belt(a_au: (2.82, 3.3), gaps_au: [(2.82, 0.03), (2.95, 0.02), (3.27, 0.03)], ecc_rayleigh: 0.10),
                  inc_rayleigh_deg: 7.0, diameter_km: (10.0, 60.0), size_slope: 2.0,
                  composition: Gradient(a_au: (2.1, 3.3), stony: (0.7, 0.2), metallic: 0.1)),
+        // Mean 1.0, max 3 (v0.8, Sean 2026-12-10, OQ-S10: was 0.5, 2) so the class shows in most worlds [D].
         // Hildas: 3:2 resonance with Jupiter, a 3.7–4.2 AU, e < 0.3, i < 20° [R: WIKI-HILDA]; primitive (P/D) [R].
-        GenClass(id: "gen.hilda", max: 2, count_mean: 0.5, parent: "body.sun", class: Asteroid,
+        GenClass(id: "gen.hilda", max: 3, count_mean: 1.0, parent: "body.sun", class: Asteroid,
                  orbit: Belt(a_au: (3.7, 4.2), gaps_au: [], ecc_rayleigh: 0.12, ecc_max: Some(0.3), inc_max_deg: Some(20.0)),
                  inc_rayleigh_deg: 8.0, diameter_km: (10.0, 40.0), size_slope: 2.0,
                  composition: Fixed([(Carbonaceous, 1.0)])),
@@ -61,8 +62,9 @@ GenRules(
                  orbit: Trojan(of: "body.jupiter", l4_share: 0.615, libration_deg: 25.0),
                  inc_rayleigh_deg: 12.0, diameter_km: (15.0, 80.0), size_slope: 2.0,
                  composition: Fixed([(Carbonaceous, 1.0)])),
+        // Jupiter irregulars: mean 1.0, max 3 (v0.8, Sean 2026-12-10, OQ-S10: was 0.7, 2) [D]; Saturn stays 0.7, 2.
         // Irregular moons of the giant planets: 0.10–0.40 of the parent's Hill radius, ≥ 10% apart in a from any other moon.
-        GenClass(id: "gen.irregular_jupiter", max: 2, count_mean: 0.7, parent: "body.jupiter", class: Moon,
+        GenClass(id: "gen.irregular_jupiter", max: 3, count_mean: 1.0, parent: "body.jupiter", class: Moon,
                  orbit: Moon(hill_fraction: (0.10, 0.40), roche_factor: 0.0, min_rel_spacing: 0.10),
                  inc_rayleigh_deg: 30.0, diameter_km: (5.0, 50.0), size_slope: 2.0,
                  composition: Fixed([(Carbonaceous, 0.8), (Icy, 0.2)])),
@@ -76,16 +78,17 @@ GenRules(
                  inc_rayleigh_deg: 2.0, diameter_km: (0.5, 3.0), size_slope: 2.5,
                  composition: Fixed([(Carbonaceous, 1.0)])),
         // Centaurs (P-08b-K2, Sean 2026-12-10): q > 5.2 AU and a < 30.1 AU (MPC; JPL uses 5.5 < a < 30.1 AU) [V: MPC-CEN, JPL-CEN].
-        // a ∈ [10, 30] AU with e < 0.48 keeps q ≥ 5.2 AU at the inner edge (a = 10 AU is the binding case). The known sample's median e is
+        // a ∈ [10, 23] AU with e < 0.48 keeps q ≥ 5.2 AU at the inner edge (a = 10 AU is the binding case). The known sample's median e is
         // 0.483 and median i 9.4° [V: TISC], so ecc_rayleigh 0.3 (median ≈ 0.28 after the e < 0.48 cut, a little below the sample's, which
         // includes e > 0.48) and inc_rayleigh 8° (median 9.4°) [D]. Chiron (D 210 km, found 1977) and Chariklo (241 km, 1997) are
         // canonical bodies in bodies.ron. They are among the largest known centaurs, not the two largest: ALMA gives 2002 GZ32
         // 237 km and Bienor 199 km beside them [V: LELL17, A&A 608, A45, Table 2]. 2002 GZ32 was found only on 2002-04-13 [V: SBDB],
         // so an undiscovered centaur near 250 km is plausible in 1955, which supports the generated range D 20–250 km (3.4% above
-        // 100 km). About 34% of draws (a ≳ 23.2 AU) have no edge inside the 240-month cap [V: computed]. Eccentricity only feeds the
+        // 100 km). a is capped at 23 AU (v0.8, Sean 2026-12-10, OQ-S8; was 30): beyond ≈ 23.2 AU a centaur has no edge inside the
+        // 240-month cap [V: computed], so wider draws used candidate and belief slots for unreachable bodies. The MPC range runs to 30.1 AU. Eccentricity only feeds the
         // q ≥ 5.2 AU check: the Δv graph uses circular orbits (G-6). Icy interiors under dark, red surfaces [R].
         GenClass(id: "gen.centaur", max: 3, count_mean: 1.2, parent: "body.sun", class: Asteroid,
-                 orbit: Belt(a_au: (10.0, 30.0), gaps_au: [], ecc_rayleigh: 0.30, ecc_max: Some(0.48)),
+                 orbit: Belt(a_au: (10.0, 23.0), gaps_au: [], ecc_rayleigh: 0.30, ecc_max: Some(0.48)),
                  inc_rayleigh_deg: 8.0, diameter_km: (20.0, 250.0), size_slope: 2.0,
                  composition: Fixed([(Icy, 0.5), (Carbonaceous, 0.5)])),
         // Not generated in the MVP: the Kuiper belt (no reachable mechanic before 2060; Pluto is canonical).

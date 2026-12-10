@@ -579,8 +579,8 @@ fn wld_076_resource_tag_grammar() {
 fn wld_079_belief_subjects_within_budget() {
     let c = real();
     assert_eq!(c.earth_deposits, 82);
-    assert_eq!(c.off_earth_deposits, 30);
-    assert!(c.earth_deposits + c.off_earth_deposits <= 152);
+    assert_eq!(c.off_earth_deposits, 32);
+    assert!(c.earth_deposits + c.off_earth_deposits <= 182);
     let world = worldgen(&c, 1).unwrap();
     let r = world
         .header
@@ -588,8 +588,8 @@ fn wld_079_belief_subjects_within_budget() {
         .iter()
         .find(|r| r.owner == "wld.deposits")
         .unwrap();
-    assert_eq!(r.len, 82 + 2 * 30);
-    assert!(r.len <= 222);
+    assert_eq!(r.len, 82 + 2 * 32);
+    assert!(r.len <= 282);
 }
 
 // ── ARC-034 / ARC-035 (WorldgenRng and the tag registry) ────────────────────

@@ -79,9 +79,8 @@
          orbit: Some(Orbit(a: Au(2.362), inc_deg: 7.14, mean_lon: None)),                                              // [NSSDC-A]
          composition: Stony, atmosphere: Airless,
          nodes: [Node(regime: Surface), Node(regime: Low, alt_km: 200.0, hub: true)]),
-    // Psyche gm 1.528 (accepted in P-08b-K2) lies between two verified values: [V: SILT] 1.482 ± 0.052 and [V: FARN24] 1.601 ± 0.017 (JPL SBDB).
-    // The mass behind 1.528 (2.29e19 kg) is in neither source: recorded [R]. Proposal to Sean: replace by 1.601 [V] (WS-08b §8, PR ws08b/v0.8).
-    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.528, radius_km: 111.0,   // gm [R] (see above); radius = D_eff 222 km / 2 [V: SHEP21]
+    // Psyche gm 1.601 ± 0.017 [V: FARN24, JPL SBDB] (v0.8, Sean 2026-12-10; was 1.528, which traced to no source). SILT gives 1.482 ± 0.052.
+    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.601, radius_km: 111.0,   // gm [V: FARN24]; implied density 4.19 g/cm3 vs. JPL 4.17; radius = D_eff 222 km / 2 [V: SHEP21]
          orbit: Some(Orbit(a: Au(2.9235), inc_deg: 3.1, mean_lon: None)),                                              // [IMCCE]
          composition: Metallic, atmosphere: Airless,                                                                    // M-type; ρ 3.88 ± 0.25 [V: SILT] (4.17 ± 0.15 [V: FARN24]) → 30–60 vol% metal [V: ELK20]
          nodes: [Node(regime: Surface, hub: true)]),
