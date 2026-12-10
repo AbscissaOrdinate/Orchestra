@@ -15,6 +15,8 @@ Merge wave 1 PRs in the order listed; conflicts in `docs/poam.md` and `docs/prop
 
 Scope guard for every session (MVP): add Core rows only where the G2 crewed-landing band or SYS-001 fails without them. Crew rotation, EVA, named crews, life-support detail, self-sufficient bases, an astronaut class, science or resource payoffs of crewed missions, prestige → affinity and crewed spacecraft as combat targets are Full; put them in the annex or leave them out.
 
+> **Input from WS-08b v0.8 (OQ-S9, Sean 2026-12-10).** Centaurs have no reward in the MVP. An idea for this wave, not a decision: reuse the `CrewedMilestone` prestige impulse for the first visit to each *kind* of body (e.g. first centaur, first Jupiter trojan), not only for the existing milestone kinds. WS-08b and WS-04 may take it up or reject it in their sessions; if taken up, it is a new `kind` value and a WS-04 weight.
+
 ## WS-05 (Sonnet @ medium, branch `ws05/crewed`, IDs 360–369, letter T)
 ```
 Apply P-05-R8 (D-19 (c), (d)). Read §3.6 crew fields, §4.6.8, §6.3, RND-059/061/137/138.

@@ -11,8 +11,8 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-06 | 82 | 76 | 6 | approved v0.4 (2026-12-04) |
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
-| WS-08b | 36 | 29 | 7 | approved v0.7 (2026-12-07) |
-| WS-08c | 27 | 27 | 0 | approved v0.3 (Sean 2026-12-10, #453; v0.2 approved 2026-12-02, #193 S6) |
+| WS-08b | 36 | 29 | 7 | approved v0.8 (Sean 2026-12-10, #254; v0.7 2026-12-07) |
+| WS-08c | 27 | 27 | 0 | approved v0.4 (Sean 2026-12-10, P-08c-S1 via PR #100; v0.3 #453) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
