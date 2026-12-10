@@ -69,15 +69,16 @@ def main(content):
     print(f"  synodic period {synodic_months(by_id['body.earth'], by_id['body.mars']):.2f} months")
 
     print("\n== Hypothetical bodies over 2,000 seeds ==")
-    counts, violations, sizes, groups, belt, centaurs = [], 0, [], {}, [], []
+    counts, violations, sizes, groups, belt, centaurs, present = [], 0, [], {}, [], [], []
     for seed in range(2000):
         gen = generate_bodies(rules, by_id, np.random.Generator(np.random.PCG64(seed)))
         counts.append(len(gen))
+        present.append(len({g["cls"] for g in gen}))
         violations += sum(not g["ok"] for g in gen)
         for g in gen:
             if g["group"]:
                 groups.setdefault(g["cls"], []).append(g["group"])
-            if g["cls"] == "gen.belt":
+            if g["cls"].startswith("gen.belt"):
                 belt.append((g["body"]["orbit"]["a"][1][0], g["body"]["composition"]))
         all_bodies = bodies + [g["body"] for g in gen]
         n, e = build_graph(all_bodies, {b["id"]: b for b in all_bodies}, overrides)
@@ -88,6 +89,7 @@ def main(content):
                 centaurs.append((g["body"]["orbit"]["a"][1][0], reachable(n, e, "node.earth.low", f"node.{g['body']['id'].split('.', 1)[1]}.surface")))
     sizes = np.array(sizes)
     print(f"  generated per world: mean {np.mean(counts):.2f}, max {max(counts)}; constraint violations {violations}")
+    print(f"  classes present per world: mean {np.mean(present):.2f} of {len(rules['classes'])}")
     print(f"  bodies max {sizes[:, 0].max()}, nodes max {sizes[:, 1].max()}, directed edges max {sizes[:, 2].max()}")
     for cid, gs in groups.items():
         shares = {k: round(gs.count(k) / len(gs), 3) for k in sorted(set(gs))}
@@ -128,6 +130,9 @@ def main(content):
                 print(f"  {b['name']:9s} discovered {b['discovered']}: {dv:.2f} km/s, {mo} months")
             except KeyError:
                 print(f"  {b['name']:9s} discovered {b['discovered']}: isolated (no edge within {MAX_TRANSFER_MONTHS} months)")
+    for name in ("chiron", "chariklo"):                              # WLD-051: must stay reachable under the defaults
+        assert reachable(nodes, edges, "node.earth.low", f"node.{name}.surface"), f"{name} unreachable from LEO"
+    print(f"  WLD-051 guard: Chiron and Chariklo reachable from LEO (time_weight {TIME_WEIGHT}, max_transfer_months {MAX_TRANSFER_MONTHS})")
 
 
 # ───────────────────────────── helpers ─────────────────────────────

@@ -14,7 +14,7 @@
 //   [SBDB]    JPL Small-Body Database API (ssd-api.jpl.nasa.gov/sbdb.api, 2026-12-10): osculating a, i at epoch JD 2461200.5 (2026-06-09); discovery records
 //   [TISC]    Tiscareno & Malhotra 2003, AJ 126, 3122 (arXiv:astro-ph/0211076): Chiron discovered 1977 (Kowal 1989)
 //   [BRAGA23] Braga-Ribas et al. 2023 (arXiv:2308.10042): Chiron mass 4.8 ± 2.3e18 kg, volume-equivalent radius 98 ± 17 km (2018–19 occultations)
-//   [LELL17]  Lellouch et al. 2017 (arXiv:1709.06747; value as quoted in BRAGA23): Chiron ALMA equivalent diameter 210 ± 10 km
+//   [LELL17]  Lellouch et al. 2017, A&A 608, A45, Table 2 (ALMA, spherical NEATM): Chiron 210 km, Chariklo 241, 2002 GZ32 237, Bienor 199
 //   [LEIVA17] Leiva et al. 2017, AJ 154, 159 (arXiv:1708.08934): Chariklo sphere R 129 ± 3 km; Maclaurin model density 970 (+300/−180) kg/m3
 //   [R] recalled/secondary, not checked against a primary source;  [D] design choice
 // Units: gm km^3/s^2; radius_km, alt_km km; a: Au(..) heliocentric or Km(..) planetocentric; angles deg.
