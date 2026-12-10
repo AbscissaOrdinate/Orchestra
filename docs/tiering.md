@@ -12,11 +12,11 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
 | WS-08b | 36 | 29 | 7 | approved v0.7 (2026-12-07) |
-| WS-08c | 27 | 27 | 0 | Draft v0.3 (2026-12-09, re-approval #453; v0.2 approved 2026-12-02, #193 S6; header fixed, #294) |
+| WS-08c | 27 | 27 | 0 | approved v0.3 (Sean 2026-12-10, #453; v0.2 approved 2026-12-02, #193 S6) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
-| **Total** | **848** | **785** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (2026-12-09, Draft). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| **Total** | **848** | **785** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (approved 2026-12-10). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 **Expected Core growth from D-19/D-20 (WS-01 #350, 2026-12-09; estimates [D], exact counts come with each revision, recount in #359):** WS-05 0–1 (two hulls join the Core content tranche, 26 → 28; RND rows reworded); WS-08b +3 to +5 (crewed missions, habitat occupancy, `CrewedMilestone`, crew loss, two `spc.*` kinds); WS-08a +1 Core (`Setting.playable`), +1 Full (every nation-state playable, split from WLD-005); WS-04 0–1; WS-06 0–1; WS-09 0–1; WS-10 +1 to +2 (VV-051 Full → Core, crewed-flight band); WS-02 0 (registration); WS-11 0. Total about +6 to +12 Core, +1 Full. ConOps SYS rows: 12, unchanged (SYS-001 reworded).
 

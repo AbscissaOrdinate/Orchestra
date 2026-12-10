@@ -1,4 +1,4 @@
-// content/maps/earth/resources.ron — Earth resource layer: tags per land region (WS-08b §4.4, WLD-076). Draft values; layout accepted (OQ-S1).
+// content/maps/earth/resources.ron — Earth resource layer: tags per land region (WS-08b §4.4, WLD-076). Draft values; layout accepted (OQ-S1). v0.3: 82 tags in 51 regions.
 // Geology is physical geography: setting-agnostic, no polity IDs (ARC-052). Offshore fields attach to the coastal land
 // region because sea zones are never owned (WLD-010). Tag grammar: <kind>.<size class>[.<qualifier>]*, kind without "res.".
 // Knowledge at 1955-01 [R, from the real discovery history]: default known; "suspected" = basin known, size not;
@@ -12,17 +12,17 @@
     ("region.absheron",           ["hydrocarbons.major", "hydrocarbons.major.offshore.suspected"]),
     ("region.volga_urals",        ["hydrocarbons.giant", "metals.major"]),
     ("region.west_siberia",       ["hydrocarbons.supergiant.unknown"]),
-    ("region.east_siberia",       ["metals.giant.arctic", "hydrocarbons.major.suspected"]),
+    ("region.east_siberia",       ["metals.giant.arctic", "hydrocarbons.major.suspected", "pgm.giant.arctic.suspected"]),
     ("region.turkestan",          ["fissile.major", "hydrocarbons.major.suspected"]),
     ("region.far_east",           ["hydrocarbons.major.offshore.unknown"]),
-    ("region.karelia_kola",       ["metals.major"]),
+    ("region.karelia_kola",       ["metals.major", "critical.major"]),
     ("region.mississippi_basin",  ["hydrocarbons.giant", "hydrocarbons.major.offshore.suspected"]),
-    ("region.pacific_cordillera", ["hydrocarbons.major", "metals.major", "fissile.major"]),
+    ("region.pacific_cordillera", ["hydrocarbons.major", "metals.major", "fissile.major", "critical.major", "pgm.minor.unknown"]),
     ("region.alaska",             ["hydrocarbons.giant.arctic.unknown"]),
-    ("region.canadian_shield",    ["hydrocarbons.giant.suspected", "metals.giant", "fissile.major"]),
+    ("region.canadian_shield",    ["hydrocarbons.giant.suspected", "metals.giant", "fissile.major", "pgm.minor"]),
     ("region.mexican_plateau",    ["hydrocarbons.major", "hydrocarbons.giant.offshore.unknown"]),
-    ("region.andes",              ["hydrocarbons.giant", "metals.giant"]),
-    ("region.brazilian_highlands",["metals.giant", "hydrocarbons.giant.offshore.unknown"]),
+    ("region.andes",              ["hydrocarbons.giant", "metals.giant", "critical.giant.suspected"]),
+    ("region.brazilian_highlands",["metals.giant", "hydrocarbons.giant.offshore.unknown", "critical.major"]),
     ("region.caribbean",          ["metals.minor"]),
     ("region.british_isles",      ["hydrocarbons.giant.offshore.unknown"]),
     ("region.scandes",            ["hydrocarbons.giant.offshore.unknown", "metals.major"]),
@@ -34,9 +34,9 @@
     ("region.sahara_sahel",       ["hydrocarbons.giant.unknown", "fissile.major.unknown"]),
     ("region.nile_lower",         ["hydrocarbons.minor"]),
     ("region.guinea_coast",       ["hydrocarbons.giant.unknown"]),
-    ("region.congo_basin",        ["metals.giant", "fissile.major"]),
-    ("region.zambezi",            ["metals.giant"]),
-    ("region.cape",               ["metals.giant", "fissile.major"]),
+    ("region.congo_basin",        ["metals.giant", "fissile.major", "critical.giant"]),
+    ("region.zambezi",            ["metals.giant", "pgm.major.suspected"]),
+    ("region.cape",               ["metals.giant", "fissile.major", "pgm.giant"]),
     ("region.iranian_plateau",    ["metals.major"]),
     ("region.indus",              ["hydrocarbons.minor"]),
     ("region.deccan",             ["metals.major"]),
@@ -50,6 +50,14 @@
     ("region.borneo_celebes",     ["hydrocarbons.minor", "metals.major"]),
     ("region.solomons",           ["metals.major.unknown"]),
     ("region.australia_east",     ["metals.major", "hydrocarbons.major.offshore.unknown"]),
-    ("region.australia_west",     ["metals.giant.unknown", "fissile.giant.unknown"]),
+    ("region.australia_west",     ["metals.giant.unknown", "fissile.giant.unknown", "critical.major.unknown"]),
     ("region.antarctica",         ["metals.major.arctic.suspected"]),
+    // v0.3 (WS-08c): critical minerals ("Rare earths": REE, Co, Li, Nb basket) and platinum-group metals ("Noble metals").
+    // Knowledge from the real discovery history [R]: Bayan Obo known (iron 1927, REE recognized); ionic clays 1969; Mount Weld 1988;
+    // Mountain Pass 1949; Stillwater J-M reef 1970s; Talnakh (Norilsk) 1960; Ilímaussaq known as U/REE, size unproven.
+    ("region.mongolian_plateau",  ["critical.giant"]),
+    ("region.south_china",        ["critical.major.unknown"]),
+    ("region.carnatic",           ["critical.minor"]),
+    ("region.malay_north",        ["critical.minor"]),
+    ("region.greenland_iceland",  ["critical.major.arctic.suspected"]),
 ]

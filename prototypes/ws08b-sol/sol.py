@@ -96,8 +96,11 @@ def main(content):
     n_earth = sum(len(tags) for _, tags in earth)
     deposits = parse_ron((content / "core/resources/body_deposits.ron").read_text())
     n_body = len(deposits["by_body"])
-    max_gen = sum(c["max"] for c in rules["classes"]) * 2   # ≤ 2 composition rules match any one composition
-    print(f"  Earth tags {n_earth}; real off-Earth candidates {n_body}; generated ≤ {max_gen}")
+    comps = [c for c, _, _ in deposits["by_composition"]]
+    m = max(comps.count(c) for c in set(comps))                # most composition rules matching one composition
+    max_gen = sum(c["max"] for c in rules["classes"]) * m
+    print(f"  Earth tags {n_earth}; real off-Earth candidates {n_body}; generated ≤ {max_gen} ({m} rules per composition max)")
+    print(f"  off-Earth bound {n_body + max_gen} (max_candidates {deposits['max_candidates']}); deposits ≤ {n_earth + n_body + max_gen}")
     print(f"  subjects ≤ {n_earth + 2 * (n_body + max_gen)} (Earth 1 each, off-Earth 2 each)")
 
 

@@ -22,7 +22,11 @@ SCHEMA = {
     "Moon": ("hill_fraction roche_factor min_rel_spacing", ""),
     "Gradient": ("a_au stony metallic", ""),
     "ResourceKind": ("id name unit mechanics on_earth off_earth price_ref cost_ref fg_loading demand_elasticity "
-                     "intensity_decline extraction_rate dev_months capex_months t_per_unit", ""),
+                     "intensity_decline extraction_rate dev_months capex_months t_per_unit gdp_demand_share outage", ""),
+    "OutageRule": ("hazard cut_alpha cut_beta len_median len_sigma", ""),
+    "StrategicFeed": ("tag name k_cost units_per_rc units_per_gdp stock_max_months industrial", ""),
+    "ResourceParams": ("outage_k_unrest outage_k_war outage_len_cap stock_fill_months stock_release_months ai_stock_months "
+                       "ai_stock_months_shock ai_shock_window ai_stock_below shortfall_band disruption_public_share", ""),
     "SizeClasses": ("classes dry_fraction qualifiers knowledge", ""),
     "SizeClass": ("kind id median sigma_ln p_dry grade_sigma", ""),
     "Qualifier": ("id difficulty requires", ""),
@@ -46,9 +50,12 @@ FILES = {  # file -> root struct check applies to every named struct found insid
     "maps/sol/bodies.ron": "Body", "maps/sol/transfers.ron": "Edge", "maps/sol/gen_rules.ron": "GenRules",
     "core/resources/kinds.ron": "ResourceKind", "core/resources/size_classes.ron": "SizeClasses",
     "core/resources/body_deposits.ron": "BodyDeposits", "core/resources/surveys.ron": "Survey",
+    "core/resources/strategic.ron": "StrategicFeed", "core/resources/params.ron": "ResourceParams",
     "core/space/facilities.ron": "FacilityTemplate", "core/space/reach.ron": "ReachRule", "core/space/params.ron": "SpaceParams",
 }
 ANON = {("GraphParams", "loss_atm"): {"airless", "thin", "thick"}}   # anonymous struct fields: exact key set
+# Enum variants that share a struct's name, checked by file: the kinds.ron mechanic names a strategic.ron entry.
+VARIANTS = {("core/resources/kinds.ron", "StrategicFeed"): ("tag", "")}
 REGIMES = ["Surface", "Low", "Medium", "Synchronous", "High", "Lagrange"]   # Transit is a position state only (WLD-060)
 
 
@@ -93,6 +100,11 @@ def cross_checks(d):
     covered = {r["regime"] for r in d["core/space/params.ron"]["debris"]["by_regime"]}
     errs += check(covered == set(REGIMES), f"params: debris by_regime must cover exactly {REGIMES}, has {sorted(covered)}")
     errs += check(all(k["t_per_unit"] or not k["off_earth"] for k in kinds.values()), "kinds: off_earth kind without t_per_unit")
+    # WS-08c v0.3 (WLD-075): every StrategicFeed mechanic names a strategic.ron tag carried by exactly one kind.
+    tags = [f["tag"] for f in d["core/resources/strategic.ron"]]
+    used = [m["tag"] for k in kinds.values() for m in k["mechanics"] if isinstance(m, dict) and m.get("_t") == "StrategicFeed"]
+    errs += check(sorted(used) == sorted(set(used)) and set(used) <= set(tags), f"kinds: strategic tags {used} vs strategic.ron {tags}")
+    errs += check(all(f["industrial"] is None for f in d["core/resources/strategic.ron"]), "strategic.ron: industrial is reserved (None in Core)")
     return errs
 
 
@@ -101,8 +113,9 @@ def walk(v, where, errors):
     """Check every named struct in the tree against SCHEMA."""
     if isinstance(v, dict):
         name = v.get("_t")
-        if name in SCHEMA:
-            req, opt = (set(s.split()) for s in SCHEMA[name])
+        spec = next((VARIANTS[k] for k in VARIANTS if where.startswith(k[0]) and k[1] == name), SCHEMA.get(name))
+        if spec:
+            req, opt = (set(s.split()) for s in spec)
             keys = set(v) - {"_t"}
             errors += [f"{where}: {name} missing {sorted(req - keys)}"] * bool(req - keys)
             errors += [f"{where}: {name} unknown field {sorted(keys - req - opt)}"] * bool(keys - req - opt)
