@@ -1,12 +1,14 @@
 # PT-0 findings
 
-Status: **skeleton.** Filled in by Sean's play sessions (POAM #454) and the WS-01 triage chat (#455). Each session's evidence is in `out/<session>.jsonl`; the harness is `play.py` (see `README.md`).
+Status: **S-A partly played (36 of 80 turns, no end survey); S-B and S-C not yet played.** Triaged by the WS-01 session for POAM #461 on 2026-12-10, from `out/S-A-20261210-134744.jsonl` (473 records). Evidence for Q3, Q4, Q6, Q7 and Q8 is thin or absent until S-B and S-C are played. (The skeleton called the play and triage rows #454/#455; they are #460/#461 in `docs/poam.md`.)
 
-Question scope (POAM #299): **primary** Q1, Q2, Q3, Q5, Q7; **directional** Q4, Q6, Q8. Q numbers are `docs/playtest-roadmap.md` §1.
+Question scope (POAM #299, #297 D2): **primary** Q1, Q2, Q3, Q5, Q7; **directional** Q4, Q6, Q8. Q numbers are `docs/playtest-roadmap.md` §1.
+
+**Tags.** [V] seen in the log, or checked in the code or spec named in the sentence · [R] recalled · [D] design judgment or inference. **Classes.** (a) real design finding, a candidate P-xx or a WS-09 note · (b) harness gap, not a P-xx · (c) suspected prototype mis-tuning, not a P-xx. Nothing here edits a spec: candidates in §6 wait for Sean's approval in the claude.ai Project.
 
 ## 1. Harness gaps
 
-Seams the prototypes lacked, wrapped in `play.py` (no prototype module was edited). **Findings caused by these gaps are excluded from P-xx rows** (#455). Gaps 3 and 4 may deserve a note to the economy and governance prototype owners.
+Seams the prototypes lacked, wrapped in `play.py` (no prototype module was edited). **Findings caused by these gaps are excluded from P-xx rows** (#461). Gaps 3 and 4 may deserve a note to the economy and governance prototype owners. Rows 1–8 are from the harness session; rows 9–14 were found in the S-A triage.
 
 | # | Gap | What the harness does | Switch |
 |---|---|---|---|
@@ -18,43 +20,101 @@ Seams the prototypes lacked, wrapped in `play.py` (no prototype module was edite
 | 6 | No breakdown is exposed for GDP and growth, inflation, unemployment, unrest, or coup odds, and none for science progress. `economy/model.py` has `ces_breakdown` but the step never calls it | `why` prints "no breakdown" and logs `why_miss`. This is Q2 evidence, not a bug to fix here | none |
 | 7 | The R&D prototype has no civil/military tag, no link between its money units and GDP, and no player path (`ai_start` is the only starter) | domains 0, 2, 3, 5, 7 are military [D]; money = `GDP_SCALE` × GDP index / cost index; the player starts projects through `start_projects` with the same slot rule; no AI kill rule, gate-paused projects wait for the player; the space line is not in the R&D pool | PARAMS |
 | 8 | No forces prototype exists (`prototypes/forces/PLAN.md` only) | the stub in `README.md` (V, r, q, threat, odds) | PARAMS |
+| 9 | **Display bug in `why spread`.** `play.py:742` prints "bond yield X% = policy + term + spread parts" but X sums only `policy` and `term`. `yield_curve()` (`economy/model.py:447`) also has `debt_linear`, `deficit`, `nonlinear`, `inflation_risk` and `shock` terms. The listed parts therefore never add to the headline yield. Sean flagged it at turn 19 ("parts sum to 14.64 pp, yield 5.24 %") and again at turn 23 ("interest term 11.3 pp unexplained") [V]. The economy's own yield sum is exact (its docstring, ECO-060), so this is the harness, not the model [V code]. It does not corrupt the logged evidence: `turn.state.spread` is the economy's `S` value | not fixed (`play.py` is frozen for this pass). Reading it as 5.2 % made the crisis look milder than the parts imply (Sean's sum of the listed parts is 14.64 pp; that is the yield if the list is complete [D]) | none |
+| 10 | **The harness warns on a different set and at different levels than the specs.** Harness warnings: debt > 80 %, inflation > 6 %, unrest > 0.10, coup > 1 %/yr, deterrence < 40 %. The specs name: `eco.deficit_high` (deficit > 6 % of GDP), `eco.negative_growth`, `eco.inflation_high` (> 10 %), `eco.debt_critical` (spread > 500 bp) (WS-03 §3.8); `gov.coalition`, `gov.coalition_fragile`, `gov.unrest` (R ≥ 0.3), `gov.coup_risk` (≥ 5 %), `gov.election` (WS-04 §3.7). The harness has **no coalition, deficit or growth warning**. Every Q7 "unwarned" in this log is therefore a statement about the harness, not about the specs | none | none |
+| 11 | **Political capital is never charged.** WS-04 gates orders with `pc_cost` (§4.7). The harness `set` is free: `pc` rose 60 → 100 by turn 5 and stayed at 100 for turns 5–36 [V]. 76 `set` orders, including 9 re-sets of `top_rate`, 8 of `subsidies`, 7 each of `int_security` and `civil_rnd`, cost nothing. Order-churn counts (Q1) and "cheap to reverse" trade-offs (Q3) are not comparable with the specs | none | none |
+| 12 | **`why` output is not logged**, only the variable and hit or miss. A triage cannot audit what Sean read, and cannot check the support collapse of turns 7–14 against its terms. The log also has no per-turn deficit or yield | none | none |
+| 13 | **Messages and input friction.** (i) A project event prints "R&D proven: X" but not that a slot is free or what became startable; Sean's note at turn 22 asks for exactly that. (ii) About 10 of 220 inputs were unknown or malformed: `rnd help`, `levers help`, `defense`, `forces`, `lines all`, `set policy`, `set strategic`, `rnd star`, `next\`, and `set transfer 0.065` (turn 21, which did not apply: the next budget still shows transfers at 8 %). (iii) `set civil_rnd 0.05` (typed after turn 21, in force for turn 22; ten times the 0.5 % default, during the debt crisis) was accepted silently; the next two windows went to 3 % and 0.5 %, so it was probably a slip for 0.005 [D]. (iv) The first prompt is the start survey, and Sean's first `help` was logged as his answer | none | none |
+| 14 | **`turn.secs` is wall time between `next` commands, not attention time.** Turn 1 is 1,725 s (reading the help and the levers). Nine turns exceed 300 s. Any idle time is in it [D] | none | none |
 
 ### Suspected prototype issues (logged, not tuned)
 
-- **Start transient.** In 5 of 6 seeds a coalition member leaves at month 3 and an early election follows within two quarters, without any player input (plain `Gov`, seeds 1, 2, 101, 202, 303; not seed 3). The S-A "steady state" is not steady for the first two quarters.
-- **Coup rates.** Retune pending (#112). An S-A austerity run (transfers, health, education and internal security to zero, top rate 0.5, `civmil` 2) reached coup odds of 47 %/yr, a coup attempt at turn 3 and eight lost elections in 100 turns, with the unwired economy giving 70 %/yr and a collapse inside 11 turns. Note any coup or collapse that feels too early or too easy as a finding, not a P-xx.
+- **Start transient.** In 5 of 6 seeds a coalition member leaves at month 3 and an early election follows within two quarters, without any player input (plain `Gov`, seeds 1, 2, 101, 202, 303; not seed 3). The S-A "steady state" is not steady for the first two quarters. **Not seen in this log:** the coalition held 0.51–0.55 against θ = 0.50 through turn 19, and the first election is the scheduled one at turn 16 (48-month term, survived) [V]. The README lists seed 101 among the plain-`Gov` seeds that show the transient; the harness path did not. Unexplained, not chased.
+- **Election churn after turn 19 (new, class (c), possibly (a)).** A member leaves at turn 20 (coalition 0.52 → 0.31, `months_to_election` 2), an election follows and is lost at turn 21, and two more are lost at turns 23 and 26 (coalition 0.55 → 0.29 at turn 25). Five election interrupts in 11 turns (turns 16–26) against a 48-month term [V]. The prototype's early-election rule (WS-04's `early_elections` parameter, G-7) re-fires whenever the coalition dips below θ, and the margin is thin (0.51–0.55 against 0.50) [V]. WS-04 v0.8 added constructive no-confidence (`gov.no_confidence`, §4.14) and three factions the prototype lacks, so this loop may not survive the real model. See §6 U1.
+- **Coup rates.** Retune pending (#112). An S-A austerity run (transfers, health, education and internal security to zero, top rate 0.5, `civmil` 2) reached coup odds of 47 %/yr, a coup attempt at turn 3 and eight lost elections in 100 turns, with the unwired economy giving 70 %/yr and a collapse inside 11 turns. Note any coup or collapse that feels too early or too easy as a finding, not a P-xx. **This log:** coup odds peaked at 1.1 %/yr (turn 24) and no coup was attempted in 36 turns [V], so it says nothing about #112.
 - **Default S-B.** Before gap 3 was wrapped, the S-B defaults stabilised by themselves (debt 90 % → 60 % by 1970: inflation erodes it, the rule balances the budget). With the wiring on, the no-orders defaults reach debt 149 % by 1970 and a bond-spread crisis (3.2 %) at turn 46, warned 45 turns earlier.
-- **Forgiving economy.** Before gap 3 was wrapped no spending choice could stress the economy; check whether the wired economy feels forgiving or brittle in play.
+- **Forgiving economy.** Before gap 3 was wrapped no spending choice could stress the economy. **This log:** the wired economy is not forgiving. A first-quarter opening of about +15 pp of GDP over the preset's lines took debt from 41 % to 81 % by turn 13 and 144 % by turn 36 [V]. See §2 Q3.
+- **Support moves on its own.** Net support Σ falls from 0.68 (turn 6) to 0.09 (turn 14) while coalition clout (0.52–0.53), legitimacy (0.66 → 0.72) and growth (+1 % to +5 %) look fine [V]. Sean's orders in that window were about int_security, regulation, subsidies and spoils. With gap 12 this cannot be attributed. Logged for the prototype owner, not tuned.
 
 ## 2. Evidence by question
 
-Fill each from the log (record kinds in `README.md`) and the notes. **P** = primary, **D** = directional.
+**P** = primary, **D** = directional. "Verdict" is what this log alone supports; **all verdicts are provisional on one partial session.**
 
-| Q | Scope | Evidence source | Observations | Verdict |
-|---|---|---|---|---|
-| Q1 Decision load | P | `turn.orders`, `turn.secs`, `turn.n_default` of `n_lines`, `turn.n_auto`; pulse and end survey (time well spent) | | |
-| Q2 Legibility | P | `why` records (`hit`, `why_miss`), `turn.why`; notes tagged Q2; survey (understood why) | | |
-| Q3 Real trade-offs | P | `turn.budget` and `turn.split` over time; notes on "obvious" moves; survey (decisions mattered) | | |
-| Q4 Uncertainty | D | `rnd_start` estimate versus `rnd_event`/`rnd_cancel` (`cost_vs_p50`, `months_vs_p50`), cancellations; survey (trusted the estimates) | | |
-| Q5 Pacing | P | `advance` (turns per advance, `stop`: interrupt or cap), `turn.interrupts` by kind; pulses | | |
-| Q6 Delegation | D | `delegate` records (line, subsystem, tick); survey (first thing to delegate) | | |
-| Q7 Failure | P | `warning` then `crisis` (`lead_turns`, null = unwarned); notes; survey (earned and foreseeable) | | |
-| Q8 Force design | D | `turn.state` (`I`, `threat`, `deterrence`), `turn.split`; survey (forces mattered) | | |
+| Q | Scope | Observations | Verdict |
+|---|---|---|---|
+| Q1 Decision load | P | [V] 36 turns, 92 orders (76 `set`, 15 `rnd start`, 1 `split`): mean 2.6, median 1 per turn. 13 turns (36 %) had no order (median 21 s); the 23 turns with orders took a median 275 s. 14 turns had ≥ 3 orders. Orders are bursty: the turns after the four crisis turns had 0, 7, 5 and 10 orders, and after the five election turns 0, 7, 5, 6 and 10; the 12 turns after an R&D event averaged 1.8, the other 23 turns 3.0. Lines in use: 15 of 26 touched; the 11 never touched are all institutional (franchise, press, assembly, …) [V from `set` targets and `n_default` 19 → 13]. Re-set counts: `top_rate` 9, `subsidies` 8, `int_security` 7, `civil_rnd` 7. Wall time 140 min for 36 turns (111 min over turns 2–36, 3.2 min per turn). [D] At that rate the 80-turn S-A takes 4–5 h, not the roadmap's 1–2 h; some of it is idle time (gap 14). Pulse at turn 20: "4, good dilemmas" [V] | Load per turn looks light, with a long tail on crisis turns. The "interesting or chore" split is **not answerable**: no note says either, and the end survey is missing. Churn is inflated by free PC (gap 11) |
+| Q2 Legibility | P | [V] 39 `why` queries in 16 of 36 turns. By variable: `support` 15, `debt` 7, `spread` 7, `legitimacy` 2 (+1 typo), `deterrence` 1; 32 hits. 7 misses: `growth` (turns 1 and 23), `inflation` and `unemployment` (turn 1), `unrest` (turns 17 and 30). Notes: turn 23 "Q2 why growth has no breakdown"; turn 19 and 23 the spread/interest mismatch, which is **gap 9** (a display bug, not a model fault). Growth fell from +5.0 % (turn 20) to −3.3 % (turn 24) and Sean asked `why growth` at turn 23 and got nothing [V]. `why` text is not logged (gap 12) | Demand is for **outcome** variables (growth, unrest, support) as well as fiscal terms; the prototype only explains inputs it already computes (gap 6). This supports SYS-004 and WS-09 D3's headline strip as written; it does not show the *spec* breakdowns read well, because they were not played. Gap 9 made Sean log a possible bug twice [V notes]; a breakdown whose parts do not add to its headline reads as broken (SYS-004: terms sum to the value) |
+| Q3 Real trade-offs | P | [V] Opening: by turn 2 Sean was above the preset (`presets.py` defaults) on nine lines: defense +1, education +1, health +1, transfers +2, `int_security` +4, admin +1, infrastructure +2, `civil_rnd` +1, subsidies +2 pp of GDP (+15 pp in all) and top rate +0.02. Debt 41 % (turn 1) → 81 % (13) → 97 % (18, crisis) → 144 % (36), never falling. The first reversal came after the crisis: transfers 10 → 8 %, education 5 → 3 %, health 4 → 3 %, top rate 0.25 → 0.3 (turns 19–23). Growth went +5.0 % (20) → −1.0 % (23) → −3.3 % (24) → −1.8 % (27); the spread rose 3.8 % → 4.9 % over the same turns; legitimacy fell 0.72 → 0.64. Sean's note (turn 23): "austerity … deepened the spread rather than reducing it, might just be player error". He reversed it at turns 26–27 (education and health back to 5 %, transfers 10 %, top rate 0.4): growth +2.8 % (28), +6.9 % (31); debt kept rising (1.19 → 1.44) and plateaued at turns 35–36. Defense was the first line cut (5 % → 3 %). [D] The attribution of the recession to the cuts is a reading of the series; no growth breakdown exists (gap 6). Pulse "good dilemmas" came at turn 20, in the middle of the crisis | A dilemma showed up, but **late**: the opening was free of any visible cost for 12 turns. Whether "no dominant budget" holds is **not answerable** from one session with no counterfactual, no fiscal rule (gap 3), no working VAT (gap 4) and free PC (gap 11) |
+| Q4 Uncertainty | D | [V] 15 projects started (8 military, 7 civil); 9 proven, 6 still running at turn 36 (slots 6/6 from about turn 22), 0 cancelled. Proven vs the start P50: cost median 1.08× (range 0.33–1.28×), months median 0.97× (0.30–1.24×); cost ≤ P50 in 3 of 9, months ≤ P50 in 7 of 9; none above P80 (P80 ≈ 1.7–2.6× P50 in cost). The first project (`line46.g2`, turn 0) finished in 18 months at 0.33× cost. 8 `test_failed` events: `line28.g1` 4 times (turns 30–36, still running, never cancelled), three other projects once or twice and then proven | The estimates look sensible at n = 9 (no overrun beyond P80). **Trust is not answerable**: no survey, no cancellation, no project that overran. The repeated test failures on `line28.g1` with no cancel are the nearest thing to a "sunk-cost" signal, and one case is not a pattern |
+| Q5 Pacing | P | [V] All 36 advances moved one turn; 35 were `next`, one was `next 4` (turn 23, stopped at once by an interrupt). Stops: 19 at the requested count, 17 on an interrupt. 17 of 36 turns had at least one interrupt: `project` 13, `election` 5, `crisis` 4, `warning` 2. | **Not answerable for advance-to-interrupt**: it was never used. [D] At 47 % of quarterly turns interrupted, an advance would run about two turns before stopping. The `project` interrupt is the most frequent and the least acted on (1.8 orders after it vs 3.0 otherwise). PT-1 should start with `next 12` as the default in at least one script |
+| Q6 Delegation | D | [V] `auto` was never used: `n_auto` = 0 in every turn and there are no `delegate` records. The survey item "first thing to delegate" was not reached. [D] Proxy only: the same four budget lines were re-set 7–9 times each, and 36 % of turns were bare `next` | **Not answerable.** No evidence either way |
+| Q7 Failure | P | [V] Warnings: debt 80.7 % (turn 13), unrest 0.111 and coup 1.07 %/yr (turn 24). Crises: debt (spread 3.1 %, turn 18, `lead_turns` 5 = 15 months), election lost at turns 21, 23 and 26 (`lead_turns` null, unwarned). No unrest or coup crisis followed the turn-24 warnings; no coup in 36 turns. The debt had risen about 4 pp per quarter from turn 4 (0.44 → 0.81) before the first warning. Sean (turn 23): "election lost with no warning of its own kind; debt warning had fired earlier but nothing flagged the coalition risk". The coalition fell 0.52 → 0.31 at turn 20 and the first loss was one turn later. After the turn-18 crisis message the next window was a bare `next` (10 s); the cuts came two turns later [V]. The debt crisis message is edge-triggered (as the spec's bands are, WS-03 §3.8) and was never repeated while the spread went from 3.1 % to 9.5 % [V] | The debt failure was **earned and visible** (a steady, self-inflicted slope on `status`) but the harness's one debt warning was late (gap 10: no deficit warning). The election losses felt unforeseeable, and the harness had no warning to give (gap 10). **No verdict on the spec bands**; they were not played. The failures-earned survey item is missing |
+| Q8 Force design | D | [V] S-A has a flat threat (`I_T` = 0.23). Deterrence odds rose 0.50 → 0.64 and `I` 0.23 → 0.30 while defense was cut 5 % → 3 %; `q` reached 1.28 (9 projects proven, military techs among them). One `split` order (turn 24, to 20/45/35) and one `why deterrence` (turn 23). No force-planning note | **Not answerable.** The flat threat made defense the cheapest line to cut. S-C is the test |
 
 ## 3. Sessions
 
 | Session | Script | Seed | Turns | Ended | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| `S-A-20261210-134744` | S-A steady state | 101 | 36 of 80 (1955.0 → 1964.0) | **Not ended**: Ctrl-D at turn 36, no `end` record, no end survey. Target was 1975; the run goal ("growth ≥ trend, no crisis") was missed at turn 18 | **End state [V]:** debt 144 %, growth +4.2 %, inflation 2.8 %, spread 9.5 %, legitimacy 0.73, support +0.32, coalition 0.54 vs θ 0.50, coup 0.1 %/yr, unrest 0.007, deterrence 64 %, GDP index 1.28 (turn 1: 1.00), no collapse. **Warnings 3:** debt (turn 13), unrest and coup (turn 24). **Crises 4:** debt (18, lead 5 turns), elections lost at 21, 23, 26 (lead null). **Orders 92.** **Wall time** 140 min (turn 1: 29 min). `why` 39, notes 8 |
+| S-B fiscal stress | — | 202 | not yet played | | |
+| S-C buildup | — | 303 | not yet played | | |
 
 ## 4. Notes digest
 
-Group the `note` records by question once the sessions are in.
+All 8 `note` records, in turn order, by theme.
+
+- **Start expectation** (turn 0, tagged Q1). The start survey took an accidental `help`; the real answer: expects to "deal with the basics of the tech tree (nondeterminism, etc.)" and to grow the nation into a major power with a strong economy through policy levers. [Class: input friction, gap 13 (iv).]
+- **Faction coverage** (turn 0 and turn 9). "Unsure if new/other factions are too small to be seen … or aren't implemented"; "future playtests should add the new factions (Financiers, Urban Masses, Dependents)". [V] WS-04 v0.8 added exactly these three (12 → 15, P-04-R2); the prototype's `FACTIONS` has 12. **(b)**, PT-1 must use the 15-faction model; PT-0 `why support` tables are from the older model.
+- **Legibility** (turn 19, turn 23, Q2). The spread decomposition "sums to 14.64 pp but the reported yield is 5.24 %"; "why growth has no breakdown; interest term 11.3 pp unexplained". **(b)**: gap 9 for the first and third, gap 6 for growth.
+- **Trade-offs** (turn 23, Q3). Austerity deepened the spread; "might just be player error (overspending plus compound interest)". See §2 Q3, §6 U2.
+- **Failure** (turn 23, Q7). Election lost with no warning of its own kind; nothing flagged the coalition risk. **(b)** gap 10, plus (c) election churn.
+- **Pacing and notifications** (turn 22). "Need a way to be updated when a tech completes / new slot unlocked." **(b)** gap 13 (i), with a WS-09 note in §6 C2.
 
 ## 5. Survey answers
 
-Start expectation versus outcome, the pulse series, the end-of-session scores and the open answers, per session.
+| Item | S-A | S-B | S-C |
+|---|---|---|---|
+| Start: what do you expect? | "help" (accidental); real answer in a note: tech-tree basics, then grow a major power through policy levers | not played | not played |
+| Pulse, turn 20 | "4, good dilemmas" | | |
+| Pulse, turns 40, 60 | not reached (log ends at turn 36) | | |
+| End 1–5: fun, understood why (Q2), decisions mattered (Q3), time well spent (Q1, Q5), play 20 more years, failures earned (Q7), trusted R&D (Q4), force planning mattered (Q8) | **not answered** (no `end`) | | |
+| Open: annoying, interesting, first to delegate (Q6), outcome vs expectation | **not answered** | | |
+
+Outcome vs the start expectation [D]: Sean expected to "grow into a major power with a strong economy". At turn 36 the GDP index is 1.28 (about 2.8 %/yr) but debt is 144 % with a 9.5 % spread. The formal answer is missing.
 
 ## 6. Candidate P-xx
 
-*(empty: filled by the WS-01 triage chat, #455. Findings caused by the gaps in section 1 are excluded.)*
+**Candidates for Sean to approve; none is filed as final.** IDs are placeholders (`PT0-n`); real IDs are assigned on approval. Nothing is edited in any spec. Findings from gaps 1–14 are excluded.
+
+### Candidates
+
+**PT0-C1 · WS-04 (band) with a WS-09 headline-strip note · class (a), medium confidence.**
+- **Claim:** net support Σ is the one political figure the player watches and the one that moves first, yet no WS-04 notification keys on it, so the headline strip's "stability (Σ)" has no warning band of its own.
+- **Evidence:** `why support` was 15 of 39 `why` queries (38 %), more than debt or spread [V]. Σ fell 0.68 (turn 6) → 0.09 (turn 14), then −0.03 (turn 21) and −0.57 (turn 24), while coalition clout stayed 0.51–0.55 outside the turn-20 departure [V]. Elections were lost at turns 21, 23 and 26 with Σ below zero at each [V]. WS-04 §3.7's kinds key on R, L, coup and revolution risk, coalition events and Q_C, and elections (the `gov.*` table), none on Σ [V spec]. The mechanism "low Σ → lost election" is [D]; the harness's missing warnings (gap 10) do not change that the spec has no Σ band.
+- **Bears on:** Q7, Q2; WS-09 D3 (headline strip). Roadmap Q7 and the SYS-012 test ("every warning band named in a spec maps to a notification kind").
+- **Proposed change in words:** add a `gov.support_low` warning band on net support Σ (enter below a floor such as 0.15, exit above a margin), with Σ's per-faction breakdown as the link, selectable and on by default in the interrupt set. Choose the floor in PT-1, not now.
+- **Check in PT-1:** whether Σ still leads election losses under the v0.8 coalition and no-confidence rules, since the prototype predates them.
+
+**PT0-C2 · WS-09 note (with WS-05) · class (a)/(b), low.**
+- **Claim:** a project-complete or test-failed message should say what changed for the player's next order: slot freed, newly startable techs, and the project's EAC against its BAC.
+- **Evidence:** Sean's note at turn 22; 13 of 36 turns interrupted for R&D and the next turn averaged 1.8 orders against 3.0 [V]; `line28.g1` failed its test four times unremarked and ran on [V]. The harness message has no such text (gap 13 (i)), so the note is partly (b).
+- **Bears on:** Q5, Q4. WS-05's notification table already has `rnd.project_complete ●` and `rnd.test_failed ●`; this asks for payload and display content, which WS-09 owns.
+- **Proposed change in words:** WS-09 note only: in the cable for these kinds, show free slots, the startable list, and EAC/BAC. No WS-05 change.
+
+### Conditional candidates (unsure: reason given; not for approval yet)
+
+- **U1 · WS-04 · (a) or (c).** Election churn: five elections in 11 turns, three lost (turns 16–26; §1 suspected issues). It reads like the same early-election loop as the start transient, which is a known prototype issue (c). It could be (a) if v0.8's rules still re-fire early elections when the coalition hovers near θ with a thin margin. **Resolve:** read the v0.8 early-election and no-confidence rules for a minimum interval or cooldown. If there is none, file a P-04 row for one. Do not file from PT-0.
+- **U2 · WS-03 · (a) or (b).** Debt-spiral recoverability and the austerity–recession loop (§2 Q3): after a crisis at 97 % debt, cuts coincided with a growth swing from +5 % to −3 %, and reversing them coincided with a +7 % rebound, while debt never fell. If the model really makes cuts self-defeating at this debt level, WS-03 must say whether that is intended, and WS-09 must show it. In PT-0 it is confounded by gaps 3, 4, 6 and 11 (no fiscal rule, no revenue lever, no growth breakdown, free PC). **Resolve:** S-B plays this directly (debt 90 % at the start). File only if S-B shows the same loop with the harness's gaps 9–11 closed.
+- **U3 · WS-03 · (b), logged to close it.** Slow-burn warning timing: 9 turns of +4 pp/quarter debt growth before the first warning. WS-03 §3.8 already has `eco.deficit_high` at 6 % of GDP, which a deficit of about 15 % [D, inferred from the debt slope; deficit is not logged] would have tripped early in the run. No P-xx unless PT-1, with the real bands, still shows a late first warning.
+
+### Not filed (class (b) or (c))
+
+Spread display (gap 9); warning set and levels (gap 10); free political capital (gap 11); missing `why growth`, `inflation`, `unemployment`, `unrest` (gap 6, supports SYS-004 as written); the 12-faction prototype (§4); start transient, election churn, coup rates (§1). Q4: no P-xx, since nothing in nine proven projects contradicts the P50/P80 display.
+
+## 7. Before S-B and S-C
+
+For Sean to decide; none of it is done here (`play.py` was frozen for this pass).
+
+1. Fix gap 9 (a one-line label change) before S-B: it taught Sean that the breakdown was wrong.
+2. Consider closing gaps 10 and 11 (warnings = spec bands, `set` charges PC) and gap 12 (log the `why` text) before S-B and S-C, or the same Q7 and Q3 caveats will recur. This is a harness session, not a triage task.
+3. Ask Sean to open S-B with `next 4` or higher at least once (Q5), to try `auto` on a line (Q6), and to run `end` (the missing surveys). Finish S-A if he is willing: turns 37–80 are where the debt plateau meets the election cycle.
