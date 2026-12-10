@@ -48,7 +48,18 @@ PT-0 is cheap and early, and it tests the loops: are the fiscal and political di
    - It logs every turn to `prototypes/playtest/out/<session>.jsonl`. No new dependencies beyond NumPy.
    - **As built:** see `prototypes/playtest/README.md`. The commands differ from the sketch above (`status`, `levers`, `set`, `split`, `rnd list|start|cancel`, `why`, `auto`, `next`, `note`, `end`); the README is authoritative.
 3. **Play** three scripts (§4), about 1–2 h each, and fill in the end-of-session survey.
-4. **Triage** (WS-01 chat): turn the notes into findings, and the findings into P-xx rows on WS-03/04/05/11 or a WS-09 note. Write it up in `prototypes/playtest/FINDINGS.md`.
+4. **Triage** (WS-01 chat): turn the notes into findings, and the findings into P-xx rows on WS-03/04/05/11 or a WS-09 note. Write it up in `prototypes/playtest/FINDINGS.md`. First pass on the partial S-A done 2026-12-10 (#461).
+4a. **PT-0.1** (Sean, 2026-12-10; `prompts/PT-0.1.md`, POAM #464–#467). S-A showed the loops feel right but the harness is too opaque and has too few fiscal levers. Port WS-04 v0.8 into the governance prototype (#291), then rebuild the harness:
+   - units and money on every line;
+   - revenue, spending and deficit as headline figures, with a pending-budget preview;
+   - the annual budget plus `supplemental`;
+   - corporate tax, VAT, payroll and the full income schedule;
+   - distribution, faction and institution views;
+   - the WS-05 Core tranche as R&D content;
+   - `why` and `help` for every figure;
+   - the spec warning bands and PC costs.
+
+   Then replay S-A in full, S-B, S-C and 2–5 more sessions before answering Q1–Q8.
 
 ### PT-1: Rust single-polity sandbox
 
