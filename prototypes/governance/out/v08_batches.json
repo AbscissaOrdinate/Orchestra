@@ -50,6 +50,51 @@
    "finding": null,
    "pass": true
   },
+  "S12 parliamentary_republic: departure monotone over all 5 Q levels (largest adjacent reversal, z)": {
+   "a": -0.8779015585512799,
+   "b": 3.0,
+   "z": -0.8779015585512799,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 oligarchic_republic: departure monotone over all 5 Q levels (largest adjacent reversal, z)": {
+   "a": -0.7857478589150526,
+   "b": 3.0,
+   "z": -0.7857478589150526,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 parliamentary_republic: no_confidence monotone over all 5 Q levels (largest adjacent reversal, z)": {
+   "a": 0.19161018835852864,
+   "b": 3.0,
+   "z": 0.19161018835852864,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 oligarchic_republic: no_confidence monotone over all 5 Q levels (largest adjacent reversal, z)": {
+   "a": 0.049870567140351645,
+   "b": 3.0,
+   "z": 0.049870567140351645,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 single_party: revolution monotone over all 5 Q levels (largest adjacent reversal, z)": {
+   "a": -0.5474475273309063,
+   "b": 3.0,
+   "z": -0.5474475273309063,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
   "S13 lit: crisis radicalizes more than recession": {
    "a": -0.0009791862557852688,
    "b": -0.011812214220043098,
@@ -84,8 +129,8 @@
    "a": -0.011812214220043098,
    "b": -0.0003263954185950896,
    "pass_": false,
-   "required": false,
-   "finding": null,
+   "required": true,
+   "finding": "G-36",
    "pass": false
   },
   "S13 lit: crisis rise in the 15\u201360% band": {
@@ -365,7 +410,7 @@
    "z": 1.4932248300134188,
    "pass_": false,
    "required": false,
-   "finding": null,
+   "finding": "G-43",
    "pass": false
   },
   "S15 cand: centrist coalition members lose expected vote": {

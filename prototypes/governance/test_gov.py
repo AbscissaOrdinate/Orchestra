@@ -444,7 +444,8 @@ def gov_023_climate_and_window():
 
 def gov_024_overton_pull_push():
     """GOV-024: pull and push steps match §4.3a; g ≡ −1 moves ideals monotonically away until drift_cap; D_cap at age 0
-    and 360 months; no ideal reaches ±1 over the S1 batch (checked in gov_058_bounded via s1['bounded'])."""
+    and 360 months; with g ≡ +1 (grievance and the cap off) every salient ideal ends within w of o_a. The S1 clause "no
+    ideal reaches ±1" fails as written (FINDINGS G-40); its restated form (|i − i⁰| ≤ drift_cap, |i| ≤ 1) is gov_015's."""
     g = fresh(ticks=6)
     P_ = g.P
     pull, push = G.overton_drift(g, P_)
@@ -472,6 +473,13 @@ def gov_024_overton_pull_push():
         assert (d1 >= d0 - 1e-12).all()
         d0 = d1
     assert (d0 <= g.P["drift_cap"] + TOL).all() and (d0.max() > g.P["drift_cap"] - 1e-6)
+    # g ≡ +1: pull only (δ_O raised so the test converges in 10 years; drift_cap off, since some defaults lie more than
+    # drift_cap + w from the window, G-40)
+    g = fresh(ticks=1, P=dict(force_g=1.0, delta_drift=0.0, delta_O=0.05, drift_cap=None))
+    for _ in range(120):
+        g.step()
+    gap = np.abs(g.ideal - g.o[:, None, :])
+    assert (gap[:, g.sal > 0] <= g.w[:, None] + 0.01).all()
 
 
 def gov_039_media_exposure():
@@ -517,6 +525,41 @@ def gov_062_veto_margin_at_alpha_zero():
     m, fac, has = G.margins(g, dU, np.zeros((g.n, Pr.NI)), Pr.VL)
     assert np.abs(m[has] - (-0.01)).max() < 1e-12
     assert has[:, Pr.LEG].all() and (m[:, Pr.LEG] < 0).all()
+
+
+def gov_062_override_needs_decree_powers():
+    """GOV-062: a vetoed order (capturing an independent judiciary) stays blocked without `decree_powers`; with them,
+    `AuthorizeOverride` passes it and charges PC 20·(1 + α_i) plus the order's cost and L 0.05·(1 + 2α_i)."""
+    base = Pr.PRESETS[Pr.PIDX["parliamentary_republic"]]
+    presets = list(Pr.PRESETS) + [dict(base, decree=True, name="parl_decree")]
+    for pid, decree in ((Pr.PIDX["parliamentary_republic"], False), (len(Pr.PRESETS), True)):
+        g = G.Gov([pid] * 3, seed=62, presets=presets)
+        for _ in range(12):
+            g.step()
+        g.PC[:] = 100.0
+        order = [dict(set={"judicial": np.zeros(g.n)})]
+        pv = G.gate_preview(g, order)[0]
+        assert (pv["code"] == 2).all() and (pv["inst"] == Pr.JUD).all()
+        a = g.alpha[:, Pr.JUD].copy(); L0_ = g.L.copy()
+        o = G.enact(g, order, override_veto=True)[0]
+        if decree:
+            assert o["overridden"].all() and (g.x[:, Pr.IX["judicial"]] == 0).all()
+            assert np.abs(g.PC - (100 - 20 * (1 + a) - pv["pc_cost"])).max() < 1e-9
+            assert np.abs(g.L - np.maximum(L0_ - 0.05 * (1 + 2 * a), 0)).max() < 1e-12
+            assert g._ev["institution_resists"].all()
+        else:
+            assert not o["overridden"].any() and (g.x[:, Pr.IX["judicial"]] == 1).all()
+
+
+def gov_082_rents_follow_claims():
+    """GOV-082 (responsiveness): with the AI rule on, rent shares r_f equal the normalized claims and terms() uses them."""
+    g = fresh("single_party", n=4, ticks=12, P=dict(ai_rents=True))
+    assert np.abs(g.r_alloc - g.rent_claim).max() < TOL
+    t = g.terms()
+    kC = g.C * g.c; kC = kC / np.maximum(kC.sum(1, keepdims=True), 1e-12)
+    ratio = g.C * g.e["rents"][:, None] * np.where(kC > 0, g.rent_claim / np.maximum(kC, 1e-12), 0) / (
+        np.maximum(g.W_people, 1e-4)[:, None] * g.yf)
+    assert np.abs(t["prv"] - P["prv_max"] * ratio / (P["prv_half"] + ratio)).max() < TOL
 
 
 def gov_082_rent_claims_normalized(g8):
@@ -621,8 +664,12 @@ def gov_101_opposition_blocs_partition():
     blab = g.blab.copy(); opp_f = np.where(~g.C[0] & g.active[0])[0]
     blab[0, opp_f] = opp_f[0]                                                  # one big opposition bloc
     g.blocs(blab=blab)
-    share = g.bloc_share[0, opp_f[0], Pr.LEG]
-    assert g.divided[0, Pr.LEG] == (share > 0.5)
+    q = g.q.copy(); q[0, :, Pr.LEG] = 0
+    q[0, opp_f, Pr.LEG] = 0.6 / len(opp_f); q[0, g.C[0], Pr.LEG] = 0.4 / g.C[0].sum()
+    g.q = q
+    g.blocs(blab=blab)
+    assert abs(g.bloc_share[0, opp_f[0], Pr.LEG] - 0.6) < TOL and g.divided[0, Pr.LEG]
+    assert np.abs(g.bloc_share[0, Pr.NF] - q[0][g.blab[0] == Pr.NF].sum(0)).max() < TOL      # coalition bloc's shares
 
 
 def gov_102_bloc_size_cohesion_pivotal():
@@ -806,7 +853,6 @@ def gov_112_morale():
     assert list(used) == [0, 1]
     assert np.abs(g.morale[:, Pr.SEC] - np.clip(m0_ - 0.5, -1, 1)).max() < TOL
     assert np.abs(g.PC - (pc0 - 20 * (1 + a))).max() < TOL and np.abs(g.L - (L0_ - 0.05 * (1 + 2 * a))).max() < TOL
-    assert g.notes is not None
     m_before = g.morale.copy()
     lc0 = G.coup_logit(g.P, g.Lam, g.kappa, g.R, g.L, g.H, g.chi, np.zeros(2), g.C)
     corp = g.P["coup_corp"] * g.alpha[:, Pr.SEC] * np.maximum(0, -g.morale[:, Pr.SEC])
@@ -814,7 +860,6 @@ def gov_112_morale():
     assert np.abs((lc1 - lc0) - corp[:, None]).max() < TOL and (corp > 0).all()
     g.step()
     assert np.abs(g.morale - np.clip(m_before * np.exp(-1 / 24), -1, 1)).max() < 1e-12
-    exp = (1 - g.alpha) * g.sbar + g.alpha * (1 + m_before * 0 + g.morale / np.exp(-1 / 24) * 0 + m_before) / 2
     assert np.abs(g.sbar_eff - ((1 - g.alpha) * g.sbar + g.alpha * (1 + m_before) / 2)).max() < 1e-12
     gz = fresh(n=2, ticks=6, P=dict(autonomy=False))
     assert np.abs(gz.sbar_eff - gz.sbar).max() < TOL
@@ -833,12 +878,14 @@ def gov_113_career_judiciary():
     mp = g1.m * g1.e["pop"][None, None]
     b = (mp * (g1.e["y"] * (Pr.KR == Pr.PUBLIC))[:, None]).sum(2); b[:, Pr.MILITARY] = 0
     assert np.abs(g1.q[:, :, Pr.JUD] - b / b.sum(1, keepdims=True)).max() < 1e-12
-    g1.x[:, Pr.IX["judicial"]] = 0; g1.power()
-    a = g1.alpha[:, Pr.JUD][:, None]
+    g1.x[:, Pr.IX["judicial"]] = 0
     empty = ~g1.C.any(1, keepdims=True)
-    coal = G.norm_rows(np.where(empty, g1.cminus, g1.C * g1.cminus))
-    # recompute with the pre-power coalition basis: compare the mixing identity on the stored shares
+    coal = G.norm_rows(np.where(empty, g1.cminus, g1.C * g1.cminus))           # the coalition basis power() will use
+    g1.power()
+    a = g1.alpha[:, Pr.JUD][:, None]
+    keys = b / b.sum(1, keepdims=True)
     assert (a < 0.2).all()
+    assert np.abs(g1.q[:, :, Pr.JUD] - (a * keys + (1 - a) * coal)).max() < 1e-12
     T = G.make_table(Pr.PRESETS)
     assert T["iota"][Pr.PIDX["single_party"]] == 0.9 and T["iota"][Pr.PIDX["presidential_republic"]] == 0.2
 

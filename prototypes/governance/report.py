@@ -162,6 +162,13 @@ def v08_orderings():
                         order(f"S12 {nm}: no-confidence rises with Q (Q 1 > Q 0)", s12[(nm, 1.0)]["no_confidence"], s12[(nm, 0.0)]["no_confidence"])])
         res.update([order("S12 single_party: revolutions rise with Q (Q 1 > Q 0)", s12[("single_party", 1.0)]["revolution"],
                           s12[("single_party", 0.0)]["revolution"])])
+        for nm, m, sign in (("parliamentary_republic", "departure", -1), ("oligarchic_republic", "departure", -1),
+                            ("parliamentary_republic", "no_confidence", 1), ("oligarchic_republic", "no_confidence", 1),
+                            ("single_party", "revolution", 1)):
+            zs = [-sign * (s12[(nm, b)][m][0] - s12[(nm, a)][m][0]) / max(np.hypot(s12[(nm, a)][m][1], s12[(nm, b)][m][1]), 1e-12)
+                  for a, b in zip(Qs[:-1], Qs[1:])]
+            res[f"S12 {nm}: {m} monotone over all 5 Q levels (largest adjacent reversal, z)"] = dict(
+                a=float(max(zs)), b=3.0, z=float(max(zs)), pass_=bool(max(zs) < 3), required=True, finding=None)
     for var in ("lit", "cand"):
         sfx = "" if var == "lit" else "_cand"
         req = var == "lit"
@@ -174,7 +181,8 @@ def v08_orderings():
                         order(f"S13 {var}: crisis raises N_eff more than recession", c["N_eff_change"], r["N_eff_change"], required=req, finding="G-36" if req else None),
                         order(f"S13 {var}: coalition clout shrinks more in the crisis", c["coal_change"], r["coal_change"], -1, required=False)])
             mc, mr = ms(c["rad_rise_rel"])[0], ms(r["rad_rise_rel"])[0]
-            res[f"S13 {var}: recession < ⅓ of the crisis rise"] = dict(a=mr, b=mc / 3, pass_=bool(mc > 0 and mr < mc / 3), required=False, finding=None)
+            res[f"S13 {var}: recession < ⅓ of the crisis rise"] = dict(a=mr, b=mc / 3, pass_=bool(mc > 0 and mr < mc / 3), required=req,
+                                                                      finding="G-36" if req else None)
             res[f"S13 {var}: crisis rise in the 15–60% band"] = dict(a=mc, b=0.15, pass_=bool(0.15 <= mc <= 0.6), required=False, finding="G-37")
         if s14:
             t = [f"### S14 Depression persistence ({var})\n\n| Persistence (yr) | Regime age (yr) | Radicalization (horizon) | Peak | Irregular exit | Ideals at drift_cap | Z at horizon |", "|---|---|---|---|---|---|---|"]
@@ -195,7 +203,7 @@ def v08_orderings():
                           + "\n".join(f"| {k} | {ms(v['away_labor'])[0]:+.5f} ± {ms(v['away_labor'])[1]:.5f} | {ms(v['away_urban'])[0]:+.5f} ± {ms(v['away_urban'])[1]:.5f} | {ms(v['centrist_vote'])[0]:+.4f} | {ms(v['N_eff_change'])[0]:+.3f} ± {ms(v['N_eff_change'])[1]:.3f} |" for k, v in s15.items()))
             f15 = "G-36" if req else None
             res.update([order(f"S15 {var}: Labor moves away (shock > control)", sh["away_labor"], co["away_labor"], required=req, finding=f15),
-                        order(f"S15 {var}: Urban Masses move away (shock > control)", sh["away_urban"], co["away_urban"], required=req, finding=f15),
+                        order(f"S15 {var}: Urban Masses move away (shock > control)", sh["away_urban"], co["away_urban"], required=req, finding=f15 or "G-43"),
                         order(f"S15 {var}: centrist coalition members lose expected vote", sh["centrist_vote"], co["centrist_vote"], -1, required=req, finding=f15),
                         order(f"S15 {var}: N_eff rises (shock > control)", sh["N_eff_change"], co["N_eff_change"], required=req, finding=f15),
                         order(f"S15 {var}: the Labor effect needs k₂ (shock > shock with k₂ = 0)", sh["away_labor"], k0["away_labor"], required=req, finding=f15)])

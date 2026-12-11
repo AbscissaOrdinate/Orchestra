@@ -80,6 +80,7 @@ P = dict(
     negmaj_logit=0.4054651081081644,     # ln 1.5
     negmaj_pc=0.5,                       # PC income × 0.5 under a negative majority
     demand_lam=-0.1,                     # factions with Λ < −0.1 post a demand
+    ai_rents=False,                      # §3.6 responsiveness: rent shares = normalized claims (AI/Advisor; GOV-082)
     force_Q=None,                        # S12: force every bloc's cohesion (test override)
     # §4.15 autonomy, corporate stake, morale
     autonomy=True,                       # False: α ≡ 0 (v0.7 regression)

@@ -201,10 +201,15 @@ Mean M over the batch 0.999 (m₀ = 0.716); largest |ideal| over every run and t
 | S12 oligarchic_republic: departures fall with Q (Q 0 > Q 1) | +0.58550 | +0.11962 | +6.7 | ✓ | yes |  |
 | S12 oligarchic_republic: no-confidence rises with Q (Q 1 > Q 0) | +0.17050 | +0.00000 | +19.0 | ✓ | yes |  |
 | S12 single_party: revolutions rise with Q (Q 1 > Q 0) | +0.00675 | +0.00250 | +3.6 | ✓ | yes |  |
+| S12 parliamentary_republic: departure monotone over all 5 Q levels (largest adjacent reversal, z) | -0.87790 | +3.00000 | -0.9 | ✓ | yes |  |
+| S12 oligarchic_republic: departure monotone over all 5 Q levels (largest adjacent reversal, z) | -0.78575 | +3.00000 | -0.8 | ✓ | yes |  |
+| S12 parliamentary_republic: no_confidence monotone over all 5 Q levels (largest adjacent reversal, z) | +0.19161 | +3.00000 | +0.2 | ✓ | yes |  |
+| S12 oligarchic_republic: no_confidence monotone over all 5 Q levels (largest adjacent reversal, z) | +0.04987 | +3.00000 | +0.0 | ✓ | yes |  |
+| S12 single_party: revolution monotone over all 5 Q levels (largest adjacent reversal, z) | -0.54745 | +3.00000 | -0.5 | ✓ | yes |  |
 | S13 lit: crisis radicalizes more than recession | -0.00098 | -0.01181 | +2.4 | ✗ | yes | G-36 |
 | S13 lit: crisis raises N_eff more than recession | +0.07192 | -0.02319 | +1.6 | ✗ | yes | G-36 |
 | S13 lit: coalition clout shrinks more in the crisis | -0.01994 | -0.01283 | +1.4 | ✗ | no |  |
-| S13 lit: recession < ⅓ of the crisis rise | -0.01181 | -0.00033 | +nan | ✗ | no |  |
+| S13 lit: recession < ⅓ of the crisis rise | -0.01181 | -0.00033 | +nan | ✗ | yes | G-36 |
 | S13 lit: crisis rise in the 15–60% band | -0.00098 | +0.15000 | +nan | ✗ | no | G-37 |
 | S14 lit: radicalization 6 yr > 2 yr at age 5 | +0.07273 | +0.02469 | +50.9 | ✓ | yes |  |
 | S14 lit: radicalization 6 yr > 2 yr at age 50 | +0.03892 | +0.00995 | +39.1 | ✓ | yes |  |
@@ -233,7 +238,7 @@ Mean M over the batch 0.999 (m₀ = 0.716); largest |ideal| over every run and t
 | S14 cand: irregular exits young > old | +0.02000 | +0.02000 | +0.0 | ✗ | no | power |
 | S14 cand: drift_cap binds (share of ideals at the cap) | +0.00000 | +0.00000 | +nan | ✓ | no |  |
 | S15 cand: Labor moves away (shock > control) | +0.00148 | -0.00019 | +6.1 | ✓ | no |  |
-| S15 cand: Urban Masses move away (shock > control) | -0.00017 | -0.00043 | +1.5 | ✗ | no |  |
+| S15 cand: Urban Masses move away (shock > control) | -0.00017 | -0.00043 | +1.5 | ✗ | no | G-43 |
 | S15 cand: centrist coalition members lose expected vote | -0.04640 | -0.02795 | +3.9 | ✓ | no |  |
 | S15 cand: N_eff rises (shock > control) | +0.24508 | +0.01282 | +3.6 | ✓ | no |  |
 | S15 cand: the Labor effect needs k₂ (shock > shock with k₂ = 0) | +0.00148 | -0.00045 | +7.3 | ✓ | no |  |

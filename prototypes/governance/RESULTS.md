@@ -4,7 +4,7 @@ Spec: WS-04 Draft v0.4 (v0.5 rerun below) with the prototype changes in `FINDING
 
 Reproduce: `python run_batch.py S1 --seed 1` (and S2…S9 with seeds 2…9), `python macro_cal.py`, then `python report.py > out/tables.md` and `pytest -q`. A full S1 batch (2,000 runs × 1,260 ticks) takes about 12 CPU-minutes.
 
-## v0.8 rerun (2026-12-10; spec WS-04 v0.8, POAM #291 = #464; findings G-35–G-42)
+## v0.8 rerun (2026-12-10; spec WS-04 v0.8, POAM #291 = #464; findings G-35–G-43)
 
 Code: WS-04 v0.8 in `gov.py` (see FINDINGS §G for what each switch reproduces). Defaults: the spec's v0.8 constants, m₀ = 0.716, and the G-35 no-confidence stabilizer; the G-36 candidate (`gap_trend`) is off. Batches: `run_v08.sh` (4 processes, ≈ 1.7 h wall; coupled S13–S16 at ≈ 25 ms per run-tick, stub S1 ≈ 0.2 ms). Full tables: `out/tables.md`; GOV-108 orderings: `out/v08_batches.json` (read by `test_gov.gov_108_s12_s16_orderings`). The coupled S2 at 800 runs (G-30) was not rerun (≈ 6 CPU-hours); the stub S2 was.
 

@@ -743,6 +743,8 @@ class Gov:
             self.reform.step(self)
         # -- demands and agenda (published), after the coalition settled this tick
         self.demands()
+        if P["ai_rents"]:                                    # §3.6 responsiveness: SetRentAllocation by claim (GOV-082)
+            self.r_alloc = self.rent_claim.copy()
         # -- outputs to the econ stub (§4.10), read next tick
         capw = (self.m * e["pop"][None, None] * e["y"][:, None] * (Pr.KR == Pr.CAPITAL)).sum(2)
         capw = capw / np.maximum(capw.sum(1, keepdims=True), 1e-12)
@@ -904,14 +906,25 @@ def gate_orders(g, orders):
     return [(o["code"], np.where(o["code"] == 0, o["pc_cost"], 0.0), o["inst"]) for o in gate_preview(g, orders)]
 
 
-def enact(g, orders):
+def enact(g, orders, override_veto=False):
     """Apply the allowed orders (R1): instruments, PC, morale shocks for budgets that cut an institution's line by more
-    than 5% (§4.15), and the `gov.budget_blocked` / `gov.institution_resists` events. Returns the previews."""
+    than 5% (§4.15), and the `gov.budget_blocked` / `gov.institution_resists` events. With override_veto, a vetoed order
+    passes where the preset has `decree_powers` and PC covers the order plus `AuthorizeOverride` against the blocking
+    institution (§4.7, §4.15). Returns the previews (each with `overridden`)."""
     pv = gate_preview(g, orders)
     for od, o in zip(orders, pv):
-        ok = o["allowed"]
+        ok = o["allowed"].copy()
+        o["overridden"] = np.zeros(g.n, bool)
         if o["kind"] == "invalid":
             continue
+        if override_veto:
+            cand = (o["code"] == 2) & g.T["decree"][g.pid]
+            for i in np.unique(o["inst"][cand]):
+                runs = np.where(cand & (o["inst"] == i))[0]
+                runs = runs[g.PC[runs] >= 20 * (1 + g.alpha[runs, i]) + o["pc_cost"][runs]]
+                used = override(g, runs, int(i))
+                o["overridden"][used] = True
+            ok |= o["overridden"]
         B0 = inst_budget(g.x)
         for nm, v in od["set"].items():
             g.x[:, Pr.IX[nm]] = np.where(ok, v, g.x[:, Pr.IX[nm]])
