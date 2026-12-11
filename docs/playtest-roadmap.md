@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed (WS-01, 2026-12-07). Sean decides in POAM #297; until then it does not change the ConOps §10 order |
+| Status | D1–D5 decided in POAM #297 (2026-12-10) at the §5 recommendations. PT-0 harness built (POAM #299, `prototypes/playtest/`). ConOps §10 changes pending in POAM #462 |
 | Owner | Sean (player and judge); WS-01 (plan) |
 | Scope | One player polity: economy (WS-03), governance (WS-04), R&D and craft design (WS-05), force design (WS-11) |
 | Out | Other polities as actors (AI, diplomacy, intelligence), combat, space, resources beyond a fixed price path, the map screen |
@@ -40,14 +40,26 @@ PT-0 is cheap and early, and it tests the loops: are the fiscal and political di
 
 ### PT-0: prototype playtest (now, parallel to WS-09 and WS-10)
 
-1. **Decide the playtest plan** (#297: D1–D5 in §5).
+1. **Decide the playtest plan** (#297: D1–D5 in §5). Done 2026-12-10: all five at the recommendations.
 2. **Harness session** (Claude Code, #299). Build `prototypes/playtest/play.py`:
    - It calls the coupled economy and governance step and the R&D belief/project model once per turn.
    - Forces stub [D]: force potential = f(cumulative procurement, O&S funding) against an exogenous threat curve, enough to make the defense line a real claim on the budget.
    - Commands: `budget`, `tax`, `rnd fund <domain>`, `buy <n>`, `why <var>` (the prototypes' contribution terms), `next [n]`, `note <text>`.
    - It logs every turn to `prototypes/playtest/out/<session>.jsonl`. No new dependencies beyond NumPy.
+   - **As built:** see `prototypes/playtest/README.md`. The commands differ from the sketch above (`status`, `levers`, `set`, `split`, `rnd list|start|cancel`, `why`, `auto`, `next`, `note`, `end`); the README is authoritative.
 3. **Play** three scripts (§4), about 1–2 h each, and fill in the end-of-session survey.
-4. **Triage** (WS-01 chat): turn the notes into findings, and the findings into P-xx rows on WS-03/04/05/11 or a WS-09 note. Write it up in `prototypes/playtest/FINDINGS.md`.
+4. **Triage** (WS-01 chat): turn the notes into findings, and the findings into P-xx rows on WS-03/04/05/11 or a WS-09 note. Write it up in `prototypes/playtest/FINDINGS.md`. First pass on the partial S-A done 2026-12-10 (#461).
+4a. **PT-0.1** (Sean, 2026-12-10; `prompts/PT-0.1.md`, POAM #464–#467). S-A showed the loops feel right but the harness is too opaque and has too few fiscal levers. Port WS-04 v0.8 into the governance prototype (#291), then rebuild the harness:
+   - units and money on every line;
+   - revenue, spending and deficit as headline figures, with a pending-budget preview;
+   - the annual budget plus `supplemental`;
+   - corporate tax, VAT, payroll and the full income schedule;
+   - distribution, faction and institution views;
+   - the WS-05 Core tranche as R&D content;
+   - `why` and `help` for every figure;
+   - the spec warning bands and PC costs.
+
+   Then replay S-A in full, S-B, S-C and 2–5 more sessions before answering Q1–Q8.
 
 ### PT-1: Rust single-polity sandbox
 
@@ -109,7 +121,12 @@ Every script uses the playtest setting, starts in 1955 with a fixed seed, and en
 | S-B Fiscal stress | Debt 90%, inflation 8%, fragile coalition | Stabilize without losing power by 1970 | Q3, Q7 |
 | S-C Buildup | Threat rising from 1960 | Match the threat by 1975 within a 6% defense share, using your own designs | Q4, Q8, Q6 |
 
-**End-of-session survey** (1–5, plus one line each): fun · understood why things happened · decisions mattered · time well spent · would play another 20 years. Also: the most annoying moment, the most interesting decision, and the first thing you'd delegate.
+**Survey** (built into the harness; answers are logged with the session):
+
+- **At start:** what you expect to find hardest.
+- **Pulse, every 20 turns:** engaged, 1–5, plus an optional word.
+- **At end (1–5):** fun · understood why things happened (Q2) · decisions mattered (Q3) · time well spent (Q1, Q5) · would play another 20 years · failures were foreseeable and earned (Q7) · trusted the R&D estimates (Q4) · force planning mattered (Q8).
+- **Open:** most annoying moment · most interesting decision · first thing you would delegate (Q6) · did the outcome match what you expected.
 
 ## 5. Decisions for Sean (#297)
 

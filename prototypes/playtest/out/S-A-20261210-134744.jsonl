@@ -1,0 +1,473 @@
+{"k": "start", "params": {"civil_g_gain": 0.0005, "content_seed": 1, "crisis": {"deterrence": 0.25, "inflation": 0.15, "spread": 0.03}, "k_match": 2.0, "life_years": 20.0, "margin_B": 0.02, "mil_q_gain": 1.05, "military_domains": [0, 2, 3, 5, 7], "months_per_turn": 3, "os_rate": 0.06, "pulse_turns": 20, "q_cap": 1.5, "rnd_share_default": 0.375, "start_year": 1955, "warn": {"coup": 0.01, "debt": 0.8, "deterrence": 0.4, "inflation": 0.06, "unrest": 0.1}, "warn_rearm": 0.9, "wire_fiscal": true}, "script": "S-A", "seed": 101, "session": "S-A-20261210-134744", "start": {"coalition_margin": null, "cost_push": null, "d0": 0.4, "end_year": 1975, "preset": "parliamentary_republic", "seed": 101, "threat": [[1955, 1.0]]}}
+{"k": "in", "line": "help", "n": 1}
+{"answer": "help", "k": "survey", "key": "expect", "phase": "start", "turn": 0}
+{"k": "in", "line": "help", "n": 2}
+{"k": "in", "line": "set defense 5%", "n": 3}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 0, "turn": 0, "value": 0.05}
+{"k": "in", "line": "rnd list", "n": 4}
+{"k": "in", "line": "rnd help", "n": 5}
+{"k": "in", "line": "\u0004", "n": 6}
+{"k": "in", "line": "note Q1 Start-survey answer \"help\" was accidental (meant as the help command). Real expectation: I expect that I should have to deal with the basics of the tech tree (nondterminism, etc.) and that I could take my nation and grow in into a major power with a strong economy through policy levers", "n": 7}
+{"k": "note", "text": "Q1 Start-survey answer \"help\" was accidental (meant as the help command). Real expectation: I expect that I should have to deal with the basics of the tech tree (nondterminism, etc.) and that I could take my nation and grow in into a major power with a strong economy through policy levers", "tick": 0, "turn": 0, "year": 1955.0}
+{"k": "in", "line": "rnd start line03", "n": 8}
+{"k": "in", "line": "rnd start line03.g3", "n": 9}
+{"cmd": "rnd_start", "k": "order", "tech": "line03.g3", "tick": 0, "turn": 0}
+{"bac": 415.0736325365196, "cost50": 419.9649485257096, "cost80": 1105.99752252725, "k": "rnd_start", "m": 0.0, "mil": true, "mon50": 60.82390451653788, "mon80": 101.4853177682907, "pw": 0.9901960784313726, "tech": "line03.g3", "tick": 0, "turn": 0, "u": 1.6666666666666667}
+{"k": "in", "line": "rnd start line05.g2", "n": 10}
+{"cmd": "rnd_start", "k": "order", "tech": "line05.g2", "tick": 0, "turn": 0}
+{"bac": 159.4651331030726, "cost50": 161.3443041564079, "cost80": 424.90784361244386, "k": "rnd_start", "m": 0.0, "mil": true, "mon50": 60.82390451653788, "mon80": 101.4853177682907, "pw": 0.9900990099009901, "tech": "line05.g2", "tick": 0, "turn": 0, "u": 1.6666666666666667}
+{"k": "in", "line": "levers help", "n": 11}
+{"k": "in", "line": "set top_rate 0.17", "n": 12}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 0, "turn": 0, "value": 0.17}
+{"k": "in", "line": "rnd start line46.g2", "n": 13}
+{"cmd": "rnd_start", "k": "order", "tech": "line46.g2", "tick": 0, "turn": 0}
+{"bac": 1812.8279476217206, "cost50": 1834.1906978201987, "cost80": 4830.427812495117, "k": "rnd_start", "m": 0.0, "mil": true, "mon50": 60.82390451653788, "mon80": 101.4853177682907, "pw": 0.9900990099009901, "tech": "line46.g2", "tick": 0, "turn": 0, "u": 1.6666666666666667}
+{"k": "in", "line": "set transfers 0.10", "n": 14}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 0, "turn": 0, "value": 0.1}
+{"k": "in", "line": "why support", "n": 15}
+{"hit": true, "k": "why", "tick": 0, "turn": 0, "var": "support"}
+{"k": "in", "line": "note unsure if new/other factions are too small to be seen in factions or aren't implemented in this test", "n": 16}
+{"k": "note", "text": "unsure if new/other factions are too small to be seen in factions or aren't implemented in this test", "tick": 0, "turn": 0, "year": 1955.0}
+{"k": "in", "line": "why legiimacy", "n": 17}
+{"hit": false, "k": "why", "tick": 0, "turn": 0, "var": "legiimacy", "why_miss": true}
+{"k": "in", "line": "why legitimacy", "n": 18}
+{"hit": true, "k": "why", "tick": 0, "turn": 0, "var": "legitimacy"}
+{"k": "in", "line": "set top_rate 0.2", "n": 19}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 0, "turn": 0, "value": 0.2}
+{"k": "in", "line": "set int_security 0.05", "n": 20}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 0, "turn": 0, "value": 0.05}
+{"k": "in", "line": "set admin 0.02", "n": 21}
+{"cmd": "set", "k": "order", "line": "admin", "tick": 0, "turn": 0, "value": 0.02}
+{"k": "in", "line": "set education 0.05", "n": 22}
+{"cmd": "set", "k": "order", "line": "education", "tick": 0, "turn": 0, "value": 0.05}
+{"k": "in", "line": "set healt 0.05", "n": 23}
+{"k": "in", "line": "set health 0.05", "n": 24}
+{"cmd": "set", "k": "order", "line": "health", "tick": 0, "turn": 0, "value": 0.05}
+{"k": "in", "line": "next\\", "n": 25}
+{"k": "in", "line": "next", "n": 26}
+{"budget": {"admin": 0.02, "civil_rnd": 0.005, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.02, "int_security": 0.05, "space": 0.003, "subsidies": 0.01, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 19, "n_lines": 26, "orders": 11, "secs": 1725.13, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2279992797527259, "V": 0.2279992797527259, "coalition": 0.5140620515346138, "coup_annual": 0.0002833974427058905, "debt": 0.41347837396302856, "deterrence": 0.5015958605370409, "extra_g": 0.0, "gdp": 1.001527107876341, "growth": 0.0015271078763410273, "inflation": 0.01959697367565716, "legitimacy": 0.5315035580150703, "months_to_election": 45.0, "pc": 59.54049917024852, "proven": 0, "q": 1.0, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 329.5409921316584, "running": 3, "slots": 6, "spread": 0.0004071126369826687, "support": 0.4650223795360896, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05288185237128747, "unrest": 2.587989755565309e-05, "year": 1955.25}, "tick": 3, "turn": 1, "why": 3}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 3, "turn": 1, "turns": 1}
+{"k": "in", "line": "why growth", "n": 27}
+{"hit": false, "k": "why", "tick": 3, "turn": 1, "var": "growth", "why_miss": true}
+{"k": "in", "line": "why inflation", "n": 28}
+{"hit": false, "k": "why", "tick": 3, "turn": 1, "var": "inflation", "why_miss": true}
+{"k": "in", "line": "why unemployment", "n": 29}
+{"hit": false, "k": "why", "tick": 3, "turn": 1, "var": "unemployment", "why_miss": true}
+{"k": "in", "line": "rnd", "n": 30}
+{"k": "in", "line": "set infrastructure 0.04", "n": 31}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 3, "turn": 1, "value": 0.04}
+{"k": "in", "line": "set civil_rnd 0.015", "n": 32}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 3, "turn": 1, "value": 0.015}
+{"k": "in", "line": "set subsidies 0.03", "n": 33}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 3, "turn": 1, "value": 0.03}
+{"k": "in", "line": "rnd start line14.g2", "n": 34}
+{"cmd": "rnd_start", "k": "order", "tech": "line14.g2", "tick": 3, "turn": 1}
+{"bac": 1214.0380012733815, "cost50": 1266.2997567993223, "cost80": 3106.7090677744486, "k": "rnd_start", "m": 0.20538877947012404, "mil": false, "mon50": 60.11437674346914, "mon80": 96.20039776675642, "pw": 0.9995166735314546, "tech": "line14.g2", "tick": 3, "turn": 1, "u": 1.4612778871965426}
+{"k": "in", "line": "rnd start line84.g3", "n": 35}
+{"cmd": "rnd_start", "k": "order", "tech": "line84.g3", "tick": 3, "turn": 1}
+{"bac": 486.13356049806674, "cost50": 506.7467632188079, "cost80": 1217.053663627759, "k": "rnd_start", "m": 0.30943306869793863, "mil": false, "mon50": 59.69032845876707, "mon80": 93.46253780376885, "pw": 0.9952498058374109, "tech": "line84.g3", "tick": 3, "turn": 1, "u": 1.357233597968728}
+{"k": "in", "line": "next", "n": 36}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.003, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 16, "n_lines": 26, "orders": 5, "secs": 277.81, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.22876386612546346, "V": 0.22876386612546346, "coalition": 0.5154506855326979, "coup_annual": 0.00018106655607497135, "debt": 0.4225199023451192, "deterrence": 0.5032697439899557, "extra_g": 0.0, "gdp": 1.0226274227980643, "growth": 0.02262742279806429, "inflation": 0.025724330923229344, "legitimacy": 0.5599333054929964, "months_to_election": 42.0, "pc": 70.29441493395484, "proven": 0, "q": 1.0, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 476.97174570805254, "running": 5, "slots": 8, "spread": 0.0005365222416875992, "support": 0.5483164082377464, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.049274379103093, "unrest": 0.0001267008981485892, "year": 1955.5}, "tick": 6, "turn": 2, "why": 3}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 6, "turn": 2, "turns": 1}
+{"k": "in", "line": "defense", "n": 37}
+{"k": "in", "line": "help", "n": 38}
+{"k": "in", "line": "rnd list", "n": 39}
+{"k": "in", "line": "next", "n": 40}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.003, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 16, "n_lines": 26, "orders": 0, "secs": 185.07, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.22959218339836834, "V": 0.22959218339836834, "coalition": 0.5167862836147284, "coup_annual": 0.00014716393240676862, "debt": 0.42763977834077727, "deterrence": 0.5050767662153409, "extra_g": 0.0, "gdp": 1.0458075896609553, "growth": 0.04580758966095533, "inflation": 0.024019996441418057, "legitimacy": 0.5857759531613865, "months_to_election": 39.0, "pc": 81.68129151158745, "proven": 0, "q": 1.0, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 486.57301007798793, "running": 5, "slots": 8, "spread": 0.0006564799811950347, "support": 0.630851927432381, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.039230748991927064, "unrest": 0.00014024995950583048, "year": 1955.75}, "tick": 9, "turn": 3, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 9, "turn": 3, "turns": 1}
+{"k": "in", "line": "next", "n": 41}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.003, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 16, "n_lines": 26, "orders": 0, "secs": 16.61, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.23043731094570066, "V": 0.23043731094570066, "coalition": 0.5184246361594699, "coup_annual": 0.00013488358395719047, "debt": 0.442299634504604, "deterrence": 0.5069136180996265, "extra_g": 0.0, "gdp": 1.0552378452534525, "growth": 0.04402539927856952, "inflation": 0.034236646407614035, "legitimacy": 0.608420874667381, "months_to_election": 36.0, "pc": 93.42245537346557, "proven": 0, "q": 1.0, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 489.7452870916395, "running": 5, "slots": 8, "spread": 0.0007627681210942623, "support": 0.6564815892477248, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.042843476662192105, "unrest": 0.0001589897711646017, "year": 1956.0}, "tick": 12, "turn": 4, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 12, "turn": 4, "turns": 1}
+{"k": "in", "line": "forces", "n": 42}
+{"k": "in", "line": "set space 0.005", "n": 43}
+{"cmd": "set", "k": "order", "line": "space", "tick": 12, "turn": 4, "value": 0.005}
+{"k": "in", "line": "next", "n": 44}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 1, "secs": 114.9, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.23132990720449725, "V": 0.23132990720449725, "coalition": 0.5196724591463088, "coup_annual": 0.00011854267986244338, "debt": 0.47694047085782904, "deterrence": 0.5088461384883084, "extra_g": 0.0, "gdp": 1.069005552151624, "growth": 0.055544317868993165, "inflation": 0.023152932863012676, "legitimacy": 0.6286968755987918, "months_to_election": 33.0, "pc": 100.0, "proven": 0, "q": 1.0, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 494.9099778479742, "running": 5, "slots": 8, "spread": 0.0011789968156552361, "support": 0.6797841546574951, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04024127933702386, "unrest": 9.200796942395932e-05, "year": 1956.25}, "tick": 15, "turn": 5, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 15, "turn": 5, "turns": 1}
+{"k": "in", "line": "why support", "n": 45}
+{"hit": true, "k": "why", "tick": 15, "turn": 5, "var": "support"}
+{"k": "in", "line": "why legitimacy", "n": 46}
+{"hit": true, "k": "why", "tick": 15, "turn": 5, "var": "legitimacy"}
+{"k": "in", "line": "next", "n": 47}
+{"cost_vs_p50": 0.3294510125139722, "est_cost50": 1834.1906978201987, "est_cost80": 4830.427812495117, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "proven", "k": "rnd_event", "months": 18, "months_vs_p50": 0.29593627938018746, "spent": 604.2759825405736, "tech": "line46.g2", "tick": 18, "turn": 6}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 0, "secs": 47.17, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24391197522577754, "V": 0.23229711926264526, "coalition": 0.5209265512682348, "coup_annual": 0.00011433749137568228, "debt": 0.5081591543818057, "deterrence": 0.535269658967498, "extra_g": 0.0, "gdp": 1.0919573419330502, "growth": 0.0574387387770221, "inflation": 0.028072876462491125, "legitimacy": 0.64674746583926, "months_to_election": 30.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 504.29064436563294, "running": 4, "slots": 8, "spread": 0.0017112162139406532, "support": 0.6816559217081704, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.035959765595180784, "unrest": 5.3245352675902394e-05, "year": 1956.5}, "tick": 18, "turn": 6, "why": 2}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 18, "turn": 6, "turns": 1}
+{"k": "in", "line": "rnd", "n": 48}
+{"k": "in", "line": "rnd start line.t1.hydrofoil.g1", "n": 49}
+{"cmd": "rnd_start", "k": "order", "tech": "line.t1.hydrofoil.g1", "tick": 18, "turn": 6}
+{"bac": 592.6395595984557, "cost50": 654.6159032339617, "cost80": 1157.8804329209997, "k": "rnd_start", "m": 1.0, "mil": true, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999095723002982, "tech": "line.t1.hydrofoil.g1", "tick": 18, "turn": 6, "u": 0.6666666666666666}
+{"k": "in", "line": "rnd star line47.g1", "n": 50}
+{"k": "in", "line": "rnd start line47.g1", "n": 51}
+{"cmd": "rnd_start", "k": "order", "tech": "line47.g1", "tick": 18, "turn": 6}
+{"bac": 123.86570629954501, "cost50": 135.47096509268735, "cost80": 238.17442602097213, "k": "rnd_start", "m": 1.0, "mil": true, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999847477299122, "tech": "line47.g1", "tick": 18, "turn": 6, "u": 0.6666666666666666}
+{"k": "in", "line": "rnd start line69.g1", "n": 52}
+{"cmd": "rnd_start", "k": "order", "tech": "line69.g1", "tick": 18, "turn": 6}
+{"bac": 136.59920110100683, "cost50": 149.05731593163298, "cost80": 261.0041414700705, "k": "rnd_start", "m": 1.0, "mil": false, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999999097750324, "tech": "line69.g1", "tick": 18, "turn": 6, "u": 0.6666666666666666}
+{"k": "in", "line": "next", "n": 53}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 3, "secs": 491.57, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24490780594851091, "V": 0.23324552947477228, "coalition": 0.5221285804009342, "coup_annual": 0.00013068554679207534, "debt": 0.5423120008723183, "deterrence": 0.5372961458196549, "extra_g": 0.0, "gdp": 1.0899643815970395, "growth": 0.04215966294624751, "inflation": 0.023928953498266514, "legitimacy": 0.6617886044815899, "months_to_election": 27.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 502.1334681804543, "running": 7, "slots": 8, "spread": 0.00239837764297576, "support": 0.5842158391800297, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.03378617625282359, "unrest": 3.0813282798554625e-05, "year": 1956.75}, "tick": 21, "turn": 7, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 21, "turn": 7, "turns": 1}
+{"k": "in", "line": "next", "n": 54}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 0, "secs": 37.44, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24589487918383685, "V": 0.23418559922270174, "coalition": 0.5231017781305546, "coup_annual": 0.0001277234993569687, "debt": 0.5788003477963, "deterrence": 0.5392954885195189, "extra_g": 0.0, "gdp": 1.0898056741126758, "growth": 0.031748013727845414, "inflation": 0.022556741230117083, "legitimacy": 0.6746564792712636, "months_to_election": 24.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 500.8298134708989, "running": 7, "slots": 8, "spread": 0.0032660922917682952, "support": 0.568676261747386, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.040983110819171754, "unrest": 1.7831760878793184e-05, "year": 1957.0}, "tick": 24, "turn": 8, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 24, "turn": 8, "turns": 1}
+{"k": "in", "line": "next", "n": 55}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.05, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 0, "secs": 38.12, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24686164253213483, "V": 0.23510632622108077, "coalition": 0.5242338312740656, "coup_annual": 0.00014684058871117234, "debt": 0.6231082884977345, "deterrence": 0.5412447112191503, "extra_g": 0.0, "gdp": 1.0873053757930367, "growth": 0.00815957569770931, "inflation": 0.012277476622931438, "legitimacy": 0.6851827548379813, "months_to_election": 21.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 498.45906591979076, "running": 7, "slots": 8, "spread": 0.004489023200315225, "support": 0.4743338411327073, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.03989550397433805, "unrest": 1.0319306064116426e-05, "year": 1957.25}, "tick": 27, "turn": 9, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 27, "turn": 9, "turns": 1}
+{"k": "in", "line": "why support", "n": 56}
+{"hit": true, "k": "why", "tick": 27, "turn": 9, "var": "support"}
+{"k": "in", "line": "levers", "n": 57}
+{"k": "in", "line": "levers all", "n": 58}
+{"k": "in", "line": "set regulation 0.2", "n": 59}
+{"cmd": "set", "k": "order", "line": "regulation", "tick": 27, "turn": 9, "value": 0.2}
+{"k": "in", "line": "set int_security 0.03", "n": 60}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 27, "turn": 9, "value": 0.03}
+{"k": "in", "line": "set spoil 0.05", "n": 61}
+{"k": "in", "line": "set spoils 0.05", "n": 62}
+{"cmd": "set", "k": "order", "line": "spoils", "tick": 27, "turn": 9, "value": 0.05}
+{"k": "in", "line": "set subsidies 0.02", "n": 63}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 27, "turn": 9, "value": 0.02}
+{"k": "in", "line": "note future playtests should add the new factions (Finaciers, Urban Masses, Dependents)", "n": 64}
+{"k": "note", "text": "future playtests should add the new factions (Finaciers, Urban Masses, Dependents)", "tick": 27, "turn": 9, "year": 1957.25}
+{"k": "in", "line": "next", "n": 65}
+{"cost_vs_p50": 0.6177206484636977, "est_cost50": 419.9649485257096, "est_cost80": 1105.99752252725, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "test_failed", "k": "rnd_event", "months": 30, "months_vs_p50": 0.49322713230031245, "spent": 259.4210203353247, "tech": "line03.g3", "tick": 30, "turn": 10}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.03, "space": 0.005, "subsidies": 0.02, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 4, "secs": 505.68, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2478326928000711, "V": 0.23603113600006773, "coalition": 0.5253556799668685, "coup_annual": 0.00024361717406562455, "debt": 0.6720812445153062, "deterrence": 0.5431936456283954, "extra_g": 0.0, "gdp": 1.094588477679955, "growth": 0.009960867799413853, "inflation": 0.011246500444429985, "legitimacy": 0.6934781803112758, "months_to_election": 18.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 500.573998939004, "running": 7, "slots": 8, "spread": 0.006141250870510645, "support": 0.336805364029611, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.03957976839999939, "unrest": 3.332369924345652e-05, "year": 1957.5}, "tick": 30, "turn": 10, "why": 1}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 30, "turn": 10, "turns": 1}
+{"k": "in", "line": "next", "n": 66}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.03, "space": 0.005, "subsidies": 0.02, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 0, "secs": 21.44, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24879897901242426, "V": 0.2369514085832612, "coalition": 0.5264494931272148, "coup_annual": 0.00026194035573734453, "debt": 0.7217432906383063, "deterrence": 0.5451241490059705, "extra_g": 0.0, "gdp": 1.0897693463075129, "growth": 0.0004790877090750101, "inflation": 0.010121604313586996, "legitimacy": 0.7008910444073518, "months_to_election": 15.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 497.15754849795303, "running": 7, "slots": 8, "spread": 0.008246610854249357, "support": 0.29961897816195, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04503322694145137, "unrest": 3.7268656328618674e-05, "year": 1957.75}, "tick": 33, "turn": 11, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 33, "turn": 11, "turns": 1}
+{"k": "in", "line": "set int_security 0.01", "n": 67}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 33, "turn": 11, "value": 0.01}
+{"k": "in", "line": "set regulation 0.1", "n": 68}
+{"cmd": "set", "k": "order", "line": "regulation", "tick": 33, "turn": 11, "value": 0.1}
+{"k": "in", "line": "why support", "n": 69}
+{"hit": true, "k": "why", "tick": 33, "turn": 11, "var": "support"}
+{"k": "in", "line": "set subsidies 0.03", "n": 70}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 33, "turn": 11, "value": 0.03}
+{"k": "in", "line": "levers", "n": 71}
+{"k": "in", "line": "set strategic 0.1", "n": 72}
+{"cmd": "set", "k": "order", "line": "strategic", "tick": 33, "turn": 11, "value": 0.1}
+{"k": "in", "line": "set top_rate 0.17", "n": 73}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 33, "turn": 11, "value": 0.17}
+{"k": "in", "line": "next", "n": 74}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.01, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 5, "secs": 172.49, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.24974006512181784, "V": 0.23784768106839793, "coalition": 0.5274056345901261, "coup_annual": 0.0003827829377823777, "debt": 0.7698936331612845, "deterrence": 0.5469958177395617, "extra_g": 0.0, "gdp": 1.0976428406168373, "growth": 0.01171659258315172, "inflation": 0.016882934119395232, "legitimacy": 0.7068543859333226, "months_to_election": 12.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 499.53405974674035, "running": 7, "slots": 8, "spread": 0.010980127699492633, "support": 0.16355233883994083, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.045559663462290165, "unrest": 0.006195070236415744, "year": 1958.0}, "tick": 36, "turn": 12, "why": 1}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 36, "turn": 12, "turns": 1}
+{"k": "in", "line": "next", "n": 75}
+{"cost_vs_p50": 0.803036843002807, "est_cost50": 419.9649485257096, "est_cost80": 1105.99752252725, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "test_failed", "k": "rnd_event", "months": 39, "months_vs_p50": 0.6411952719904062, "spent": 337.24732643592216, "tech": "line03.g3", "tick": 39, "turn": 13}
+{"cost_vs_p50": 0.8030368430028066, "est_cost50": 161.3443041564079, "est_cost80": 424.90784361244386, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "test_failed", "k": "rnd_event", "months": 39, "months_vs_p50": 0.6411952719904062, "spent": 129.56542064624642, "tech": "line05.g2", "tick": 39, "turn": 13}
+{"k": "warning", "kind": "debt", "threshold": 0.8, "tick": 39, "turn": 13, "value": 0.8071887030320429}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.01, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": ["project", "warning"], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 0, "secs": 20.09, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2507332252222002, "V": 0.23879354783066686, "coalition": 0.5219276274266708, "coup_annual": 0.000418490881857414, "debt": 0.8071887030320429, "deterrence": 0.5489619868929011, "extra_g": 0.0, "gdp": 1.1021734862544872, "growth": 0.01417305443383654, "inflation": 0.025675060403540728, "legitimacy": 0.7125769899597904, "months_to_election": 9.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 500.38142535766684, "running": 7, "slots": 8, "spread": 0.013613054320113508, "support": 0.10172907563346267, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04635535991341533, "unrest": 0.008473219981677086, "year": 1958.25}, "tick": 39, "turn": 13, "why": 0}
+{"ignore": false, "interrupts": ["project", "warning"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 39, "turn": 13, "turns": 1}
+{"k": "in", "line": "next", "n": 76}
+{"budget": {"admin": 0.02, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.04, "int_security": 0.01, "space": 0.005, "subsidies": 0.03, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 0, "secs": 79.56, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2517163776869683, "V": 0.23972988351139837, "coalition": 0.5229805896069379, "coup_annual": 0.0004301818995389173, "debt": 0.8453049713411163, "deterrence": 0.5508991924847493, "extra_g": 0.0, "gdp": 1.1077831578670423, "growth": 0.014278225317214233, "inflation": 0.023360839391133537, "legitimacy": 0.7172942513278868, "months_to_election": 6.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 501.71338671514616, "running": 7, "slots": 8, "spread": 0.016623989268635217, "support": 0.09343567406252076, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04673954182139975, "unrest": 0.011975281365082649, "year": 1958.5}, "tick": 42, "turn": 14, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 42, "turn": 14, "turns": 1}
+{"k": "in", "line": "levers all", "n": 77}
+{"k": "in", "line": "why support", "n": 78}
+{"hit": true, "k": "why", "tick": 42, "turn": 14, "var": "support"}
+{"k": "in", "line": "set subsidies 0.015", "n": 79}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 42, "turn": 14, "value": 0.015}
+{"k": "in", "line": "set top_rate 0.2", "n": 80}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 42, "turn": 14, "value": 0.2}
+{"k": "in", "line": "set infrastructure 0.05", "n": 81}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 42, "turn": 14, "value": 0.05}
+{"k": "in", "line": "set admin 0.015", "n": 82}
+{"cmd": "set", "k": "order", "line": "admin", "tick": 42, "turn": 14, "value": 0.015}
+{"k": "in", "line": "next", "n": 83}
+{"budget": {"admin": 0.015, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.05, "int_security": 0.01, "space": 0.005, "subsidies": 0.015, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 4, "secs": 275.31, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2527498278531643, "V": 0.24071412176491838, "coalition": 0.5240148193350698, "coup_annual": 0.00026882112223047816, "debt": 0.8791005482652399, "deterrence": 0.5529257106507742, "extra_g": 0.0, "gdp": 1.1272425964158015, "growth": 0.039498911127215264, "inflation": 0.024840205734438126, "legitimacy": 0.7224048631258704, "months_to_election": 3.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 509.29635380231997, "running": 7, "slots": 8, "spread": 0.0199058224734985, "support": 0.2927023575704004, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04117192477665543, "unrest": 0.0076330684679085, "year": 1958.75}, "tick": 45, "turn": 15, "why": 1}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 45, "turn": 15, "turns": 1}
+{"k": "in", "line": "set top_rate 0.25", "n": 84}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 45, "turn": 15, "value": 0.25}
+{"k": "in", "line": "next", "n": 85}
+{"budget": {"admin": 0.015, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.05, "int_security": 0.01, "space": 0.005, "subsidies": 0.015, "transfers": 0.1}, "interrupts": ["election"], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 1, "secs": 28.77, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.25381780572649354, "V": 0.24173124354904146, "coalition": 0.5248789810619561, "coup_annual": 0.0002288542910267033, "debt": 0.9116196311519915, "deterrence": 0.5550094124435964, "extra_g": 0.0, "gdp": 1.1448416356990652, "growth": 0.03444525452159364, "inflation": 0.017378226792666984, "legitimacy": 0.7276400009345875, "months_to_election": 48.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 516.0043430134009, "running": 7, "slots": 8, "spread": 0.023375490766334352, "support": 0.3941641102333049, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.041784668964089125, "unrest": 0.0044988875894151886, "year": 1959.0}, "tick": 48, "turn": 16, "why": 0}
+{"ignore": false, "interrupts": ["election"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 48, "turn": 16, "turns": 1}
+{"k": "in", "line": "next", "n": 86}
+{"cost_vs_p50": 0.6286046092804722, "est_cost50": 135.47096509268735, "est_cost80": 238.17442602097213, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "test_failed", "k": "rnd_event", "months": 33, "months_vs_p50": 0.5937692649774163, "spent": 85.15767308093723, "tech": "line47.g1", "tick": 51, "turn": 17}
+{"budget": {"admin": 0.015, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.05, "infrastructure": 0.05, "int_security": 0.01, "space": 0.005, "subsidies": 0.015, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 0, "secs": 19.52, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.25496567809302756, "V": 0.24282445532669292, "coalition": 0.5165451309306551, "coup_annual": 0.00016892456387296306, "debt": 0.9414603790171863, "deterrence": 0.5572370986115042, "extra_g": 0.0, "gdp": 1.164250057308441, "growth": 0.05631988586813241, "inflation": 0.007859734574693356, "legitimacy": 0.7330635317222732, "months_to_election": 45.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 523.4937308041552, "running": 7, "slots": 8, "spread": 0.02692675551307811, "support": 0.5285883125700841, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.0387373404710644, "unrest": 0.002636552299001817, "year": 1959.25}, "tick": 51, "turn": 17, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 51, "turn": 17, "turns": 1}
+{"k": "in", "line": "levers", "n": 87}
+{"k": "in", "line": "why unrest", "n": 88}
+{"hit": false, "k": "why", "tick": 51, "turn": 17, "var": "unrest", "why_miss": true}
+{"k": "in", "line": "why support", "n": 89}
+{"hit": true, "k": "why", "tick": 51, "turn": 17, "var": "support"}
+{"k": "in", "line": "set strategic 0.075", "n": 90}
+{"cmd": "set", "k": "order", "line": "strategic", "tick": 51, "turn": 17, "value": 0.075}
+{"k": "in", "line": "set health 0.04", "n": 91}
+{"cmd": "set", "k": "order", "line": "health", "tick": 51, "turn": 17, "value": 0.04}
+{"k": "in", "line": "next", "n": 92}
+{"k": "crisis", "kind": "debt", "label": "debt crisis: bond spread 0.031", "lead_turns": 5, "tick": 54, "turn": 18}
+{"budget": {"admin": 0.015, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.04, "infrastructure": 0.05, "int_security": 0.01, "space": 0.005, "subsidies": 0.015, "transfers": 0.1}, "interrupts": ["crisis"], "k": "turn", "n_auto": 0, "n_default": 14, "n_lines": 26, "orders": 2, "secs": 125.53, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2561305960467828, "V": 0.243933900996936, "coalition": 0.5175212803079998, "coup_annual": 0.0002193356925335177, "debt": 0.9699402980609526, "deterrence": 0.5594852990988816, "extra_g": 0.0, "gdp": 1.1705137819632416, "growth": 0.04804170407882169, "inflation": 0.017913778009591486, "legitimacy": 0.7376254395127065, "months_to_election": 42.0, "pc": 100.0, "proven": 1, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 525.0510385600666, "running": 7, "slots": 8, "spread": 0.030673764925991304, "support": 0.41956789725552324, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.0402789006336603, "unrest": 0.001528356210066504, "year": 1959.5}, "tick": 54, "turn": 18, "why": 2}
+{"ignore": false, "interrupts": ["crisis"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 54, "turn": 18, "turns": 1}
+{"k": "in", "line": "next", "n": 93}
+{"cost_vs_p50": 1.079237787502511, "est_cost50": 506.7467632188079, "est_cost80": 1217.053663627759, "est_mon50": 59.69032845876707, "est_mon80": 93.46253780376885, "ev": "proven", "k": "rnd_event", "months": 54, "months_vs_p50": 0.9046691716113132, "spent": 546.900255560325, "tech": "line84.g3", "tick": 57, "turn": 19}
+{"budget": {"admin": 0.015, "civil_rnd": 0.015, "defense": 0.05, "education": 0.05, "health": 0.04, "infrastructure": 0.05, "int_security": 0.01, "space": 0.005, "subsidies": 0.015, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 14, "n_lines": 26, "orders": 0, "secs": 10.49, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.25726946336545164, "V": 0.24501853653852537, "coalition": 0.5184760817163072, "coup_annual": 0.00029890086180794917, "debt": 1.0014978195559352, "deterrence": 0.561671021421937, "extra_g": 0.0005, "gdp": 1.1720668738965552, "growth": 0.03901757548827223, "inflation": 0.02870999728222623, "legitimacy": 0.7404548264899665, "months_to_election": 39.0, "pc": 100.0, "proven": 2, "q": 1.05, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 524.4929328296041, "running": 6, "slots": 8, "spread": 0.034933556056586684, "support": 0.2943587403165195, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04232365682809742, "unrest": 0.0009501482712631988, "year": 1959.75}, "tick": 57, "turn": 19, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 57, "turn": 19, "turns": 1}
+{"k": "in", "line": "why support", "n": 94}
+{"hit": true, "k": "why", "tick": 57, "turn": 19, "var": "support"}
+{"k": "in", "line": "levers", "n": 95}
+{"k": "in", "line": "why debt", "n": 96}
+{"hit": true, "k": "why", "tick": 57, "turn": 19, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 97}
+{"hit": true, "k": "why", "tick": 57, "turn": 19, "var": "spread"}
+{"k": "in", "line": "note Possible bug. The why spread parts sum to 14.64 pp, but the reported yield is 5.24%. The implied interest cost is also about 9.7% on about 92% debt, which doesn't match a 5.24% yield. Either the yield is clamped or smoothed, or the decomposition is double counting.", "n": 98}
+{"k": "note", "text": "Possible bug. The why spread parts sum to 14.64 pp, but the reported yield is 5.24%. The implied interest cost is also about 9.7% on about 92% debt, which doesn't match a 5.24% yield. Either the yield is clamped or smoothed, or the decomposition is double counting.", "tick": 57, "turn": 19, "year": 1959.75}
+{"k": "in", "line": "set transfer 0.08", "n": 99}
+{"k": "in", "line": "set transfers 0.08", "n": 100}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 57, "turn": 19, "value": 0.08}
+{"k": "in", "line": "set education 0.04", "n": 101}
+{"cmd": "set", "k": "order", "line": "education", "tick": 57, "turn": 19, "value": 0.04}
+{"k": "in", "line": "set admin 0.01", "n": 102}
+{"cmd": "set", "k": "order", "line": "admin", "tick": 57, "turn": 19, "value": 0.01}
+{"k": "in", "line": "set subsidies 0.01", "n": 103}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 57, "turn": 19, "value": 0.01}
+{"k": "in", "line": "set space 0.003", "n": 104}
+{"cmd": "set", "k": "order", "line": "space", "tick": 57, "turn": 19, "value": 0.003}
+{"k": "in", "line": "set infrastructure 0.03", "n": 105}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 57, "turn": 19, "value": 0.03}
+{"k": "in", "line": "set civil_rnd 0.007", "n": 106}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 57, "turn": 19, "value": 0.007}
+{"k": "in", "line": "set defense 0.047", "n": 107}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 57, "turn": 19, "value": 0.047}
+{"k": "in", "line": "next", "n": 108}
+{"cost_vs_p50": 0.7827759646986574, "est_cost50": 149.05731593163298, "est_cost80": 261.0041414700705, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "proven", "k": "rnd_event", "months": 42, "months_vs_p50": 0.7557063372439844, "spent": 116.67848427377656, "tech": "line69.g1", "tick": 60, "turn": 20}
+{"cost_vs_p50": 1.2354412969273953, "est_cost50": 419.9649485257096, "est_cost80": 1105.99752252725, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "proven", "k": "rnd_event", "months": 60, "months_vs_p50": 0.9864542646006249, "spent": 518.8420406706495, "tech": "line03.g3", "tick": 60, "turn": 20}
+{"budget": {"admin": 0.01, "civil_rnd": 0.007, "defense": 0.047, "education": 0.04, "health": 0.04, "infrastructure": 0.03, "int_security": 0.01, "space": 0.003, "subsidies": 0.01, "transfers": 0.08}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 19, "n_lines": 26, "orders": 8, "secs": 405.84, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2711500514993849, "V": 0.24594108979536047, "coalition": 0.3130146623239372, "coup_annual": 0.00042666013127767854, "debt": 1.0212340063792227, "deterrence": 0.5873553641428315, "extra_g": 0.001, "gdp": 1.2072785849461947, "growth": 0.049959702410104834, "inflation": 0.024782889635771577, "legitimacy": 0.7214361128172561, "months_to_election": 2.0, "pc": 100.0, "proven": 4, "q": 1.1025, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 393.24385124735517, "running": 4, "slots": 7, "spread": 0.0383458533571039, "support": 0.08726382737675809, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.03813195144820056, "unrest": 0.021427427475464597, "year": 1960.0}, "tick": 60, "turn": 20, "why": 3}
+{"k": "in", "line": "4, good dilemmas", "n": 109}
+{"answer": "4, good dilemmas", "k": "survey", "key": "engaged_20", "phase": "pulse", "turn": 20}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 60, "turn": 20, "turns": 1}
+{"k": "in", "line": "set strategic", "n": 110}
+{"k": "in", "line": "set strategic 0.05", "n": 111}
+{"cmd": "set", "k": "order", "line": "strategic", "tick": 60, "turn": 20, "value": 0.05}
+{"k": "in", "line": "next", "n": 112}
+{"cost_vs_p50": 1.1584639237236167, "est_cost50": 1266.2997567993223, "est_cost80": 3106.7090677744486, "est_mon50": 60.11437674346914, "est_mon80": 96.20039776675642, "ev": "proven", "k": "rnd_event", "months": 60, "months_vs_p50": 0.9980973479279802, "spent": 1466.9625848720045, "tech": "line14.g2", "tick": 63, "turn": 21}
+{"cost_vs_p50": 1.2766226734916435, "est_cost50": 161.3443041564079, "est_cost80": 424.90784361244386, "est_mon50": 60.82390451653788, "est_mon80": 101.4853177682907, "ev": "proven", "k": "rnd_event", "months": 63, "months_vs_p50": 1.035776977830656, "spent": 205.97579692480232, "tech": "line05.g2", "tick": 63, "turn": 21}
+{"k": "crisis", "kind": "election", "label": "election lost", "lead_turns": null, "tick": 63, "turn": 21}
+{"budget": {"admin": 0.01, "civil_rnd": 0.007, "defense": 0.047, "education": 0.04, "health": 0.04, "infrastructure": 0.03, "int_security": 0.01, "space": 0.003, "subsidies": 0.01, "transfers": 0.08}, "interrupts": ["crisis", "election", "project"], "k": "turn", "n_auto": 0, "n_default": 19, "n_lines": 26, "orders": 1, "secs": 59.81, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2857755168197994, "V": 0.24686363616870696, "coalition": 0.5421146773909571, "coup_annual": 0.0008762950298439875, "debt": 1.0402511127961351, "deterrence": 0.6125661273661088, "extra_g": 0.0015, "gdp": 1.1954278526417759, "growth": 0.02579728375282775, "inflation": 0.022215227063781873, "legitimacy": 0.7058421726070033, "months_to_election": 47.0, "pc": 100.0, "proven": 6, "q": 1.1576250000000001, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 388.4588396846626, "running": 2, "slots": 7, "spread": 0.039442897336684046, "support": -0.031258241683882436, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04250222243514433, "unrest": 0.03774784751810245, "year": 1960.25}, "tick": 63, "turn": 21, "why": 0}
+{"ignore": false, "interrupts": ["crisis", "election", "project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 63, "turn": 21, "turns": 1}
+{"k": "in", "line": "levers", "n": 113}
+{"k": "in", "line": "why debt", "n": 114}
+{"hit": true, "k": "why", "tick": 63, "turn": 21, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 115}
+{"hit": true, "k": "why", "tick": 63, "turn": 21, "var": "spread"}
+{"k": "in", "line": "set education 0.03", "n": 116}
+{"cmd": "set", "k": "order", "line": "education", "tick": 63, "turn": 21, "value": 0.03}
+{"k": "in", "line": "set health 0.03", "n": 117}
+{"cmd": "set", "k": "order", "line": "health", "tick": 63, "turn": 21, "value": 0.03}
+{"k": "in", "line": "set subsidies 0.005", "n": 118}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 63, "turn": 21, "value": 0.005}
+{"k": "in", "line": "set civil_rnd 0.05", "n": 119}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 63, "turn": 21, "value": 0.05}
+{"k": "in", "line": "set admin 0.008", "n": 120}
+{"cmd": "set", "k": "order", "line": "admin", "tick": 63, "turn": 21, "value": 0.008}
+{"k": "in", "line": "set transfer 0.065", "n": 121}
+{"k": "in", "line": "set infrastructure 0.025", "n": 122}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 63, "turn": 21, "value": 0.025}
+{"k": "in", "line": "set defense 0.045", "n": 123}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 63, "turn": 21, "value": 0.045}
+{"k": "in", "line": "next", "n": 124}
+{"budget": {"admin": 0.008, "civil_rnd": 0.05, "defense": 0.045, "education": 0.03, "health": 0.03, "infrastructure": 0.025, "int_security": 0.01, "space": 0.003, "subsidies": 0.005, "transfers": 0.08}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 7, "secs": 292.48, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2866148452209626, "V": 0.24758867959914702, "coalition": 0.3423495772036294, "coup_annual": 0.0010759062198878455, "debt": 1.0643326166194786, "deterrence": 0.6139572409228633, "extra_g": 0.0015, "gdp": 1.191230930752118, "growth": 0.025432766782734095, "inflation": 0.017551316879864443, "legitimacy": 0.6704087673760633, "months_to_election": 1.0, "pc": 100.0, "proven": 6, "q": 1.1576250000000001, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 1048.7568258826739, "running": 2, "slots": 11, "spread": 0.041502740907079595, "support": 0.015450638207364299, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.04356806663404604, "unrest": 0.05376303599327211, "year": 1960.5}, "tick": 66, "turn": 22, "why": 2}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 66, "turn": 22, "turns": 1}
+{"k": "in", "line": "why debt", "n": 125}
+{"hit": true, "k": "why", "tick": 66, "turn": 22, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 126}
+{"hit": true, "k": "why", "tick": 66, "turn": 22, "var": "spread"}
+{"k": "in", "line": "set policy", "n": 127}
+{"k": "in", "line": "lines all", "n": 128}
+{"k": "in", "line": "levers all", "n": 129}
+{"k": "in", "line": "set civil_rnd 0.03", "n": 130}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 66, "turn": 22, "value": 0.03}
+{"k": "in", "line": "rnd list", "n": 131}
+{"k": "in", "line": "rnd start line24.g1", "n": 132}
+{"cmd": "rnd_start", "k": "order", "tech": "line24.g1", "tick": 66, "turn": 22}
+{"bac": 233.67414901718655, "cost50": 263.5332066171431, "cost80": 448.4130618473486, "k": "rnd_start", "m": 1.0, "mil": true, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999999999999887, "tech": "line24.g1", "tick": 66, "turn": 22, "u": 0.6666666666666666}
+{"k": "in", "line": "rnd start line28.g1", "n": 133}
+{"cmd": "rnd_start", "k": "order", "tech": "line28.g1", "tick": 66, "turn": 22}
+{"bac": 275.9523242715251, "cost50": 305.5869289265486, "cost80": 532.7366043561199, "k": "rnd_start", "m": 1.0, "mil": true, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 1.0537036636583837e-05, "tech": "line28.g1", "tick": 66, "turn": 22, "u": 0.6666666666666666}
+{"k": "in", "line": "rnd start line40.g1", "n": 134}
+{"cmd": "rnd_start", "k": "order", "tech": "line40.g1", "tick": 66, "turn": 22}
+{"bac": 375.54890061138406, "cost50": 418.0039045640029, "cost80": 722.8503025165052, "k": "rnd_start", "m": 1.0, "mil": true, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999999999999987, "tech": "line40.g1", "tick": 66, "turn": 22, "u": 0.6666666666666666}
+{"k": "in", "line": "why support", "n": 135}
+{"hit": true, "k": "why", "tick": 66, "turn": 22, "var": "support"}
+{"k": "in", "line": "rnd start line75.g1", "n": 136}
+{"cmd": "rnd_start", "k": "order", "tech": "line75.g1", "tick": 66, "turn": 22}
+{"bac": 181.76007472198245, "cost50": 202.5228684161386, "cost80": 349.77384147300995, "k": "rnd_start", "m": 1.0, "mil": false, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999999999999751, "tech": "line75.g1", "tick": 66, "turn": 22, "u": 0.6666666666666666}
+{"k": "in", "line": "rnd start line.t1.collider.g1", "n": 137}
+{"cmd": "rnd_start", "k": "order", "tech": "line.t1.collider.g1", "tick": 66, "turn": 22}
+{"bac": 223.20698765112266, "cost50": 249.8314147387469, "cost80": 429.13861618448266, "k": "rnd_start", "m": 1.0, "mil": false, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.999999999999525, "tech": "line.t1.collider.g1", "tick": 66, "turn": 22, "u": 0.6666666666666666}
+{"k": "in", "line": "note need a way to be updated when a tech completes/new slot unlocked", "n": 138}
+{"k": "note", "text": "need a way to be updated when a tech completes/new slot unlocked", "tick": 66, "turn": 22, "year": 1960.5}
+{"k": "in", "line": "rnd start line75.g1", "n": 139}
+{"k": "in", "line": "next", "n": 140}
+{"k": "crisis", "kind": "election", "label": "election lost", "lead_turns": null, "tick": 69, "turn": 23}
+{"budget": {"admin": 0.008, "civil_rnd": 0.03, "defense": 0.045, "education": 0.03, "health": 0.03, "infrastructure": 0.025, "int_security": 0.01, "space": 0.003, "subsidies": 0.005, "transfers": 0.08}, "interrupts": ["crisis", "election"], "k": "turn", "n_auto": 0, "n_default": 15, "n_lines": 26, "orders": 6, "secs": 608.72, "split": [0.2841, 0.3409, 0.375], "state": {"I": 0.2873794428199206, "V": 0.24824916775287384, "coalition": 0.546262888295161, "coup_annual": 0.001684433557717302, "debt": 1.093389468015427, "deterrence": 0.615219343042744, "extra_g": 0.0015, "gdp": 1.1723213824102154, "growth": -0.010108628536830366, "inflation": 0.021221349820853774, "legitimacy": 0.6789557201660091, "months_to_election": 46.0, "pc": 100.0, "proven": 6, "q": 1.1576250000000001, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 721.7305595019551, "running": 7, "slots": 9, "spread": 0.04435434290164523, "support": -0.15678792153189444, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05241510222435983, "unrest": 0.0740554858488743, "year": 1960.75}, "tick": 69, "turn": 23, "why": 3}
+{"ignore": false, "interrupts": ["crisis", "election"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 69, "turn": 23, "turns": 1}
+{"k": "in", "line": "why growth", "n": 141}
+{"hit": false, "k": "why", "tick": 69, "turn": 23, "var": "growth", "why_miss": true}
+{"k": "in", "line": "levers", "n": 142}
+{"k": "in", "line": "why support", "n": 143}
+{"hit": true, "k": "why", "tick": 69, "turn": 23, "var": "support"}
+{"k": "in", "line": "why debt", "n": 144}
+{"hit": true, "k": "why", "tick": 69, "turn": 23, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 145}
+{"hit": true, "k": "why", "tick": 69, "turn": 23, "var": "spread"}
+{"k": "in", "line": "set top_rate 0.3", "n": 146}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 69, "turn": 23, "value": 0.3}
+{"k": "in", "line": "set civil_rnd 0.005", "n": 147}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 69, "turn": 23, "value": 0.005}
+{"k": "in", "line": "why deterrence", "n": 148}
+{"hit": true, "k": "why", "tick": 69, "turn": 23, "var": "deterrence"}
+{"k": "in", "line": "set defense 0.035", "n": 149}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 69, "turn": 23, "value": 0.035}
+{"k": "in", "line": "split 20 45 35", "n": 150}
+{"cmd": "split", "k": "order", "split": [0.2, 0.45, 0.35], "tick": 69, "turn": 23}
+{"k": "in", "line": "set infrastructure 0.02", "n": 151}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 69, "turn": 23, "value": 0.02}
+{"k": "in", "line": "note Q2 why growth has no breakdown; interest term 11.3pp unexplained against ~5.2% yield on 109% debt", "n": 152}
+{"k": "note", "text": "Q2 why growth has no breakdown; interest term 11.3pp unexplained against ~5.2% yield on 109% debt", "tick": 69, "turn": 23, "year": 1960.75}
+{"k": "in", "line": "note Q3 austerity (higher taxes, lower spending) deepened the spread rather than reducing it, might just be player error (pverspending plus compound interest)", "n": 153}
+{"k": "note", "text": "Q3 austerity (higher taxes, lower spending) deepened the spread rather than reducing it, might just be player error (pverspending plus compound interest)", "tick": 69, "turn": 23, "year": 1960.75}
+{"k": "in", "line": "note Q7 election lost with no warning of its own kind; debt warning had fired earlier but nothing flagged the coalition risk", "n": 154}
+{"k": "note", "text": "Q7 election lost with no warning of its own kind; debt warning had fired earlier but nothing flagged the coalition risk", "tick": 69, "turn": 23, "year": 1960.75}
+{"k": "in", "line": "next 4", "n": 155}
+{"cost_vs_p50": 1.028625724277136, "est_cost50": 135.47096509268735, "est_cost80": 238.17442602097213, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "proven", "k": "rnd_event", "months": 54, "months_vs_p50": 0.9716224335994086, "spent": 139.34891958698813, "tech": "line47.g1", "tick": 72, "turn": 24}
+{"k": "warning", "kind": "unrest", "threshold": 0.1, "tick": 72, "turn": 24, "value": 0.11127259911666174}
+{"k": "warning", "kind": "coup", "threshold": 0.01, "tick": 72, "turn": 24, "value": 0.01072592754924595}
+{"budget": {"admin": 0.008, "civil_rnd": 0.005, "defense": 0.035, "education": 0.03, "health": 0.03, "infrastructure": 0.02, "int_security": 0.01, "space": 0.003, "subsidies": 0.005, "transfers": 0.08}, "interrupts": ["election", "project", "warning"], "k": "turn", "n_auto": 0, "n_default": 17, "n_lines": 26, "orders": 5, "secs": 988.34, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3004693292068466, "V": 0.24719686073752936, "coalition": 0.5290807713291624, "coup_annual": 0.01072592754924595, "debt": 1.128327923316017, "deterrence": 0.636079910034484, "extra_g": 0.0015, "gdp": 1.1621945612827516, "growth": -0.033206346720954016, "inflation": 0.031114166637723262, "legitimacy": 0.6465439111089075, "months_to_election": 48.0, "pc": 100.0, "proven": 7, "q": 1.2155062500000002, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 262.6815537490496, "running": 6, "slots": 6, "spread": 0.04873345770547808, "support": -0.5656378665413011, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05865108671913644, "unrest": 0.11127259911666174, "year": 1961.0}, "tick": 72, "turn": 24, "why": 5}
+{"ignore": false, "interrupts": ["election", "project", "warning"], "k": "advance", "requested": 4, "stop": "interrupt", "tick": 72, "turn": 24, "turns": 1}
+{"k": "in", "line": "set health 0.04", "n": 156}
+{"cmd": "set", "k": "order", "line": "health", "tick": 72, "turn": 24, "value": 0.04}
+{"k": "in", "line": "set education 0.04", "n": 157}
+{"cmd": "set", "k": "order", "line": "education", "tick": 72, "turn": 24, "value": 0.04}
+{"k": "in", "line": "set infrastructure 0.03", "n": 158}
+{"cmd": "set", "k": "order", "line": "infrastructure", "tick": 72, "turn": 24, "value": 0.03}
+{"k": "in", "line": "levers", "n": 159}
+{"k": "in", "line": "rnd", "n": 160}
+{"k": "in", "line": "set subsidies 0.0075", "n": 161}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 72, "turn": 24, "value": 0.0075}
+{"k": "in", "line": "set transfers 0.09", "n": 162}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 72, "turn": 24, "value": 0.09}
+{"k": "in", "line": "set regulation 0.05", "n": 163}
+{"cmd": "set", "k": "order", "line": "regulation", "tick": 72, "turn": 24, "value": 0.05}
+{"k": "in", "line": "next", "n": 164}
+{"budget": {"admin": 0.008, "civil_rnd": 0.005, "defense": 0.035, "education": 0.04, "health": 0.04, "infrastructure": 0.03, "int_security": 0.01, "space": 0.003, "subsidies": 0.0075, "transfers": 0.09}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 17, "n_lines": 26, "orders": 6, "secs": 317.94, "split": [0.2, 0.45, 0.35], "state": {"I": 0.299200783656406, "V": 0.24615322517379565, "coalition": 0.29432354205589795, "coup_annual": 0.004826878231222076, "debt": 1.1600096726287161, "deterrence": 0.6341189453283614, "extra_g": 0.0015, "gdp": 1.1632624056728678, "growth": -0.024909744489789776, "inflation": 0.020043467765490597, "legitimacy": 0.6368109532261762, "months_to_election": 2.0, "pc": 100.0, "proven": 7, "q": 1.2155062500000002, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 262.3042679458428, "running": 6, "slots": 6, "spread": 0.049765336689677975, "support": -0.30074505969444143, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05865513426552803, "unrest": 0.0983488435348584, "year": 1961.25}, "tick": 75, "turn": 25, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 75, "turn": 25, "turns": 1}
+{"k": "in", "line": "why support", "n": 165}
+{"hit": true, "k": "why", "tick": 75, "turn": 25, "var": "support"}
+{"k": "in", "line": "set int_security 0.03", "n": 166}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 75, "turn": 25, "value": 0.03}
+{"k": "in", "line": "next", "n": 167}
+{"k": "crisis", "kind": "election", "label": "election lost", "lead_turns": null, "tick": 78, "turn": 26}
+{"budget": {"admin": 0.008, "civil_rnd": 0.005, "defense": 0.035, "education": 0.04, "health": 0.04, "infrastructure": 0.03, "int_security": 0.03, "space": 0.003, "subsidies": 0.0075, "transfers": 0.09}, "interrupts": ["crisis", "election"], "k": "turn", "n_auto": 0, "n_default": 16, "n_lines": 26, "orders": 1, "secs": 46.3, "split": [0.2, 0.45, 0.35], "state": {"I": 0.2979295770609962, "V": 0.24510740036178025, "coalition": 0.5243028469746133, "coup_annual": 0.0042093120100027415, "debt": 1.1933234231805638, "deterrence": 0.6321410106757017, "extra_g": 0.0015, "gdp": 1.1542638630562196, "growth": -0.024683170498714158, "inflation": 0.02991106645543007, "legitimacy": 0.6302147962797017, "months_to_election": 47.0, "pc": 100.0, "proven": 7, "q": 1.2155062500000002, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 259.6642101945722, "running": 6, "slots": 6, "spread": 0.05170142914231339, "support": -0.28297348507663855, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.061161887884880306, "unrest": 0.08115051064013915, "year": 1961.5}, "tick": 78, "turn": 26, "why": 1}
+{"ignore": false, "interrupts": ["crisis", "election"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 78, "turn": 26, "turns": 1}
+{"k": "in", "line": "why support", "n": 168}
+{"hit": true, "k": "why", "tick": 78, "turn": 26, "var": "support"}
+{"k": "in", "line": "levers", "n": 169}
+{"k": "in", "line": "set space 0.002", "n": 170}
+{"cmd": "set", "k": "order", "line": "space", "tick": 78, "turn": 26, "value": 0.002}
+{"k": "in", "line": "set civil_rnd 0.005", "n": 171}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 78, "turn": 26, "value": 0.005}
+{"k": "in", "line": "set civil_rnd 0.0075", "n": 172}
+{"cmd": "set", "k": "order", "line": "civil_rnd", "tick": 78, "turn": 26, "value": 0.0075}
+{"k": "in", "line": "set education 0.05", "n": 173}
+{"cmd": "set", "k": "order", "line": "education", "tick": 78, "turn": 26, "value": 0.05}
+{"k": "in", "line": "set health 0.05", "n": 174}
+{"cmd": "set", "k": "order", "line": "health", "tick": 78, "turn": 26, "value": 0.05}
+{"k": "in", "line": "set admin 0.01", "n": 175}
+{"cmd": "set", "k": "order", "line": "admin", "tick": 78, "turn": 26, "value": 0.01}
+{"k": "in", "line": "set transfers 0.1", "n": 176}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 78, "turn": 26, "value": 0.1}
+{"k": "in", "line": "set subsidies 0.012", "n": 177}
+{"cmd": "set", "k": "order", "line": "subsidies", "tick": 78, "turn": 26, "value": 0.012}
+{"k": "in", "line": "set vat 0.05", "n": 178}
+{"cmd": "set", "k": "order", "line": "vat", "tick": 78, "turn": 26, "value": 0.05}
+{"k": "in", "line": "set top_rate 0.4", "n": 179}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 78, "turn": 26, "value": 0.4}
+{"k": "in", "line": "next", "n": 180}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.035, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.03, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 10, "secs": 411.44, "split": [0.2, 0.45, 0.35], "state": {"I": 0.29665992950281794, "V": 0.2440628581735535, "coalition": 0.5260375089770104, "coup_annual": 0.0016195950425679229, "debt": 1.2266202092781042, "deterrence": 0.6301525832797661, "extra_g": 0.0015, "gdp": 1.1519185032303272, "growth": -0.018208757588796587, "inflation": 0.0250597869355349, "legitimacy": 0.6446939991229217, "months_to_election": 44.0, "pc": 100.0, "proven": 7, "q": 1.2155062500000002, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 295.99779389538077, "running": 6, "slots": 6, "spread": 0.05486545267390918, "support": 0.052693658784187934, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.061927022368631277, "unrest": 0.05014568001094782, "year": 1961.75}, "tick": 81, "turn": 27, "why": 1}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 81, "turn": 27, "turns": 1}
+{"k": "in", "line": "next", "n": 181}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.035, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.03, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 0, "secs": 12.14, "split": [0.2, 0.45, 0.35], "state": {"I": 0.2954444372786168, "V": 0.24306286971261293, "coalition": 0.5272876118456117, "coup_annual": 0.00035540174122561385, "debt": 1.2639961688865204, "deterrence": 0.6282368070472253, "extra_g": 0.0015, "gdp": 1.2001535713875258, "growth": 0.0282142009250983, "inflation": 0.013160318699245943, "legitimacy": 0.6589752422603975, "months_to_election": 41.0, "pc": 100.0, "proven": 7, "q": 1.2155062500000002, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 307.6717683658312, "running": 6, "slots": 6, "spread": 0.059029090951370114, "support": 0.5641523011704696, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05899654047789886, "unrest": 0.030736736791904796, "year": 1962.0}, "tick": 84, "turn": 28, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 84, "turn": 28, "turns": 1}
+{"k": "in", "line": "why support", "n": 182}
+{"hit": true, "k": "why", "tick": 84, "turn": 28, "var": "support"}
+{"k": "in", "line": "levers", "n": 183}
+{"k": "in", "line": "why debt", "n": 184}
+{"hit": true, "k": "why", "tick": 84, "turn": 28, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 185}
+{"hit": true, "k": "why", "tick": 84, "turn": 28, "var": "spread"}
+{"k": "in", "line": "set transfers 0.09", "n": 186}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 84, "turn": 28, "value": 0.09}
+{"k": "in", "line": "set int_security 0.02", "n": 187}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 84, "turn": 28, "value": 0.02}
+{"k": "in", "line": "next", "n": 188}
+{"cost_vs_p50": 1.282542488325523, "est_cost50": 654.6159032339617, "est_cost80": 1157.8804329209997, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "proven", "k": "rnd_event", "months": 69, "months_vs_p50": 1.2415175540436887, "spent": 839.5727094311451, "tech": "line.t1.hydrofoil.g1", "tick": 87, "turn": 29}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.035, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.02, "space": 0.002, "subsidies": 0.012, "transfers": 0.09}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 2, "secs": 451.93, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3090478933310184, "V": 0.242147111116806, "coalition": 0.5284179436901492, "coup_annual": 0.0004470171903407927, "debt": 1.2991906522368954, "deterrence": 0.6490101482910909, "extra_g": 0.0015, "gdp": 1.2135113214342181, "growth": 0.04568638242145906, "inflation": 0.02142348581944642, "legitimacy": 0.6725629684447538, "months_to_election": 38.0, "pc": 100.0, "proven": 8, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 310.370999719319, "running": 5, "slots": 6, "spread": 0.06615157141549309, "support": 0.389277273813196, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.0555669743264877, "unrest": 0.01809795886668503, "year": 1962.25}, "tick": 87, "turn": 29, "why": 3}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 87, "turn": 29, "turns": 1}
+{"k": "in", "line": "rnd", "n": 189}
+{"k": "in", "line": "rnd start line94.g2", "n": 190}
+{"cmd": "rnd_start", "k": "order", "tech": "line94.g2", "tick": 87, "turn": 29}
+{"bac": 562.1645431676802, "cost50": 635.6781162045904, "cost80": 1077.631284625189, "k": "rnd_start", "m": 1.0, "mil": false, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 1.0, "tech": "line94.g2", "tick": 87, "turn": 29, "u": 0.6666666666666666}
+{"k": "in", "line": "next", "n": 191}
+{"cost_vs_p50": 0.45151198914311813, "est_cost50": 305.5869289265486, "est_cost80": 532.7366043561199, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "test_failed", "k": "rnd_event", "months": 24, "months_vs_p50": 0.4318321927108482, "spent": 137.97616213576262, "tech": "line28.g1", "tick": 90, "turn": 30}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.035, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.02, "space": 0.002, "subsidies": 0.012, "transfers": 0.09}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 1, "secs": 75.64, "split": [0.2, 0.45, 0.35], "state": {"I": 0.30791987556647826, "V": 0.24126327968204755, "coalition": 0.5295026487508068, "coup_annual": 0.00028063344508322263, "debt": 1.3300009213053905, "deterrence": 0.6473423958647196, "extra_g": 0.0015, "gdp": 1.2236780017037967, "growth": 0.06313956224332373, "inflation": 0.01619038774698267, "legitimacy": 0.6855267386483034, "months_to_election": 35.0, "pc": 100.0, "proven": 8, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 312.2434177474159, "running": 6, "slots": 6, "spread": 0.07218214745715328, "support": 0.5285457068118194, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05137046620324356, "unrest": 0.01049906496544431, "year": 1962.5}, "tick": 90, "turn": 30, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 90, "turn": 30, "turns": 1}
+{"k": "in", "line": "set defense 0.033", "n": 192}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 90, "turn": 30, "value": 0.033}
+{"k": "in", "line": "why support", "n": 193}
+{"hit": true, "k": "why", "tick": 90, "turn": 30, "var": "support"}
+{"k": "in", "line": "why unrest", "n": 194}
+{"hit": false, "k": "why", "tick": 90, "turn": 30, "var": "unrest", "why_miss": true}
+{"k": "in", "line": "set transfers 0.1", "n": 195}
+{"cmd": "set", "k": "order", "line": "transfers", "tick": 90, "turn": 30, "value": 0.1}
+{"k": "in", "line": "levers", "n": 196}
+{"k": "in", "line": "set top_rate 0.45", "n": 197}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 90, "turn": 30, "value": 0.45}
+{"k": "in", "line": "next", "n": 198}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.033, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.02, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 3, "secs": 127.94, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3066584523221919, "V": 0.2402749215631577, "coalition": 0.5305108572721748, "coup_annual": 0.00029855856465499375, "debt": 1.3520126107163692, "deterrence": 0.6454658692541829, "extra_g": 0.0015, "gdp": 1.2278450422381753, "growth": 0.06852815437824145, "inflation": 0.02179133335826955, "legitimacy": 0.6971608361220891, "months_to_election": 32.0, "pc": 100.0, "proven": 8, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 301.50100611803606, "running": 6, "slots": 6, "spread": 0.07611590174589158, "support": 0.5088719141637685, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05046517362967346, "unrest": 0.006089298202245745, "year": 1962.75}, "tick": 93, "turn": 31, "why": 2}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 93, "turn": 31, "turns": 1}
+{"k": "in", "line": "rnd", "n": 199}
+{"k": "in", "line": "next", "n": 200}
+{"cost_vs_p50": 0.5422270548342362, "est_cost50": 202.5228684161386, "est_cost80": 349.77384147300995, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "proven", "k": "rnd_event", "months": 30, "months_vs_p50": 0.5397902408885603, "spent": 109.81337847786438, "tech": "line75.g1", "tick": 96, "turn": 32}
+{"cost_vs_p50": 0.5643899864288977, "est_cost50": 305.5869289265486, "est_cost80": 532.7366043561199, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "test_failed", "k": "rnd_event", "months": 30, "months_vs_p50": 0.5397902408885603, "spent": 172.4702026697033, "tech": "line28.g1", "tick": 96, "turn": 32}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.033, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.02, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 0, "secs": 104.04, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3054120009635788, "V": 0.23929829430845415, "coalition": 0.5314185068351313, "coup_annual": 0.0005051412697113511, "debt": 1.358229083666556, "deterrence": 0.6435995825666205, "extra_g": 0.002, "gdp": 1.2331938683422374, "growth": 0.021206308968480858, "inflation": 0.015547922839390216, "legitimacy": 0.7059951827452764, "months_to_election": 29.0, "pc": 100.0, "proven": 9, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 302.11346697427496, "running": 5, "slots": 6, "spread": 0.07999016397626635, "support": 0.3205473662467411, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05398894217561533, "unrest": 0.003778693318297766, "year": 1963.0}, "tick": 96, "turn": 32, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 96, "turn": 32, "turns": 1}
+{"k": "in", "line": "why debt", "n": 201}
+{"hit": true, "k": "why", "tick": 96, "turn": 32, "var": "debt"}
+{"k": "in", "line": "why spread", "n": 202}
+{"hit": true, "k": "why", "tick": 96, "turn": 32, "var": "spread"}
+{"k": "in", "line": "set top_rate 0.5", "n": 203}
+{"cmd": "set", "k": "order", "line": "top_rate", "tick": 96, "turn": 32, "value": 0.5}
+{"k": "in", "line": "levers", "n": 204}
+{"k": "in", "line": "levers all", "n": 205}
+{"k": "in", "line": "set spoils 0.03", "n": 206}
+{"cmd": "set", "k": "order", "line": "spoils", "tick": 96, "turn": 32, "value": 0.03}
+{"k": "in", "line": "why support", "n": 207}
+{"hit": true, "k": "why", "tick": 96, "turn": 32, "var": "support"}
+{"k": "in", "line": "set int_security 0.015", "n": 208}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 96, "turn": 32, "value": 0.015}
+{"k": "in", "line": "next", "n": 209}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.033, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.015, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 3, "secs": 146.97, "split": [0.2, 0.45, 0.35], "state": {"I": 0.30419401023903786, "V": 0.23834396670526042, "coalition": 0.5325769882913735, "coup_annual": 0.0006343113918422238, "debt": 1.3879688647885025, "deterrence": 0.6417642885189918, "extra_g": 0.002, "gdp": 1.2266495622024038, "growth": 0.0028686571528964144, "inflation": 0.015605985956632873, "legitimacy": 0.7132396589861965, "months_to_election": 26.0, "pc": 100.0, "proven": 9, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 299.81619399481383, "running": 5, "slots": 6, "spread": 0.08547009138150138, "support": 0.30328977088619946, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05764360789461802, "unrest": 0.0030730075176063675, "year": 1963.25}, "tick": 99, "turn": 33, "why": 3}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 99, "turn": 33, "turns": 1}
+{"k": "in", "line": "rnd", "n": 210}
+{"k": "in", "line": "rnd start line39.g1", "n": 211}
+{"cmd": "rnd_start", "k": "order", "tech": "line39.g1", "tick": 99, "turn": 33}
+{"bac": 75.68483768602276, "cost50": 82.55916207443612, "cost80": 144.13455323539796, "k": "rnd_start", "m": 1.0, "mil": false, "mon50": 55.57714409696692, "mon80": 74.50888903101547, "pw": 0.9999998025926619, "tech": "line39.g1", "tick": 99, "turn": 33, "u": 0.6666666666666666}
+{"k": "in", "line": "next", "n": 212}
+{"cost_vs_p50": 0.6772679837146773, "est_cost50": 305.5869289265486, "est_cost80": 532.7366043561199, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "test_failed", "k": "rnd_event", "months": 36, "months_vs_p50": 0.6477482890662724, "spent": 206.96424320364397, "tech": "line28.g1", "tick": 102, "turn": 34}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.033, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.015, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 12, "n_lines": 26, "orders": 1, "secs": 58.26, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3029748102832225, "V": 0.23738869163772192, "coalition": 0.5338026899192068, "coup_annual": 0.0008377943867852178, "debt": 1.4028911749116046, "deterrence": 0.6399156034547254, "extra_g": 0.002, "gdp": 1.225265914854524, "growth": 0.0011518764820999117, "inflation": 0.018490336281898445, "legitimacy": 0.7188596090215138, "months_to_election": 23.0, "pc": 100.0, "proven": 9, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 298.787963107766, "running": 6, "slots": 6, "spread": 0.08754822844069077, "support": 0.20758418861441924, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.06022045434903215, "unrest": 0.00340016808953437, "year": 1963.5}, "tick": 102, "turn": 34, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 102, "turn": 34, "turns": 1}
+{"k": "in", "line": "set defense 0.03", "n": 213}
+{"cmd": "set", "k": "order", "line": "defense", "tick": 102, "turn": 34, "value": 0.03}
+{"k": "in", "line": "set int_security 0.01", "n": 214}
+{"cmd": "set", "k": "order", "line": "int_security", "tick": 102, "turn": 34, "value": 0.01}
+{"k": "in", "line": "next", "n": 215}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.03, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.01, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": [], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 2, "secs": 91.13, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3015563861273087, "V": 0.23627731919641248, "coalition": 0.5350406127513295, "coup_annual": 0.0009100897001247388, "debt": 1.4358015294441404, "deterrence": 0.6377501808358212, "extra_g": 0.002, "gdp": 1.238551050904849, "growth": 0.012005885743028966, "inflation": 0.023543277872359436, "legitimacy": 0.72344143970551, "months_to_election": 20.0, "pc": 100.0, "proven": 9, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 284.7243795183561, "running": 6, "slots": 6, "spread": 0.08932335761390228, "support": 0.18713501834284538, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.05997919491214063, "unrest": 0.008317564556039082, "year": 1963.75}, "tick": 105, "turn": 35, "why": 0}
+{"ignore": false, "interrupts": [], "k": "advance", "requested": 1, "stop": "cap", "tick": 105, "turn": 35, "turns": 1}
+{"k": "in", "line": "next", "n": 216}
+{"cost_vs_p50": 0.790145981000457, "est_cost50": 305.5869289265486, "est_cost80": 532.7366043561199, "est_mon50": 55.57714409696692, "est_mon80": 74.50888903101547, "ev": "test_failed", "k": "rnd_event", "months": 42, "months_vs_p50": 0.7557063372439844, "spent": 241.45828373758465, "tech": "line28.g1", "tick": 108, "turn": 36}
+{"budget": {"admin": 0.01, "civil_rnd": 0.0075, "defense": 0.03, "education": 0.05, "health": 0.05, "infrastructure": 0.03, "int_security": 0.01, "space": 0.002, "subsidies": 0.012, "transfers": 0.1}, "interrupts": ["project"], "k": "turn", "n_auto": 0, "n_default": 13, "n_lines": 26, "orders": 0, "secs": 17.5, "split": [0.2, 0.45, 0.35], "state": {"I": 0.3002111922771081, "V": 0.2352233246158079, "coalition": 0.5362269426629291, "coup_annual": 0.0005009702410089245, "debt": 1.4369440138727723, "deterrence": 0.6356819075226705, "extra_g": 0.002, "gdp": 1.283972111100565, "growth": 0.04151359019036227, "inflation": 0.02793859045085334, "legitimacy": 0.7285829112619039, "months_to_election": 17.0, "pc": 100.0, "proven": 9, "q": 1.2762815625000004, "r": 1.0, "regime": "parliamentary_republic", "rnd_budget": 294.48901630746906, "running": 6, "slots": 6, "spread": 0.09490491327235633, "support": 0.32366939193100575, "theta": 0.5, "threat": 0.22727272727272724, "unemployment": 0.052282450389924386, "unrest": 0.006550790352785699, "year": 1964.0}, "tick": 108, "turn": 36, "why": 0}
+{"ignore": false, "interrupts": ["project"], "k": "advance", "requested": 1, "stop": "interrupt", "tick": 108, "turn": 36, "turns": 1}
+{"k": "in", "line": "why spread", "n": 217}
+{"hit": true, "k": "why", "tick": 108, "turn": 36, "var": "spread"}
+{"k": "in", "line": "why debt", "n": 218}
+{"hit": true, "k": "why", "tick": 108, "turn": 36, "var": "debt"}
+{"k": "in", "line": "levers all", "n": 219}
+{"k": "in", "line": "why support", "n": 220}
+{"hit": true, "k": "why", "tick": 108, "turn": 36, "var": "support"}
