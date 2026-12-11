@@ -4,6 +4,8 @@ A throwaway text game over the coupled Python prototypes (POAM #299 PT-0, #465 P
 
 PT-0.1 is built on Session G's WS-04 v0.8 governance prototype (15 factions, gates, `gate_preview`, the `gov.*` flags). It adds money and units, an annual budget with `supplemental`, a full tax schedule, explanations for every headline figure, the WS-05 §6.3 Core R&D content, the spec warning bands, and input safety.
 
+**New player? Read `GUIDE.md` first** (how to play, units, known quirks, how to test).
+
 Python 3 + NumPy for the harness itself. The prototypes it drives need SciPy (`pip install numpy scipy pytest`).
 
 ## Run
@@ -116,7 +118,7 @@ Goals are the roadmap's. Start-state approximations (where the prototypes cannot
 - **S-B inflation ≈ 8 %.** Set through `econ.cost_push = 0.004` at the start, halving every 5 years [D]; the test checks the mean of years 2–3 is 6–11 %.
 - **S-B "coalition near its losing threshold".** The harness sets θ to at most `clout − 0.02` (`margin_B`); the test checks the margin.
 - **S-C threat.** `I_T / I_0` is a [D] series calibrated against the stub: a heavy build and some military-tech quality (q ≈ 1.1–1.2) are needed to match 2.6, and cost debt. At defaults deterrence odds fall to about 20 % by 1975.
-- **Start transient (not removed).** A coalition member can leave in the first months and an early election follow, with no player input (FINDINGS §1, suspected prototype issues). It was seen under the PT-0 12-faction governance model; under v0.8 the first turn can raise `gov.coalition_fragile` and `gov.no_confidence` (see the no-order smoke runs in the PR). Logged, not tuned.
+- **Start transient (absorbed by a warm-up).** Without one, the opening coalition did not hold the legislature (turn-0 budget changes were vetoed) and fell to no-confidence in the first quarter, with no player input. The model now runs `warmup_months` (12) before turn 0, so the coalition settles before you arrive and Σ, L, PC and growth are real values at turn 0. Side effects: the GDP index counts from the model start, so turn 0 shows about 1.04–1.05× ($440–445bn), log ticks start at 12, and S-B's thin coalition margin is applied after the warm-up.
 - **Ends.** At the script's year (`next` says so; you can keep playing) or at a collapse.
 
 ## The [D] table
@@ -126,7 +128,8 @@ All harness constants are in `PARAMS` at the top of `play.py`. Tags: [V] checked
 | Constant | Value | Tag | Note |
 |---|---|---|---|
 | Turn length | 3 months | D | #297 D4 (quarterly) |
-| Start year | 1955 | V | ConOps §3 |
+| Start year | 1955 | V | ConOps §3: the year you take control |
+| `warmup_months` | 12 | D | the model runs from 1954 with no input; warnings and notices from the warm-up are dropped (PT-0.1 review, 2026-12-11) |
 | `gdp_1955_bn` | 425 | R | 1955 GDP of a US-analog polity in $bn. **An assumption**: every money figure scales with it |
 | Mean wage ($/yr) | labor share × GDP / adults | D | adults = population aged 20+; the panel's unit (mean labor income of an adult = 1) |
 | R&D money → $bn | units × `GDP_1955_BN / GDP_SCALE` × cost index | D | one unit ≈ $2.6m at 1955 prices |
@@ -145,7 +148,7 @@ All harness constants are in `PARAMS` at the top of `play.py`. Tags: [V] checked
 | `warn_deterrence`, `crisis.deterrence` | 0.40, 0.25 | D | the only harness bands; re-arm 10 % back inside |
 | **`gov_nc_better`** | **True** | D | **G-35 stabilizer ON:** the no-confidence alternative must be more cohesive than the coalition. Passed to `Gov(P=...)`; `prototypes/governance/params.py` is unchanged |
 | **`gov_nc_cooldown`** | **12** months | D | **G-35:** no motion within 12 months of a government forming |
-| **`gov_gap_trend`** | **False** | D | **G-36 candidate OFF (spec-literal):** the climate income gap does not subtract trend growth |
+| **`gov_gap_trend`** | **True** | D | **G-36 candidate ON** (Sean, 2026-12-11, for play): the climate income gap subtracts trend growth, so steady growth reads as neutral and shrinking as a bust. Sean's preferred design (drift from the growth level and median quality of life) is a WS-04 candidate, not modelled |
 | `wire_fiscal` | True | D | the annual-budget, tax and regulation wiring (False = the prototypes as coupled; the budget then never reaches the economy, gap 3) |
 | `margin_B` | 0.02 | D | S-B coalition margin |
 | Content seed | 1 | D | the same tech ids in every session; the draws behind them follow the seed |

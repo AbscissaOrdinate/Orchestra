@@ -32,7 +32,8 @@ GOV_DIR, RND_DIR = HERE.parent / "governance", HERE.parent / "rnd"
 # PARAMS: every constant of the harness. [D] unless marked.
 # =====================================================================================================================
 PARAMS = dict(
-    start_year=1955,                  # [V] ConOps §3 start scenarios
+    start_year=1955,                  # [V] ConOps §3 start scenarios: the year the player takes control
+    warmup_months=12,                 # [D] the model runs this long before turn 0, so the opening coalition, Σ, L and growth are settled (PT-0.1 review)
     months_per_turn=3,                # [D] #297 D4
     pulse_turns=20,                   # [D] engagement pulse every 5 game years
     # --- money (H-01)
@@ -57,7 +58,7 @@ PARAMS = dict(
     # --- governance switches (H-: PT-0.1 decision). prototypes/governance/params.py keeps its own defaults; these are what the harness passes in
     gov_nc_better=True,               # G-35 stabilizer ON: the no-confidence alternative must be more cohesive than C
     gov_nc_cooldown=12,               # G-35: no motion within 12 months of a government forming
-    gov_gap_trend=False,              # G-36 candidate OFF (spec-literal): the climate income gap does not subtract trend growth
+    gov_gap_trend=True,               # G-36 candidate ON (Sean 2026-12-11, for play): the climate income gap subtracts trend growth, so steady growth is neutral and shrinking reads as a bust
     wire_fiscal=True,                 # [D] gaps 3-4, 7: the budget clock, annual budgets, taxes, regulation (False = the prototypes as coupled)
     margin_B=0.02,                    # [D] S-B: coalition clout margin over its threshold
 )
@@ -378,6 +379,7 @@ class Session:
     def __init__(self, script="S-A", seed=None, log_path=None, survey=True, ask=None, name=None, echo=print, replay=()):
         P, sc = PARAMS, SCRIPTS[script]
         self.P, self.script, self.sc = P, script, sc
+        self.y0 = P["start_year"] - P["warmup_months"] / 12        # the model clock starts this early (warm-up)
         self.seed = sc["seed"] if seed is None else seed
         self.name = name or script
         self.log, self.survey, self.live_echo = Log(log_path), survey, echo
@@ -388,9 +390,6 @@ class Session:
         gov_P = dict(nc_better=P["gov_nc_better"], nc_cooldown=P["gov_nc_cooldown"], gap_trend=P["gov_gap_trend"])
         self.g = G.Gov([Pr.PIDX[sc["preset"]]], seed=self.seed, P=gov_P, econ=econ_factory(self.seed, sc["d0"]), policy=self.hook)
         g = self.g
-        if sc["coalition_margin"] is not None:                       # S-B: put the coalition just over its threshold
-            clout = float((g.C * g.cminus).sum())
-            g.T["theta"][g.pid] = np.maximum(g.T["theta"][g.pid], clout - sc["coalition_margin"])
         if not hasattr(g, "U"):                                      # gate_preview reads g.U, which Gov sets only in its first step: A = tanh(U / u_s)
             g.U = np.arctanh(np.clip(g.A, -0.999999, 0.999999)) * g.P["u_s"]
         self.defaults = g.x[0].copy()
@@ -434,6 +433,23 @@ class Session:
         self.log.add(dict(k="start", session=self.name, script=script, seed=self.seed, params=jsonable(P), start=jsonable(sc),
                           gov_switches=dict(nc_better=g.P["nc_better"], nc_cooldown=g.P["nc_cooldown"], gap_trend=g.P["gap_trend"]),
                           cannot_fire=BD.CANNOT_FIRE))
+        self.warm_up()
+
+    def warm_up(self):
+        """Run the model for `warmup_months` with no player input, then hand over at turn 0: the opening coalition
+        forms (or falls) before the player arrives, and the monthly series behind the strip and `why` are filled.
+        Warnings, crises and budget notices from the warm-up are dropped; the log stays muted."""
+        muted, self.log.muted = self.log.muted, True
+        for _ in range(self.P["warmup_months"]):
+            self.month()
+        self.log.muted = muted
+        self.notices, self.crisis_open, self.bands = [], {}, BD.Bands(self.P)
+        self.pid_seen, self.enacted = int(self.g.pid[0]), self.g.x[0].copy()
+        g, sc = self.g, self.sc
+        if sc["coalition_margin"] is not None:                       # S-B: put the coalition just over its threshold
+            clout = float((g.C * g.cminus).sum())
+            g.T["theta"][g.pid] = np.maximum(g.T["theta"][g.pid], clout - sc["coalition_margin"])
+        self.snap = self.snapshot()
 
     # ---- accessors used by fiscal, bands, explain
     def last_finance(self):
@@ -471,7 +487,7 @@ class Session:
 
     # ---- hook: the order queue, the budget rollover and the scripted exogenous inputs, at the start of each month (before the economy steps)
     def hook(self, t, g):
-        year = self.P["start_year"] + t / 12
+        year = self.y0 + t / 12
         st = g.econ.st
         if int(g.pid[0]) != self.pid_seen:                           # a regime change replaced the instruments: take the new ones as enacted
             self.pid_seen = int(g.pid[0])
@@ -488,7 +504,7 @@ class Session:
         top, vat = self.tax_instruments({"vat": FS.rate(st, "vat")}, st["dist"]["schedule"])
         g.x[0, Pr.IX["top_rate"]], g.x[0, Pr.IX["vat"]] = top, vat
         cp = self.sc["cost_push"]
-        g.econ.cost_push = 0.0 if cp is None else cp[0] * 0.5 ** ((year - self.P["start_year"]) / cp[1])
+        g.econ.cost_push = 0.0 if cp is None else cp[0] * 0.5 ** (max(year - self.P["start_year"], 0.0) / cp[1])
         g.econ.extra_g = np.array([self.extra_g])
 
     def budget_order(self, lines, tax, sched):
@@ -502,7 +518,7 @@ class Session:
             if abs(self.enacted[Pr.IX[line]] - self.defaults[Pr.IX[line]]) > 1e-12:
                 self.pending[line] = float(self.defaults[Pr.IX[line]])
         if not self.has_pending():
-            self.notices.append(f"Budget {year:.1f}: the enacted lines and taxes continue unchanged.")
+            self.notices.append(f"Budget {FS.date_label(year)}: the enacted lines and taxes continue unchanged.")
             return
         g = self.g
         lines = {k: self.pending.get(k, float(self.enacted[Pr.IX[k]])) for k in BUDGET_LINES}
@@ -515,12 +531,12 @@ class Session:
         if bool(pv["allowed"][0]):
             self.enacted = g.x[0].copy()
             self.plan = dict(tax=self.pending_tax() if self.pend_tax else None, schedule=self.pend_sched)
-            self.notices.append(f"Budget {year:.1f} ENACTED: {', '.join(self.pending_names())}.")
+            self.notices.append(f"Budget {FS.date_label(year)} ENACTED: {', '.join(self.pending_names())}.")
             self.log.add(dict(k="budget", tick=g.t, turn=self.turn, enacted=True, lines=jsonable(self.pending), taxes=jsonable(self.pend_tax),
                               schedule=jsonable(self.pend_sched), pc_cost=float(pv["pc_cost"][0])))
         else:
             who = Pr.INST[int(pv["inst"][0])] if int(pv["inst"][0]) >= 0 else G.GATE_CODES[int(pv["code"][0])]
-            self.notices.append(f"Budget {year:.1f} BLOCKED ({G.GATE_CODES[int(pv['code'][0])]}: {who}). Last year's budget and taxes stay; your pending changes were dropped.")
+            self.notices.append(f"Budget {FS.date_label(year)} BLOCKED ({G.GATE_CODES[int(pv['code'][0])]}: {who}). Last year's budget and taxes stay; your pending changes were dropped.")
             self.log.add(dict(k="budget", tick=g.t, turn=self.turn, enacted=False, code=G.GATE_CODES[int(pv["code"][0])], by=who, lines=jsonable(self.pending),
                               taxes=jsonable(self.pend_tax), schedule=jsonable(self.pend_sched)))
         self.pending, self.pend_tax, self.pend_sched = {}, {}, None
@@ -565,7 +581,7 @@ class Session:
 
     @property
     def year(self):
-        return self.P["start_year"] + self.g.t / 12
+        return self.y0 + self.g.t / 12
 
     @property
     def rnd_budget(self):
@@ -611,7 +627,7 @@ class Session:
         g, P = self.g, self.P
         st = g.econ.st
         t = g.t
-        year = P["start_year"] + t / 12
+        year = self.y0 + t / 12
         self.pre = dict(pie=float(st["pie"][0]), gap=float(st["gap"][0]))
         startable0 = self.rnd.startable()
         g.step()
@@ -907,9 +923,9 @@ class Session:
                  f"interest {pc(f['interest'])} = {pc(interest_rev)} of revenue | debt {pc(s['debt'])}"]
         if self.has_pending():
             e = self.estimate_cached()
-            lines.append(f"| PENDING (from {FS.budget_date(self):.1f}, static estimate): revenue {pc(rev + e['revenue'])} ({100 * e['revenue']:+.1f} pp) | spending {pc(spend + e['spending'])} "
+            lines.append(f"| PENDING (from {FS.budget_label(self)}, static estimate): revenue {pc(rev + e['revenue'])} ({100 * e['revenue']:+.1f} pp) | spending {pc(spend + e['spending'])} "
                          f"({100 * e['spending']:+.1f} pp) | deficit {pc(deficit + e['deficit'])} ({m(e['deficit']) if e['deficit'] >= 0 else '-' + m(-e['deficit'])})")
-        lines.append(f"| POLITY Σ {s['support']:+.2f}  L {s['legitimacy']:.2f}  PC {s['pc']:.0f}  election in {s['months_to_election']:.0f} mo | next budget {FS.budget_date(self):.1f} "
+        lines.append(f"| POLITY Σ {s['support']:+.2f}  L {s['legitimacy']:.2f}  PC {s['pc']:.0f}  election in {s['months_to_election']:.0f} mo | next budget {FS.budget_label(self)} "
                      f"(in {FS.months_to_budget(self) + 1} mo)" + ("  [COLLAPSED]" if self.collapsed else ""))
         return "\n".join(lines)
 
@@ -949,7 +965,7 @@ class Session:
             status = "auto" if name in self.auto_lines else "enacted"
             if name in self.pending:
                 status = f"PENDING -> {100 * self.pending[name]:.2f}%" if name != "strategic" else f"PENDING -> {self.pending[name]:.2f}"
-                status += f" ({FS.budget_date(self):.1f})"
+                status += f" ({FS.budget_label(self)})"
             if name in self.supp:
                 status += f"  supplemental {100 * self.supp[name]:+.2f} pp until the next budget"
             eff = fx.get(name)
@@ -963,7 +979,7 @@ class Session:
         for name, key, base in (("corporate tax", "corp", "profits"), ("payroll tax", "payroll", "wages"), ("VAT", "vat", "consumption")):
             cur, new = FS.rate(st, key), self.pending_tax()[key]
             part = parts[{"corp": "corporate tax", "payroll": "payroll tax", "vat": "VAT"}[key]]
-            status = "enacted" if key not in self.pend_tax else f"PENDING -> {100 * new:.1f}% ({FS.budget_date(self):.1f})"
+            status = "enacted" if key not in self.pend_tax else f"PENDING -> {100 * new:.1f}% ({FS.budget_label(self)})"
             eff = fx.get("tax:" + {"corp": "corporate tax", "payroll": "payroll tax", "vat": "VAT"}[key])
             rows.append(f"{name:<16} {100 * cur:<7.1f}% rate on {base:<10} {100 * self.start_tax[key]:<8.1f} {FS.money(part, L) + ' revenue':<16} {status:<35} "
                         + (f"{100 * eff:+.2f} pp ({FS.money(eff, L, signed=True)})" if eff else ""))
@@ -971,7 +987,7 @@ class Session:
             cur = sched["rates"][b]
             part = parts[f"income tax, bracket {b + 1}"]
             same = self.pend_sched is None or (abs(rate - cur) < 1e-12 and abs(thr - sched["thresholds"][b]) < 1e-12)
-            status = "enacted" if same else f"PENDING -> {100 * rate:.1f}% from {thr:.2f}x ({FS.budget_date(self):.1f})"
+            status = "enacted" if same else f"PENDING -> {100 * rate:.1f}% from {thr:.2f}x ({FS.budget_label(self)})"
             rows.append(f"income tax {b + 1:<5} {100 * cur:<7.1f}% on earnings above {sched['thresholds'][b]:.2f}x mean wage ({FS.unit_usd(L, st) * sched['thresholds'][b]:,.0f} $/yr)  {FS.money(part, L)} revenue  {status}")
         for name in ("regulation", "spoils"):
             v = self.lever(name)
@@ -985,7 +1001,7 @@ class Session:
             if "all" in a:
                 rows.append(f"{name:<16} {self.lever(name):<8.2f} {'-':<16} {self.defaults[Pr.IX[name]]:<8.2f} {'-':<16} {'no effect':<35} {POLITICAL_ONLY[name]}")
         rows.append("split (proc/O&S/R&D) " + "/".join(f"{x:.3f}" for x in self.forces.split) + "   default " + "/".join(f"{x:.3f}" for x in self.forces.default_split))
-        rows.append(f"Budget lines and taxes enact together at the next budget ({FS.budget_date(self):.1f}, in {FS.months_to_budget(self) + 1} months). `help <line>` explains one. `levers all` adds the laws.")
+        rows.append(f"Budget lines and taxes enact together at the next budget ({FS.budget_label(self)}, in {FS.months_to_budget(self) + 1} months). `help <line>` explains one. `levers all` adds the laws.")
         return "\n".join(rows)
 
     # ---- budget and pending (H-04, H-05)
@@ -1032,16 +1048,16 @@ class Session:
         out.append("FINANCING (last 12 months, % of GDP): " + f"bonds {100 * fin('bonds'):.2f}  money {100 * fin('money'):.2f}  reserves {100 * fin('reserves'):.2f}  "
                    f"bailout {100 * fin('bailout'):.2f}  arrears {100 * fin('arrears'):.2f}  (yield {100 * float(st['yld'][0]):.2f}%, spread {100 * self.snap['spread']:.2f}%, treasury {float(st['treasury'][0]):.3f})")
         out.append(f"Last 12 months actual: revenue {100 * self.trailing('revenue'):.2f}%, deficit {100 * self.trailing('deficit'):.2f}%. "
-                   + (f"Pending changes take effect at the budget of {FS.budget_date(self):.1f}; the pending column is a static estimate, no behavioural response, no interest on the added debt." if pend
-                      else f"Next budget {FS.budget_date(self):.1f}; nothing pending."))
+                   + (f"Pending changes take effect at the budget of {FS.budget_label(self)}; the pending column is a static estimate, no behavioural response, no interest on the added debt." if pend
+                      else f"Next budget {FS.budget_label(self)}; nothing pending."))
         return "\n".join(out)
 
     def cmd_pending(self, a):
         if not self.has_pending():
-            return "nothing pending. Next budget " + f"{FS.budget_date(self):.1f}."
+            return "nothing pending. Next budget " + f"{FS.budget_label(self)}."
         est = self.estimate_cached()
         L = est["L"]
-        out = [f"PENDING for the budget of {FS.budget_date(self):.1f} (static estimate over a full year at today's GDP; no behavioural response, no interest on the added debt):"]
+        out = [f"PENDING for the budget of {FS.budget_label(self)} (static estimate over a full year at today's GDP; no behavioural response, no interest on the added debt):"]
         for k, v in self.pending.items():
             out.append(f"  {k}: {self.fmt_line(k, self.enacted[Pr.IX[k]])} -> {self.fmt_line(k, v)}   spending {100 * est['d_sp'][k]:+.2f}% of GDP ({FS.money(est['d_sp'][k], L, signed=True)})")
         for k, v in est["d_rev"].items():
@@ -1130,10 +1146,10 @@ class Session:
         if line == "transfers":
             dd = (val / max(old, 1e-9) - 1) * FS.mandatory_share(self)
         return (f"{line}: {100 * old:.2f}% -> {100 * val:.2f}% of GDP. Static estimate, full year: spending {100 * dd:+.2f}% of GDP "
-                f"({FS.money(dd, L, signed=True)}/yr at 1955 prices), deficit {100 * dd:+.2f}% of GDP; no behavioural response. Takes effect at the budget of {FS.budget_date(self):.1f}.")
+                f"({FS.money(dd, L, signed=True)}/yr at 1955 prices), deficit {100 * dd:+.2f}% of GDP; no behavioural response. Takes effect at the budget of {FS.budget_label(self)}.")
 
     def set_report(self, line, val, pv):
-        return f"pending: {line} = {self.fmt_line(line, val)} (enacted {self.fmt_line(line, self.enacted[Pr.IX[line]])}; enacts {FS.budget_date(self):.1f}). `revert {line}` drops it." + (
+        return f"pending: {line} = {self.fmt_line(line, val)} (enacted {self.fmt_line(line, self.enacted[Pr.IX[line]])}; enacts {FS.budget_label(self)}). `revert {line}` drops it." + (
             "  Marked political only." if line in POLITICAL_ONLY else "")
 
     def cmd_supplemental(self, a):
@@ -1156,7 +1172,7 @@ class Session:
         def apply():
             self.queue.append(dict(order=order, text=text))
             self.order(cmd="supplemental", line=line, value=val, pc_cost=float(pv["pc_cost"][0]), allowed=bool(pv["allowed"][0]))
-            return f"queued for next month: {text}. It reverts at the budget of {FS.budget_date(self):.1f}."
+            return f"queued for next month: {text}. It reverts at the budget of {FS.budget_label(self)}."
         head = (f"supplemental {line}: {100 * live:.2f}% -> {100 * val:.2f}% of GDP for the {months_left} months to the next budget: "
                 f"${cost:+,.2f}bn this fiscal year at 1955 prices (static: no behavioural response).")
         return head + "\n" + self.gate_text(pv, line) + "\n" + self.commit_or_confirm(text, pv, apply, reasons)
@@ -1239,9 +1255,9 @@ class Session:
             self.pend_tax, self.pend_sched = cand_tax, cand_sched
             self.order(cmd="tax", args=" ".join(a), kind="budget", pc_cost=float(pv["pc_cost"][0]), allowed=bool(pv["allowed"][0]),
                        d_revenue=est["revenue"])
-            return f"pending: {desc}; enacts {FS.budget_date(self):.1f}. `revert {sub}` drops it."
+            return f"pending: {desc}; enacts {FS.budget_label(self)}. `revert {sub}` drops it."
         rev_lines = [f"  revenue {100 * v:+.2f}% of GDP ({FS.money(v, L, signed=True)}/yr)  {k}" for k, v in est["d_rev"].items() if abs(v) > 1e-12 and k in self.touched(cand_tax, cand_sched)]
-        return (desc + f". Takes effect at the budget of {FS.budget_date(self):.1f}.\n  estimated revenue change, full year at today's GDP (static: no growth, avoidance or income response): "
+        return (desc + f". Takes effect at the budget of {FS.budget_label(self)}.\n  estimated revenue change, full year at today's GDP (static: no growth, avoidance or income response): "
                 f"{100 * est['revenue']:+.2f}% of GDP = {FS.money(est['revenue'], L, signed=True)} at 1955 prices (${est['revenue'] * L['gdp_cur_bn']:+,.1f}bn now)\n"
                 + "\n".join(rev_lines) + "\n" + inc + "\n" + self.gate_text(pv, "budget") + "\n" + self.commit_or_confirm(text, pv, apply, reasons))
 

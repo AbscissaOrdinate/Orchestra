@@ -185,7 +185,22 @@ def months_to_budget(sess):
 
 
 def budget_date(sess):
-    return sess.P["start_year"] + (sess.g.t + months_to_budget(sess)) / 12
+    return sess.y0 + (sess.g.t + months_to_budget(sess)) / 12
+
+
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def date_label(year):
+    """A model year (1955.917) as a month and year ('Dec 1955')."""
+    total = int(round(year * 12))
+    return f"{MONTHS[total % 12]} {total // 12}"
+
+
+def budget_label(sess):
+    """The next budget as 'Dec 1955 (FY 1956)': it enacts at that month's rollover and runs for the next 12 months."""
+    d = budget_date(sess)
+    return f"{date_label(d)} (FY {int(d + 1 / 12 + 1e-9)})"
 
 
 def pending_x(sess):
