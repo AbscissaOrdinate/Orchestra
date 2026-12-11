@@ -1,4 +1,4 @@
-"""Every [D] constant of WS-04 v0.4 §4 in one dict. Scenarios override keys with P | {...}.
+"""Every [D] constant of WS-04 §4 (v0.4, plus the v0.8 block at the end) in one dict. Scenarios override keys with P | {...}.
 
 Values marked 'tuned M2(c)' differ from the spec; FINDINGS.md says why.
 """
@@ -61,4 +61,36 @@ P = dict(
     # inflation loss as a share of disposable income (binds above ≈ 17% inflation for the most nominal-heavy key)
     m2a_invest_gain=0.02, m2a_unrest_drag=0.10, m2a_pension_cover=0.5, m2a_benefit_cover=0.3,
     m2a_capital_loss=0.3, m2a_loss_cap=0.9,
+    # ---------------- v0.8 (P-04-R2–R4, R7–R9, R11; POAM #291) ----------------
+    # §4.4 ideology (Ω per faction is content: presets.OMEGA), sound money, media exposure
+    kappa_y=0.02, kappa_pi=0.5,          # snd_f = −κ_y·Δ12(spread)/100 bp − κ_π·max(0, π − π̄)
+    k_U=0.01, k_L=0.02, k_cap_med=0.15,  # exposure: outrage, legitimacy, corruption capacity per α_med
+    # §4.3a window, climate, drift
+    tau_O=240.0, w0=0.35, k1=2.0, k2=3.0, k3=0.5, tau_Z=24.0, delta_O=0.001, delta_P=0.003, age_dcap=360.0,
+    overton=True,                        # False: v0.7 drift only (regression)
+    gap_trend=False, tau_trend=240.0, trend0=0.03,   # G-36 candidate (off = spec-literal): subtract the expected trend
+                                         # growth over the EMA lag from ln Y − ln Ē120[Y]; trend0 seeds the growth EMA
+    # §4.14 blocs and agency
+    d_b=0.4, m0=0.716,                   # m0 calibrated so mean M over S1 is 1 (#291: 1/1.396 at m0 = 1, seed 1, 50 runs)
+    leave_q=0.2,                         # departure threshold −0.3 − leave_q·(Q_C − 0.5)
+    campaign=0.5,                        # cmp_f coefficient
+    nc_Q=0.5, nc_L=0.02,                 # constructive no-confidence: cohesion floor, legitimacy cost
+    nc_better=True, nc_cooldown=12,      # G-35 candidate stabilizer (spec-literal: False, 0): the alternative must be
+                                         # more cohesive than C, and no motion within 12 months of a government forming
+    negmaj_logit=0.4054651081081644,     # ln 1.5
+    negmaj_pc=0.5,                       # PC income × 0.5 under a negative majority
+    demand_lam=-0.1,                     # factions with Λ < −0.1 post a demand
+    ai_rents=False,                      # §3.6 responsiveness: rent shares = normalized claims (AI/Advisor; GOV-082)
+    force_Q=None,                        # S12: force every bloc's cohesion (test override)
+    # §4.15 autonomy, corporate stake, morale
+    autonomy=True,                       # False: α ≡ 0 (v0.7 regression)
+    alpha_cap=0.8, alpha_clergy=0.3, alpha_leg=0.3, alpha_reg=0.3,
+    kappa_W=0.05, kappa_A=0.05, kappa_B=0.02, nu_jud=-0.05, tau_M=24.0, coup_corp=3.0,
+    budget_cut_morale=0.05,              # a budget moves morale only if it cuts B_i by more than 5%
+    # §3.4 gate: ethics half-width h for every axis (§6.1 gives no values: prototype default [D]); discretion band
+    ethics_h=1.0, pc_per_gdp_supp=5.0, pc_law_step=10.0,
+    # §3.7 notification bands
+    nb_unrest=(0.3, 0.6), nb_unrest_rearm=0.05, nb_legit=(0.4, 0.25), nb_legit_rearm=0.05,
+    nb_coup=(0.05, 0.20), nb_rev=(0.02, 0.10), nb_rearm_mult=0.8,
+    nb_fragile_Q=0.35, nb_fragile_rearm=0.40, nb_mob=1.2, nb_mob_rearm=1.1,
 )

@@ -6,6 +6,7 @@ NumPy only (P-9). Helper functions are at the bottom (repo convention). Statisti
 the Rust port must match the formulas exactly and the distributions statistically (ADR-0006 note in WS-08b §7).
 """
 import math
+import time
 import sys
 from pathlib import Path
 
@@ -68,25 +69,37 @@ def main(content):
     print(f"  synodic period {synodic_months(by_id['body.earth'], by_id['body.mars']):.2f} months")
 
     print("\n== Hypothetical bodies over 2,000 seeds ==")
-    counts, violations, sizes, groups, belt = [], 0, [], {}, []
+    counts, violations, sizes, groups, belt, centaurs, present = [], 0, [], {}, [], [], []
     for seed in range(2000):
         gen = generate_bodies(rules, by_id, np.random.Generator(np.random.PCG64(seed)))
         counts.append(len(gen))
+        present.append(len({g["cls"] for g in gen}))
         violations += sum(not g["ok"] for g in gen)
         for g in gen:
             if g["group"]:
                 groups.setdefault(g["cls"], []).append(g["group"])
-            if g["cls"] == "gen.belt":
+            if g["cls"].startswith("gen.belt"):
                 belt.append((g["body"]["orbit"]["a"][1][0], g["body"]["composition"]))
         all_bodies = bodies + [g["body"] for g in gen]
         n, e = build_graph(all_bodies, {b["id"]: b for b in all_bodies}, overrides)
         sizes.append((len(all_bodies), len(n), len(e)))
+        for g in gen:
+            if g["cls"] == "gen.centaur":
+                violations += not centaur_ok(g["body"])                    # WLD-055 centaur clause
+                centaurs.append((g["body"]["orbit"]["a"][1][0], reachable(n, e, "node.earth.low", f"node.{g['body']['id'].split('.', 1)[1]}.surface")))
     sizes = np.array(sizes)
     print(f"  generated per world: mean {np.mean(counts):.2f}, max {max(counts)}; constraint violations {violations}")
+    print(f"  classes present per world: mean {np.mean(present):.2f} of {len(rules['classes'])}")
+    kept = [truncated_mean(c["count_mean"], c["max"]) / c["count_mean"] for c in rules["classes"]]
+    total = sum(truncated_mean(c["count_mean"], c["max"]) for c in rules["classes"]) / sum(c["count_mean"] for c in rules["classes"])
+    print(f"  truncated mean keeps {total:.3f} of Σλ (weakest class {min(kept):.3f})")
     print(f"  bodies max {sizes[:, 0].max()}, nodes max {sizes[:, 1].max()}, directed edges max {sizes[:, 2].max()}")
     for cid, gs in groups.items():
         shares = {k: round(gs.count(k) / len(gs), 3) for k in sorted(set(gs))}
         print(f"  {cid}: n = {len(gs)}, shares {shares}")
+    ca = np.array([a for a, _ in centaurs]); cr = np.array([r for _, r in centaurs])
+    edge = f", unreachable above a = {ca[~cr].min():.2f} AU" if (~cr).any() else ""
+    print(f"  gen.centaur: n = {len(ca)}, a max {ca.max():.2f} AU, unreachable from LEO {1 - cr.mean():.3f}{edge}")
     inner = [c for a, c in belt if a < 2.5]
     outer = [c for a, c in belt if a > 2.82]
     print(f"  belt Stony share: inner (<2.5 AU) {inner.count('Stony') / len(inner):.2f}, outer (>2.82 AU) {outer.count('Stony') / len(outer):.2f}")
@@ -102,6 +115,28 @@ def main(content):
     print(f"  Earth tags {n_earth}; real off-Earth candidates {n_body}; generated ≤ {max_gen} ({m} rules per composition max)")
     print(f"  off-Earth bound {n_body + max_gen} (max_candidates {deposits['max_candidates']}); deposits ≤ {n_earth + n_body + max_gen}")
     print(f"  subjects ≤ {n_earth + 2 * (n_body + max_gen)} (Earth 1 each, off-Earth 2 each)")
+    if n_body + max_gen > deposits["max_candidates"]:
+        print(f"  WARNING: bound {n_body + max_gen} exceeds max_candidates {deposits['max_candidates']} (content-load error, WLD-078)")
+
+    print("\n== Worst-case graph (every class at max, every body reachable; WLD-056) ==")
+    w_nodes, w_edges = worst_case_graph(bodies, rules, overrides)
+    n_bodies = len(bodies) + sum(c["max"] for c in rules["classes"])
+    print(f"  bodies {n_bodies} (templates {len(bodies)} + Σ max {sum(c['max'] for c in rules['classes'])}), nodes {len(w_nodes)}, directed edges {len(w_edges)}")
+    print(f"  Dijkstra (Python) {time_dijkstra(w_nodes, w_edges):.0f} µs/query on that graph")
+
+    print("\n== Canonical late-discovered bodies: LEO -> hub (w_t = 0.02) ==")
+    for b in bodies:
+        if b.get("discovered"):
+            hub_id = next(i for i in nodes if i.startswith(f"node.{b['id'].split('.', 1)[1]}."))
+            try:
+                _, path = dijkstra(nodes, edges, "node.earth.low", hub_id, TIME_WEIGHT)
+                dv = sum(edges[(p, q)][0] for p, q in zip(path, path[1:])); mo = sum(edges[(p, q)][1] for p, q in zip(path, path[1:]))
+                print(f"  {b['name']:9s} discovered {b['discovered']}: {dv:.2f} km/s, {mo} months")
+            except KeyError:
+                print(f"  {b['name']:9s} discovered {b['discovered']}: isolated (no edge within {MAX_TRANSFER_MONTHS} months)")
+    for name in ("chiron", "chariklo"):                              # WLD-051: must stay reachable under the defaults
+        assert reachable(nodes, edges, "node.earth.low", f"node.{name}.surface"), f"{name} unreachable from LEO"
+    print(f"  WLD-051 guard: Chiron and Chariklo reachable from LEO (time_weight {TIME_WEIGHT}, max_transfer_months {MAX_TRANSFER_MONTHS})")
 
 
 # ───────────────────────────── helpers ─────────────────────────────
@@ -420,6 +455,66 @@ def choose(rng, weighted):
     names = [n for n, _ in weighted]
     w = np.array([p for _, p in weighted], dtype=float)
     return names[rng.choice(len(names), p=w / w.sum())]
+
+
+def centaur_ok(body):
+    """WLD-055: a in [10, 23] AU, q >= 5.2 AU, e < 0.48, D in [20, 250] km."""
+    a, e = body["orbit"]["a"][1][0], body["orbit"]["ecc"]
+    return 10 <= a <= 23 and a * (1 - e) >= 5.2 and e < 0.48 and 20 <= 2 * body["radius_km"] <= 250
+
+
+def truncated_mean(lam, cap):
+    """E[min(N, cap)] for N ~ Poisson(lam)."""
+    k = np.arange(cap)
+    pmf = np.exp(-lam + k * math.log(lam) - np.array([math.lgamma(i + 1) for i in k]))
+    return float(np.sum(k * pmf) + cap * (1 - pmf.sum()))
+
+
+def reachable(nodes, edges, src, dst):
+    """True if dst has a path from src (dijkstra raises KeyError for an unreachable node)."""
+    try:
+        dijkstra(nodes, edges, src, dst, TIME_WEIGHT)
+        return True
+    except KeyError:
+        return False
+
+
+def worst_case_graph(bodies, rules, overrides):
+    """Deterministic worst case for WLD-056: every class at its max, one body per slot, each placed where it has the most edges."""
+    by_id = {b["id"]: b for b in bodies}
+    extra = []
+    for cls in rules["classes"]:
+        o = cls["orbit"]
+        kind = o["_t"] if isinstance(o, dict) else o[0]
+        for k in range(cls["max"]):
+            if kind == "Belt":
+                lo, hi = o["a_au"]
+                orbit = {"a": ("Au", [min((lo + hi) / 2, 15.0)]), "inc_deg": 0.0, "mean_lon": None}   # centaurs: keep inside the 240-month cap
+            elif kind == "NeoGroups":
+                orbit = {"a": ("Au", [1.5]), "inc_deg": 0.0, "mean_lon": None}
+            elif kind == "Trojan":
+                host = by_id[o["of"]]
+                orbit = {"a": ("Au", [orbit_a_km(host) / AU_KM]), "inc_deg": 0.0, "mean_lon": host["orbit"]["mean_lon"]}
+            else:
+                orbit = {"a": ("Km", [1.0e6]), "inc_deg": 0.0, "mean_lon": None}
+            extra.append({"id": f"body.{cls['id'].split('.', 1)[1]}_{k}", "parent": cls["parent"], "gm": 1e-3, "radius_km": 5.0, "orbit": orbit,
+                          "composition": "Stony", "atmosphere": "Airless", "nodes": [{"regime": "Surface", "hub": True}]})
+    all_bodies = bodies + extra
+    return build_graph(all_bodies, {b["id"]: b for b in all_bodies}, overrides)
+
+
+def time_dijkstra(nodes, edges, queries=150):
+    """Mean µs per shortest-path query between fixed pseudo-random node pairs (unreachable pairs included)."""
+    ids = list(nodes)
+    rng = np.random.default_rng(1)
+    pairs = [(ids[i], ids[j]) for i, j in rng.integers(0, len(ids), size=(queries, 2))]
+    t0 = time.perf_counter()
+    for a, b in pairs:
+        try:
+            dijkstra(nodes, edges, a, b, TIME_WEIGHT)
+        except KeyError:
+            pass
+    return (time.perf_counter() - t0) / queries * 1e6
 
 
 def load_params(p):
