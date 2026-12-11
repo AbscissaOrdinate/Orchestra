@@ -20,6 +20,11 @@ Prototype simplifications [D]:
     floor (which would blow up g12). It binds above ≈ 17% inflation for the most nominal-heavy key (NNA/yd ≈ 5.2); it
     doesn't bind in the 12% G-33 runs.
   * Units: per-household values divided by the start mean gross income ȳ_0, so the start mean is 1 as in the stub.
+  * v0.8 (#291): the returned dict adds the WS-04 stress inputs `spread` (S_nl, a fraction) and `bands` (the four
+    WS-03 §3.8 flags WS-04's climate reads, with WS-03's enter/exit rules; hyperinflation uses annual π ≥ 50%·12 as
+    a proxy for monthly ≥ 50%). Scenario inputs, read by WS-04 only (they do not feed back into the economy):
+    `spread_add` (added to the reported spread), `force_bands` ((R,) bool: fiscal crisis and critical debt on),
+    `u_add` (added to reported unemployment), `key_mult` (relative income per key, S15). Output shocks use `extra_g`.
 """
 import pathlib
 import sys
@@ -58,6 +63,10 @@ class EconM2a:
     def __init__(self, n, rng, P, arch="A", seed=0, top_rate_path=None, skill_bias_path=None, infl_channel=True):
         self.n, self.P, self.infl_channel = n, P, infl_channel
         self.cost_push = 0.0                                   # scenario input (S5 inflation arm)
+        self.spread_add, self.force_bands, self.u_add = 0.0, None, 0.0    # v0.8 scenario inputs (S13–S14)
+        self.key_mult = None                                   # (K,) or (R, K) relative income multiplier (S15)
+        self.band_on = {k: np.zeros(n, bool) for k in ("fiscal_crisis", "debt_critical", "hyperinflation", "shortages")}
+        self.fc_quiet = np.zeros(n)
         self.pi_log = []
         self.st = M.init(arch, runs=n, seed=seed, overrides=dict(couple_panel=True))
         self.top_path, self.skill_path = top_rate_path, skill_bias_path
@@ -115,7 +124,7 @@ class EconM2a:
     def step(self, t, x, K, gov_out):
         st = self.st
         st["A"] = st["A"] * np.exp(self.extra_g / 12)[:, None]
-        M.step(st, self.ctrl(t, x, K, gov_out))
+        fin = M.step(st, self.ctrl(t, x, K, gov_out))
         if st["t"] > 1 and (st["t"] - 1) % 12 == 0:          # this step began with the fiscal-year rollover
             self.refresh()
         kv = self.keyed
@@ -128,14 +137,33 @@ class EconM2a:
         self.pi_log.append(st["pi_true"].copy())
         scale = (Ybar / self.ybar0)[:, None]
         y = np.maximum(yd - infl_loss, 1e-6) * scale
+        if self.key_mult is not None:
+            y = y * self.key_mult
         g12 = self.growth12(y)
         disc_real = st["disc_m"] * 12 / st["Pl"] / st["Y"]
         rents = st["rents"]["leakage"] / st["Y"] * Ybar
         G_pc = (x * Pr.PUBLIC_W[None]).sum(1) * (1 - st["p"]["c_leak"] * K) * Ybar
+        spread = fin["spread"] + self.spread_add
+        self.update_bands(fin, spread)
         return dict(pop=kv["pop"].mean(0), y=y, g12=g12, tau=1 - yd / np.maximum(kv["gross"], 1e-9),
                     tr=kv["pens"] * scale, wealth=kv["wealth"] * scale, infl_loss=infl_loss * scale,
-                    growth=st["Y"] / st["Y12"][0] - 1, infl=st["pi"], unemp=st["u"], rents=rents, G_pc=G_pc,
-                    Ybar=Ybar, defense=x[:, Pr.IX["defense"]] * Ybar, disc=disc_real, debt=st.get("d", st["D_d"]))
+                    growth=st["Y"] / st["Y12"][0] - 1, infl=st["pi"], unemp=st["u"] + self.u_add, rents=rents, G_pc=G_pc,
+                    Ybar=Ybar, defense=x[:, Pr.IX["defense"]] * Ybar, disc=disc_real, debt=st.get("d", st["D_d"]),
+                    spread=spread, bands={k: v.copy() for k, v in self.band_on.items()})
+
+    def update_bands(self, fin, spread):
+        """WS-03 §3.8 bands WS-04 reads (enter/exit with hysteresis), plus the scenario's forced flags."""
+        b, st = self.band_on, self.st
+        fl = fin["flows"]
+        hit = (fl["arrears"] > 0) | (fl["bailout"] > 0)
+        self.fc_quiet = np.where(hit, 0, self.fc_quiet + 1)
+        b["fiscal_crisis"] = hit | (b["fiscal_crisis"] & (self.fc_quiet < 6))
+        b["debt_critical"] = (spread > 0.05) | (b["debt_critical"] & (spread >= 0.04))
+        b["hyperinflation"] = (st["pi"] >= 6.0) | (b["hyperinflation"] & (st["pi"] >= 6.0))
+        b["shortages"] = (st["overhang"] > 0.10) | (b["shortages"] & (st["overhang"] >= 0.07))
+        if self.force_bands is not None:
+            b["fiscal_crisis"] = b["fiscal_crisis"] | self.force_bands
+            b["debt_critical"] = b["debt_critical"] | self.force_bands
 
     def growth12(self, y):
         if self.y_hist is None:

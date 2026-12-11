@@ -1,4 +1,5 @@
-"""Run one scenario and save its summary: python run_batch.py S1|...|S11 [--runs N] [--seed S]"""
+"""Run one scenario and save its summary: python run_batch.py S1|...|S16 [--runs N] [--seed S] [--variant lit|cand]
+S13–S16 run on the coupled M2(a) economy; --variant cand turns on the G-36 trend-adjusted income gap (FINDINGS §G)."""
 import argparse
 import pathlib
 import pickle
@@ -28,15 +29,23 @@ RUN = dict(
         forced_3=S.s10_concession(n=a.runs or 400, seed=a.seed, force=True, steps=3),
         forced_1_linear=S.s10_concession(n=a.runs or 400, seed=a.seed, force=True, P=dict(D_g=1e9))),
     S11=lambda a: S.s11_federal(n=a.runs or 200, seed=a.seed),
+    S12=lambda a: S.s12_cohesion(n=a.runs or 200, seed=a.seed, P=VAR[a.variant]),
+    S13=lambda a: S.s13_crisis(n=a.runs or 200, seed=a.seed, P=VAR[a.variant]),
+    S14=lambda a: S.s14_depression(n=a.runs or 200, seed=a.seed, P=VAR[a.variant]),
+    S15=lambda a: S.s15_trade(n=a.runs or 200, seed=a.seed, P=VAR[a.variant]),
+    S16=lambda a: S.s16_boom(n=a.runs or 200, seed=a.seed, P=VAR[a.variant]),
 )
+VAR = dict(lit={}, cand=dict(gap_trend=True))
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario", choices=RUN)
     ap.add_argument("--runs", type=int, default=0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--variant", choices=VAR, default="lit")
     a = ap.parse_args()
     out = pathlib.Path(__file__).parent / "out"; out.mkdir(exist_ok=True)
     res = RUN[a.scenario](a)
-    pickle.dump(res, open(out / f"{a.scenario}_s{a.seed}.pkl", "wb"))
-    print("saved", out / f"{a.scenario}_s{a.seed}.pkl")
+    tag = f"{a.scenario}_s{a.seed}" + ("" if a.variant == "lit" else f"_{a.variant}")
+    pickle.dump(res, open(out / f"{tag}.pkl", "wb"))
+    print("saved", out / f"{tag}.pkl")

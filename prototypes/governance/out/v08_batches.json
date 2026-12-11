@@ -1,0 +1,442 @@
+{
+ "orderings": {
+  "S12 parliamentary_republic: departures fall with Q (Q 0 > Q 1)": {
+   "a": 0.39899999999999997,
+   "b": 0.07975,
+   "se": 0.04167851883357665,
+   "z": 7.659821148509933,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 parliamentary_republic: no-confidence rises with Q (Q 1 > Q 0)": {
+   "a": 0.07737499999999999,
+   "b": 0.0,
+   "se": 0.006047855375936267,
+   "z": 12.793791383945186,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 oligarchic_republic: departures fall with Q (Q 0 > Q 1)": {
+   "a": 0.5855,
+   "b": 0.11962499999999998,
+   "se": 0.0692054324549844,
+   "z": 6.73176921917271,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 oligarchic_republic: no-confidence rises with Q (Q 1 > Q 0)": {
+   "a": 0.1705,
+   "b": 0.0,
+   "se": 0.00896454490348691,
+   "z": 19.019370401466915,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S12 single_party: revolutions rise with Q (Q 1 > Q 0)": {
+   "a": 0.006750000000000001,
+   "b": 0.0025,
+   "se": 0.0011849930559769402,
+   "z": 3.5865189070632875,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S13 lit: crisis radicalizes more than recession": {
+   "a": -0.0009791862557852688,
+   "b": -0.011812214220043098,
+   "se": 0.004517143949052666,
+   "z": 2.3982029544419827,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S13 lit: crisis raises N_eff more than recession": {
+   "a": 0.07192370026516959,
+   "b": -0.023185425394342443,
+   "se": 0.061324988603726066,
+   "z": 1.550903274912851,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S13 lit: coalition clout shrinks more in the crisis": {
+   "a": -0.019940428732572166,
+   "b": -0.01282848970332113,
+   "se": 0.005065638917811889,
+   "z": 1.40395696271282,
+   "pass_": false,
+   "required": false,
+   "finding": null,
+   "pass": false
+  },
+  "S13 lit: recession < \u2153 of the crisis rise": {
+   "a": -0.011812214220043098,
+   "b": -0.0003263954185950896,
+   "pass_": false,
+   "required": false,
+   "finding": null,
+   "pass": false
+  },
+  "S13 lit: crisis rise in the 15\u201360% band": {
+   "a": -0.0009791862557852688,
+   "b": 0.15,
+   "pass_": false,
+   "required": false,
+   "finding": "G-37",
+   "pass": false
+  },
+  "S14 lit: radicalization 6 yr > 2 yr at age 5": {
+   "a": 0.07273234328469201,
+   "b": 0.024688042840675783,
+   "se": 0.0009438544273817522,
+   "z": 50.90223560988201,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S14 lit: radicalization 6 yr > 2 yr at age 50": {
+   "a": 0.038920075539038014,
+   "b": 0.009949290107856397,
+   "se": 0.0007418087130173597,
+   "z": 39.05425337125104,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S14 lit: radicalization age 5 > age 50 at 2 yr": {
+   "a": 0.024688042840675783,
+   "b": 0.009949290107856397,
+   "se": 0.0004866740513665314,
+   "z": 30.284648814611057,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S14 lit: radicalization age 5 > age 50 at 6 yr": {
+   "a": 0.07273234328469201,
+   "b": 0.038920075539038014,
+   "se": 0.0010974013461460186,
+   "z": 30.81121402338337,
+   "pass_": true,
+   "required": true,
+   "finding": null,
+   "pass": true
+  },
+  "S14 lit: irregular exits young > old": {
+   "a": 0.02,
+   "b": 0.02,
+   "se": 0.00991189255566704,
+   "z": 0.0,
+   "pass_": false,
+   "required": false,
+   "finding": "power",
+   "pass": false
+  },
+  "S14 lit: drift_cap binds (share of ideals at the cap)": {
+   "a": 0.0,
+   "b": 0.0,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S15 lit: Labor moves away (shock > control)": {
+   "a": -0.0016185615806112589,
+   "b": -0.0009486429477714145,
+   "se": 0.0003162045996788227,
+   "z": -2.118623933745108,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S15 lit: Urban Masses move away (shock > control)": {
+   "a": -0.008420654344159702,
+   "b": -0.002054229905278299,
+   "se": 0.00043763289033649016,
+   "z": -14.547408523126183,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S15 lit: centrist coalition members lose expected vote": {
+   "a": -0.04473303791097015,
+   "b": -0.025253531475965523,
+   "se": 0.00467240581838933,
+   "z": 4.169052773271221,
+   "pass_": true,
+   "required": true,
+   "finding": "G-36",
+   "pass": true
+  },
+  "S15 lit: N_eff rises (shock > control)": {
+   "a": -0.42973652710058446,
+   "b": -0.27439321102838105,
+   "se": 0.0603516972079147,
+   "z": -2.5739676472898134,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S15 lit: the Labor effect needs k\u2082 (shock > shock with k\u2082 = 0)": {
+   "a": -0.0016185615806112589,
+   "b": -0.0004511253290988698,
+   "se": 0.00024260434066223052,
+   "z": -4.8120996035176855,
+   "pass_": false,
+   "required": true,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S16 lit: ideals converge (within-w share rises)": {
+   "a": 0.012181818181818169,
+   "b": 0.0,
+   "se": 0.0013585866605376293,
+   "z": 8.966537458123941,
+   "pass_": true,
+   "required": true,
+   "finding": "G-36",
+   "pass": true
+  },
+  "S16 lit: N_eff falls": {
+   "a": 0.0,
+   "b": -0.5583908667236873,
+   "se": 0.04043072468907567,
+   "z": 13.811052634299275,
+   "pass_": true,
+   "required": true,
+   "finding": "G-36",
+   "pass": true
+  },
+  "S16 lit: Q_C rises": {
+   "a": 0.04016389457682584,
+   "b": 0.0,
+   "se": 0.002134549337150645,
+   "z": 18.8161003720062,
+   "pass_": true,
+   "required": true,
+   "finding": "G-36",
+   "pass": true
+  },
+  "S16 lit: boom converges more than control": {
+   "a": 0.012181818181818169,
+   "b": 0.015090909090909078,
+   "se": 0.002225764212578927,
+   "z": -1.307007675229099,
+   "pass_": false,
+   "required": false,
+   "finding": "G-36",
+   "pass": false
+  },
+  "S13 cand: crisis radicalizes more than recession": {
+   "a": 0.022210351547291795,
+   "b": -0.0020081596978684113,
+   "se": 0.004592883142738658,
+   "z": 5.273051913687296,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S13 cand: crisis raises N_eff more than recession": {
+   "a": 0.3893404634613815,
+   "b": 0.0798622912808395,
+   "se": 0.06557645294958908,
+   "z": 4.719349069069788,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S13 cand: coalition clout shrinks more in the crisis": {
+   "a": -0.01420584347621389,
+   "b": -0.01261210325798365,
+   "se": 0.0053121146023646015,
+   "z": 0.3000199238022488,
+   "pass_": false,
+   "required": false,
+   "finding": null,
+   "pass": false
+  },
+  "S13 cand: recession < \u2153 of the crisis rise": {
+   "a": -0.0020081596978684113,
+   "b": 0.007403450515763931,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S13 cand: crisis rise in the 15\u201360% band": {
+   "a": 0.022210351547291795,
+   "b": 0.15,
+   "pass_": false,
+   "required": false,
+   "finding": "G-37",
+   "pass": false
+  },
+  "S14 cand: radicalization 6 yr > 2 yr at age 5": {
+   "a": 0.15491190651737047,
+   "b": 0.05555973147484127,
+   "se": 0.0009686418593261664,
+   "z": 102.56853354617908,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S14 cand: radicalization 6 yr > 2 yr at age 50": {
+   "a": 0.08798730289684993,
+   "b": 0.027298300008888204,
+   "se": 0.0010931482499326767,
+   "z": 55.517632573348905,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S14 cand: radicalization age 5 > age 50 at 2 yr": {
+   "a": 0.05555973147484127,
+   "b": 0.027298300008888204,
+   "se": 0.0006686563281289802,
+   "z": 42.2660046380382,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S14 cand: radicalization age 5 > age 50 at 6 yr": {
+   "a": 0.15491190651737047,
+   "b": 0.08798730289684993,
+   "se": 0.001298514098045453,
+   "z": 51.53937390534047,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S14 cand: irregular exits young > old": {
+   "a": 0.02,
+   "b": 0.02,
+   "se": 0.00991189255566704,
+   "z": 0.0,
+   "pass_": false,
+   "required": false,
+   "finding": "power",
+   "pass": false
+  },
+  "S14 cand: drift_cap binds (share of ideals at the cap)": {
+   "a": 0.0,
+   "b": 0.0,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S15 cand: Labor moves away (shock > control)": {
+   "a": 0.0014751873175894686,
+   "b": -0.0001944392431497239,
+   "se": 0.0002740944767408845,
+   "z": 6.091427235571681,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S15 cand: Urban Masses move away (shock > control)": {
+   "a": -0.00017105422116393812,
+   "b": -0.0004309946198580964,
+   "se": 0.00017407987964667204,
+   "z": 1.4932248300134188,
+   "pass_": false,
+   "required": false,
+   "finding": null,
+   "pass": false
+  },
+  "S15 cand: centrist coalition members lose expected vote": {
+   "a": -0.04639990269547298,
+   "b": -0.02794990294327842,
+   "se": 0.004740363183926114,
+   "z": 3.8921067935798335,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S15 cand: N_eff rises (shock > control)": {
+   "a": 0.24507537899786372,
+   "b": 0.012816937896018404,
+   "se": 0.06389964083734177,
+   "z": 3.634737817902065,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S15 cand: the Labor effect needs k\u2082 (shock > shock with k\u2082 = 0)": {
+   "a": 0.0014751873175894686,
+   "b": -0.0004511253290988698,
+   "se": 0.00026546423736800517,
+   "z": 7.256392295200007,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S16 cand: ideals converge (within-w share rises)": {
+   "a": 0.008999999999999987,
+   "b": 0.0,
+   "se": 0.0015626645019098941,
+   "z": 5.759393643997259,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S16 cand: N_eff falls": {
+   "a": 0.0,
+   "b": -0.08366140762512916,
+   "se": 0.0425238506665533,
+   "z": 1.9673996195958845,
+   "pass_": false,
+   "required": false,
+   "finding": null,
+   "pass": false
+  },
+  "S16 cand: Q_C rises": {
+   "a": 0.027972307424113635,
+   "b": 0.0,
+   "se": 0.002338643464160627,
+   "z": 11.960911465465001,
+   "pass_": true,
+   "required": false,
+   "finding": null,
+   "pass": true
+  },
+  "S16 cand: boom converges more than control": {
+   "a": 0.008999999999999987,
+   "b": 0.013272727272727259,
+   "se": 0.002653040306214382,
+   "z": -1.6105022086241945,
+   "pass_": false,
+   "required": false,
+   "finding": "G-36",
+   "pass": false
+  }
+ }
+}
