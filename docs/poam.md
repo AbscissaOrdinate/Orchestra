@@ -249,7 +249,7 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 481 | WS-04 owner answers P-04-R14 (map rows, v_l for new lines with an S3 rerun, `law` gate with judiciary stake, three material terms, `gov.expropriation`) and notes P-04-R15 (Full domestic lobbying) | WS-04 owner | ☐ |
 | 482 | WS-05 owner answers P-05-R10 (GNSS and weather-satellite gates); WS-06 owner notes P-06-R7 (Full) | WS-05, WS-06 owners | ☐ |
 | 483 | WS-09 owner answers P-09-R5 (Ownership and Public services groups in the P-09-R4 screen), with #474 | WS-09 owner | ☐ |
-| 484 | Sean: approve or amend P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5 (scope: Core rows meteorology, GNSS, filing, childcare; Full survey rows; retiring the ownership regulation kind) | Sean | ☐ |
+| 484 | Sean: approve or amend P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5 (scope: Core rows meteorology, GNSS, filing, childcare; Full survey rows; retiring the ownership regulation kind) | Sean | ☑ Approved by Sean 2026-12-15 as proposed (PR #106); owners apply in #480–#483 |
 | 485 | PT-0.2 harness / M2(a): prototype R11–R13 (`TransferOwnership`, `soe_capex`, `public_filing`, `childcare`, meteorology) in `prototypes/economy`; replay the PT-0 austerity scenario with asset sales and report the year-1 debt change | Claude Code session; WS-01 | ☐ |
 
 ## Pending decisions (Sean)
@@ -265,6 +265,7 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | Sean approved P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5 as proposed (#484 closed, PR #106) |
 | 2026-12-15 | WS-01 (branch `ws01/p03-soe-ownership`, IDs 480–489, letter R): from the PT-0 debrief, filed P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5 (`docs/proposals/P-03-R11-R14_public_ownership.md`), built on #105 (R5 corporate base, R6 enforcement, R7 brackets, R8 per-sector reg, R9 wealth base, P-09-R4 screen). Found: ownership is a free dial (no proceeds, compensation or investor reaction), one SOE penalty for every sector and corruption level, soft-budget subsidies unspecified, no targeted public-good programs; PT-0 privatization raises the deficit. Public-goods survey (§7) scopes Core vs Full; WS-03/WS-04 set constants from the §8 targets. New #480–#485 |
 | 2026-12-15 | WS-01 (same branch): per Sean, R8 regulation becomes per sector (3 groups, 18-month lag); new P-03-R10 labor standards (minimum wage with a bite-dependent OWE calibrated to the post-1994 evidence, workplace protection after the Cal/OSHA experiment), P-09-R4 regulation screen; P-04-R13 extended; WS-03 sets final constants. File renamed `P-03-R5-R10_tax_regulation_levers.md`. New #474 |
 | 2026-12-14 | WS-01 (branch `ws01/p03-tax-levers`, IDs 470–479, letter R): from the PT-0.1 discussion, filed P-03-R5–R9 and P-04-R13 (`docs/proposals/P-03-R5-R10_tax_regulation_levers.md`). Found: WS-03 §3.1 has no corporate-tax term in the investment rule despite §3.5's user-cost claim; PT-0.1 corporate tax and deregulation carry no economic cost; harness lacks wealth/estate taxes the prototype supports. New #470–#473 |
