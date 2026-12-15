@@ -4,6 +4,116 @@ Spec: WS-04 Draft v0.4 (v0.5 rerun below) with the prototype changes in `FINDING
 
 Reproduce: `python run_batch.py S1 --seed 1` (and S2…S9 with seeds 2…9), `python macro_cal.py`, then `python report.py > out/tables.md` and `pytest -q`. A full S1 batch (2,000 runs × 1,260 ticks) takes about 12 CPU-minutes.
 
+## v0.8 rerun (2026-12-10; spec WS-04 v0.8, POAM #291 = #464; findings G-35–G-43)
+
+Code: WS-04 v0.8 in `gov.py` (see FINDINGS §G for what each switch reproduces). Defaults: the spec's v0.8 constants, m₀ = 0.716, and the G-35 no-confidence stabilizer; the G-36 candidate (`gap_trend`) is off. Batches: `run_v08.sh` (4 processes, ≈ 1.7 h wall; coupled S13–S16 at ≈ 25 ms per run-tick, stub S1 ≈ 0.2 ms). Full tables: `out/tables.md`; GOV-108 orderings: `out/v08_batches.json` (read by `test_gov.gov_108_s12_s16_orderings`). The coupled S2 at 800 runs (G-30) was not rerun (≈ 6 CPU-hours); the stub S2 was.
+
+**For the PT-0.1 harness (#465):** `gov.gate_preview(g, orders)` previews a list of orders (`dict(set={instrument: value}, kind=None|'supplemental')`) without changing state: per order `code` (Allowed, Unconstitutional, Veto, NoPoliticalCapital, InvalidTarget), `inst` (the blocking institution), `pc_cost` (with the veto multiplier), `vetoes` {institution: signed margin m_i}, `margin_faction` and `stake` (ΔV_i, with `stake_parts`), `ethics` {axis: slack}, `dA` (each faction's projected approval change). `gov.enact(g, orders)` applies the allowed ones. Notifications: `g.notes` maps each `gov.*` kind to an (R,) bool flag for the last tick; agenda and blocs: `g.top`, `g.agenda_C`, `g.agenda_O`, `g.blab`, `g.Q_C`, `g.M`, `g.N_eff`, `g.negmaj`, `g.divided`, `g.rent_claim`.
+
+### S1 baseline
+
+| Preset | Years | Coup attempts / yr | Success | Revolutions / yr | Mean duration (yr) | Elections lost | Still in start preset 2060 |
+|---|---|---|---|---|---|---|---|
+| `parliamentary_republic` | 21601 | 0.10% ✓ | 0.50 ✓ | 0.08% ✓ | 1662 ✓ | 0.15 | 0.94 |
+| `presidential_republic` | 22010 | 0.15% ✓ | 0.47 ✓ | 0.08% ✓ | 1158 ✓ | 0.09 | 0.95 |
+| `constitutional_monarchy` | 20197 | 0.09% ✓ | 0.63 ✓ | 0.10% ✓ | 1683 ✓ | 0.09 | 0.94 |
+| `absolute_monarchy` | 18656 | 0.54% ✗ | 0.43 ✓ | 0.08% ✗ | 415 ✗ | 0.00 | 0.78 |
+| `single_party` | 34584 | 0.88% ✓ | 0.64 ✓ | 0.98% ✗ | 79 ✗ | 0.00 | 0.82 |
+| `personalist` | 15337 | 1.37% ✓ | 0.41 ✓ | 0.17% ✗ | 158 ✗ | 0.00 | 0.52 |
+| `military_junta` | 28013 | 9.66% ✓ | 0.41 ✓ | 0.21% ✗ | 13 ✓ | 0.00 | 0.29 |
+| `hegemonic_party` | 15981 | 0.77% ✓ | 0.56 ✓ | 0.13% ✓ | 208 ✗ | 0.23 | 0.61 |
+| `oligarchic_republic` | 15299 | 0.80% ✗ | 0.54 ✓ | 0.27% ✓ | 182 ✗ | 0.21 | 0.58 |
+| `theocracy` | 17130 | 1.21% ✓ | 0.62 ✓ | 0.25% ✓ | 111 ✗ | 0.00 | 0.60 |
+| `semi_presidential` | 20176 | 0.11% ✓ | 0.48 ✓ | 0.07% ✓ | 1834 ✓ | 0.08 | 0.94 |
+
+Boundedness: all finite = True; run-months with R > 0.9 = 0.000; K pinned at 1 = 0.000; runs with any faction pinned |A| > 0.99 for > 120 ticks = 0.000. 200 runs per start preset, seed 1.
+
+### S1 v0.8 statistics
+
+| Preset | Q_C | M | N_eff | Negative majority (share of months) | No-confidence / yr |
+|---|---|---|---|---|---|
+| `parliamentary_republic` | 0.80 | 1.00 | 1.32 | 0.006 | 0.014 |
+| `presidential_republic` | 0.80 | 1.00 | 1.26 | 0.047 | 0.000 |
+| `constitutional_monarchy` | 0.80 | 0.99 | 1.06 | 0.006 | 0.011 |
+| `absolute_monarchy` | 0.87 | 0.99 | 1.41 | 0.010 | 0.000 |
+| `single_party` | 0.93 | 1.05 | 1.52 | 0.031 | 0.000 |
+| `personalist` | 0.90 | 0.99 | 1.75 | 0.012 | 0.000 |
+| `military_junta` | 0.90 | 1.02 | 1.48 | 0.044 | 0.000 |
+| `hegemonic_party` | 0.91 | 0.97 | 1.41 | 0.022 | 0.000 |
+| `oligarchic_republic` | 0.88 | 0.98 | 1.33 | 0.020 | 0.052 |
+| `theocracy` | 0.92 | 1.00 | 1.22 | 0.017 | 0.000 |
+| `semi_presidential` | 0.80 | 1.00 | 1.23 | 0.044 | 0.000 |
+
+Mean M over the batch 0.999 (m₀ = 0.716); largest |ideal| over every run and tick 1.000. Notifications per polity-year: `gov.unrest` 0.007, `gov.legitimacy` 0.013, `gov.coup_risk` 0.040, `gov.revolution_risk` 0.025, `gov.coalition` 0.063, `gov.budget_blocked` 0.000, `gov.election` 0.120, `gov.succession` 0.051, `gov.coup` 0.021, `gov.revolution` 0.004, `gov.extrication` 0.005, `gov.regime_changed` 0.013, `gov.reform` 0.000, `gov.faction_activated` 0.010, `gov.coalition_fragile` 0.087, `gov.opposition_mobilized` 0.000, `gov.no_confidence` 0.007, `gov.floor_crossing` 0.015, `gov.institution_resists` 0.000, `gov.demand` 0.315
+
+### S2 fiscal squeeze
+
+| Arm | Regime | Turnover (5 yr) | Irregular exit | Coup attempt | Election lost | Peak unrest | Min legitimacy | Budgets blocked / yr |
+|---|---|---|---|---|---|---|---|---|
+| a_cut_spending | `oligarchic_republic` | 0.695 ± 0.033 | 0.120 ± 0.023 | 0.115 | 0.625 | 0.190 | 0.411 | 0.399 |
+| a_cut_spending | `parliamentary_republic` | 0.660 ± 0.033 | 0.010 ± 0.007 | 0.025 | 0.660 | 0.064 | 0.699 | 0.389 |
+| b_progressive_tax | `oligarchic_republic` | 0.770 ± 0.030 | 0.115 ± 0.023 | 0.120 | 0.710 | 0.169 | 0.405 | 0.858 |
+| b_progressive_tax | `parliamentary_republic` | 0.505 ± 0.035 | 0.010 ± 0.007 | 0.020 | 0.505 | 0.054 | 0.700 | 0.172 |
+| c_cut_rents | `oligarchic_republic` | 0.445 ± 0.035 | 0.075 ± 0.019 | 0.080 | 0.405 | 0.120 | 0.424 | 0.129 |
+| c_cut_rents | `parliamentary_republic` | 0.385 ± 0.034 | 0.010 ± 0.007 | 0.010 | 0.380 | 0.043 | 0.722 | 0.032 |
+| none | `oligarchic_republic` | 0.390 ± 0.034 | 0.050 ± 0.015 | 0.060 | 0.355 | 0.105 | 0.431 | 0.000 |
+| none | `parliamentary_republic` | 0.265 ± 0.031 | 0.005 ± 0.005 | 0.005 | 0.265 | 0.036 | 0.730 | 0.000 |
+
+### S11 federal overlay
+
+| Federal preset | Coup attempts / yr | Revolutions / yr | Still in preset 2060 |
+|---|---|---|---|
+| `parliamentary_republic_federal` | 0.10% | 0.04% | 0.94 |
+| `presidential_republic_federal` | 0.13% | 0.07% | 0.93 |
+
+| Reform (θ_r 0.35, 1 veto) | Unitary ratified | Federal ratified |
+|---|---|---|
+| power | 0.925 | 0.925 |
+| universal | 0.740 | 0.815 |
+
+### S12 cohesion sweep (stub, Q forced)
+
+| Preset | Rate / yr | Q = 0.0 | Q = 0.25 | Q = 0.5 | Q = 0.75 | Q = 1.0 |
+|---|---|---|---|---|---|---|
+| `oligarchic_republic` | departure | 0.5855 ± 0.0667 | 0.3117 ± 0.0408 | 0.1951 ± 0.0327 | 0.1427 ± 0.0230 | 0.1196 ± 0.0184 |
+| `oligarchic_republic` | revolution | 0.0035 ± 0.0007 | 0.0036 ± 0.0007 | 0.0035 ± 0.0007 | 0.0036 ± 0.0007 | 0.0039 ± 0.0007 |
+| `oligarchic_republic` | no_confidence | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.1715 ± 0.0089 | 0.1711 ± 0.0088 | 0.1705 ± 0.0090 |
+| `parliamentary_republic` | departure | 0.3990 ± 0.0394 | 0.2256 ± 0.0259 | 0.1258 ± 0.0174 | 0.0976 ± 0.0150 | 0.0798 ± 0.0137 |
+| `parliamentary_republic` | revolution | 0.0013 ± 0.0004 | 0.0013 ± 0.0004 | 0.0011 ± 0.0004 | 0.0013 ± 0.0004 | 0.0010 ± 0.0003 |
+| `parliamentary_republic` | no_confidence | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.0771 ± 0.0056 | 0.0790 ± 0.0059 | 0.0774 ± 0.0060 |
+| `single_party` | departure | 0.1284 ± 0.0137 | 0.0989 ± 0.0127 | 0.0941 ± 0.0142 | 0.1027 ± 0.0167 | 0.1046 ± 0.0189 |
+| `single_party` | revolution | 0.0025 ± 0.0006 | 0.0030 ± 0.0007 | 0.0036 ± 0.0007 | 0.0053 ± 0.0009 | 0.0068 ± 0.0010 |
+| `single_party` | no_confidence | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 |
+
+### S3 selectorate (GOV-035 at K = 0.05 still holds: rents win for single party, personalist and junta; public goods for the democracies)
+
+| Franchise (S_share) | ρ = 0.01 | ρ = 0.02 | ρ = 0.05 | ρ = 0.1 | ρ = 0.2 | ρ = 0.35 | ρ = 0.5 | ρ = 0.7 |
+|---|---|---|---|---|---|---|---|---|
+| officers (0.007) | +0.27 | +0.52 | +1.35 R | +1.81 R | +1.91 R | +1.52 R | +1.01 R | +0.30 |
+| bins (0.100) | +2.16 R | +2.23 R | +1.73 R | +1.01 R | +0.29 | -0.14 | -0.35 | -0.52 |
+| universal (1.000) | +0.80 | +0.11 | -0.54 | -4.53 | -0.96 | -1.03 | -1.06 | -1.07 |
+
+Cells: survival-support gain from +0.1% of GDP as rents ÷ gain from +0.1% of GDP as public spending; R = rents win.
+
+| Preset | Rents ÷ public at K = 0.05 | at preset K | Spec GOV-035 expects |
+|---|---|---|---|
+| `parliamentary_republic` | -0.69 | -0.81 | public |
+| `presidential_republic` | -0.71 | -0.49 | public |
+| `constitutional_monarchy` | -0.65 | -0.68 | public |
+| `absolute_monarchy` | +0.52 | +0.99 | rents |
+| `single_party` | +2.51 | +2.25 | rents |
+| `personalist` | +3.77 | +2.08 | rents |
+| `military_junta` | +3.53 | +1.55 | rents |
+| `hegemonic_party` | -0.37 | -0.61 | — |
+| `oligarchic_republic` | -0.33 | -2.68 | rents |
+| `theocracy` | -0.35 | -0.40 | — |
+| `semi_presidential` | -0.71 | -0.71 | — |
+
+### S13–S16 and the GOV-108 orderings
+
+Effect sizes and the ordering verdicts are summarized in FINDINGS §G.1; the per-arm tables (both variants) and the full ordering table are in `out/tables.md`.
+
+
 ## Coupled to M2(a) (2026-11-29; POAM #63, #84; findings G-30–G-34)
 
 S2 and S5 rerun with the M2(a) P3 economy in place of the stub (`econ_m2a.py`; archetype A, panel coupled, P1 wealth defaults per POAM #57), plus a G-24 inflation-incidence check and a 1955–2060 boundedness run on two presets. Governance constants unchanged (v0.5). Reproduce: `python run_coupled.py --seed 2` (≈ 60 min on 2 cores), `python run_coupled.py --s2-only --runs 600 --seed 12` (≈ 70 min), then `python coupled_report.py`. Cost: ≈ 0.09 CPU-s per run-year, most of it the annual panel rebuild.

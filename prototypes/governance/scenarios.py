@@ -41,7 +41,10 @@ def s1_baseline(n=200, seed=1, P=None, T=St.T_TOTAL, names=Pr.HIGH_FI):
     r = g.rec
     bounded = dict(finite=all(np.isfinite(v).all() for v in r.values() if v.dtype.kind == "f"),
                    R_high=(r["R"] > 0.9).mean(), K_pinned=(r["K"] > 0.99).mean(),
-                   pin_runs=(g.pin_max > 120).any(1).mean())
+                   pin_runs=(g.pin_max > 120).any(1).mean(), ideal_absmax=float(g.ideal_absmax.max()),
+                   M_mean=float(r["M"].mean()), negmaj=float(r["negmaj"].mean()),
+                   no_confidence=float(r["n:gov.no_confidence"].sum() / (r["pid"].size / 12)))
+    notes = {k[2:]: float(v.sum() / (v.size / 12)) for k, v in r.items() if k.startswith("n:")}   # per polity-year
     # start-preset view: share of runs still in their start preset at the end
     start = np.repeat(np.arange(len(names)), n)
     stay = {nm: (r["pid"][start == i, -1] == Pr.PIDX[nm]).mean() for i, nm in enumerate(names)}
@@ -52,7 +55,11 @@ def s1_baseline(n=200, seed=1, P=None, T=St.T_TOTAL, names=Pr.HIGH_FI):
         st[nm]["median"] = km_median(r["pid"][start == i], Pr.PIDX[nm])
         sub = {k: v[start == i] for k, v in r.items() if v.ndim == 2}
         st[nm]["start"] = exposure_stats(sub, [nm])[nm]          # exposure only in runs that started in this preset
-    return dict(stats=st, bounded=bounded, stay=stay, cons=cons, n=n, seed=seed)
+    v08 = {nm: dict(Q_C=float(r["Q_C"][start == i].mean()), M=float(r["M"][start == i].mean()),
+                    N_eff=float(r["N_eff"][start == i].mean()), negmaj=float(r["negmaj"][start == i].mean()),
+                    no_conf=float(r["n:gov.no_confidence"][start == i].sum() / (n * T / 12)))
+           for i, nm in enumerate(names)}
+    return dict(stats=st, bounded=bounded, stay=stay, cons=cons, n=n, seed=seed, notes=notes, v08=v08)
 
 
 def km_median(pid, p0):
@@ -563,3 +570,204 @@ def s11_federal(n=200, seed=11, P=None):
     unit = s4_reform(n=n, seed=seed, P=P, n_vetoes=(1,), steps=("power", "universal"), theta_r=0.35)
     fedr = s4_reform(n=n, seed=seed, P=P, n_vetoes=(1,), steps=("power", "universal"), theta_r=0.35, federal=True)
     return dict(base=base, unitary=unit, federal=fedr)
+
+
+# ---------- v0.8 S12–S16 (GOV-108; P-04-R10; POAM #291)
+def s12_cohesion(n=200, seed=12, P=None, Qs=(0.0, 0.25, 0.5, 0.75, 1.0),
+                 regimes=("parliamentary_republic", "oligarchic_republic", "single_party"), T=480):
+    """Cohesion forced over [0, 1] on the stub: departure, revolution and no-confidence rates per polity-year.
+    The G-35 'more cohesive alternative' rule is off here (forced Q makes the candidate and C equally cohesive)."""
+    out = {}
+    for Q in Qs:
+        ids = [Pr.PIDX[nm] for nm in regimes for _ in range(n)]
+        g = G.Gov(ids, seed=seed, P=(P or {}) | dict(force_Q=Q, nc_better=False)).run(T)
+        r = g.rec
+        for i, nm in enumerate(regimes):
+            sl = slice(i * n, (i + 1) * n)
+            yrs = T / 12
+            out[(nm, Q)] = {k: per_run(r[key][sl], yrs) for k, key in
+                            (("departure", "departs"), ("revolution", "rev_att"), ("no_confidence", "n:gov.no_confidence"))}
+    return out
+
+
+def s13_crisis(n=400, seed=13, P=None, preset="parliamentary_republic", t_s=60, shock=24, horizon=60):
+    """Fiscal crisis (bands on, spread +550 bp) with output −8% over 2 years vs. the same output loss with no band."""
+    out = {}
+    for arm in ("crisis", "recession"):
+        def policy(t, g, arm=arm):
+            on = t_s <= t < t_s + shock
+            g.econ.extra_g = np.full(g.n, -0.04 if on else 0.0)
+            if arm == "crisis":
+                g.econ.force_bands = np.full(g.n, on); g.econ.spread_add = 0.055 if on else 0.0
+        g = G.Gov([Pr.PIDX[preset]] * n, seed=seed, P=P, policy=policy, econ=m2a(seed))
+        snap = {}
+        while g.t < t_s + horizon:
+            g.step()
+            if g.t == t_s:
+                o0, w0 = g.o.copy(), g.w.copy()
+            if g.t in (t_s, t_s + horizon):
+                snap[g.t] = dict(out=outside_share(g, o0, w0), pairs=outside_pairs(g, o0, w0), rad=radical_clout(g, o0),
+                                 coal=(g.C * g.c).sum(1), N_eff=g.N_eff.copy())
+        a, b = snap[t_s], snap[t_s + horizon]
+        out[arm] = dict(out_start=a["out"], out_end=b["out"], rise=b["out"] - a["out"],
+                        pairs_start=a["pairs"], pairs_rise_rel=b["pairs"] / a["pairs"] - 1,
+                        rad_start=a["rad"], rad_rise_rel=b["rad"] / a["rad"] - 1,
+                        coal_change=b["coal"] - a["coal"], N_eff_change=b["N_eff"] - a["N_eff"])
+    return out
+
+
+def s14_depression(n=400, seed=14, P=None, preset="parliamentary_republic", persist=(2, 6), ages=(5, 50), t_s=60,
+                   fall=36, recover=36, hold_max=6):
+    """Output −25% and unemployment 25% over 3 years (fiscal-crisis bands on), held 2 or 6 years, then recovery over 3;
+    regime age 5 or 50 years at the shock. Radicalization = mean salience-weighted distance of active factions' ideals from
+    the pre-shock window center, change from the shock to a common horizon."""
+    out = {}
+    end = t_s + fall + 12 * hold_max + recover
+    for pers in persist:
+        for age in ages:
+            hold = 12 * pers
+
+            def policy(t, g, hold=hold):
+                k = t - t_s
+                eg, ua, on = 0.0, 0.0, False
+                if 0 <= k < fall:
+                    eg, ua, on = np.log(0.75) / 3, 0.19 * (k + 1) / fall, True
+                elif fall <= k < fall + hold:
+                    ua, on = 0.19, True
+                elif fall + hold <= k < fall + hold + recover:
+                    eg, ua = -np.log(0.75) / 3, 0.19 * (1 - (k - fall - hold + 1) / recover)
+                g.econ.extra_g = np.full(g.n, eg); g.econ.u_add = ua; g.econ.force_bands = np.full(g.n, on)
+            g = G.Gov([Pr.PIDX[preset]] * n, seed=seed, P=P, policy=policy, econ=m2a(seed))
+            g.age[:] = max(0, 12 * age - t_s)
+            peak = np.zeros(n)
+            while g.t < end:
+                g.step()
+                if g.t == t_s:
+                    o0 = g.o.copy(); r0 = radical(g, o0)
+                if g.t > t_s:
+                    peak = np.maximum(peak, radical(g, o0) - r0)
+            r = g.rec
+            w = slice(t_s, end)
+            capped = (np.abs(g.ideal - Pr.IDEAL0[None]) >= g.P["drift_cap"] - 1e-9) & (g.sal[None] > 0)
+            out[(pers, age)] = dict(rad=radical(g, o0) - r0, peak=peak,
+                                    irregular=(np.stack(r["coup_ok"], 1)[:, w] | np.stack(r["rev_ok"], 1)[:, w]).any(1),
+                                    capped=capped.sum((1, 2)) / (g.sal > 0).sum(), Z_end=g.Z.copy())
+    return out
+
+
+def s15_trade(n=400, seed=15, P=None, preset="parliamentary_republic", t_s=60, years=10, growth_off=None):
+    """Industry wage keys lose 10% relative over 10 years with ≈ 0 aggregate growth and no band, vs. no shock; the shock
+    is rerun with k₂ = 0 (the 10-year income gap off). Exposed factions: Organized Labor and Urban Masses."""
+    exposed = (Pr.KR == Pr.WAGE) & (Pr.KS == 1)
+    off = trend_growth(seed) if growth_off is None else growth_off
+    out = {}
+    for arm, k2, shock in (("shock", None, True), ("shock_k2_0", 0.0, True), ("control", None, False)):
+        PP = (P or {}) | ({} if k2 is None else dict(k2=k2))
+
+        def policy(t, g, shock=shock):
+            k = t - t_s
+            on = shock and 0 <= k < 12 * years
+            g.econ.extra_g = np.full(g.n, -off if on else 0.0)
+            if shock and k >= 0:
+                g.econ.key_mult = 1 - 0.10 * min(1.0, (k + 1) / (12 * years)) * exposed
+        g = G.Gov([Pr.PIDX[preset]] * n, seed=seed, P=PP, policy=policy, econ=m2a(seed))
+        while g.t < t_s + 12 * years:
+            g.step()
+            if g.t == t_s:
+                o0, i0 = g.o.copy(), g.ideal.copy(); C0 = g.C.copy(); ev0 = expected_vote(g); N0 = g.N_eff.copy()
+                dC = sal_dist(i0, o0, g.sal)
+                centrist = C0 & (dC <= np.nanmedian(np.where(C0, dC, np.nan), 1, keepdims=True))
+        away = {f: signed_away(g.ideal[:, f], i0[:, f], o0, g.sal[f]) for f in (Pr.LABOR, Pr.URB)}
+        out[arm] = dict(away_labor=away[Pr.LABOR], away_urban=away[Pr.URB],
+                        centrist_vote=((expected_vote(g) - ev0) * centrist).sum(1), N_eff_change=g.N_eff - N0)
+    return out
+
+
+def s16_boom(n=400, seed=16, P=None, preset="parliamentary_republic", t_s=60, years=20, target=0.04):
+    """4%/yr growth, no band, vs. the economy's own path: convergence to the window, N_eff and Q_C."""
+    lift = target - trend_growth(seed)
+    out = {}
+    for arm in ("boom", "control"):
+        def policy(t, g, arm=arm):
+            g.econ.extra_g = np.full(g.n, lift if (arm == "boom" and t >= t_s) else 0.0)
+        g = G.Gov([Pr.PIDX[preset]] * n, seed=seed, P=P, policy=policy, econ=m2a(seed))
+        snap = {}
+        while g.t < t_s + 12 * years:
+            g.step()
+            if g.t in (t_s, t_s + 12 * years):
+                snap[g.t] = dict(within=within_window(g), N_eff=g.N_eff.copy(), Q_C=g.Q_C.copy(),
+                                 growth=g.e["growth"].copy())
+        a, b = snap[t_s], snap[t_s + 12 * years]
+        out[arm] = dict(within_start=a["within"], within_end=b["within"], within_change=b["within"] - a["within"],
+                        N_eff_change=b["N_eff"] - a["N_eff"], Q_C_change=b["Q_C"] - a["Q_C"], growth_end=b["growth"])
+    return out
+
+
+def trend_growth(seed, n=40, T=120):
+    """Mean annual real growth of the coupled economy under neutral policy (used to set S15's stagnation and S16's boom)."""
+    import econ_m2a as E
+    e = E.EconM2a(n, np.random.default_rng(seed), dict(G.P_DEFAULT), seed=seed)
+    x = np.tile(Pr.PRESETS[Pr.PIDX["parliamentary_republic"]]["x"], (n, 1)); K = x[:, Pr.IX["spoils"]]
+    out = dict(invest=np.zeros(n), unrest=np.zeros(n), capital_loss=np.zeros(n), output_loss=np.zeros(n))
+    Y = []
+    for t in range(T):
+        Y.append(e.step(t, x, K, out)["Ybar"])
+    Y = np.array(Y)
+    return float(np.mean(np.log(Y[-1] / Y[12]) / ((T - 13) / 12)))
+
+
+def per_run(events, years):
+    """Events per polity-year: mean and SE over runs."""
+    v = np.asarray(events, float).reshape(events.shape[0], -1).sum(1) / years
+    return (float(v.mean()), float(v.std(ddof=1) / np.sqrt(len(v))))
+
+
+def sal_dist(ideal, o, sal):
+    """Salience-weighted RMS distance of each faction's ideal from the window center o (R, F)."""
+    return np.sqrt((sal[None] * (ideal - o[:, None, :]) ** 2).sum(2) / sal.sum(1)[None])
+
+
+def outside_share(g, o0, w0):
+    """Clout share of active factions whose ideal lies outside the (fixed) window (o0, w0)."""
+    out = sal_dist(g.ideal, o0, g.sal) > w0[:, None]
+    c = g.c * g.active
+    return (c * out).sum(1) / np.maximum(c.sum(1), 1e-12)
+
+
+def outside_pairs(g, o0, w0):
+    """Clout-weighted share of salient (faction, axis) ideals outside [o0 − w0, o0 + w0] (G-37 per-axis reading)."""
+    out = (np.abs(g.ideal - o0[:, None, :]) > w0[:, None, None]) & (g.sal[None] > 0)
+    wt = (g.c * g.active)[:, :, None] * g.sal[None]
+    return (wt * out).sum((1, 2)) / np.maximum(wt.sum((1, 2)), 1e-12)
+
+
+def radical_clout(g, o0):
+    """Clout-weighted mean salience-weighted distance of active ideals from o0 (continuous radicalization, R,)."""
+    c = g.c * g.active
+    return (c * sal_dist(g.ideal, o0, g.sal)).sum(1) / np.maximum(c.sum(1), 1e-12)
+
+
+def expected_vote(g):
+    """Expected vote per faction c^v_f·π_f (R, F) with the campaign term (G-38: c^v alone is a population share)."""
+    cmp = G.campaign_term(g, g.P["campaign"])
+    pi_f = G.sigmoid(g.P["k_e"] * g.A + g.P["b_e"] * (2 * g.C - 1) + cmp)
+    return g.cv * pi_f * g.active
+
+
+def within_window(g):
+    """Share of salient (faction, axis) ideals within w of the current window center."""
+    ins = (np.abs(g.ideal - g.o[:, None, :]) <= g.w[:, None, None]) & (g.sal[None] > 0) & g.active[:, :, None]
+    return ins.sum((1, 2)) / np.maximum(((g.sal[None] > 0) & g.active[:, :, None]).sum((1, 2)), 1)
+
+
+def radical(g, o0):
+    """Mean salience-weighted distance of active factions' ideals from o0 (R,)."""
+    d = sal_dist(g.ideal, o0, g.sal) * g.active
+    return d.sum(1) / np.maximum(g.active.sum(1), 1)
+
+
+def signed_away(i1, i0, o0, s):
+    """Salience-weighted mean move of one faction's ideal away from o0 (positive = further out in its own direction)."""
+    sh = s / s.max()
+    dirn = np.sign(i0 - o0)
+    return ((i1 - i0) * dirn * sh[None]).sum(1) / sh.sum()
