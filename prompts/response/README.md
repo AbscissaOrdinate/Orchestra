@@ -91,5 +91,8 @@ Write the answer in the last column, or say "defaults" in one message. A blank c
 | WS-08c v0.3 (realism review; WLD-120–129 reserved too) | 450–459 | K |
 | WS-01 tax levers (`P-03-R5-R10_tax_regulation_levers.md`) | 470–479 | R |
 | WS-01 public ownership (`P-03-R11-R14_public_ownership.md`) | 480–489 | R |
+| WS-01 M4 plan | 490–494 | R |
+| WS-02 v1.7 | 495–499 | A |
+| M4f/M4g/M4h code | 500–509 | — |
 
 Proposal IDs keep the existing pattern `P-<target>-<issuer letter><n>`, continuing after the issuer's highest number in the ledger (e.g. WS-06's next is `P-02-D5`).
