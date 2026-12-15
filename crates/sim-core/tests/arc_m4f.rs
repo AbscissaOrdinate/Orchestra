@@ -87,6 +87,20 @@ fn arc_080_every_alive_polity_has_finite_tracked_aggregates() {
                 p.id.0
             );
             assert!(!a.population.why().terms.is_empty());
+            let has_detail = !world.force[p.id.index()].units.is_empty();
+            if p.tier == Tier::Macro || has_detail {
+                assert!(
+                    !a.military_power.why().terms.is_empty(),
+                    "military_power of {}",
+                    p.id.0
+                );
+            }
+            for var in [&a.military_power, &a.orbital_assets] {
+                assert!(
+                    within(var.get(), var.why().total),
+                    "breakdown sums to the value"
+                );
+            }
         }
     }
 }
@@ -243,16 +257,38 @@ fn arc_083_force_only_promotion_conserves_domain_potentials() {
         POTENTIAL.iter().sum()
     ));
 
-    // Only this polity's force block and aggregates differ from the run with no contact.
+    // Nothing but this polity's force block and aggregates differs from the run with no
+    // contact: put those two back and the whole world hashes the same.
     assert!(quiet.force[p.index()].units.is_empty());
-    for i in 0..world.polities.len() {
-        assert_eq!(bytes(&quiet.econ[i]), bytes(&contact.econ[i]));
-        assert_eq!(bytes(&quiet.gov[i]), bytes(&contact.gov[i]));
-        assert_eq!(bytes(&quiet.rnd[i]), bytes(&contact.rnd[i]));
-        if i != p.index() {
-            assert_eq!(bytes(&quiet.force[i]), bytes(&contact.force[i]));
-            assert_eq!(bytes(&quiet.polities[i]), bytes(&contact.polities[i]));
-        }
+    let mut restored = contact.clone();
+    restored.force[p.index()] = quiet.force[p.index()].clone();
+    restored.polities[p.index()].agg = quiet.polities[p.index()].agg.clone();
+    assert_eq!(state_hash(&restored), state_hash(&quiet));
+
+    // Force detail appears in R7 and in no earlier stage.
+    let r7 = STAGES.iter().position(|s| *s == Stage::R7Tier).unwrap();
+    for (index, stage) in STAGES.into_iter().enumerate() {
+        let mut w = world.clone();
+        w.stub.knobs.contacts = vec![p];
+        step_through(&mut w, &[], stage);
+        assert_eq!(
+            !w.force[p.index()].units.is_empty(),
+            index >= r7,
+            "{stage:?}"
+        );
+    }
+
+    // Demotion returns each I_d within tolerance (before R5b drifts the unit strengths).
+    let (low, none) = tier::switch(&contact, p, Tier::Macro, 5000);
+    assert!(none.units.is_empty());
+    let back = tier::macro_of(&low.agg);
+    for (d, name) in DOMAINS.iter().enumerate() {
+        assert!(
+            within(back.power[d], POTENTIAL[d]),
+            "demote {name}: {} vs {}",
+            back.power[d],
+            POTENTIAL[d]
+        );
     }
 
     // Contact ends: the detail folds back into the macro form. Unit strengths drift in R5b
