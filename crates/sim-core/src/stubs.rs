@@ -9,7 +9,7 @@ use crate::ids::{EngagementId, PolityId, RegionId, SubjectIdx, Tick, UnitId, War
 use crate::pipeline::{PolityView, STAGES, Stage, TickCtx};
 use crate::rng::StreamKey;
 use crate::state::{
-    Cell, ControlChange, EngagementRecord, Event, EventKind, Order, OrderKind, World,
+    Cell, ControlChange, EngagementRecord, Event, EventKind, Order, OrderKind, Polity, World,
 };
 use crate::subsystems::ForceBlock;
 use rand::RngExt;
@@ -57,6 +57,8 @@ pub struct Knobs {
     pub swap_r6b: bool,
     /// ARC-025: the hook also writes this subject, which is outside its own range.
     pub rogue: Option<(PolityId, SubjectIdx)>,
+    /// ARC-083: WS-07's contact list, the macro polities that should hold force detail.
+    pub contacts: Vec<PolityId>,
 }
 
 impl StubBlock {
@@ -265,4 +267,31 @@ pub(crate) fn unit_walk(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
         unit.strength.set(&var, Breakdown::stock(s, flows), ctx);
     }
     force
+}
+
+/// ARC-080: the stub WS-03 in R7. Every alive polity's `gdp` and `population` grow by a uniform
+/// random step with a breakdown, whatever its tier.
+pub(crate) fn agg_walk(polities: &mut [Polity], ctx: &mut TickCtx) {
+    for p in polities.iter_mut().filter(|p| p.alive) {
+        for (purpose, (label, var)) in [
+            ("stub growth", &mut p.agg.gdp),
+            ("stub growth", &mut p.agg.population),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let key = StreamKey {
+                tag: "stub.agg",
+                entity: u64::from(p.id.0),
+                purpose: purpose as u32,
+            };
+            let step = ctx.rng(key).random::<f64>();
+            let flow = Term {
+                label: Cow::Borrowed(label),
+                value: step,
+                link: None,
+            };
+            var.set(Breakdown::stock(var.get(), vec![flow]));
+        }
+    }
 }

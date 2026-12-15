@@ -101,6 +101,13 @@ impl Content {
         Some(crate::ids::PolityId(i as u16))
     }
 
+    /// AI high-fidelity polities at start (WS-08a D13): the scenario's `AiHigh` override if it has
+    /// one, else `Setting.ai_high`, else `MAX_AI_HIGH` (ARC-056).
+    pub fn ai_high(&self) -> u8 {
+        let mut over = self.scenario.overrides.iter().map(|Override::AiHigh(n)| *n);
+        over.next().or(self.setting.ai_high).unwrap_or(MAX_AI_HIGH)
+    }
+
     /// Load and validate a scenario. On failure returns every error found (ARC-051).
     pub fn load(root: &Path, scenario_id: &str) -> Result<Self, ContentError> {
         let mut errs = Vec::new();
@@ -152,6 +159,7 @@ impl Content {
                 map: String::new(),
                 disclaimer: String::new(),
                 default_high: vec![],
+                ai_high: None,
             }),
             polities,
             ownership: parse(&set_dir.join("ownership.ron"), &mut errs).unwrap_or_default(),

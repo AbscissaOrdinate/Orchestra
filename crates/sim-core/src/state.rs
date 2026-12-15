@@ -290,6 +290,9 @@ pub enum OrderKind {
     /// Test stub order: sets the stub value; valid range [0, 1].
     #[cfg(any(test, feature = "stubs"))]
     StubSet { value: f64 },
+    /// Switches `Order.polity` to `tier`. R7 executes it, never an earlier stage (ARC-082, §3.8).
+    /// Appended after the stub variant (append-only, no format bump; M4f).
+    SetTier { tier: Tier },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

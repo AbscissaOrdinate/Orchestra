@@ -23,7 +23,7 @@ pub const TAGS: &[(&str, &str)] = &[
 
 /// Test-only stub subsystem tags (registered under the `stubs` feature, §3.4).
 #[cfg(any(test, feature = "stubs"))]
-const STUB_TAGS: &[&str] = &["stub.trace", "stub.burn", "stub.unit"];
+const STUB_TAGS: &[&str] = &["stub.trace", "stub.burn", "stub.unit", "stub.agg"];
 
 /// Debug and test builds: panics on a tag that is not in `TAGS` (ARC-035).
 #[cfg(any(debug_assertions, test, feature = "stubs"))]
