@@ -89,6 +89,6 @@ Write the answer in the last column, or say "defaults" in one message. A blank c
 | WS-02 `spc.*` registration | 430–439 | A |
 | WS-10 v0.2 | 440–449 | V |
 | WS-08c v0.3 (realism review; WLD-120–129 reserved too) | 450–459 | K |
-| WS-01 tax levers (`P-03-R5-R9_tax_levers.md`) | 470–479 | R |
+| WS-01 tax levers (`P-03-R5-R10_tax_regulation_levers.md`) | 470–479 | R |
 
 Proposal IDs keep the existing pattern `P-<target>-<issuer letter><n>`, continuing after the issuer's highest number in the ledger (e.g. WS-06's next is `P-02-D5`).
