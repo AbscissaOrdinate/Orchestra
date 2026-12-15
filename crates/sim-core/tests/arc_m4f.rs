@@ -56,10 +56,6 @@ fn set_macro(world: &mut World, p: PolityId, orbital: f64) {
     tier::store_macro(&mut world.polities[p.index()].agg, &m);
 }
 
-fn bytes<T: serde::Serialize>(x: &T) -> Vec<u8> {
-    postcard::to_stdvec(x).unwrap()
-}
-
 // ── ARC-080 ─────────────────────────────────────────────────────────────────
 
 /// ARC-080: after every tick every alive polity, High or Macro, has finite `Tracked` aggregates,
