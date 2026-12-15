@@ -71,10 +71,7 @@ fn arc_070_validate_reports_all_errors_nonzero_exit() {
     copy_dir(&content(), &dir);
     let setting = dir.join("settings/test/setting.ron");
     let text = std::fs::read_to_string(&setting).unwrap();
-    assert!(
-        text.contains("default_high: [\"polity.alder\", \"polity.birch\"]")
-            || text.contains("default_high")
-    );
+    assert!(text.contains("default_high:"));
     std::fs::write(
         &setting,
         text.replace("default_high:", "ai_high: Some(9), default_high:"),
