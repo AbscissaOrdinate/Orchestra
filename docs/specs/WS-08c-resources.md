@@ -1,5 +1,5 @@
 # WS-08c — Resources & Commodities
-Status: Approved v0.3 (Sean, 2026-12-10, #453, with the 2026-12-10 updates; v0.2 Approved 2026-12-02, #193 S6) · Parent: ConOps §3 (resources and commodities row), §4 (Solar System: off-Earth resources revealed by prospecting), §5 P-1/P-2/P-3/P-6/P-7, §6 resources row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-007, SYS-008, SYS-012 · Depends on: WS-08b v0.7 (bodies and generated-body truth, `space.positions`, facilities, `extractor_view`), WS-02 v1.6, WS-03 v0.9 (§2.2–2.3, §3.1, §3.3, §3.5, §3.6, §3.10, §3.13, §6.1–6.2), WS-04 v0.8 (§3.4 `gate_orders`, §4.4, §4.6 unrest R, §6.2, §6.4), WS-05 v0.8 (§3.7, §6.3), WS-06 v0.4 (§3.4, §4.2 access a_ij, §4.3.1 clauses), WS-07 v1.2 (§3.2 `EngagementRecord.cell`), WS-11 v0.6 (§4.11.1 warheads), WS-08a v0.6 (WLD-017, WLD-035, WLD-047), WS-09 v0.3 (§4.5.5 notifications) · Last updated: 2026-12-09
+Status: Approved v0.4 (Sean, 2026-12-10: P-08c-S1, applied by the WS-08b session in PR #100 at his request; v0.3 Approved 2026-12-10, #453; v0.2 Approved 2026-12-02, #193 S6) · Parent: ConOps §3 (resources and commodities row), §4 (Solar System: off-Earth resources revealed by prospecting), §5 P-1/P-2/P-3/P-6/P-7, §6 resources row, SYS-002, SYS-004, SYS-005, SYS-006, SYS-007, SYS-008, SYS-012 · Depends on: WS-08b v0.8 (bodies and generated-body truth, `space.positions`, facilities, `extractor_view`), WS-02 v1.6, WS-03 v0.9 (§2.2–2.3, §3.1, §3.3, §3.5, §3.6, §3.10, §3.13, §6.1–6.2), WS-04 v0.8 (§3.4 `gate_orders`, §4.4, §4.6 unrest R, §6.2, §6.4), WS-05 v0.8 (§3.7, §6.3), WS-06 v0.4 (§3.4, §4.2 access a_ij, §4.3.1 clauses), WS-07 v1.2 (§3.2 `EngagementRecord.cell`), WS-11 v0.6 (§4.11.1 warheads), WS-08a v0.6 (WLD-017, WLD-035, WLD-047), WS-09 v0.3 (§4.5.5 notifications) · Last updated: 2026-12-10
 Tiering: Core 27 SHALL · Full 0 SHOULD · annex: none (Full items are notes in §4.15)
 
 Owner: WS-08c owner chat (`prompts/WS-08c.md`). Interface partner: WS-03 (rent hook, prices).
@@ -7,6 +7,13 @@ Owner: WS-08c owner chat (`prompts/WS-08c.md`). Interface partner: WS-03 (rent h
 Tags: **[V]** checked against the cited source, or computed by `prototypes/ws08b-sol/sol.py` (marked "computed") · **[R]** recalled or secondary · **[D]** design choice. Every [R] and [D] number is a calibration starting point that M2(d) (§7.2) confirms or replaces.
 
 Requirement IDs: the rows moved from WS-08b v0.5 keep their IDs (WLD-057, WLD-058, WLD-074–092; no renumbering, D-18(c)). Section numbers §4.4–§4.8, §4.10–§4.12 are kept from WS-08b v0.5, so a cross-reference "WS-08b §4.6" resolves as "WS-08c §4.6". §4.1–§4.3 and §4.9 are WS-08b's. Decision IDs D3, D4, D7 and D9 are also kept.
+
+**v0.4 (2026-12-10; P-08c-S1 from WS-08b v0.8, approved by Sean and applied in WS-08b's PR #100 at his request so it resolves on merge):**
+- `body_deposits.ron`: `max_candidates` 85 → 100; `by_body` `res.volatiles` rules for the new canonical centaurs `body.chiron` and `body.chariklo` (p_exists 1.0, median 5000, sigma_ln 0.5, cost_ratio 2.0, as Rhea and Iapetus) [D]; n_body 30 → 32.
+- WS-08b's generation cap is now Σ max 34 (main belt in three zones; Hilda and Jupiter-irregular means 1.0). The §4.4 bound is therefore 32 + 2 × 34 = **100**, exactly `max_candidates`, with no headroom: content that adds a class or raises a max must raise `max_candidates` through a proposal first.
+- WLD-057: Chiron (discovered 1977) and Chariklo (1997) begin unknown like Charon. WLD-078/079 and §4.12 numbers are updated: deposits ≤ 182, subjects ≤ 282, beliefs ≈ 1.24 MB at the bound.
+- Still open for the WS-08c owner: P-08c-S2 (reserve scaling, binding before `res.pgm` pricing reaches gameplay; #257) and P-08c-S3 (telescopic detection thresholds; #258).
+- Core count unchanged (27 SHALL).
 
 **v0.3 (owner revision, 2026-12-09; approved by Sean 2026-12-10 with the updates below, #453; input: the realism review, Project doc `claude/WS-08c-v0.3-brief.md`; POAM #450):**
 - **Sean's 2026-12-10 updates (applied in this PR):** (1) stockpiling: only high-fidelity polities' AI stockpiles in Core, preemptively where they import and longer after a shortfall; macro polities never; the player can always pay (§4.8.1). (2) Tagged demand has two terms per tag: **program spend** (fissile: weapons, reactors, production) and an **industrial-base** term, GDP × the number of tagged techs the polity has fielded (critical minerals' tech-level proxy; fissile's reactor fleet) (§4.13); `gdp_demand_share` only sets the 1955 split (fissile 0.2, critical 0.1). (3) `res.critical` is also off Earth: lunar KREEP rare earths and Psyche's cobalt-nickel (§6). Off-Earth hydrocarbons stay out: Titan's methane is propellant feedstock, carried by `res.volatiles` (D3). (4) Stockpile releases are Core (thin): stock above target is sold to the world market over `stock_release_months`, adding to world supply and lowering the price (SPR analog) (§4.13). (5) Display names "Rare earths" (`res.critical`) and "Noble metals" (`res.pgm`); He-3 becomes the broader "fusion fuels" note (Full, §4.15). (6) Content, schema and tests landed with the spec (#452 folded in); WS-08b content: a Centaur class in `gen_rules.ron` and verified Psyche sources in `bodies.ron` (P-08b-K2, accepted by Sean).
@@ -19,7 +26,7 @@ Requirement IDs: the rows moved from WS-08b v0.5 keep their IDs (WLD-057, WLD-05
 - **S3–S5, He-3, producer quotas, OQ-S6: Full notes** (§4.15). The industrial-capacity source of S3 is a reserved field `industrial` on the `StrategicFeed` content type, `None` in Core content.
 - **Rejected in the review (recorded, not reopened):** a rare-earth rent line, splitting metals, gold (monetary, WS-03, out), water on Earth (no environment model), antimatter (not a deposit), other exotics (WS-05 tech, not deposits).
 - **New Core rows** WLD-120–124 (strategic feeds, tagged demand, PGM, outages, stockpile; IDs reserved to avoid the WS-08b crewed wave); reworded WLD-075, 076, 078, 079, 107. Two new `wld.*` kinds (§3.7). Header: Core 27 · Full 0.
-- **Budget (§4.12):** 6 kinds (5 priced), ≤ 152 deposits (82 Earth + 70 off Earth), ≤ 222 subjects, beliefs ≈ 0.98 MB (1.11 MB at the `max_candidates` ceiling).
+- **Budget (§4.12):** 6 kinds (5 priced), ≤ 182 deposits (82 Earth + 100 off Earth, v0.4), ≤ 282 subjects, beliefs ≈ 1.24 MB at the bound, which equals the `max_candidates` ceiling (v0.3: 152, 222, 0.98 MB).
 - **Content and code (#452, folded into this PR on 2026-12-10):** `kinds.ron`, `size_classes.ron`, `body_deposits.ron`, `resources.ron`, the new `strategic.ron` and `params.ron`, the `Mechanic` enum, loaders, WLD-075 validation and the M4d count tests.
 - **#294 fixed:** the header now records v0.2 as approved.
 - **Outbound:** P-02-K2, P-03-K2, P-04-K2, P-05-K2, P-06-K2, P-08b-K1, P-08b-K2, P-09-K1, P-11-K1, P-CON-K1 (§8.3).
@@ -235,7 +242,7 @@ Every WS-03 v0.8 input row (§2.2–2.3) and ECO row that reads WS-08c, against 
 
 **Deposit truth.** With probability p_dry the deposit is barren (size = 0.001 × median); otherwise ln S ~ N(ln median, σ). Grade g ~ LogNormal(0, grade_sigma). Difficulty δ = Π qualifier difficulty × LogNormal(0, 0.2). Off-Earth: exists with p_exists, S as above (generated bodies scale the median by D³, from WS-08b's generated-body truth), and the cost ratio ln(δ/g) ~ N(ln cost_ratio, 0.5).
 
-**Candidate bound.** Off-Earth candidates per world ≤ n_body + m × Σ_classes max, where n_body is the number of `by_body` rules, m the most `by_composition` rules matching one composition, and Σ max the WS-08b generation cap: 30 + 2 × 20 = 70 for the v0.3 content (v0.2: 27 + 2 × 18 = 63). v0.3 adds three real-body rules (Psyche pgm and critical, Moon critical); Metallic now matches 2 composition rules (metals, pgm), as Carbonaceous already did, so m stays 2; WS-08b's Σ max rises 18 → 20 with the Centaur class (P-08b-K2) [V: computed, `sol.py`]. A Metallic critical (cobalt) rule was left out so m stays 2 [D]. Content whose bound exceeds `max_candidates` (85) fails to load, which keeps beliefs inside the §4.12 budget whatever content adds (#119).
+**Candidate bound.** Off-Earth candidates per world ≤ n_body + m × Σ_classes max, where n_body is the number of `by_body` rules, m the most `by_composition` rules matching one composition, and Σ max the WS-08b generation cap: 32 + 2 × 34 = 100 for the v0.4 content (v0.3: 30 + 2 × 20 = 70; v0.2: 27 + 2 × 18 = 63) [V: computed, `sol.py`]. v0.3 added three real-body rules (Psyche pgm and critical, Moon critical); Metallic matches 2 composition rules (metals, pgm), as Carbonaceous does, so m stays 2. v0.4 adds the Chiron and Chariklo volatiles rules (P-08c-S1), and WS-08b v0.8 raised Σ max to 34. A Metallic critical (cobalt) rule was left out so m stays 2 [D]. Content whose bound exceeds `max_candidates` (100 since v0.4; the default content sits exactly at it) fails to load, which keeps beliefs inside the §4.12 budget whatever content adds (#119).
 
 ### 4.5 World commodity price (per kind with `CommodityFactor` or `Rent`)
 
@@ -346,11 +353,11 @@ WS-08c's R2 shares WS-08's 5 ms per tick (WS-02 §5); WLD-099 (WS-08b) checks th
 
 | Work | Estimate [D] |
 |---|---|
-| R2 resources: ≤ 152 deposits × ~40 flops (v0.3: outage draw), 5 price kinds × ≤ 55 polities, ≤ 100 survey runs; strategic allocation 2 tags × 55 × 55 ≈ 6,000 flops | ≪ 0.1 ms |
+| R2 resources: ≤ 182 deposits (v0.4) × ~40 flops (v0.3: outage draw), 5 price kinds × ≤ 55 polities, ≤ 100 survey runs; strategic allocation 2 tags × 55 × 55 ≈ 6,000 flops | ≪ 0.1 ms |
 
-Snapshot: `resources` ≈ 115 kB (v0.2: ≈ 80 kB): 5 prices + 10 world demand/capacity, ≤ 152 deposit outputs with cum, dev, owner and `DevPlan` (16 B) and `Outage` (16 B), 55 × {rent, V_res, extraction_va} as `Tracked` at ≈ 240 B, 55 × 2 `StrategicState` (≈ 290 B each with its `Tracked`), plus plain split fields, survey runs and discoveries [D: computed]. Deposit truth ≈ 17 kB lives in `Truth`.
+Snapshot: `resources` ≈ 115 kB (v0.2: ≈ 80 kB): 5 prices + 10 world demand/capacity, ≤ 182 deposit outputs (v0.4; the 115 kB figure was computed for 152 and is not recomputed) with cum, dev, owner and `DevPlan` (16 B) and `Outage` (16 B), 55 × {rent, V_res, extraction_va} as `Tracked` at ≈ 240 B, 55 × 2 `StrategicState` (≈ 290 B each with its `Tracked`), plus plain split fields, survey runs and discoveries [D: computed]. Deposit truth ≈ 17 kB lives in `Truth`.
 
-Beliefs: ≤ 222 subjects (82 Earth + 2 × 70 off Earth) × 55 polities × ~80 B ≈ 0.98 MB [D: computed] (v0.2: 192, 0.84 MB); at the `max_candidates` ceiling (82 + 2 × 85 = 252 subjects) ≈ 1.11 MB. WS-02's memory row is updated by P-02-K2.
+Beliefs: ≤ 282 subjects (82 Earth + 2 × 100 off Earth) × 55 polities × ~80 B ≈ 1.24 MB [D: computed] (v0.4; v0.3: 222, 0.98 MB; v0.2: 192, 0.84 MB). The bound equals the `max_candidates` ceiling. WS-02's memory row is updated by P-02-K2 and P-02-S3; P-02-S4 (non-binding) would store off-Earth beliefs for the 6 high-fidelity polities only.
 
 ### 4.13 Strategic feeds and stockpiles (v0.3; R1, R2, S2)
 
@@ -421,13 +428,13 @@ Verification: **P** = prototype check in `prototypes/ws08b-sol/sol.py`; **M2** =
 | ID | Requirement | Acceptance criterion (testable) | Trace | Ver. | Tier |
 |---|---|---|---|---|---|
 | **Discovery and body visibility** ||||||
-| WLD-057 | Generated bodies, and template bodies discovered after the start, SHALL begin unknown; other template bodies SHALL be public. | At tick 0, every polity's view lists every template body except Charon and no generated body. A generated body appears in a polity's view only after a telescopic discovery, a `SharedDiscovery` partner's discovery (same tick) or the 12-month publication lag. With no survey at all, Charon appears in every view in 1978-01. | P-1, P-2, WS-08b G-1a | M4 | Core |
+| WLD-057 | Generated bodies, and template bodies discovered after the start, SHALL begin unknown; other template bodies SHALL be public. | At tick 0, every polity's view lists every template body except Charon, Chiron and Chariklo, and no generated body. A generated body appears in a polity's view only after a telescopic discovery, a `SharedDiscovery` partner's discovery (same tick) or the 12-month publication lag. With no survey at all, Charon appears in every view in 1978-01, Chiron in 1977-01 and Chariklo in 1997-01 (v0.4). | P-1, P-2, WS-08b G-1a | M4 | Core |
 | **Resources** ||||||
 | WLD-075 | The taxonomy SHALL have exactly the six kinds, each with ≥ 1 mechanic; every `StrategicFeed` mechanic SHALL name a `strategic.ron` tag carried by no other kind; the code SHALL name no kind or tag (v0.3). | Default content: 6 kinds, 2 strategic tags. Fixtures each rejected with one error: a kind with `mechanics: []`; `StrategicFeed { tag: "unobtainium" }`; two kinds carrying one tag; a `StrategicFeed` entry with `industrial: Some(..)` (reserved, §4.15). CI grep finds no `res.` ID and no `strategic.ron` tag as a string literal in `crates/*/src/` (ARC-010). | D3, D11, P-6 | M4 | Core |
 | WLD-076 | Resource tags SHALL follow the grammar. | The 82 default tags load (v0.3: 66 + 11 critical + 5 pgm). A fixture with `oil.giant`, `metals.supergiant` and `hydrocarbons.major.underwater` reports exactly 3 errors naming kind, size class and qualifier. A tag on a sea zone is rejected (WLD-010). | §4.4 | M4 | Core |
 | WLD-077 | Earth deposit truth SHALL follow the prior. | 10⁴ seeds, `hydrocarbons.giant`: barren share within p_dry ± 0.01; among the rest, mean ln S within 0.02 and σ within 3% of content. Deposit truth depends only on (seed, deposit ID) (ARC-034 pattern). Reordering the tags of a region, or inserting a new tag before existing ones, leaves every existing deposit's ID and truth bit-identical. | P-1, SYS-005, SYS-007 | M4 | Core |
-| WLD-078 | Off-Earth candidates SHALL follow `body_deposits.ron` within the content bound. | Every real-body rule creates one candidate; a generated Metallic body gets a metals and a pgm candidate whose medians scale with D³. Over 10⁴ seeds, candidates per world ≤ the §4.4 bound (70 for default content, v0.3). A fixture whose bound exceeds `max_candidates` fails to load with one error naming both numbers. | §4.4, #119 | M4 | Core |
-| WLD-079 | Belief subjects SHALL stay within budget. | Default content, any seed: deposits ≤ 152 (82 + 70) and subjects ≤ 222 (82 + 2 × 70) (v0.3). | §4.12, WS-02 §5 | P, M4 | Core |
+| WLD-078 | Off-Earth candidates SHALL follow `body_deposits.ron` within the content bound. | Every real-body rule creates one candidate; a generated Metallic body gets a metals and a pgm candidate whose medians scale with D³. Over 10⁴ seeds, candidates per world ≤ the §4.4 bound (100 for default content, v0.4; v0.3: 70). A fixture whose bound exceeds `max_candidates` fails to load with one error naming both numbers. | §4.4, #119 | M4 | Core |
+| WLD-079 | Belief subjects SHALL stay within budget. | Default content, any seed: deposits ≤ 182 (82 + 100) and subjects ≤ 282 (82 + 2 × 100) (v0.4; v0.3: 152 and 222). | §4.12, WS-02 §5 | P, M4 | Core |
 | WLD-080 | Start beliefs SHALL follow knowledge qualifiers. | At tick 0: a `known` deposit has `Some` for every polity with an identical belief (one `P_PUBLIC` draw, ARC-035); a `suspected` one has the prior for all; an `unknown` one (West Siberia) is `None` for all; every off-Earth subject is `None`. | §4.8 | M4 | Core |
 | **Price and rent hook** ||||||
 | WLD-058 | Extraction value added SHALL be published per polity for WS-03's `extraction_share`. | Unit: extraction_va_i = Σ p_k g_d q_d e_i/P_i within 1e-12, with per-kind terms summing exactly (ARC-041); a polity with no producing deposit has 0; extraction_va ≥ ρ_i whenever every margin is ≥ 0. | §4.6, WS-04 OQ-G11 | M4 | Core |
@@ -470,7 +477,7 @@ Tier notes (v0.2, owner pass against README § Tiering): all 22 rows are Core. v
 | `maps/earth/resources.ron` | `[(RegionId, [tag])]` | 51 regions, 82 tags (v0.3: +5 regions, +16 tags) |
 | `core/resources/kinds.ron` | `ResourceKind { id, name, unit, mechanics, on_earth, off_earth, price_ref, cost_ref, fg_loading, demand_elasticity, intensity_decline, extraction_rate, dev_months, capex_months, t_per_unit: Option<f64>, gdp_demand_share, outage: Option<OutageRule { hazard, cut_alpha, cut_beta, len_median, len_sigma }> }` (`t_per_unit` required: tonnes per kind unit, `None` where there is no off-Earth use; v0.3 adds the last two, both required; `mechanics` uses `StrategicFeed { tag }` in place of `NuclearFeed`) | 6 |
 | `core/resources/size_classes.ron` | `SizeClasses { classes: [SizeClass { kind, id, median, sigma_ln, p_dry, grade_sigma }], dry_fraction, qualifiers: [Qualifier { id, difficulty, requires }], knowledge }` | 16 classes, 3 location qualifiers |
-| `core/resources/body_deposits.ron` | `BodyDeposits { by_body, by_composition, composition_scale, max_candidates }` | 30 + 7 rules |
+| `core/resources/body_deposits.ron` | `BodyDeposits { by_body, by_composition, composition_scale, max_candidates }` | 32 + 7 rules (v0.4) |
 | `core/resources/strategic.ron` (v0.3) | `[StrategicFeed { tag, name, k_cost, units_per_rc, units_per_gdp, stock_max_months, industrial: Option<IndustrialSource { capability }> }]` | 2 |
 | `core/resources/params.ron` (v0.3) | `ResourceParams { outage_k_unrest, outage_k_war, outage_len_cap, stock_fill_months, stock_release_months, ai_stock_months, ai_stock_months_shock, ai_shock_window, ai_stock_below, shortfall_band: (f64, f64), disruption_public_share }` | 1 |
 | `core/resources/surveys.ron` | `Survey { id, target: Region\|Deposit\|Sky\|Body, requires, months, cost, sigma_size, sigma_cost, p_discover, note }` | 6 |
@@ -516,6 +523,7 @@ Off Earth: `by_body` gains `("body.psyche", "res.pgm", Rule(p_exists: 0.7, media
 |---|---|
 | Candidates and subjects (v0.2 content) | Earth 66 tags; real off-Earth candidates 27; generated ≤ 36 (2 × 18); subjects ≤ 192 |
 | v0.3 content, `sol.py` 2026-12-10 (2,000 seeds) | Earth 82 tags; real off-Earth candidates 30; generated ≤ 40 (2 rules per composition × Σ max 20); off-Earth bound 70 (≤ `max_candidates` 85); deposits ≤ 152; subjects ≤ 222. With centaurs: generated bodies mean 11.24, max 19; bodies max 51, nodes max 72, directed edges max 940 (WS-08b WLD-056's bodies ≤ 50 needs P-08b-K2) |
+| v0.4 content, `sol.py` 2026-12-10 (2,000 seeds) | Earth 82 tags; real off-Earth candidates 32; generated ≤ 68 (2 × Σ max 34); off-Earth bound 100 = `max_candidates` 100; deposits ≤ 182; subjects ≤ 282 |
 
 ### 7.2 M2(d) plan: rent hook and price block
 
@@ -590,6 +598,14 @@ v0.3 inbound: no ledger row targets WS-08c. The input is the 2026-12-09 realism 
 | WS-02, WS-03, WS-04, WS-05, WS-06, WS-08b (K1; K2 text: WLD-053/056, §4.1), WS-09, WS-11, WS-01 | answer their K row at their next revision (#451) |
 | Claude Code (this PR) | content, schema, loaders, WLD-075 validation, M4d count tests, prototypes (#452 done) | done |
 | M2(d) | items 9–11 (#25) |
+
+### 8.4 Inbound answered (v0.4, 2026-12-10)
+
+| ID | Target here | Disposition | Source |
+|---|---|---|---|
+| P-08c-S1 | §4.4, §4.12, WLD-057, WLD-078/079; `body_deposits.ron` | **Applied (v0.4)** by the WS-08b session in PR #100 at Sean's request; bound 100 rather than the proposal's first figure of 92, because WS-08b's Σ max rose to 34 | WS-08b v0.8 §8 |
+| P-08c-S2 | §4.4 reserve calibration | Open, owner (#257): binding before `res.pgm` pricing reaches gameplay | WS-08b v0.8 §8 |
+| P-08c-S3 | §4.8, `surveys.ron` | Open, owner (#258) | WS-08b v0.8 §8 |
 
 ## 9. Open questions
 
