@@ -19,8 +19,18 @@ pub struct Scenario {
     pub start: (i32, u32),
     pub end: (i32, u32),
     #[serde(default)]
-    pub overrides: Vec<String>,
+    pub overrides: Vec<Override>,
 }
+
+/// Scenario overrides (WS-02 §6, ARC-056). Further overrides are added by spec revision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+pub enum Override {
+    /// Replaces `Setting.ai_high` at worldgen; n ≤ `MAX_AI_HIGH`.
+    AiHigh(u8),
+}
+
+/// Most AI high-fidelity polities at start: the player + 5 = the benched 6 (WS-08a D13, D-17a).
+pub const MAX_AI_HIGH: u8 = 5;
 
 // ───────────────────────────── map ─────────────────────────────
 
@@ -92,6 +102,10 @@ pub struct Setting {
     pub map: String,
     pub disclaimer: String,
     pub default_high: Vec<String>,
+    /// AI high-fidelity polities at start (D13); absent = `MAX_AI_HIGH`. Left out of the content
+    /// hash when absent, so content that doesn't set it keeps its hash (and the ARC-062 fixture).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_high: Option<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

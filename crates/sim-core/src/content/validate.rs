@@ -188,6 +188,20 @@ pub fn validate(c: &Content, errs: &mut Vec<String>) {
             ));
         }
     }
+    if c.setting_parsed && s.ai_high.is_some_and(|n| n > MAX_AI_HIGH) {
+        errs.push(format!(
+            "setting.ron: ai_high {} exceeds {MAX_AI_HIGH}",
+            s.ai_high.unwrap_or_default()
+        ));
+    }
+    for Override::AiHigh(n) in &c.scenario.overrides {
+        if *n > MAX_AI_HIGH {
+            errs.push(format!(
+                "scenario {}: AiHigh({n}) exceeds {MAX_AI_HIGH}",
+                c.scenario.id
+            ));
+        }
+    }
     if s.default_high.len() > 5 {
         errs.push("setting.ron: default_high exceeds 5 AI high-fidelity polities".into());
     }

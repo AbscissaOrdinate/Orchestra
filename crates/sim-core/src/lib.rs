@@ -30,6 +30,8 @@ pub use explain::{
 pub use graph::Graph;
 pub use history::{HISTORY_STEPS, History, HistoryConfig, HistoryError, Source};
 pub use ids::*;
+#[cfg(any(test, feature = "stubs"))]
+pub use pipeline::step_through;
 pub use pipeline::{PolityView, STAGES, Stage, TickCtx, TickReport, step, step_capture};
 pub use rng::{RngFactory, StreamKey, TAGS, WorldgenKey, WorldgenRng};
 pub use save::{
@@ -44,10 +46,14 @@ pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
 
-/// Hash of a new world for `seed`, shown by the Tauri stub (ARC-100).
-///
-/// Placeholder until M4e/M4f: blake3 of the seed's little-endian bytes. It becomes
-/// `state_hash` of the tick-0 world so that it matches `orchestra run --ticks 0 --seed <seed>`.
-pub fn new_world_hash(seed: u64) -> String {
-    blake3::hash(&seed.to_le_bytes()).to_hex().to_string()
+/// Hash of a new world for the Tauri stub (ARC-100, POAM #37): the tick-0 `state_hash` of
+/// `scenario` under `content_root`, generated with no player. It equals what
+/// `orchestra run --content <root> --scenario <scenario> --seed <seed> --ticks 0` prints.
+pub fn new_world_hash(
+    content_root: &std::path::Path,
+    scenario: &str,
+    seed: u64,
+) -> Result<String, ContentError> {
+    let world = worldgen(&Content::load(content_root, scenario)?, seed)?;
+    Ok(hash_hex(&state_hash(&world)))
 }
