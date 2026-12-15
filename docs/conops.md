@@ -2,12 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Status | Baseline v0.8 (WS-01 decision session #350, 2026-12-09: D-19, D-20). Approved by Sean 2026-12-09 with WS-01's recommendations as defaults (POAM #354) |
+| Status | Baseline v0.9 (WS-01, 2026-12-15, #462: playtest order in §10, D1 decided by Sean 2026-12-10, #297). v0.8 (D-19, D-20) approved by Sean 2026-12-09 with WS-01's recommendations as defaults (POAM #354). v0.9 is a §10 text change only: no requirement, tier or scope changes |
 | Owner | Sean |
 | Workstream | WS-01 |
-| Last updated | 2026-12-09 |
+| Last updated | 2026-12-15 |
 
 This is the top-level design document. Workstream specs (`docs/specs/`) derive from it and trace back to the `SYS-` requirements in §9. If a spec conflicts with this document, this document wins until it is formally revised (see `CLAUDE.md`).
+
+**v0.9 (2026-12-15, WS-01, branch `ws01/m4-plan`, POAM #462, #490):** §10 records the playtest order from `docs/playtest-roadmap.md` §3 (Sean decided D1 on 2026-12-10, #297): PT-0/PT-1/PT-2 are inserted before M5-rest, G1 and M7. M4f–M4h do not wait on #351–#353. No other section changes.
 
 **v0.8 (2026-12-09, WS-01 decision session #350, branch `ws01/crewed-playable`):** **D-19** thin crewed spaceflight is Core: crewed spacecraft and a crewed lander, stations and bases as crewed habitats, crewed milestones that raise the flying polity's legitimacy and drive the AI's space race, crew loss as a Critical notification (§3 space row, §6 space row; P-CON-R12). **D-20** the Core playable polities are Atlantica and Donovia; making every nation-state playable is Full (§1, §3 playable-polity row, SYS-001; P-CON-R13). SYS-010 keeps the first-crewed-landing band; P-CON-V1 (a) withdrawn, (b) applied: OQ-9 closed. Ripple P-05-R8, P-08b-R2, P-06-R6, P-04-R12, P-11-R3, P-08a-R4, P-09-R3, P-10-R3 (wave plan `prompts/response/crewed-playable.md`). Decisions are logged in `prompts/WS-01-reform.md` §6.2.
 
@@ -209,7 +211,12 @@ All `SYS-` rows are Core.
 | WS-11 | Force design, manpower, basing, munitions, strategic forces | Design → prototype → code |
 | WS-12 | Nonstate actors and covert action (Full; no spec until after M8) | Design → code |
 
-**Order from here (v0.8):** D-19/D-20 ripple waves (`prompts/response/crewed-playable.md`, #351) → WS-10 v0.2 (#352) → WS-10 readiness sweep (#197 part B, #353) → M4f/M4g → M2 → M5 → G1 → M6 → G2 → M7 → M8. WS-10 runs throughout; WS-12 starts after M8.
+**Order from here (v0.9, D1 decided by Sean 2026-12-10, #297; roadmap `docs/playtest-roadmap.md` §3):** response waves → PT-0 (the prototype playtest, in parallel with the WS-10 gates) → M4f/M4g/M4h → M2 freeze → M5-lite + M6-lite (player path) + the `orchestra play` console → **PT-1** → M5 rest (macro polities, AI) → G1 → M6 rest → G2 → M7 → **PT-2** → M8. WS-10 runs throughout; WS-12 starts after M8.
+
+- **Response waves** are the D-19/D-20 ripple waves (`prompts/response/crewed-playable.md`, #351), WS-10 v0.2 (#352) and the WS-10 readiness sweep (#197 part B, #353).
+- **M4f–M4h do not wait on #351–#353.** They have no WS-02 dependency; the `spc.*` kinds register later in the A-letter wave (IDs 430–439) as a table addition. M4g and M4h use WS-02 v1.7 once Sean approves it (#495, #496).
+- **Cost and risk (roadmap §3):** G1 moves later by the size of M6-lite. Single-polity play cannot show multi-polity loops; G1 and G2 still catch those.
+- **Milestones:** PT0, PT1 and PT2 are in the POAM milestone table with their exit criteria.
 
 ## 11. Open questions
 
