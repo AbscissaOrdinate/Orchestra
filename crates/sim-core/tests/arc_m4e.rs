@@ -186,61 +186,180 @@ fn arc_062_other_platform_loads() {
     assert_eq!(state_hash(&loaded.world), state_hash(&s.world));
 }
 
-/// ARC-062 fixture: a tiny fixed world (tick-0 worldgen of the test setting: uniform draws only,
-/// no transcendental functions, so identical on every platform) with one of each other serialized
-/// type. Fails if a serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with
-/// `ORCHESTRA_BLESS=1` to write the fixture for a new version.
+/// A tick-1 world and `Recorder` for the fixture, holding a value of every serialized type, so
+/// that a change to any of them changes the bytes. Hand-filled on tick-0 worldgen: no tick runs,
+/// so no transcendental function is called.
+#[cfg(not(feature = "lazy-inline"))]
+fn filled(tick0: &World) -> (World, Recorder) {
+    let (alder, birch) = (PolityId(0), PolityId(1));
+    let mut world = tick0.without_start_priors(1); // one known belief per polity
+    world.header.tick = Tick(1);
+    world.header.player = Some(birch);
+    world.header.delegation[..3].copy_from_slice(&[
+        Delegation::Manual,
+        Delegation::Advisor,
+        Delegation::Auto,
+    ]);
+    let key = |owner| VarKey {
+        owner,
+        block: "block".into(),
+        field: "field".into(),
+    };
+    let breakdown = |value| {
+        Breakdown::sum(vec![Term {
+            label: "term".into(),
+            value,
+            link: Some(key(Owner::World)),
+        }])
+    };
+    let agg = &mut world.polities[0].agg;
+    let vars = [
+        &mut agg.gdp,
+        &mut agg.population,
+        &mut agg.military_power,
+        &mut agg.orbital_assets,
+        &mut agg.gdp_official,
+        &mut agg.gov_debt,
+        &mut agg.treasury,
+    ];
+    for (i, var) in vars.into_iter().enumerate() {
+        var.set(breakdown(i as f64 + 0.5));
+    }
+    world.force[0].units.push(sim_core::subsystems::StubUnit {
+        id: UnitId(3),
+        strength: Lazy::init(breakdown(0.75)),
+    });
+    let change = ControlChange {
+        region: RegionId(2),
+        from: alder,
+        to: birch,
+    };
+    let record = |id, cell| EngagementRecord {
+        id: EngagementId(id),
+        war: WarId(4),
+        cell,
+        control: vec![change],
+        polity: alder,
+        unit: UnitId(3),
+        destroyed: true,
+    };
+    world.engagements = vec![
+        record(0, Cell::Region(RegionId(2))),
+        record(1, Cell::Node(NodeId(1))),
+    ];
+    world.control.controller[2] = Some(birch);
+    world.events = [
+        EventKind::OrderRejected {
+            polity: birch,
+            index: 5,
+            ai: true,
+            reason: "reason".into(),
+        },
+        EventKind::UnitRemoved {
+            polity: alder,
+            unit: UnitId(3),
+            engagement: 6,
+        },
+        EventKind::RegionControlChanged {
+            region: RegionId(2),
+            from: alder,
+            to: birch,
+            engagement: EngagementId(7),
+        },
+    ]
+    .map(|kind| Event {
+        tick: Tick(0),
+        kind,
+    })
+    .into();
+    let owners = [
+        Owner::World,
+        Owner::Polity(birch),
+        Owner::Region(RegionId(2)),
+        Owner::Body(BodyId(3)),
+        Owner::Unit(UnitId(4)),
+        Owner::Deposit(DepositId(5)),
+        Owner::Facility(FacilityId(6)),
+        Owner::Node(NodeId(7)),
+    ];
+    let severities = [Severity::Info, Severity::Warning, Severity::Critical];
+    let audiences = [Audience::Public, Audience::Polity(birch)];
+    let notify = |(i, subject): (usize, Owner)| Notification {
+        kind: "kind".into(),
+        severity: severities[i % 3],
+        audience: audiences[i % 2],
+        tick: Tick(9),
+        source: "source".into(),
+        link: Some(key(subject.clone())),
+        subject,
+    };
+    world.notifications = owners.into_iter().enumerate().map(notify).collect();
+    world.observations = vec![Observation {
+        polity: birch,
+        subject: SubjectIdx(2),
+        value: 1.5,
+        noise_sigma: 0.25,
+        source: "source".into(),
+    }];
+    // `Recorder`'s fields are private; its bytes are (keys, values, log).
+    let keys = vec![key(Owner::Polity(birch)), key(Owner::World)];
+    let parts = (keys, vec![Some(2.5), None], &world.notifications);
+    let recorder = postcard::from_bytes(&postcard::to_stdvec(&parts).unwrap()).unwrap();
+    (world, recorder)
+}
+
+/// ARC-062 fixture: a tiny fixed world (tick-0 worldgen of the test setting, which draws only
+/// uniforms, then hand-filled by `filled`), so it is identical on every platform. Fails if a
+/// serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with `ORCHESTRA_BLESS=1` to
+/// write the fixture for a new version.
 ///
-/// The fixture holds what a build without `stubs` writes (POAM #47). Every test build turns
-/// `stubs` on, so the test compares `World::plain_bytes`; `save_v3.hash` is that world's state
-/// hash, which `ci/arc_062_fixture_plain_build.sh` compares with the real, stub-free binary.
-/// Skipped under `lazy-inline`, which changes the `World` layout too (POAM #83).
+/// The fixture has the layout of a build without `stubs` (POAM #47). Every test build turns
+/// `stubs` on, so the test compares `World::plain_bytes`. `save_v3.hash` is the state hash of the
+/// unfilled tick-0 world, which `ci/arc_062_fixture_plain_build.sh` compares with the real,
+/// stub-free binary. Skipped under `lazy-inline`, which changes the `World` layout too (#83).
 #[cfg(not(feature = "lazy-inline"))]
 #[test]
 fn arc_062_fixture_matches_current_types() {
-    let world = start(7).without_start_priors();
+    let tick0 = start(7);
+    let hash = blake3::hash(&tick0.without_start_priors(0).plain_bytes());
+    let hash = format!("{}\n", hash.to_hex());
+    let (world, recorder) = filled(&tick0);
     let header = SaveHeader {
         sim_core: "fixture".into(),
         platform: "fixture".into(),
         ..SaveHeader::new(&world)
     };
     assert_eq!(header.codec, Codec::None);
+    let modes = [Delegation::Manual, Delegation::Advisor, Delegation::Auto];
+    let delegate = |s: Subsystem| OrderKind::SetDelegation {
+        subsystem: s,
+        mode: modes[s.index() % 3],
+    };
+    let stockpile = OrderKind::SetStockpileTarget {
+        tag: TagIdx(1),
+        months: 6.5,
+    };
+    let tiers = [Tier::High, Tier::Macro].map(|tier| OrderKind::SetTier { tier });
+    let kinds = tiers.into_iter().chain(Subsystem::ALL.map(delegate));
     let order = |kind| Order {
-        polity: PolityId(0),
+        polity: PolityId(1),
         tick: Tick(0),
         kind,
     };
     let log = InputLog {
-        orders: vec![
-            order(OrderKind::SetTier { tier: Tier::Macro }),
-            order(OrderKind::SetDelegation {
-                subsystem: Subsystem::Spc,
-                mode: Delegation::Auto,
-            }),
-            order(OrderKind::SetStockpileTarget {
-                tag: TagIdx(1),
-                months: 6.5,
-            }),
-        ],
+        orders: kinds.chain([stockpile]).map(order).collect(),
         checkpoints: vec![(Tick(12), [7; 32])],
     };
-    let mut history = History::new(world.clone(), HistoryConfig::default()).unwrap();
-    history.record(&[VarKey {
-        owner: Owner::Polity(PolityId(1)),
-        block: "agg".into(),
-        field: "gdp".into(),
-    }]);
-    history.note("fixture note").unwrap();
-    let Save {
-        recorder, notes, ..
-    } = history.save();
+    let notes = vec![Note {
+        tick: Tick(1),
+        text: "fixture note".into(),
+    }];
 
     // A stub-free save: the parts in order, with the world in its stub-free form.
     let head = postcard::to_stdvec(&header).unwrap();
     let plain = world.plain_bytes();
     let tail = postcard::to_stdvec(&(&log, &recorder, &notes)).unwrap();
     let bytes = [&head[..], &plain, &tail].concat();
-    let hash = format!("{}\n", blake3::hash(&plain).to_hex());
 
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let path = fixtures.join(format!("save_v{SAVE_FORMAT_VERSION}.bin"));

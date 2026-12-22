@@ -170,27 +170,26 @@ impl World {
         self.observations = std::mem::take(ctx.observations);
     }
 
-    /// This tick-0 world with every belief unknown and no stub block, as postcard bytes: exactly
-    /// what a build without `stubs` writes. The ARC-062 fixture is compared in this form, since
-    /// every test build turns `stubs` on (POAM #47). `stub` is the last field, so its bytes are
-    /// the tail.
+    /// This world as a build without `stubs` writes it: postcard bytes without the stub block,
+    /// which is the last field. The ARC-062 fixture has this layout, and every test build turns
+    /// `stubs` on (POAM #47).
     #[cfg(any(test, feature = "stubs"))]
     pub fn plain_bytes(&self) -> Vec<u8> {
-        let plain = self.without_start_priors();
-        let mut bytes = postcard::to_stdvec(&plain).expect("World serializes");
-        let stub = postcard::to_stdvec(&plain.stub).expect("StubBlock serializes");
+        let mut bytes = postcard::to_stdvec(self).expect("World serializes");
+        let stub = postcard::to_stdvec(&self.stub).expect("StubBlock serializes");
         bytes.truncate(bytes.len() - stub.len());
         bytes
     }
 
-    /// This world without the start priors the stubs add (`stubs::initial_prior`).
+    /// This world with every belief from subject `from` on unknown. `from = 0` undoes the start
+    /// priors the stubs add (`stubs::initial_prior`).
     #[cfg(any(test, feature = "stubs"))]
-    pub fn without_start_priors(&self) -> World {
+    pub fn without_start_priors(&self, from: u32) -> World {
         let mut plain = self.clone();
-        let subjects = self.header.subject_ranges.iter().map(|r| r.len).sum();
+        let subjects: u32 = self.header.subject_ranges.iter().map(|r| r.len).sum();
         let mut writer = BeliefsWriter::all(&mut plain.beliefs);
         for p in &self.polities {
-            for s in 0..subjects {
+            for s in from..subjects {
                 writer.set(p.id, crate::ids::SubjectIdx(s), None);
             }
         }

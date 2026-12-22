@@ -252,7 +252,8 @@ impl History {
         }
     }
 
-    /// The world of a stored save; `None` if its file is missing, corrupt or not of this run.
+    /// The world of a stored save; `None` if its file is missing, corrupt, or of
+    /// another content, seed, player or tick (it can't tell two runs apart by their orders).
     fn read(&self, stored: &Stored) -> Option<Arc<World>> {
         if let Some(world) = &stored.world {
             return Some(Arc::clone(world));

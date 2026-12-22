@@ -555,7 +555,7 @@ fn arc_029_hashes_equal_plain_steps() {
 /// ARC-029: the cap accepts exactly {1, 3, 6, 12, 24, 60}; the default is 12.
 #[test]
 fn arc_029_cap_values() {
-    for cap in 0..=u16::from(u8::MAX) {
+    for cap in 0..=u16::MAX {
         let ok = InterruptSet::new(BTreeSet::new(), cap).is_ok();
         assert_eq!(ok, [1, 3, 6, 12, 24, 60].contains(&cap), "cap {cap}");
     }
