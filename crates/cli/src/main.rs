@@ -1,10 +1,13 @@
-//! `orchestra`: the headless CLI (WS-02 §3.9). `run` (M4e, for ARC-060); the rest arrives in M4f.
+//! `orchestra`: the headless CLI (WS-02 §3.9). `run`, `validate` and `batch` (M4f, ARC-070/071);
+//! `replay`, `export`, `explain` and `bench` follow in later increments.
+mod batch;
+
 use clap::{Args, Parser, Subcommand};
 use sim_core::{
-    Content, History, HistoryConfig, InputLog, Save, SaveHeader, Tick, hash_hex, state_hash,
-    worldgen,
+    Content, History, HistoryConfig, InputLog, PolityId, Save, SaveHeader, Tick, hash_hex,
+    state_hash, worldgen_for,
 };
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(
@@ -19,21 +22,41 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Load and validate a scenario; print every error and exit non-zero on any.
+    Validate(ValidateArgs),
     /// Run headless and print the final state hash.
     Run(RunArgs),
+    /// N independent runs summarized as JSON (identical for any thread count).
+    Batch(batch::BatchArgs),
 }
 
+/// Where the content is and which scenario to load; shared by every command that loads content.
 #[derive(Args)]
-struct RunArgs {
+pub struct ContentArgs {
     /// Content root (§3.1 layout).
     #[arg(long, default_value = "content")]
     content: PathBuf,
     #[arg(long)]
     scenario: String,
+}
+
+#[derive(Args)]
+struct ValidateArgs {
+    #[command(flatten)]
+    content: ContentArgs,
+}
+
+#[derive(Args)]
+struct RunArgs {
+    #[command(flatten)]
+    content: ContentArgs,
     #[arg(long)]
     seed: u64,
     #[arg(long)]
     ticks: u32,
+    /// The player's polity (content ID); default none, so every polity is AI.
+    #[arg(long)]
+    player: Option<String>,
     /// Input log (postcard `InputLog`): player orders keyed by their tick.
     #[arg(long)]
     inputs: Option<PathBuf>,
@@ -50,16 +73,47 @@ struct RunArgs {
 }
 
 fn main() {
-    let Command::Run(args) = Cli::parse().command;
-    if let Err(e) = run(args) {
+    let result = match Cli::parse().command {
+        Command::Validate(a) => validate(a),
+        Command::Run(a) => run(a),
+        Command::Batch(a) => batch::batch(a),
+    };
+    if let Err(e) = result {
         eprintln!("error: {e}");
         std::process::exit(1);
     }
 }
 
+/// Loads and validates the scenario; every content error is in the message (ARC-051).
+pub fn load(a: &ContentArgs) -> Result<Content, String> {
+    Content::load(&a.content, &a.scenario).map_err(|e| e.to_string())
+}
+
+/// The `PolityId` of content ID `id`, if given (`--player`).
+pub fn player(content: &Content, id: Option<&str>) -> Result<Option<PolityId>, String> {
+    id.map(|id| {
+        content
+            .polity_id(id)
+            .ok_or_else(|| format!("--player {id}: no such polity"))
+    })
+    .transpose()
+}
+
+fn validate(a: ValidateArgs) -> Result<(), String> {
+    let content = load(&a.content)?;
+    println!(
+        "ok: {} ({} polities, content hash {})",
+        a.content.scenario,
+        content.polities.len(),
+        hash_hex(&content.hash)
+    );
+    Ok(())
+}
+
 fn run(a: RunArgs) -> Result<(), String> {
-    let content = Content::load(&a.content, &a.scenario).map_err(|e| e.to_string())?;
-    let world = worldgen(&content, a.seed).map_err(|e| e.to_string())?;
+    let content = load(&a.content)?;
+    let player = player(&content, a.player.as_deref())?;
+    let world = worldgen_for(&content, a.seed, player).map_err(|e| e.to_string())?;
     let config = HistoryConfig {
         ring: a.ring,
         autosave_every: a.autosave_every,
@@ -91,6 +145,6 @@ fn run(a: RunArgs) -> Result<(), String> {
     Ok(())
 }
 
-fn read(path: &std::path::Path) -> Result<Vec<u8>, String> {
+fn read(path: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
 }

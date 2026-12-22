@@ -4,7 +4,7 @@ use crate::belief::{BeliefBlock, Observation};
 use crate::explain::{Breakdown, VarKey};
 use crate::ids::{PolityId, Tick};
 use crate::rng::{RngFactory, StreamKey};
-use crate::state::{Event, EventKind, Order, OrderKind, Polity, World};
+use crate::state::{Event, EventKind, Order, OrderKind, Polity, Tier, World};
 use crate::subsystems::{
     EconBlock, ForceBlock, GovBlock, RndBlock, ai, combat, econ, force, gov, resources, rnd, space,
     tier,
@@ -148,7 +148,14 @@ impl<'a> PolityView<'a> {
 
 /// Runs D1..I2 on `world` with this tick's player `orders`, then increments the tick.
 pub fn step(world: &mut World, orders: &[Order]) -> TickReport {
-    run_tick(world, orders, None).0
+    run_tick(world, orders, None, None).0
+}
+
+/// Test-only (ARC-082): runs the stages up to and including `last` of this tick, then stops with
+/// the tick not yet advanced, so a test can see the state after any stage.
+#[cfg(any(test, feature = "stubs"))]
+pub fn step_through(world: &mut World, orders: &[Order], last: Stage) {
+    run_tick(world, orders, None, Some(last));
 }
 
 /// `step`, also returning the breakdown of every `Lazy` variable in `keys` set this tick (the
@@ -158,13 +165,14 @@ pub fn step_capture(
     orders: &[Order],
     keys: &BTreeSet<VarKey>,
 ) -> Vec<(VarKey, Breakdown)> {
-    run_tick(world, orders, Some(keys)).1
+    run_tick(world, orders, Some(keys), None).1
 }
 
 fn run_tick(
     world: &mut World,
     orders: &[Order],
     capture: Option<&BTreeSet<VarKey>>,
+    last: Option<Stage>,
 ) -> (TickReport, Vec<(VarKey, Breakdown)>) {
     let tick = world.header.tick;
     let mut events = Vec::new();
@@ -235,7 +243,15 @@ fn run_tick(
                 world.space = space;
                 world.control = control;
             }
-            Stage::R7Tier => world.polities = tier::refresh(world, &mut ctx),
+            Stage::R7Tier => {
+                let requests: Vec<(PolityId, Tier)> = queue
+                    .iter()
+                    .filter_map(|o| Some((o.polity, requested_tier(&o.kind)?)))
+                    .collect();
+                let (polities, force) = tier::execute(world, &mut ctx, &requests);
+                world.polities = polities;
+                world.force = force;
+            }
             Stage::I1Observe => world.observe(&mut ctx),
             Stage::I2Report => world.events = std::mem::take(ctx.events),
         }
@@ -243,10 +259,22 @@ fn run_tick(
         traced.commit(world);
         #[cfg(any(debug_assertions, test, feature = "stubs"))]
         crate::finite::check_world(world, stage);
+        if last == Some(stage) {
+            return (TickReport { tick }, Vec::new());
+        }
     }
     world.header.tick = Tick(tick.0 + 1);
     let captured = std::mem::take(&mut ctx.captured);
     (TickReport { tick }, captured)
+}
+
+/// The tier a `SetTier` order asks for.
+#[cfg_attr(not(any(test, feature = "stubs")), allow(unreachable_patterns))]
+fn requested_tier(kind: &OrderKind) -> Option<Tier> {
+    match *kind {
+        OrderKind::SetTier { tier } => Some(tier),
+        _ => None,
+    }
 }
 
 /// R3: every function sees the same `&World`; commits happen after all have run.
@@ -266,12 +294,6 @@ fn stage_r3(world: &mut World, ctx: &mut TickCtx) {
 
 /// D1 (player orders) and D2 (AI orders): an order is valid if its polity exists and is alive, it is for this tick, and its owning
 /// subsystem accepts its values. Invalid orders become `OrderRejected` events, never panics.
-// Without the stubs, `OrderKind` has no variants yet, so `Order` is uninhabited and this body is
-// unreachable. Drop the allow when the first real variant lands (WS-03+, or `SetTier` in M4f).
-#[cfg_attr(
-    not(any(test, feature = "stubs")),
-    allow(unreachable_code, unused_variables)
-)]
 fn validate(world: &World, ctx: &mut TickCtx, orders: &[Order], ai: bool) -> Vec<Order> {
     let mut valid = Vec::new();
     for (index, order) in orders.iter().enumerate() {
@@ -299,25 +321,25 @@ fn validate(world: &World, ctx: &mut TickCtx, orders: &[Order], ai: bool) -> Vec
     valid
 }
 
-/// Routes to the owning subsystem's value check. (No real `OrderKind` variants exist in M4b;
-/// each WS adds its own with its check.)
-#[cfg(any(test, feature = "stubs"))]
+/// Routes to the owning subsystem's value check; each WS adds its own variants with their checks.
 fn validate_kind(kind: &OrderKind) -> Option<Cow<'static, str>> {
     match *kind {
+        #[cfg(any(test, feature = "stubs"))]
         OrderKind::StubSet { value } => crate::stubs::validate(value),
+        OrderKind::SetTier { .. } => None,
     }
-}
-#[cfg(not(any(test, feature = "stubs")))]
-fn validate_kind(_: &OrderKind) -> Option<Cow<'static, str>> {
-    None
 }
 
 /// R1: routes a validated order to the owning subsystem's `apply_order`.
-#[cfg(any(test, feature = "stubs"))]
+#[cfg_attr(
+    not(any(test, feature = "stubs")),
+    allow(unused_variables, clippy::needless_pass_by_ref_mut)
+)]
 fn apply_order(world: &mut World, order: &Order) {
     match order.kind {
+        #[cfg(any(test, feature = "stubs"))]
         OrderKind::StubSet { value } => crate::stubs::apply(world, order.polity, value),
+        // R7 executes tier switches, so R1 changes nothing (ARC-082).
+        OrderKind::SetTier { .. } => {}
     }
 }
-#[cfg(not(any(test, feature = "stubs")))]
-fn apply_order(_: &mut World, _: &Order) {}

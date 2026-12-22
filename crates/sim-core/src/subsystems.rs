@@ -3,9 +3,11 @@
 //! Each subsystem that owns belief subjects declares its range length (§3.2, ARC-016).
 use crate::content::Content;
 use crate::explain::{Breakdown, Lazy, Owner, Term, VarKey};
-use crate::ids::UnitId;
+use crate::ids::{PolityId, UnitId};
 use crate::pipeline::{PolityView, TickCtx};
-use crate::state::{ControlState, EngagementRecord, Event, EventKind, Order, Polity, Tier, World};
+use crate::state::{
+    Aggregates, ControlState, EngagementRecord, Event, EventKind, Order, Polity, Tier, World,
+};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 
@@ -150,6 +152,18 @@ pub mod combat {
         }
         control
     }
+    /// WS-07's contact list (§4.10.1): the macro polities whose `force` block should hold detail
+    /// this tick (cap 4, WS-07's). R7 reads it; no order is involved (§3.8). The stub's list is a
+    /// test knob.
+    pub fn contacts(world: &World) -> Vec<PolityId> {
+        #[cfg(any(test, feature = "stubs"))]
+        return world.stub.knobs.contacts.clone();
+        #[cfg(not(any(test, feature = "stubs")))]
+        {
+            let _ = world;
+            Vec::new()
+        }
+    }
     pub fn engage(world: &World, _ctx: &mut TickCtx) -> Vec<EngagementRecord> {
         #[cfg(any(test, feature = "stubs"))]
         return crate::stubs::combat(world);
@@ -163,6 +177,7 @@ pub mod combat {
 
 /// WS-11 (stub). Sole writer of `force`: R5b dynamics, R6b losses (§3.3).
 pub mod force {
+    use super::tier::Tiered;
     use super::*;
     /// Belief range name (WS-02 §3.2, range 5).
     pub const RANGE: &str = "force.intel";
@@ -180,6 +195,22 @@ pub mod force {
             world.force.clone()
         }
     }
+    /// Force-only promotion (§3.8, ARC-083; WS-11 §4.12.1): builds detail for macro polity `p`
+    /// from its stored potentials, conserving each domain potential and `orbital_assets`. Unit IDs
+    /// start at `first_unit`.
+    pub fn promote_force(world: &World, p: PolityId, first_unit: u32) -> ForceBlock {
+        let stored = tier::macro_of(&world.polities[p.index()].agg);
+        let units = ForceBlock::disaggregate(&stored, &tier::Template { first_unit });
+        tier::check_conserved(p, &stored, &ForceBlock::aggregate(&units));
+        ForceBlock { units }
+    }
+
+    /// Force-only demotion: drops `p`'s detail. The caller stores `ForceBlock::aggregate` of the
+    /// old units into `agg` first (`tier::switch`, R7).
+    pub fn demote_force(_world: &World, _p: PolityId) -> ForceBlock {
+        ForceBlock::default()
+    }
+
     /// Removes every unit an engagement destroyed, with an event citing the record.
     pub fn losses(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
         let mut force = world.force.clone();
@@ -233,26 +264,298 @@ pub mod space {
     }
 }
 
-/// R7: refresh `agg` of high-fidelity polities from detail (§3.8). Tier switches are M4f.
+/// R7: execute tier switches, then refresh `agg` of every alive polity (§3.8).
 pub mod tier {
     use super::*;
-    /// Stub `military_power` = Σ stub unit strengths, one term per unit.
-    pub fn refresh(world: &World, _ctx: &mut TickCtx) -> Vec<Polity> {
-        let mut polities = world.polities.clone();
-        for (p, block) in polities.iter_mut().zip(&world.force) {
-            if p.tier != Tier::High {
-                continue;
-            }
-            let terms = block.units.iter().map(unit_term).collect();
-            p.agg.military_power.set(Breakdown::sum(terms));
+    use std::collections::BTreeMap;
+
+    /// The potential domains of WS-11 §4.13.1 (the `I_d` vector).
+    pub const DOMAINS: [&str; 5] = ["Land", "Sea", "Air", "Space", "Strategic"];
+    /// Relative tolerance of every conservation check (ARC-081).
+    pub const TOLERANCE: f64 = 1e-6;
+
+    /// A stub unit class, standing in for WS-11's content template (§3.8). A unit's class is its
+    /// ID mod `CLASSES.len()`, so it needs no stored field. A class either carries potential in
+    /// one domain or is an orbital asset in one orbit regime (potential 0).
+    struct Class {
+        domain: usize,
+        potential: f64,
+        regime: Option<u8>,
+        orbital: f64,
+    }
+    const fn military(domain: usize) -> Class {
+        Class {
+            domain,
+            potential: 1.0,
+            regime: None,
+            orbital: 0.0,
         }
-        polities
+    }
+    const fn orbital(regime: u8) -> Class {
+        Class {
+            domain: 3,
+            potential: 0.0,
+            regime: Some(regime),
+            orbital: 1.0,
+        }
+    }
+    /// One military class per domain, then two orbital classes (two orbit regimes).
+    const CLASSES: [Class; 7] = [
+        military(0),
+        military(1),
+        military(2),
+        military(3),
+        military(4),
+        orbital(0),
+        orbital(1),
+    ];
+
+    fn class(id: UnitId) -> &'static Class {
+        &CLASSES[id.0 as usize % CLASSES.len()]
     }
 
-    fn unit_term(u: &StubUnit) -> Term {
+    /// The orbit regime a stub unit sits in, if it is an orbital asset.
+    pub fn regime_of(id: UnitId) -> Option<u8> {
+        class(id).regime
+    }
+
+    /// A macro polity's stored force and orbital values.
+    #[derive(Clone, Debug, Default, PartialEq)]
+    pub struct StubMacro {
+        /// `I_d` per domain.
+        pub power: [f64; DOMAINS.len()],
+        /// `agg.orbital_assets`.
+        pub orbital: f64,
+    }
+
+    /// Where `disaggregate` starts numbering new units.
+    pub struct Template {
+        pub first_unit: u32,
+    }
+
+    /// §3.8. `conserved` lists the quantities a switch must hold within `TOLERANCE`.
+    pub trait Tiered {
+        type Macro;
+        type Detail;
+        type Template;
+        fn aggregate(detail: &Self::Detail) -> Self::Macro;
+        fn disaggregate(m: &Self::Macro, template: &Self::Template) -> Self::Detail;
+        fn conserved(m: &Self::Macro) -> Vec<(&'static str, f64)>;
+    }
+
+    impl Tiered for ForceBlock {
+        type Macro = StubMacro;
+        type Detail = Vec<StubUnit>;
+        type Template = Template;
+
+        fn aggregate(units: &Vec<StubUnit>) -> StubMacro {
+            let mut m = StubMacro::default();
+            for u in units {
+                let c = class(u.id);
+                m.power[c.domain] += c.potential * u.strength.get();
+                m.orbital += c.orbital * u.strength.get();
+            }
+            m
+        }
+
+        /// Per class, the fewest whole units that can carry its share, all at the same strength
+        /// 0 < s ≤ 1, so the shares are met exactly.
+        fn disaggregate(m: &StubMacro, template: &Template) -> Vec<StubUnit> {
+            let orbital_classes = CLASSES.iter().filter(|c| c.potential == 0.0).count() as f64;
+            let mut units = Vec::new();
+            let mut next = template.first_unit;
+            for (index, c) in CLASSES.iter().enumerate() {
+                let (share, weight) = if c.potential > 0.0 {
+                    (m.power[c.domain], c.potential)
+                } else {
+                    (m.orbital / orbital_classes, c.orbital)
+                };
+                if share <= 0.0 {
+                    continue;
+                }
+                let count = (share / weight).ceil();
+                let strength = share / (count * weight);
+                for _ in 0..count as u32 {
+                    while next as usize % CLASSES.len() != index {
+                        next += 1;
+                    }
+                    units.push(StubUnit {
+                        id: UnitId(next),
+                        strength: Lazy::init(Breakdown::sum(vec![Term {
+                            label: Cow::Borrowed("disaggregated"),
+                            value: strength,
+                            link: None,
+                        }])),
+                    });
+                    next += 1;
+                }
+            }
+            units
+        }
+
+        fn conserved(m: &StubMacro) -> Vec<(&'static str, f64)> {
+            let mut list: Vec<_> = DOMAINS.into_iter().zip(m.power).collect();
+            list.push(("military_power", m.power.iter().sum()));
+            list.push(("orbital_assets", m.orbital));
+            list
+        }
+    }
+
+    /// The stored (macro) form of `agg`: `military_power` has one term per domain.
+    pub fn macro_of(agg: &Aggregates) -> StubMacro {
+        let mut m = StubMacro {
+            orbital: agg.orbital_assets.get(),
+            ..StubMacro::default()
+        };
+        for term in &agg.military_power.why().terms {
+            if let Some(d) = DOMAINS.iter().position(|name| *name == term.label) {
+                m.power[d] += term.value;
+            }
+        }
+        m
+    }
+
+    /// Writes the stored form of `m` into `agg`, with breakdowns.
+    pub fn store_macro(agg: &mut Aggregates, m: &StubMacro) {
+        let term = |label: &'static str, value| Term {
+            label: Cow::Borrowed(label),
+            value,
+            link: None,
+        };
+        agg.military_power.set(Breakdown::sum(
+            DOMAINS
+                .iter()
+                .zip(m.power)
+                .map(|(d, v)| term(d, v))
+                .collect(),
+        ));
+        agg.orbital_assets
+            .set(Breakdown::sum(vec![term("stored", m.orbital)]));
+    }
+
+    /// ARC-081: every conserved quantity of `after` is within `TOLERANCE` of `before`'s. Checked
+    /// in debug and test builds, like the finiteness guard.
+    pub(crate) fn check_conserved(p: PolityId, before: &StubMacro, after: &StubMacro) {
+        for ((name, a), (_, b)) in ForceBlock::conserved(before)
+            .into_iter()
+            .zip(ForceBlock::conserved(after))
+        {
+            debug_assert!(
+                (a - b).abs() <= TOLERANCE * a.abs().max(b.abs()),
+                "tier switch of polity {} broke conservation of {name}: {a} -> {b}",
+                p.0
+            );
+        }
+    }
+
+    /// One more than the largest unit ID in the world: where new units start.
+    fn first_free_unit(world: &World) -> u32 {
+        let max = world.force.iter().flat_map(|b| &b.units).map(|u| u.id.0);
+        max.max().map_or(0, |m| m + 1)
+    }
+
+    /// Switches polity `p` to `to` (§3.8): promotion builds detail from the stored values;
+    /// demotion stores the detail's aggregates and drops it. A pure function of `world`, so a
+    /// test can promote and demote one polity and compare (ARC-081). Returns its new `Polity`
+    /// and `force` block; `first_unit` numbers new units.
+    pub fn switch(world: &World, p: PolityId, to: Tier, first_unit: u32) -> (Polity, ForceBlock) {
+        let mut polity = world.polities[p.index()].clone();
+        let force = match to {
+            Tier::High => force::promote_force(world, p, first_unit),
+            Tier::Macro => {
+                let detail = ForceBlock::aggregate(&world.force[p.index()].units);
+                store_macro(&mut polity.agg, &detail);
+                force::demote_force(world, p)
+            }
+        };
+        polity.tier = to;
+        (polity, force)
+    }
+
+    /// R7 (§3.3): tier switches from this tick's `SetTier` orders (the last order per polity
+    /// wins), force-only promotion and demotion from WS-07's contact list, then every alive
+    /// polity's `agg`. Returns the new `polities` and `force` blocks.
+    pub fn execute(
+        world: &World,
+        ctx: &mut TickCtx,
+        requests: &[(PolityId, Tier)],
+    ) -> (Vec<Polity>, Vec<ForceBlock>) {
+        let mut polities = world.polities.clone();
+        let mut force = world.force.clone();
+        let mut first_unit = first_free_unit(world);
+        let mut put = |p: PolityId, to: Tier, polities: &mut [Polity], force: &mut [ForceBlock]| {
+            let (polity, block) = switch(world, p, to, first_unit);
+            first_unit = block.units.last().map_or(first_unit, |u| u.id.0 + 1);
+            polities[p.index()] = polity;
+            force[p.index()] = block;
+        };
+        let wanted: BTreeMap<PolityId, Tier> = requests.iter().copied().collect();
+        for (&p, &to) in &wanted {
+            let polity = &world.polities[p.index()];
+            if polity.alive && polity.tier != to {
+                // A macro polity that already has force detail keeps it when promoted.
+                if to == Tier::High && !force[p.index()].units.is_empty() {
+                    polities[p.index()].tier = to;
+                } else {
+                    put(p, to, &mut polities, &mut force);
+                }
+            }
+        }
+        let contacts = combat::contacts(world);
+        for p in world
+            .polities
+            .iter()
+            .filter(|p| p.alive && p.tier == Tier::Macro)
+        {
+            if wanted.contains_key(&p.id) {
+                continue;
+            }
+            let has_detail = !world.force[p.id.index()].units.is_empty();
+            match (contacts.contains(&p.id), has_detail) {
+                (true, false) => {
+                    let block = force::promote_force(world, p.id, first_unit);
+                    first_unit = block.units.last().map_or(first_unit, |u| u.id.0 + 1);
+                    force[p.id.index()] = block;
+                }
+                (false, true) => {
+                    let detail = ForceBlock::aggregate(&world.force[p.id.index()].units);
+                    store_macro(&mut polities[p.id.index()].agg, &detail);
+                    force[p.id.index()] = force::demote_force(world, p.id);
+                }
+                _ => {}
+            }
+        }
+        for (polity, block) in polities.iter_mut().zip(&force).filter(|(p, _)| p.alive) {
+            refresh(polity, block);
+        }
+        #[cfg(any(test, feature = "stubs"))]
+        crate::stubs::agg_walk(&mut polities, ctx);
+        #[cfg(not(any(test, feature = "stubs")))]
+        let _ = ctx;
+        (polities, force)
+    }
+
+    /// `agg` from detail where there is any (one term per unit, SYS-009), else the stored form,
+    /// started at zero if it has never been set.
+    fn refresh(p: &mut Polity, block: &ForceBlock) {
+        if p.tier == Tier::High || !block.units.is_empty() {
+            let power = block
+                .units
+                .iter()
+                .map(|u| unit_term(u, class(u.id).potential));
+            p.agg.military_power.set(Breakdown::sum(power.collect()));
+            let orbital = block.units.iter().filter(|u| class(u.id).orbital > 0.0);
+            let orbital = orbital.map(|u| unit_term(u, class(u.id).orbital));
+            p.agg.orbital_assets.set(Breakdown::sum(orbital.collect()));
+        } else if p.agg.military_power.why().terms.is_empty() {
+            store_macro(&mut p.agg, &StubMacro::default());
+        }
+    }
+
+    fn unit_term(u: &StubUnit, weight: f64) -> Term {
         Term {
             label: Cow::Owned(format!("unit {}", u.id.0)),
-            value: u.strength.get(),
+            value: weight * u.strength.get(),
             link: Some(u.strength_key()),
         }
     }

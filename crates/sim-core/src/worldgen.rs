@@ -16,14 +16,14 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-/// A world with no player polity: the High set is the setting's `default_high`.
+/// A world with no player polity: the High set is the first `ai_high` entries of `default_high`.
 pub fn worldgen(content: &Content, seed: u64) -> Result<World, ContentError> {
     worldgen_for(content, seed, None)
 }
 
-/// A world for `player` (WLD-005): the player's polity starts High, and so does every
-/// `default_high` polity, so the AI High set is `default_high` minus the player. The choice is
-/// recorded in `header.player` (inside the state hash), so a replay from seed and scenario
+/// A world for `player` (WLD-005): the player's polity starts High, and so does each of the first
+/// `Content::ai_high()` entries of `default_high` other than the player (WS-08a D13, ARC-056). The
+/// choice is recorded in `header.player` (inside the state hash), so a replay from seed and scenario
 /// rebuilds the same tiers (`Save::start_world`).
 pub fn worldgen_for(
     content: &Content,
@@ -38,6 +38,14 @@ pub fn worldgen_for(
     }
     let mut polities: Vec<_> = content.polities.iter().collect();
     polities.sort_by(|a, b| a.id.cmp(&b.id));
+    let player_id = player.and_then(|p| polities.get(p.index())).map(|p| &p.id);
+    let ai_high: Vec<&String> = content
+        .setting
+        .default_high
+        .iter()
+        .filter(|id| Some(*id) != player_id)
+        .take(usize::from(content.ai_high()))
+        .collect();
     let polities: Vec<Polity> = polities
         .iter()
         .enumerate()
@@ -46,9 +54,7 @@ pub fn worldgen_for(
             content_id: p.id.clone(),
             alive: true,
             kind: p.kind,
-            tier: if content.setting.default_high.contains(&p.id)
-                || player == Some(PolityId(i as u16))
-            {
+            tier: if ai_high.contains(&&p.id) || player == Some(PolityId(i as u16)) {
                 Tier::High
             } else {
                 Tier::Macro
