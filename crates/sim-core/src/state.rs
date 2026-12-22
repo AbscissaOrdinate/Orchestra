@@ -181,19 +181,20 @@ impl World {
         bytes
     }
 
-    /// This world with every belief from subject `from` on unknown. `from = 0` undoes the start
-    /// priors the stubs add (`stubs::initial_prior`).
+    /// This world with `beliefs` as every polity's beliefs on subjects 0, 1, …, and every later
+    /// subject unknown. `&[]` undoes the start priors the stubs add (`stubs::initial_prior`).
     #[cfg(any(test, feature = "stubs"))]
-    pub fn without_start_priors(&self, from: u32) -> World {
-        let mut plain = self.clone();
+    pub fn with_only_beliefs(&self, beliefs: &[crate::belief::Belief]) -> World {
+        let mut world = self.clone();
         let subjects: u32 = self.header.subject_ranges.iter().map(|r| r.len).sum();
-        let mut writer = BeliefsWriter::all(&mut plain.beliefs);
+        let mut writer = BeliefsWriter::all(&mut world.beliefs);
         for p in &self.polities {
-            for s in from..subjects {
-                writer.set(p.id, crate::ids::SubjectIdx(s), None);
+            for s in 0..subjects {
+                let belief = beliefs.get(s as usize).copied();
+                writer.set(p.id, crate::ids::SubjectIdx(s), belief);
             }
         }
-        plain
+        world
     }
 }
 

@@ -192,7 +192,24 @@ fn arc_062_other_platform_loads() {
 #[cfg(not(feature = "lazy-inline"))]
 fn filled(tick0: &World) -> (World, Recorder) {
     let (alder, birch) = (PolityId(0), PolityId(1));
-    let mut world = tick0.without_start_priors(1); // one known belief per polity
+    let scales = [Scale::Linear, Scale::Log, Scale::Logit];
+    let mut world = tick0.with_only_beliefs(&scales.map(|s| Belief::normal(s, 0.5, 2.0)));
+    let regimes = [
+        OrbitRegime::Surface,
+        OrbitRegime::Low,
+        OrbitRegime::Medium,
+        OrbitRegime::Synchronous,
+        OrbitRegime::High,
+        OrbitRegime::Lagrange,
+        OrbitRegime::Transit,
+    ];
+    let nodes = &mut world.sol.graph.nodes;
+    nodes.extend(regimes.map(|regime| SolNode {
+        content_id: "node".into(),
+        body: BodyId(0),
+        regime,
+    }));
+    world.sol.graph.rebuild();
     world.header.tick = Tick(1);
     world.header.player = Some(birch);
     world.header.delegation[..3].copy_from_slice(&[
@@ -321,7 +338,7 @@ fn filled(tick0: &World) -> (World, Recorder) {
 #[test]
 fn arc_062_fixture_matches_current_types() {
     let tick0 = start(7);
-    let hash = blake3::hash(&tick0.without_start_priors(0).plain_bytes());
+    let hash = blake3::hash(&tick0.with_only_beliefs(&[]).plain_bytes());
     let hash = format!("{}\n", hash.to_hex());
     let (world, recorder) = filled(&tick0);
     let header = SaveHeader {
