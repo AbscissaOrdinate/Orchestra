@@ -1,6 +1,6 @@
 # Proposals P-04-R16 to P-04-R18, P-03-R15 and P-09-R6: voter turnout, economic news and the governance gap review
 
-**Status:** proposed (2026-12-21). Issuer: WS-01 (letter R, continuing after P-04-R15, P-03-R14, P-09-R5). Targets: WS-04 owner (R16–R18), WS-03 owner (P-03-R15), WS-09 owner (P-09-R6), at their next revision. POAM #510–#513 (block 510–519).
+**Status:** approved by Sean 2026-12-21 (R16 and R17 Core, R18 Full; Atlantica starts `restricted`). The targeted form of `restricted` (§3) answers his follow-up the same day and is confirmed by merging this PR. Issuer: WS-01 (letter R, continuing after P-04-R15, P-03-R14, P-09-R5). Targets: WS-04 owner (R16–R18), WS-03 owner (P-03-R15), WS-09 owner (P-09-R6), at their next revision. POAM #510–#513 (block 510–519).
 **Origin:** Sean's question (2026-12-21): do we model low-information or apathetic voters, or do factions always act in full rational self-interest? Then: review the specs for other governance gaps and add to Core only what the MVP needs.
 **Tags:** [V] verified (repo, prototype run or linked source) · [R] recalled · [D] design choice. Every constant is a placeholder for M2(c).
 
@@ -49,26 +49,37 @@ t_k = clamp(m + s·(r_b − 0.5), 0.05, 1)
 
 | Option | m | s | Bottom / top quarter turnout | Reference |
 |---|---|---|---|---|
-| `restricted` | 0.55 | 0.50 | 36% / 74% | poll taxes, literacy tests, registration barriers [R] |
+| `restricted` | 0.70 | 0.30 | as `open`, except the covered keys (below) | poll taxes and literacy tests, US South before 1965 [V: Cascio & Washington] |
 | `open` (default) | 0.70 | 0.30 | 59% / 81% | US 2020: about 65% low-income vs. 88% high-income [V: Equitable Growth, from Census data] |
 | `compulsory` | 0.92 | 0.05 | 90% / 94% | Australia |
 
-- **Policy map:** Government +● toward `open` and `compulsory`; channel `none`.
+**`restricted` is targeted, not a flat penalty on the poor (Sean, 2026-12-21).** Real restrictions were pretexts aimed at specific groups. The option carries a list `suppress: [(key selector, factor)]`; t_k is multiplied by the factor for every key a selector covers, and every other key votes as under `open`.
+- **By economic key, not by faction.** It reuses the §4.2 selector language (role, sector, bins), so there is no new mechanism. Naming a faction directly would let any player switch off the opposition, and factions are only weighted sets of keys anyway.
+- **Default list, also Atlantica's [D]:** farm wage earners in bins ≤ 7 at × 0.35; service wage earners in bins ≤ 4 at × 0.6. A polity can override the list in `gov_start.ron`.
+- **Effect in 1955 [V: run]:** Rural Masses' turnout falls from 63% to 33% and their vote share from 11.3% to 6.6%. Traditionalists lose some turnout (68% → 57%) through their poorer farm members. Organized Labor, Dependents, Professionals and owners are untouched, so their shares rise.
+- **It fades as farm work shrinks:** covered farm keys fall from 12.7% of people in 1955 to 8.3% in 2005. Restrictions tied to a vanishing sector lose their point, unless the content list changes.
+- **The covered group is not silenced.** It keeps its full weight in unrest (h_f·μ_f, §4.6). Repeal to `open` restores its votes at the next election.
+- **Limit:** keys have no ethnicity or region, so this also covers poor white farm workers and is national rather than Southern. That is the same proxy as Drakensia's property franchise (OQ-G13).
+- **Player-chosen targets are Full** (R18 e). In Core the player picks the option, not the victims.
+
+- **Policy map:** Government +● toward `open` and `compulsory`; `restricted` also has Oppression +●. Channel `none`.
 - **Judiciary:** a step toward `restricted` counts as lowering the franchise in ν_i (§4.15), so an independent court resists it.
 - **Not a reform:** franchise says who may vote, this law says who does.
 
 **`Territorial` fix.** Use pop_k·v_k·t_k in place of pop_k. Otherwise a property-franchise federation's regions speak for people who cannot vote. This touches a published result: in the S11 federal arm, franchise extension ratifies in 0.76 of runs with v_k against 0.82 without, and regional vetoes rise from 2.5% to 6.5% (200 runs, seed 11; the ratification change is about 1.3 SE, not significant) [V: run]. If counting everyone was intended, the owner should say so in §4.2.
 
 **Evidence that it matters [V: runs, §6].**
-- Under `open`, factions of the better-off (Landowners, Industrialists, Professionals, Technocrats, Financiers) rise from 22.6% to 25.7% of votes in 2005; under `restricted`, to 29.4%.
-- In `presidential_republic` they hold 18.7% of legislature control with no turnout, 21.5% under `open` and 24.7% under `restricted`. Their share of the governing coalition goes 56.3% → 58.4% → 60.4% (SE ≈ 0.9).
-- Election losses do not change (15.9–16.1%). Turnout moves **who governs**, not how often governments fall.
+- Under `open`, factions of the better-off (Landowners, Industrialists, Professionals, Technocrats, Financiers) rise from 22.6% to 25.7% of votes in 2005.
+- In `presidential_republic` they hold 18.7% of legislature control with no turnout, 21.5% under `open` and 23.3% under targeted `restricted`. Their share of the governing coalition goes 56.3% → 58.4% → 61.3% (SE ≈ 0.9).
+- Election losses barely change (15.9%, 16.1%, 14.7%). Turnout moves **who governs** more than how often governments fall.
+- Cascio & Washington (2014): after the Voting Rights Act ended literacy tests, state transfers to counties rose about one-for-one with turnout. M2(c) can use this as a direction check: after repeal, coalition demands should shift toward the re-enfranchised group.
 - Fowler (2013): compulsory voting raised Australian turnout by 24 points and the Labor vote by 7–10 points. `open` → `compulsory` here is +22 points and moves about 3 points between the two groups. The income gradient alone is therefore conservative.
 
 **Acceptance.**
 - m = 1, s = 0 reproduces v0.8 exactly.
 - 3-key fixture: t_k, c^v_f and T match closed forms within 1e-12 for each option.
 - Changing the law between elections leaves the legislature's seats unchanged until the next election (G-4).
+- Under `restricted`, keys outside every selector have the same t_k as under `open` within 1e-12; an empty list equals `open` exactly; a selector that matches no key fails validation.
 - `restricted` against an independent judiciary shows the ν_i term in `gate_preview`.
 - `Territorial` with a property franchise gives zero weight to keys with v_k = 0.
 
@@ -115,6 +126,7 @@ mat_f = `mat_scale`·[ (1 − λ_f)·own_f + λ_f·N ],  N = ĝ + h·c_med·max(
   - (b) **Migration law** (closed / selective / open), with a Sovereignty row and labor-market incidence through WS-03.
   - (c) `CallElection` for presets with `early_elections`.
   - (d) A time-limited emergency decree: more repression and PC, at a legitimacy cost and with an Oppression row.
+  - (e) Player-chosen `suppress` targets, with a grievance cost for the covered factions.
 - **P-03-R15 → WS-03 §3.9 (Core, text).** Name the "policy" input of net migration: a content constant per archetype in Core, a WS-04 law in Full (R18 b).
 - **P-09-R6 → WS-09 S-GOV-2, S-GOV-3 (Core).** Show turnout T and the voting-access law; list `economic_news` and `news_concealment` in the approval breakdown. The player sees the concealment term: it is their own government's doing.
 
@@ -125,7 +137,7 @@ A scratch copy of `prototypes/governance` from PR #103's branch (`claude/ws04-v0
 | Run | Setup |
 |---|---|
 | Vote shares | `stubs.pop_shares` at 1955, 2005, 2060 |
-| Who governs | 2 presets × 4 turnout settings, 300 runs × 50 years, seed 21 |
+| Who governs | `presidential_republic`, turnout off, `open` and targeted `restricted`, 300 runs × 50 years, seed 21 |
 | Targeted cut | `parliamentary_republic`, 200 runs, transfers × 0.8 from year 10, seed 5 |
 | Slump | 2 presets × press free or censored × λ on or off × shock or control, 400 runs × 20 years, seed 77; means over the 5 years from the shock, net of control |
 | S1 check | 11 presets, 100 runs × 105 years, seed 1, both terms on vs. off |
@@ -141,11 +153,11 @@ news = g + h * np.clip(press/2, 0, 1) * np.maximum(0, gbar - g)
 mat = ((1 - lam) * mat_raw + lam * news[:, None]) * MAT_SCALE
 ```
 
-## 7. Decisions for Sean (#513)
+## 7. Decisions (#513)
 
-1. Approve R16 and R17 as Core. **Recommendation: yes to both.** If only one, take R16: it is better evidenced and gives Atlantica a new lever.
-2. Atlantica's 1955 `voting_access`. **Recommendation: `open`**, the neutral default. `restricted` would follow the US precedent and set up a voting-rights arc, but it is a canon choice.
-3. R18 as Full. **Recommendation: yes.**
+1. R16 and R17 are Core, R18 is Full (Sean, 2026-12-21).
+2. Atlantica starts in 1955 with `voting_access: restricted` (Sean, 2026-12-21), using the targeted list in §3. Every other elected polity starts `open` unless its owner overrides it.
+3. The targeted form in §3 is WS-01's recommendation. Merging this PR confirms it.
 
 No ConOps edit is needed. "Factions with rational interests" (§1) still holds: blocs keep their interests, but not everyone votes, and voters judge with imperfect information (in the spirit of P-1 and P-2).
 
@@ -153,6 +165,7 @@ No ConOps edit is needed. "Factions with rational interests" (§1) still holds: 
 
 - Equitable Growth, "Evidence from the 2020 election shows how to close the income voting divide": https://equitablegrowth.org/evidence-from-the-2020-election-shows-how-to-close-the-income-voting-divide/
 - Fowler 2013, *Quarterly Journal of Political Science* 8(2): 159–182: https://ideas.repec.org/a/now/jlqjps/100.00012055.html
+- Cascio & Washington 2014, "Valuing the Vote", *Quarterly Journal of Economics* 129(1): 379–433: https://www.nber.org/papers/w17776
 - Sears, Lau, Tyler & Allen 1980, *American Political Science Review* 74(3): 670–684: https://econpapers.repec.org/RePEc:cup:apsrev:v:74:y:1980:i:03:p:670-684_16
 - "Self-Interest, Symbolic Attitudes, and Support for Public Policy: A Multilevel Analysis", *Political Psychology* (2009): https://works.bepress.com/caroline_heldman/3
 - Guriev & Treisman 2019, "Informational Autocrats", *Journal of Economic Perspectives* 33(4): 100–127: https://www.aeaweb.org/doi/10.1257/jep.33.4.100

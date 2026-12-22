@@ -439,11 +439,11 @@ From the governance gap review (`docs/proposals/P-04-R16-R18_voter_behavior.md` 
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-04-R16 | WS-01 | WS-04 §4.2, §4.5, §6.3, §6.4 | Turnout by income bin in the `Votes` basis; `voting_access` law (restricted / open / compulsory); `Territorial` counts only the enfranchised who vote | proposed | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
-| P-04-R17 | WS-01 | WS-04 §4.4 | Economic news: material term mixes own and national income growth by `news_weight` λ_f; a censored press hides shortfalls; drift, gates and D_perf keep true income | proposed | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
-| P-04-R18 | WS-01 | WS-04 annex (Full) | Full: dissent share per bloc, migration law, `CallElection`, emergency decree; one package with OQ-G13 and the Sovereignty axis | proposed | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
-| P-03-R15 | WS-01 | WS-03 §3.9 (text) | Name net migration's "policy" input: content constant per archetype in Core, WS-04 law in Full | proposed | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #511 |
-| P-09-R6 | WS-01 | WS-09 S-GOV-2, S-GOV-3 | Show turnout, the voting-access law, and the two news terms in the approval breakdown | proposed | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #512 |
+| P-04-R16 | WS-01 | WS-04 §4.2, §4.5, §6.3, §6.4 | Turnout by income bin in the `Votes` basis; `voting_access` law (restricted / open / compulsory), where `restricted` suppresses listed economic keys, not all of the poor; `Territorial` counts only the enfranchised who vote | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-04-R17 | WS-01 | WS-04 §4.4 | Economic news: material term mixes own and national income growth by `news_weight` λ_f; a censored press hides shortfalls; drift, gates and D_perf keep true income | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-04-R18 | WS-01 | WS-04 annex (Full) | Full: dissent share per bloc, migration law, `CallElection`, emergency decree; one package with OQ-G13 and the Sovereignty axis | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-03-R15 | WS-01 | WS-03 §3.9 (text) | Name net migration's "policy" input: content constant per archetype in Core, WS-04 law in Full | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #511 |
+| P-09-R6 | WS-01 | WS-09 S-GOV-2, S-GOV-3 | Show turnout, the voting-access law, and the two news terms in the approval breakdown | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #512 |
 
 ## Conflicts
 
