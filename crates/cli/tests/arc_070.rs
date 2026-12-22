@@ -110,3 +110,13 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
         }
     }
 }
+
+/// WS-02 §3.3 (ARC-112): the CLI chooses its own length, so `run` goes past the scenario's last
+/// month (tick 132), with and without a player.
+#[test]
+fn arc_112_run_is_not_bounded_by_the_end_date() {
+    let args = ["--scenario", "test", "--seed", "1", "--ticks", "140"];
+    assert_eq!(ok("run", &args).trim(), library_hash(None, 140));
+    let alder = ok("run", &[&args[..], &["--player", "polity.alder"]].concat());
+    assert_eq!(alder.trim(), library_hash(Some("polity.alder"), 140));
+}

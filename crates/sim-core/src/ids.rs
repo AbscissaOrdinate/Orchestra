@@ -19,6 +19,8 @@ id! {
     TechIdx(u32);
     /// Dense belief subject index; see `SubjectRange` (§3.2, ARC-016).
     SubjectIdx(u32);
+    /// WS-08c strategic tag: index into `strategic.ron` sorted by tag ID (WS-08c §3.2).
+    TagIdx(u16);
     /// WS-11 tracked unit.
     UnitId(u32);
     /// WS-08b deposit.

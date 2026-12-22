@@ -6,13 +6,16 @@ mod arc_004_probe;
 
 pub mod belief;
 pub mod content;
+pub mod delegation;
 pub mod explain;
 #[cfg(any(debug_assertions, test, feature = "stubs"))]
 mod finite;
 pub mod graph;
 pub mod history;
 pub mod ids;
+pub mod notify;
 pub mod pipeline;
+pub mod record;
 pub mod rng;
 pub mod save;
 pub mod state;
@@ -23,22 +26,34 @@ pub mod worldgen;
 
 pub use belief::{Belief, BeliefBlock, BeliefError, Component, Observation, Scale, SubjectRange};
 pub use content::{Content, ContentError};
+pub use delegation::{Delegation, SUBSYSTEMS, Subsystem, SubsystemSet};
 pub use explain::{
     Breakdown, BreakdownError, Explain, ExplainError, Lazy, Owner, Term, Tracked, VarKey, explain,
     explain_at, explain_change, explain_many, list_vars,
 };
 pub use graph::Graph;
-pub use history::{HISTORY_STEPS, History, HistoryConfig, HistoryError, Source};
+pub use history::{
+    ADVANCE_CAPS, EndReason, HISTORY_STEPS, History, HistoryConfig, HistoryError, InterruptSet,
+    Source, Stop,
+};
 pub use ids::*;
+pub use notify::{Audience, KINDS, KindDef, Notification, Severity};
 #[cfg(any(test, feature = "stubs"))]
 pub use pipeline::step_through;
-pub use pipeline::{PolityView, STAGES, Stage, TickCtx, TickReport, step, step_capture};
+pub use pipeline::{
+    OwnAggregates, PolityView, PublicAggregates, Rejection, STAGES, Stage, TickCtx, TickReport,
+    advise, step, step_capture, validate_orders,
+};
+pub use record::{MAX_NOTE, Note, NoteError, Recorder};
 pub use rng::{RngFactory, StreamKey, TAGS, WorldgenKey, WorldgenRng};
 pub use save::{
-    Hash, InputLog, Replay, SAVE_FORMAT_VERSION, SAVE_MAGIC, Save, SaveError, SaveHeader,
-    current_platform, hash_hex, replay, save_bytes, state_hash,
+    Codec, Hash, InputLog, Replay, SAVE_FORMAT_VERSION, SAVE_MAGIC, Save, SaveError, SaveHeader,
+    current_platform, hash_hex, rebuild_recorder, replay, save_bytes, state_hash,
 };
 pub use state::*;
+pub use subsystems::dip::DipView;
+pub use subsystems::econ::EconView;
+pub use subsystems::gov::{BlockReason, Gate, GatePreview};
 pub use worldgen::{worldgen, worldgen_for};
 
 /// sim-core version, shown by the Tauri stub (ARC-100).

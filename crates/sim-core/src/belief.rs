@@ -213,13 +213,15 @@ impl BeliefBlock {
 
     /// The I1 writer (ARC-014). Observations of unknown subjects are ignored: discovery rules
     /// belong to each subsystem's spec.
-    pub(crate) fn apply(&mut self, o: &Observation) {
+    pub(crate) fn apply(&mut self, o: &Observation) -> bool {
         let Some((slice, offset)) = self.locate(o.subject) else {
-            return;
+            return false;
         };
-        if let Some(Some(Some(b))) = self.ranges[slice].as_mut().map(|v| v.get_mut(offset)) {
-            b.observe(o.value, o.noise_sigma);
-        }
+        let Some(Some(Some(b))) = self.ranges[slice].as_mut().map(|v| v.get_mut(offset)) else {
+            return false;
+        };
+        b.observe(o.value, o.noise_sigma);
+        true
     }
 
     /// Replaces the entry of `s` (I1 hooks re-bind subjects of their own ranges, §3.2). Ignored if
@@ -274,11 +276,11 @@ impl<'a> BeliefsWriter<'a> {
         }
     }
 
-    /// Applies one observation (observations of unknown subjects are ignored).
-    pub(crate) fn observe(&mut self, o: &Observation) {
-        if let Some(b) = self.beliefs.get_mut(o.polity.index()) {
-            b.apply(o);
-        }
+    /// Applies one observation; `false` if it was ignored (unknown polity or subject).
+    pub(crate) fn observe(&mut self, o: &Observation) -> bool {
+        self.beliefs
+            .get_mut(o.polity.index())
+            .is_some_and(|b| b.apply(o))
     }
 
     /// This tick's post-observation belief (hooks read it here; WS-05's arrives in M5).

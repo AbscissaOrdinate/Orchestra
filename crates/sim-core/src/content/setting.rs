@@ -128,6 +128,23 @@ pub struct Polity {
     pub capital: String,
     #[serde(default)]
     pub hf_candidate: bool,
+    /// Presentation only, like `color`: read by the front end and left out of the content hash
+    /// (ARC-055). Asset and color validation is WLD-018 and WLD-019 (POAM #261).
+    #[serde(default, skip_serializing)]
+    pub flag: Option<Flag>,
+    /// `#RRGGBB` identity color.
+    #[serde(default, skip_serializing)]
+    pub color: Option<String>,
+}
+
+/// A flag asset with its credit (WS-08a D15).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Flag {
+    /// File name under `settings/<s>/flags/`.
+    pub asset: String,
+    pub source: String,
+    pub distribution: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

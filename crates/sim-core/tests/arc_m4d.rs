@@ -981,14 +981,10 @@ fn wld_005_replay_rebuilds_tiers_from_the_saved_player() {
         .unwrap()
         .with_checkpoints(6);
     for _ in 0..24 {
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
     }
     let world = hist.current();
-    let save = Save {
-        header: SaveHeader::new(world),
-        world: world.clone(),
-        log: hist.input_log(),
-    };
+    let save = hist.save();
     assert_eq!(world.polities[player.index()].tier, Tier::High);
     assert_eq!(replay(save.start_world(&c).unwrap(), &save), Replay::Match);
     assert!(matches!(

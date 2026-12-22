@@ -16,7 +16,7 @@ pub const TAGS: &[(&str, &str)] = &[
     ("rnd", "WS-05"),
     ("dip", "WS-06"),
     ("cbt", "WS-07"),
-    ("wld", "WS-08b"),
+    ("wld", "WS-08c"),
     ("spc", "WS-08b"),
     ("frc", "WS-11"),
 ];

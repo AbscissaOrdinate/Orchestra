@@ -1,17 +1,27 @@
 //! Save, load, replay and the state hash (WS-02 §3.7, ADR-0009).
-//! `save = postcard(SaveHeader, World, InputLog)`; `state_hash = blake3(postcard(World))`.
+//! `save = postcard(SaveHeader, World, InputLog, Recorder, notes)`;
+//! `state_hash = blake3(postcard(World))`.
 use crate::ids::Tick;
 use crate::pipeline::step;
+use crate::record::{Note, Recorder};
 use crate::state::{Order, World};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
 
 /// Bump whenever any serialized type changes (ARC-062); the fixture test enforces it.
-pub const SAVE_FORMAT_VERSION: u32 = 2;
+pub const SAVE_FORMAT_VERSION: u32 = 3;
 pub const SAVE_MAGIC: [u8; 4] = *b"ORCH";
 
 pub type Hash = [u8; 32];
+
+/// How the bytes after the header are stored. `Lz4` is reserved for ARC-064 (Full); until then
+/// every save is `None` and loading an `Lz4` save is `SaveError::Codec`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Codec {
+    None,
+    Lz4,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SaveHeader {
@@ -24,6 +34,7 @@ pub struct SaveHeader {
     pub tick: Tick,
     /// `std::env::consts::{OS, ARCH}` of the machine that wrote the save.
     pub platform: String,
+    pub codec: Codec,
 }
 
 impl SaveHeader {
@@ -37,6 +48,7 @@ impl SaveHeader {
             seed: world.header.seed,
             tick: world.header.tick,
             platform: current_platform(),
+            codec: Codec::None,
         }
     }
 }
@@ -54,13 +66,25 @@ pub struct Save {
     pub header: SaveHeader,
     pub world: World,
     pub log: InputLog,
+    /// Not hashed; `rebuild_recorder` reproduces it.
+    pub recorder: Recorder,
+    /// The note stream (§3.7 `NoteLog`); not hashed, not rebuilt by replay.
+    pub notes: Vec<Note>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SaveError {
     BadMagic([u8; 4]),
-    FormatVersion { found: u32, expected: u32 },
-    ContentHash { found: Hash, expected: Hash },
+    FormatVersion {
+        found: u32,
+        expected: u32,
+    },
+    ContentHash {
+        found: Hash,
+        expected: Hash,
+    },
+    /// The save is compressed with a codec this build can't read.
+    Codec(Codec),
     Decode(String),
 }
 
@@ -77,6 +101,7 @@ impl fmt::Display for SaveError {
                 hash_hex(found),
                 hash_hex(expected)
             ),
+            Self::Codec(c) => write!(f, "this build can't read saves compressed with {c:?}"),
             Self::Decode(e) => write!(f, "corrupt save: {e}"),
         }
     }
@@ -98,8 +123,14 @@ pub fn hash_hex(h: &Hash) -> String {
 }
 
 /// Encodes a save without owning its parts, so callers need not clone a `World`.
-pub fn save_bytes(header: &SaveHeader, world: &World, log: &InputLog) -> Vec<u8> {
-    postcard::to_stdvec(&(header, world, log)).expect("save serializes")
+pub fn save_bytes(
+    header: &SaveHeader,
+    world: &World,
+    log: &InputLog,
+    recorder: &Recorder,
+    notes: &[Note],
+) -> Vec<u8> {
+    postcard::to_stdvec(&(header, world, log, recorder, notes)).expect("save serializes")
 }
 
 impl Save {
@@ -113,7 +144,13 @@ impl Save {
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
-        save_bytes(&self.header, &self.world, &self.log)
+        save_bytes(
+            &self.header,
+            &self.world,
+            &self.log,
+            &self.recorder,
+            &self.notes,
+        )
     }
 
     /// Rejects a wrong magic, format version or content hash with its own error, checked on the
@@ -143,14 +180,30 @@ impl Save {
                 expected: *content_hash,
             });
         }
+        if header.codec != Codec::None {
+            return Err(SaveError::Codec(header.codec));
+        }
         let (mut world, rest): (World, _) = postcard::take_from_bytes(rest).map_err(decode)?;
         let (log, rest): (InputLog, _) = postcard::take_from_bytes(rest).map_err(decode)?;
+        let (recorder, rest): (Recorder, _) = postcard::take_from_bytes(rest).map_err(decode)?;
+        let (notes, rest): (Vec<Note>, _) = postcard::take_from_bytes(rest).map_err(decode)?;
         if !rest.is_empty() {
             return Err(SaveError::Decode("trailing bytes".into()));
         }
+        if !recorder.has_rows(world.header.tick.0 as usize) {
+            return Err(SaveError::Decode(
+                "recorder rows don't match the tick".into(),
+            ));
+        }
         world.map.rebuild();
         world.sol.graph.rebuild();
-        Ok(Self { header, world, log })
+        Ok(Self {
+            header,
+            world,
+            log,
+            recorder,
+            notes,
+        })
     }
 }
 
@@ -164,8 +217,6 @@ impl InputLog {
     }
 
     /// Orders grouped by the tick they are for.
-    // Without the stubs `OrderKind` has no variants, so `Order` is uninhabited (see `pipeline::validate`).
-    #[cfg_attr(not(any(test, feature = "stubs")), allow(unreachable_code))]
     pub fn orders_by_tick(&self) -> BTreeMap<Tick, Vec<Order>> {
         let mut by_tick: BTreeMap<Tick, Vec<Order>> = BTreeMap::new();
         for o in &self.orders {
@@ -189,23 +240,42 @@ pub enum Replay {
 /// Replays `save.log` on `start` (the scenario-start world, regenerated from the save's seed and
 /// scenario) up to `save.header.tick`, comparing the state hash at every checkpoint and at the
 /// end against `save.world`. Returns the first mismatch.
-pub fn replay(mut start: World, save: &Save) -> Replay {
-    let orders = save.log.orders_by_tick();
+pub fn replay(start: World, save: &Save) -> Replay {
     let mut expected: BTreeMap<Tick, Hash> = save.log.checkpoints.iter().copied().collect();
     expected
         .entry(save.header.tick)
         .or_insert_with(|| state_hash(&save.world));
-    while start.header.tick < save.header.tick {
-        let t = start.header.tick;
-        step(&mut start, orders.get(&t).map_or(&[][..], Vec::as_slice));
-        if let Some(h) = expected.get(&start.header.tick)
-            && state_hash(&start) != *h
-        {
-            return Replay::Diverged {
-                tick: start.header.tick,
-                platform_differs: save.header.platform != current_platform(),
-            };
-        }
+    let diverged = rerun(start, save).find(|world| {
+        let checkpoint = expected.get(&world.header.tick);
+        checkpoint.is_some_and(|h| state_hash(world) != *h)
+    });
+    diverged.map_or(Replay::Match, |world| Replay::Diverged {
+        tick: world.header.tick,
+        platform_differs: save.header.platform != current_platform(),
+    })
+}
+
+/// The `Recorder` of `save`, rebuilt from `start` and the input log (ARC-111).
+pub fn rebuild_recorder(start: World, save: &Save) -> Recorder {
+    let mut recorder = Recorder::default();
+    recorder.add_keys(save.recorder.keys(), start.header.tick.0 as usize);
+    for world in rerun(start, save) {
+        recorder.append(&world);
     }
-    Replay::Match
+    recorder.blank_unrecorded(&save.recorder);
+    recorder
+}
+
+/// The world after each tick of `save`'s run, from `start` up to `save.header.tick`.
+fn rerun(start: World, save: &Save) -> impl Iterator<Item = World> {
+    let orders = save.log.orders_by_tick();
+    let end = save.header.tick;
+    let mut world = start;
+    std::iter::from_fn(move || {
+        let t = world.header.tick;
+        (t < end).then(|| {
+            step(&mut world, orders.get(&t).map_or(&[][..], Vec::as_slice));
+            world.clone()
+        })
+    })
 }

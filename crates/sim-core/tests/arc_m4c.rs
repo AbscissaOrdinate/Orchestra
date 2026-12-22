@@ -265,7 +265,7 @@ fn arc_034_added_tech_leaves_truth_identical() {
 fn arc_041_all_vars_sum_after_120_ticks() {
     let mut hist = History::new(world_with_units(5), HistoryConfig::default()).unwrap();
     for _ in 0..120 {
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
     }
     let world = hist.current();
     let (mut tracked, mut lazy) = (0, BTreeSet::new());
@@ -282,8 +282,8 @@ fn arc_041_all_vars_sum_after_120_ticks() {
     }
     assert_eq!(
         tracked,
-        3 * 5,
-        "3 polities × (4 aggregates + the trace stub)"
+        3 * 8,
+        "3 polities × (7 aggregates + the trace stub)"
     );
     assert_eq!(lazy.len(), 10);
     let found = explain_many(&hist, &lazy, Tick(119)).unwrap();
@@ -376,7 +376,7 @@ fn arc_041_stock_edge_cases() {
 fn arc_042_every_var_explainable_now() {
     let mut hist = History::new(world_with_units(3), HistoryConfig::default()).unwrap();
     for _ in 0..5 {
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
     }
     let world = hist.current();
     let now = hist.current_tick().unwrap();
@@ -386,18 +386,26 @@ fn arc_042_every_var_explainable_now() {
         .polities
         .iter()
         .flat_map(|p| {
-            ["gdp", "population", "military_power", "orbital_assets"]
-                .map(|f| VarKey {
-                    owner: Owner::Polity(p.id),
-                    block: "agg".into(),
-                    field: f.into(),
-                })
-                .into_iter()
-                .chain([VarKey {
-                    owner: Owner::Polity(p.id),
-                    block: "stub".into(),
-                    field: "x".into(),
-                }])
+            [
+                "gdp",
+                "population",
+                "military_power",
+                "orbital_assets",
+                "gdp_official",
+                "gov_debt",
+                "treasury",
+            ]
+            .map(|f| VarKey {
+                owner: Owner::Polity(p.id),
+                block: "agg".into(),
+                field: f.into(),
+            })
+            .into_iter()
+            .chain([VarKey {
+                owner: Owner::Polity(p.id),
+                block: "stub".into(),
+                field: "x".into(),
+            }])
         })
         .collect();
     expected.extend(
@@ -458,7 +466,7 @@ fn arc_043_explain_at_resolution_order() {
         if t == 2 {
             hist.user_save();
         }
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
         let mut at: BTreeMap<_, _> = step_capture(&mut live, &[], &lazy)
             .into_iter()
             .map(|(k, b)| (k, bytes(&b)))
@@ -475,7 +483,8 @@ fn arc_043_explain_at_resolution_order() {
     assert_eq!(hist.user_save_ticks(), [Tick(2)]);
 
     let keys: BTreeSet<VarKey> = captured[0].keys().cloned().collect();
-    assert_eq!(keys.len(), 15 + 6);
+    // 7 aggregates and the trace stub per polity, plus 6 units.
+    assert_eq!(keys.len(), 3 * 8 + 6);
     for (tick, source) in [
         (55, Source::Ring),
         (30, Source::Autosave),
@@ -562,7 +571,7 @@ fn arc_045_explain_change_over_history() {
     let mut hist = History::new(world_with_units(2), HistoryConfig::default()).unwrap();
     let mut values = Vec::new();
     for _ in 0..8 {
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
         let w = hist.current();
         values.push((w.force[0].units[0].strength.get(), w.stub.x[0].get()));
     }
@@ -644,8 +653,8 @@ fn arc_046b_ring_does_not_change_hashes() {
     let mut a = History::new(start.clone(), config(1, 1)).unwrap();
     let mut b = History::new(start, config(24, 24)).unwrap();
     for t in 0..60 {
-        a.step(&[]);
-        b.step(&[]);
+        a.step(&[]).unwrap();
+        b.step(&[]).unwrap();
         assert_eq!(hash(a.current()), hash(b.current()), "tick {t}");
     }
 }
@@ -665,7 +674,7 @@ fn arc_046c_three_autosaves_user_saves_kept() {
         if t == 3 || t == 50 {
             hist.user_save();
         }
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
     }
     assert_eq!(hist.autosave_ticks(), [Tick(84), Tick(90), Tick(96)]);
     assert_eq!(hist.user_save_ticks(), [Tick(3), Tick(50)]);

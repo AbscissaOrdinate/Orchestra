@@ -10,12 +10,8 @@ fn content_root() -> PathBuf {
 /// Scenario ID is read from the content, not written here (ARC-010 grep).
 fn start(seed: u64) -> World {
     let root = content_root();
-    let scenario = std::fs::read_dir(root.join("scenarios"))
-        .unwrap()
-        .next()
-        .unwrap()
-        .unwrap()
-        .path();
+    let files = std::fs::read_dir(root.join("scenarios")).unwrap();
+    let scenario = files.map(|e| e.unwrap().path()).min().unwrap();
     let id = scenario.file_stem().unwrap().to_str().unwrap();
     worldgen(&Content::load(&root, id).unwrap(), seed).unwrap()
 }
@@ -51,17 +47,13 @@ fn run_history(seed: u64, ticks: u32) -> History {
         .unwrap()
         .with_checkpoints(12);
     for t in 0..ticks {
-        h.step(&orders_at(t));
+        h.step(&orders_at(t)).unwrap();
     }
     h
 }
 
 fn save_of(h: &History) -> Save {
-    Save {
-        header: SaveHeader::new(h.current()),
-        world: h.current().clone(),
-        log: h.input_log(),
-    }
+    h.save()
 }
 
 /// The test content's hash (`world.header.content_hash`, ARC-053), which loads must match.
@@ -113,12 +105,7 @@ fn arc_061_save_load_continue_equals_straight_run() {
 // ── ARC-062 ─────────────────────────────────────────────────────────────────
 
 fn tick0_save() -> Save {
-    let world = start(7);
-    Save {
-        header: SaveHeader::new(&world),
-        world,
-        log: InputLog::default(),
-    }
+    run_history(7, 0).save()
 }
 
 #[test]
@@ -200,29 +187,67 @@ fn arc_062_other_platform_loads() {
 }
 
 /// ARC-062 fixture: a tiny fixed world (tick-0 worldgen of the test setting: uniform draws only,
-/// no transcendental functions, so identical on every platform) with a small input log. Fails if
-/// a serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with `ORCHESTRA_BLESS=1`
-/// to write the fixture for a new version. Built with the `stubs` layout (POAM #47; the self
-/// dev-dependency turns it on for every test build), so it is skipped under `lazy-inline`, which
-/// changes the `World` layout too (POAM #83).
+/// no transcendental functions, so identical on every platform) with one of each other serialized
+/// type. Fails if a serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with
+/// `ORCHESTRA_BLESS=1` to write the fixture for a new version.
+///
+/// The fixture holds what a build without `stubs` writes (POAM #47). Every test build turns
+/// `stubs` on, so the test compares `World::plain_bytes`; `save_v3.hash` is that world's state
+/// hash, which `ci/arc_062_fixture_plain_build.sh` compares with the real, stub-free binary.
+/// Skipped under `lazy-inline`, which changes the `World` layout too (POAM #83).
 #[cfg(not(feature = "lazy-inline"))]
 #[test]
 fn arc_062_fixture_matches_current_types() {
-    let world = start(7);
+    let world = start(7).without_start_priors();
     let header = SaveHeader {
         sim_core: "fixture".into(),
         platform: "fixture".into(),
         ..SaveHeader::new(&world)
     };
+    assert_eq!(header.codec, Codec::None);
+    let order = |kind| Order {
+        polity: PolityId(0),
+        tick: Tick(0),
+        kind,
+    };
     let log = InputLog {
-        orders: orders_at(7),
+        orders: vec![
+            order(OrderKind::SetTier { tier: Tier::Macro }),
+            order(OrderKind::SetDelegation {
+                subsystem: Subsystem::Spc,
+                mode: Delegation::Auto,
+            }),
+            order(OrderKind::SetStockpileTarget {
+                tag: TagIdx(1),
+                months: 6.5,
+            }),
+        ],
         checkpoints: vec![(Tick(12), [7; 32])],
     };
-    let bytes = save_bytes(&header, &world, &log);
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(format!("tests/fixtures/save_v{SAVE_FORMAT_VERSION}.bin"));
+    let mut history = History::new(world.clone(), HistoryConfig::default()).unwrap();
+    history.record(&[VarKey {
+        owner: Owner::Polity(PolityId(1)),
+        block: "agg".into(),
+        field: "gdp".into(),
+    }]);
+    history.note("fixture note").unwrap();
+    let Save {
+        recorder, notes, ..
+    } = history.save();
+
+    // A stub-free save: the parts in order, with the world in its stub-free form.
+    let head = postcard::to_stdvec(&header).unwrap();
+    let plain = world.plain_bytes();
+    let tail = postcard::to_stdvec(&(&log, &recorder, &notes)).unwrap();
+    let bytes = [&head[..], &plain, &tail].concat();
+    let hash = format!("{}\n", blake3::hash(&plain).to_hex());
+
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let path = fixtures.join(format!("save_v{SAVE_FORMAT_VERSION}.bin"));
+    let hash_path = path.with_extension("hash");
     if std::env::var_os("ORCHESTRA_BLESS").is_some() {
         std::fs::write(&path, &bytes).unwrap();
+        std::fs::write(&hash_path, &hash).unwrap();
     }
     let fixture = std::fs::read(&path).unwrap_or_else(|e| {
         panic!(
@@ -234,8 +259,16 @@ fn arc_062_fixture_matches_current_types() {
         fixture == bytes,
         "serialized types changed: bump SAVE_FORMAT_VERSION and re-run with ORCHESTRA_BLESS=1"
     );
-    let loaded = Save::from_bytes(&fixture, &content_hash()).unwrap();
+    let committed = std::fs::read_to_string(&hash_path).unwrap();
+    assert_eq!(committed.trim(), hash.trim());
+
+    // It loads once the stub block this build expects is put back.
+    let stub = postcard::to_stdvec(&world.stub).unwrap();
+    let split = head.len() + plain.len();
+    let with_stub = [&fixture[..split], &stub, &fixture[split..]].concat();
+    let loaded = Save::from_bytes(&with_stub, &content_hash()).unwrap();
     assert_eq!((loaded.world, loaded.log), (world, log));
+    assert_eq!((loaded.recorder, loaded.notes), (recorder, notes));
 }
 
 /// POAM #78: with a save directory, autosaves (newest 3) and user saves are files in the ARC-062
@@ -253,7 +286,7 @@ fn arc_062_history_writes_saves_to_disk() {
         if t == 20 {
             h.user_save();
         }
-        h.step(&orders_at(t));
+        h.step(&orders_at(t)).unwrap();
     }
     h.user_save();
     assert!(h.io_errors().is_empty(), "{:?}", h.io_errors());
@@ -337,17 +370,33 @@ fn arc_063_tampered_final_state_detected() {
     );
 }
 
-/// The committed v1 fixture (zero content hash, no player) is rejected by this build with a
-/// version error, not decoded (ARC-062; format 2 added the real content hash and the player).
+/// The committed fixtures of older formats are rejected with a version error, not decoded
+/// (ARC-062; there is no migration).
 #[test]
-fn arc_062_v1_fixture_rejected() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/save_v1.bin");
-    let bytes = std::fs::read(path).unwrap();
+fn arc_062_old_format_fixtures_rejected() {
+    for found in 1..SAVE_FORMAT_VERSION {
+        let path = format!("tests/fixtures/save_v{found}.bin");
+        let bytes = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap();
+        let expected = SAVE_FORMAT_VERSION;
+        let error = SaveError::FormatVersion { found, expected };
+        assert_eq!(
+            Save::from_bytes(&bytes, &content_hash()),
+            Err(error.clone())
+        );
+        assert_eq!(
+            error.to_string(),
+            format!("save format {found}, this build reads format {expected}")
+        );
+    }
+}
+
+/// A save written with the reserved codec gives its own error until ARC-064 is built.
+#[test]
+fn arc_062_unsupported_codec() {
+    let mut s = tick0_save();
+    s.header.codec = Codec::Lz4;
     assert_eq!(
-        Save::from_bytes(&bytes, &content_hash()),
-        Err(SaveError::FormatVersion {
-            found: 1,
-            expected: SAVE_FORMAT_VERSION
-        })
+        Save::from_bytes(&s.to_bytes(), &content_hash()),
+        Err(SaveError::Codec(Codec::Lz4))
     );
 }

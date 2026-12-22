@@ -16,7 +16,13 @@ pub(super) fn check_text(
     disclaimer: Option<&str>,
     errs: &mut Vec<String>,
 ) {
-    for path in files_recursive(map_dir) {
+    // Only `.ron` files are simulation content; flags and `display.geojson` are read by the front
+    // end alone (§3.6, WLD-035).
+    let ron_in = |dir| {
+        let files = files_recursive(dir).into_iter();
+        files.filter(|p| p.extension().is_some_and(|x| x == "ron"))
+    };
+    for path in ron_in(map_dir) {
         let text = fs::read_to_string(&path).unwrap_or_default();
         if text.contains("polity.") {
             errs.push(format!(
@@ -27,7 +33,7 @@ pub(super) fn check_text(
     }
     // Without a parsed setting there is no disclaimer to check against; the parse error stands alone.
     let Some(disclaimer) = disclaimer else { return };
-    for path in files_recursive(set_dir) {
+    for path in ron_in(set_dir) {
         let text = fs::read_to_string(&path).unwrap_or_default();
         let head: String = text.lines().take(6).collect::<Vec<_>>().join("\n");
         if disclaimer.is_empty() || !head.contains(disclaimer) || !head.contains(PROVENANCE_LEGEND)
@@ -76,6 +82,21 @@ fn check_areas(regions: &[Region], errs: &mut Vec<String>) {
 /// Structural and referential rules across map and setting.
 pub fn validate(c: &Content, errs: &mut Vec<String>) {
     let s = &c.setting;
+    let (start, end) = (c.scenario.start, c.scenario.end);
+    for (name, (year, month)) in [("start", start), ("end", end)] {
+        if !(1..=12).contains(&month) {
+            errs.push(format!(
+                "scenario {}: {name} ({year}, {month}) has no such month",
+                c.scenario.id
+            ));
+        }
+    }
+    if end < start {
+        errs.push(format!(
+            "scenario {}: end {end:?} is before start {start:?}",
+            c.scenario.id
+        ));
+    }
     if c.setting_parsed && s.map != c.scenario.map {
         errs.push(format!(
             "setting.ron: map {} != scenario map {}",

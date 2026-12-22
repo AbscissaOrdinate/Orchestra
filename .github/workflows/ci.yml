@@ -27,12 +27,18 @@ jobs:
         run: ci/arc_003_dep_allowlist.sh
       - name: ARC-004 clippy rejects banned items in sim-core
         run: ci/arc_004_lint_probe.sh
+      - name: ARC-004 no clippy::disallowed_ opt-out in sim-core
+        run: ci/arc_004_no_allow.sh
       - name: ARC-010 no content IDs hard-coded in crates/*/src
         run: ci/arc_010_no_hardcoded_ids.sh
       - name: ARC-030 no SeedableRng constructor in sim-core outside rng.rs
         run: ci/arc_030_seedable_rng.sh
+      - name: ARC-054 no literal calendar year in sim code
+        run: ci/arc_054_no_literal_year.sh
       - name: ARC-062 fixture world uses no transcendental functions
         run: ci/arc_062_fixture_no_transcendental.sh
+      - name: ARC-062 fixture world matches the stub-free build
+        run: ci/arc_062_fixture_plain_build.sh
       - name: ARC-060 two `orchestra run` invocations print the same state hash
         run: |
           run() { cargo run --locked -q -p orchestra-cli -- run --content crates/sim-core/tests/content --scenario test --seed 42 --ticks 120 --hash-every 12 --save "$1"; }

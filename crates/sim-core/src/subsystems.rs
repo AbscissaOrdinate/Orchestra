@@ -2,12 +2,15 @@
 //! unchanged; WS-03/04/05/06/07/08b/11 replace the bodies, not the signatures (§3.3).
 //! Each subsystem that owns belief subjects declares its range length (§3.2, ARC-016).
 use crate::content::Content;
+use crate::delegation::{Subsystem, SubsystemSet};
 use crate::explain::{Breakdown, Lazy, Owner, Term, VarKey};
-use crate::ids::{PolityId, UnitId};
+use crate::ids::{PolityId, RegionId, Tick, UnitId};
 use crate::pipeline::{PolityView, TickCtx};
 use crate::state::{
-    Aggregates, ControlState, EngagementRecord, Event, EventKind, Order, Polity, Tier, World,
+    Aggregates, ControlState, EngagementRecord, Event, EventKind, Order, OrderKind, Polity, Tier,
+    World,
 };
+use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 
@@ -58,6 +61,30 @@ pub fn holds_range(range: &str, tier: Tier) -> bool {
 /// WS-03 (stub). R3 production, R4 finance.
 pub mod econ {
     use super::*;
+    /// The economy as decide-stage code sees it: official statistics only (P-02-E1, WS-03 §3.11).
+    /// WS-03 adds its other official figures; there is no accessor for the true values.
+    ///
+    /// ```
+    /// fn gdp(v: &sim_core::PolityView) -> f64 { v.econ().gdp().get() }
+    /// ```
+    /// ```compile_fail
+    /// fn peek(v: &sim_core::PolityView) { let _ = v.econ().true_gdp(); }
+    /// ```
+    #[derive(Clone, Copy)]
+    pub struct EconView<'a> {
+        gdp_official: &'a crate::explain::Tracked,
+    }
+    impl<'a> EconView<'a> {
+        pub(crate) fn new(agg: &'a Aggregates) -> Self {
+            Self {
+                gdp_official: &agg.gdp_official,
+            }
+        }
+        /// Official GDP.
+        pub fn gdp(&self) -> &'a crate::explain::Tracked {
+            self.gdp_official
+        }
+    }
     /// Belief range name (WS-02 §3.2, range 1).
     pub const RANGE: &str = "eco.structural";
     /// Structural-parameter subjects: 6 per polity (WS-03 §3.11).
@@ -72,9 +99,75 @@ pub mod econ {
     }
 }
 
-/// WS-04 (stub). R5 politics.
+/// WS-04 (stub). R1 order gate, R5 politics.
 pub mod gov {
     use super::*;
+    /// Dense indices of WS-04's axes, institutions and law groups (WS-04 §3).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct AxisIdx(pub u8);
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct InstIdx(pub u8);
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct LawGroupIdx(pub u8);
+
+    /// Whether R1 applies an order (WS-04 §3.4).
+    #[derive(Clone, Debug, PartialEq)]
+    pub enum Gate {
+        Allowed { pc_cost: f64 },
+        Blocked { reason: BlockReason },
+    }
+    #[derive(Clone, Debug, PartialEq)]
+    pub enum BlockReason {
+        Unconstitutional {
+            axis: AxisIdx,
+        },
+        Veto {
+            institution: InstIdx,
+            overridable: bool,
+        },
+        NoPoliticalCapital,
+        OutOfBand,
+        InvalidTarget(String),
+        LawForbids {
+            group: LawGroupIdx,
+        },
+    }
+    /// The gate plus the numbers behind it (WS-04 §3.4).
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct GatePreview {
+        pub gate: Gate,
+        pub vetoes: Vec<(InstIdx, f64)>,
+        pub ethics: Vec<(AxisIdx, f64)>,
+        pub pc_cost: f64,
+    }
+
+    /// One gate per order, in log order. The stub allows everything at no cost, unless a test
+    /// turns its knob on.
+    pub fn gate_orders(world: &World, orders: &[Order]) -> Vec<Gate> {
+        gate_preview(world, orders)
+            .into_iter()
+            .map(|p| p.gate)
+            .collect()
+    }
+    /// `gate_orders` with the numbers behind each gate; pure.
+    pub fn gate_preview(world: &World, orders: &[Order]) -> Vec<GatePreview> {
+        let gate = |order: &Order| {
+            #[cfg(any(test, feature = "stubs"))]
+            return crate::stubs::gate(world, order);
+            #[cfg(not(any(test, feature = "stubs")))]
+            {
+                let _ = (world, order);
+                Gate::Allowed { pc_cost: 0.0 }
+            }
+        };
+        let preview = |order| GatePreview {
+            gate: gate(order),
+            vetoes: Vec::new(),
+            ethics: Vec::new(),
+            pc_cost: 0.0,
+        };
+        orders.iter().map(preview).collect()
+    }
     pub fn politics(world: &World, _ctx: &mut TickCtx) -> Vec<GovBlock> {
         world.gov.clone()
     }
@@ -115,13 +208,133 @@ pub mod rnd {
 /// WS-06 (stub). D2: AI sees only its `PolityView` (ARC-012).
 pub mod ai {
     use super::*;
-    pub fn decide(view: PolityView) -> Vec<Order> {
+    /// RNG purposes under tag `"dip"` (WS-06 §4.12). `ADVISE` is never used inside a tick.
+    pub const DECIDE: u32 = 1;
+    pub const ADVISE: u32 = 9;
+
+    /// D2 (WS-06 §3.7): the orders of the policies in `set`, in `Subsystem` order. A macro polity
+    /// runs `Dip` only.
+    pub fn decide(view: &PolityView, set: SubsystemSet) -> Vec<Order> {
+        let set = match view.tier() {
+            Tier::High => set,
+            Tier::Macro => set.intersect(SubsystemSet::one(Subsystem::Dip)),
+        };
+        let mut orders = run_policies(view, set, DECIDE);
         #[cfg(any(test, feature = "stubs"))]
-        return crate::stubs::ai_orders(view);
+        orders.extend(crate::stubs::scripted_ai_order(view));
+        #[cfg(not(any(test, feature = "stubs")))]
+        let _ = &mut orders;
+        orders
+    }
+
+    /// Between ticks (WS-06 §3.8): what `subsystem`'s policy proposes, drawing only under
+    /// `ADVISE`.
+    pub fn advise(view: &PolityView, subsystem: Subsystem) -> Vec<Order> {
+        run_policies(view, SubsystemSet::one(subsystem), ADVISE)
+    }
+
+    fn run_policies(view: &PolityView, set: SubsystemSet, purpose: u32) -> Vec<Order> {
+        let mut rng = view.ai_rng(purpose);
+        let wrap = |kind| Order {
+            polity: view.id(),
+            tick: view.tick(),
+            kind,
+        };
+        Subsystem::ALL
+            .into_iter()
+            .filter(|&s| set.contains(s))
+            .flat_map(|s| policy(s, view, &mut rng))
+            .map(wrap)
+            .collect()
+    }
+
+    /// The policy of subsystem `s`. Each owner replaces its own (WS-06 `AI_POLICIES`).
+    fn policy(s: Subsystem, view: &PolityView, rng: &mut ChaCha8Rng) -> Vec<OrderKind> {
+        #[cfg(any(test, feature = "stubs"))]
+        return crate::stubs::policy(s, view, rng);
         #[cfg(not(any(test, feature = "stubs")))]
         {
-            let _ = view;
+            let _ = (s, view, rng);
             Vec::new()
+        }
+    }
+}
+
+/// WS-06 (stub). The part of the `dip` block that WS-02's contract reads. It is not in `World`
+/// yet: WS-06's increment adds the real block, and until then only the test stubs fill it.
+pub mod dip {
+    use super::*;
+
+    #[derive(Clone, Debug, Default, PartialEq)]
+    pub struct DipState {
+        /// This tick: (absorbed, by); R7 sets `alive = false` (ARC-084).
+        pub absorbed: Vec<(PolityId, PolityId)>,
+        pub rebel: Vec<RebelOp>,
+        pub sightings: Vec<Sighting>,
+    }
+    /// WS-06 §4.14.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct RebelOp {
+        pub supporter: PolityId,
+        pub target: PolityId,
+        pub level: f64,
+        pub since: Tick,
+        pub funded: f64,
+    }
+    /// WS-06 §4.5.4 subset; the domain, echelon and owner estimates arrive with WS-06.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Sighting {
+        pub observer: PolityId,
+        pub region: RegionId,
+        pub q: f32,
+    }
+
+    static EMPTY: DipState = DipState {
+        absorbed: Vec::new(),
+        rebel: Vec::new(),
+        sightings: Vec::new(),
+    };
+
+    fn state(world: &World) -> &DipState {
+        #[cfg(any(test, feature = "stubs"))]
+        return world.stub.knobs.dip.as_ref().unwrap_or(&EMPTY);
+        #[cfg(not(any(test, feature = "stubs")))]
+        {
+            let _ = world;
+            &EMPTY
+        }
+    }
+
+    /// This tick's absorbed polities.
+    pub fn absorbed(world: &World) -> &[(PolityId, PolityId)] {
+        #[cfg(any(test, feature = "stubs"))]
+        if !world.stub.knobs.absorb_now(world.header.tick) {
+            return &[];
+        }
+        &state(world).absorbed
+    }
+
+    /// What `viewer` may see of `dip` (P-02-D5): rebel support shows only to its supporter, and a
+    /// sighting only to its observer.
+    #[derive(Clone, Copy)]
+    pub struct DipView<'a> {
+        dip: &'a DipState,
+        viewer: PolityId,
+    }
+    impl<'a> DipView<'a> {
+        pub(crate) fn new(world: &'a World, viewer: PolityId) -> Self {
+            Self {
+                dip: state(world),
+                viewer,
+            }
+        }
+        pub fn rebel(self) -> impl Iterator<Item = &'a RebelOp> {
+            let ops = self.dip.rebel.iter();
+            ops.filter(move |op| op.supporter == self.viewer)
+        }
+        pub fn sightings(self) -> impl Iterator<Item = &'a Sighting> {
+            let sightings = self.dip.sightings.iter();
+            sightings.filter(move |s| s.observer == self.viewer)
         }
     }
 }
@@ -473,8 +686,10 @@ pub mod tier {
     }
 
     /// R7 (§3.3): tier switches from this tick's `SetTier` orders (the last order per polity
-    /// wins), force-only promotion and demotion from WS-07's contact list, then every alive
-    /// polity's `agg`. Returns the new `polities` and `force` blocks.
+    /// wins), force-only promotion and demotion from WS-07's contact list, every alive polity's
+    /// `agg`, then polity death from `dip.absorbed`: `alive = false` and the detail dropped, with
+    /// `agg` keeping the values just refreshed (ARC-084). An absorbed polity does not switch
+    /// tier. Returns the new `polities` and `force` blocks.
     pub fn execute(
         world: &World,
         ctx: &mut TickCtx,
@@ -489,7 +704,13 @@ pub mod tier {
             polities[p.index()] = polity;
             force[p.index()] = block;
         };
-        let wanted: BTreeMap<PolityId, Tier> = requests.iter().copied().collect();
+        let absorbed = dip::absorbed(world);
+        let dying = |p: PolityId| absorbed.iter().any(|&(y, _)| y == p);
+        let wanted: BTreeMap<PolityId, Tier> = requests
+            .iter()
+            .copied()
+            .filter(|&(p, _)| !dying(p))
+            .collect();
         for (&p, &to) in &wanted {
             let polity = &world.polities[p.index()];
             if polity.alive && polity.tier != to {
@@ -507,7 +728,7 @@ pub mod tier {
             .iter()
             .filter(|p| p.alive && p.tier == Tier::Macro)
         {
-            if wanted.contains_key(&p.id) {
+            if wanted.contains_key(&p.id) || dying(p.id) {
                 continue;
             }
             let has_detail = !world.force[p.id.index()].units.is_empty();
@@ -532,6 +753,10 @@ pub mod tier {
         crate::stubs::agg_walk(&mut polities, ctx);
         #[cfg(not(any(test, feature = "stubs")))]
         let _ = ctx;
+        for p in polities.iter_mut().filter(|p| dying(p.id)) {
+            p.alive = false;
+            force[p.id.index()] = ForceBlock::default();
+        }
         (polities, force)
     }
 

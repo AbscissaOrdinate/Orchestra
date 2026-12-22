@@ -33,7 +33,7 @@ fn arc_044_lazy_replay_equals_inline() {
     let mut hist = History::new(world, HistoryConfig::default()).unwrap();
     let mut stored = Vec::new();
     for t in 0..25 {
-        hist.step(&[]);
+        hist.step(&[]).unwrap();
         if [1, 12, 24].contains(&t) {
             stored.push((t, hist.current().clone()));
         }

@@ -169,10 +169,10 @@ fn arc_012_view_sees_own_state_and_public_info() {
     let world = test_world();
     let id = polity(&world, "polity.birch");
     let view = PolityView::new(&world, id);
-    assert_eq!(view.polity().id, id);
+    assert_eq!(view.id(), id);
     assert!(std::ptr::eq(view.beliefs(), &world.beliefs()[id.index()]));
     assert!(std::ptr::eq(view.force(), &world.force[id.index()]));
-    assert_eq!(view.polities().len(), 3);
+    assert_eq!(view.polity_count(), 3);
     assert_eq!(view.map().nodes.len(), 6);
 }
 
@@ -719,7 +719,7 @@ fn arc_024_combat_loss_same_tick() {
         .collect();
     knobs(&mut world).kill = Some((Tick(1), alder, UnitId(2)));
     let mut hist = History::new(world, HistoryConfig::default()).unwrap();
-    hist.step(&[]);
+    hist.step(&[]).unwrap();
     let before = hist.current().clone();
     let strength = |w: &World, id: u32| {
         w.force[alder.index()]
@@ -734,7 +734,7 @@ fn arc_024_combat_loss_same_tick() {
         .iter()
         .sum();
     assert_eq!(prev, sum);
-    hist.step(&[]);
+    hist.step(&[]).unwrap();
     let world = hist.current();
 
     // The engagement record, then the unit gone from `force` after R7 of the same tick.

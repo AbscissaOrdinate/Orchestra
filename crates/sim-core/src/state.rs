@@ -1,8 +1,10 @@
 //! World state model (WS-02 §3.2, ADR-0004): plain structs of `Vec`s indexed by typed IDs.
-use crate::belief::{BeliefBlock, BeliefsWriter, SubjectRange};
+use crate::belief::{BeliefBlock, BeliefsWriter, Observation, SubjectRange};
+use crate::delegation::{Delegation, SUBSYSTEMS, Subsystem};
 use crate::explain::Tracked;
 use crate::graph::Graph;
-use crate::ids::{BodyId, EngagementId, NodeId, PolityId, RegionId, Tick, UnitId, WarId};
+use crate::ids::{BodyId, EngagementId, NodeId, PolityId, RegionId, TagIdx, Tick, UnitId, WarId};
+use crate::notify::Notification;
 use crate::pipeline::TickCtx;
 use crate::subsystems::{EconBlock, ForceBlock, GovBlock, ResourceState, RndBlock, SpaceState};
 use serde::{Deserialize, Serialize};
@@ -15,11 +17,41 @@ pub struct WorldHeader {
     /// blake3 of the canonical parsed content (ARC-053).
     pub content_hash: [u8; 32],
     pub tick: Tick,
+    /// Scenario start, copied from content at worldgen (ARC-054).
+    pub start: YearMonth,
+    /// Last month played, copied from `Scenario.end` (ARC-112).
+    pub end: YearMonth,
     /// The player's polity (WLD-005); `None` for a headless run. Part of the state hash, so
     /// replay from seed and scenario starts from the same tiers.
     pub player: Option<PolityId>,
+    /// The player's mode per subsystem, indexed by `Subsystem` (ARC-028).
+    pub delegation: [Delegation; SUBSYSTEMS],
     /// The five subject ranges in the fixed §3.2 order (ARC-016).
     pub subject_ranges: Vec<SubjectRange>,
+}
+
+/// A calendar month; `month` is 1..=12.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct YearMonth {
+    pub year: i32,
+    pub month: u8,
+}
+
+impl YearMonth {
+    pub fn plus(self, months: u32) -> Self {
+        let total = i64::from(self.year) * 12 + i64::from(self.month) - 1 + i64::from(months);
+        Self {
+            year: total.div_euclid(12) as i32,
+            month: total.rem_euclid(12) as u8 + 1,
+        }
+    }
+}
+
+impl WorldHeader {
+    /// The month tick `tick` plays: start + tick months. The only calendar source.
+    pub fn date(&self) -> YearMonth {
+        self.start.plus(self.tick.0)
+    }
 }
 
 /// Every latent value sampled at world generation (P-1). Built only by `worldgen`; reachable only
@@ -67,6 +99,10 @@ pub struct World {
     beliefs: Vec<BeliefBlock>,
     /// This tick only.
     pub events: Vec<Event>,
+    /// This tick only; I2 moves the sink here (ARC-027).
+    pub notifications: Vec<Notification>,
+    /// The observations I1 applied this tick, in push order; I1 is the only writer (ARC-017).
+    pub observations: Vec<Observation>,
     /// Test-only stub subsystem state (§7).
     #[cfg(any(test, feature = "stubs"))]
     pub stub: crate::stubs::StubBlock,
@@ -98,6 +134,8 @@ impl World {
             control: ControlState::new(n_regions),
             beliefs,
             events: Vec::new(),
+            notifications: Vec::new(),
+            observations: Vec::new(),
             #[cfg(any(test, feature = "stubs"))]
             stub: crate::stubs::StubBlock::new(n),
             polities,
@@ -119,14 +157,44 @@ impl World {
     pub(crate) fn observe(&mut self, ctx: &mut TickCtx) {
         let mut beliefs = std::mem::take(&mut self.beliefs);
         let mut writer = BeliefsWriter::all(&mut beliefs);
-        for o in ctx.observations.iter() {
-            writer.observe(o);
-        }
+        // A dead polity's blocks never change (ARC-084), and `observations` keeps exactly what was
+        // applied (ARC-017).
+        let alive = |p: PolityId| self.polities.get(p.index()).is_some_and(|p| p.alive);
+        ctx.observations
+            .retain(|o| alive(o.polity) && writer.observe(o));
         for (hook, own) in I1_HOOKS {
             let mut w = BeliefsWriter::limited(&mut beliefs, &self.header.subject_ranges, own);
             hook(self, &mut w, ctx);
         }
         self.beliefs = beliefs;
+        self.observations = std::mem::take(ctx.observations);
+    }
+
+    /// This tick-0 world with every belief unknown and no stub block, as postcard bytes: exactly
+    /// what a build without `stubs` writes. The ARC-062 fixture is compared in this form, since
+    /// every test build turns `stubs` on (POAM #47). `stub` is the last field, so its bytes are
+    /// the tail.
+    #[cfg(any(test, feature = "stubs"))]
+    pub fn plain_bytes(&self) -> Vec<u8> {
+        let plain = self.without_start_priors();
+        let mut bytes = postcard::to_stdvec(&plain).expect("World serializes");
+        let stub = postcard::to_stdvec(&plain.stub).expect("StubBlock serializes");
+        bytes.truncate(bytes.len() - stub.len());
+        bytes
+    }
+
+    /// This world without the start priors the stubs add (`stubs::initial_prior`).
+    #[cfg(any(test, feature = "stubs"))]
+    pub fn without_start_priors(&self) -> World {
+        let mut plain = self.clone();
+        let subjects = self.header.subject_ranges.iter().map(|r| r.len).sum();
+        let mut writer = BeliefsWriter::all(&mut plain.beliefs);
+        for p in &self.polities {
+            for s in 0..subjects {
+                writer.set(p.id, crate::ids::SubjectIdx(s), None);
+            }
+        }
+        plain
     }
 }
 
@@ -158,6 +226,10 @@ pub struct Aggregates {
     pub population: Tracked,
     pub military_power: Tracked,
     pub orbital_assets: Tracked,
+    /// WS-03 ECO-004, public: official GDP is what decide-stage code sees (P-02-E1).
+    pub gdp_official: Tracked,
+    pub gov_debt: Tracked,
+    pub treasury: Tracked,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -287,12 +359,39 @@ pub struct Order {
 /// One enum in sim-core; each WS adds its variants by PR (§3.3).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum OrderKind {
-    /// Test stub order: sets the stub value; valid range [0, 1].
+    /// Switches `Order.polity` to `tier`. R7 executes it, never an earlier stage (ARC-082, §3.8).
+    SetTier { tier: Tier },
+    /// The player sets a subsystem's delegation mode; R1 writes `header.delegation` (ARC-028).
+    SetDelegation {
+        subsystem: Subsystem,
+        mode: Delegation,
+    },
+    /// WS-08c §3.4: stock target for a strategic tag, in months of its tagged demand. D1 checks
+    /// only that `months` is finite and ≥ 0; the tag, maximum and macro checks and the effect
+    /// arrive with WS-08c's R1 function.
+    SetStockpileTarget { tag: TagIdx, months: f64 },
+    // Test stubs stay last, so real variants have the same index with and without `stubs` (#501).
+    /// Test stub order: sets the stub value; valid range [0, 1]. Not delegable.
     #[cfg(any(test, feature = "stubs"))]
     StubSet { value: f64 },
-    /// Switches `Order.polity` to `tier`. R7 executes it, never an earlier stage (ARC-082, §3.8).
-    /// Appended after the stub variant (append-only, no format bump; M4f).
-    SetTier { tier: Tier },
+    /// Test stub order of `subsystem`'s stub AI policy; same effect and range as `StubSet`.
+    #[cfg(any(test, feature = "stubs"))]
+    StubPolicy { subsystem: Subsystem, value: f64 },
+}
+
+impl OrderKind {
+    /// The delegable subsystem this variant belongs to: its owning spec's (§3.3 rule). `None` for
+    /// WS-02's own orders.
+    pub fn subsystem(&self) -> Option<Subsystem> {
+        match *self {
+            Self::SetTier { .. } | Self::SetDelegation { .. } => None,
+            Self::SetStockpileTarget { .. } => Some(Subsystem::Spc),
+            #[cfg(any(test, feature = "stubs"))]
+            Self::StubSet { .. } => None,
+            #[cfg(any(test, feature = "stubs"))]
+            Self::StubPolicy { subsystem, .. } => Some(subsystem),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
