@@ -1,6 +1,7 @@
 # Proposals P-03-R11 to P-03-R14, P-04-R14/R15, P-05-R10, P-06-R7 and P-09-R5: public ownership, privatization and public goods
 
 **Status:** proposed (2026-12-15). Issuer: WS-01 (letter R, continuing after P-03-R10, P-04-R13 and P-09-R4 in `P-03-R5-R10_tax_regulation_levers.md`, PR #105, merged). Targets: WS-03 owner (R11–R14), WS-04 owner (R14, R15), WS-05 owner (R10), WS-06 owner (R7), WS-09 owner (R5), each at their next revision. POAM #480–#485 (block 480–489).
+**Amended 2026-12-22** (`P-03-R16-R21_concentration_trade_power.md`): R12 values extraction transfers with resource value (P-03-R18, proposed); `public_filing` and the `compliance` kind move to Full (§8 there, Sean 2026-12-22).
 **Constants:** as with #105, **WS-03 sets every final economic constant and WS-04 every political one** (Sean, 2026-12-15). Values here are starting points for M2(a)/M2(c). §8 lists each constant with its owner, its real-world calibration target and the batch or test that fixes it. Where a target is missing, the owner finds one before approval.
 **Builds on #105** (§7 lists every link): R11 reads P-03-R8's per-sector `reg_g` and `r0_g`; R12 and R13 read P-03-R6's `enforcement_rel`; R11 and R13 add material terms the way R8 adds `externality_loss`; privatized profit enters P-03-R5's corporate schedule; P-09-R5 extends P-09-R4's Ownership group.
 **Origin:** PT-0 debrief in the claude.ai Project (Sean, 2026-12-10 and 2026-12-15). **Tags:** [V] verified (source or file:line), [R] recalled, [D] design choice.
