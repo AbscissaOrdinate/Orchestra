@@ -1,6 +1,6 @@
-# Proposals P-03-R16 to R21, P-04-R19 to R21, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4: market concentration, subsidies, trade, aid and de facto power
+# Proposals P-03-R16 to R24, P-04-R19 to R23, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4: market concentration, subsidies, trade, aid, de facto power and deflation
 
-**Status:** proposed (2026-12-22). Issuer: WS-01 (letter R, continuing after P-03-R15, P-04-R18, P-06-R7, P-09-R6, P-10-R3). Targets: the owners of WS-03, 04, 06, 08c, 09 and 10, at their next revision. POAM #520–#527 (block 520–529).
+**Status:** P-03-R16–R21, P-04-R19–R21, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4 approved by Sean 2026-12-22, with two changes he asked for: anger falls on the lower groups (§4), and the persistence rule was checked against history (§3). P-03-R22–R24 and P-04-R22/R23 (deflation, §12) are proposed. Issuer: WS-01 (letter R, continuing after P-03-R15, P-04-R18, P-06-R7, P-09-R6, P-10-R3). Targets: the owners of WS-03, 04, 06, 08c, 09 and 10, at their next revision. POAM #520–#529 (block 520–529).
 **Constants:** WS-03 sets every final economic constant and WS-04 every political one, as in #105 and #106. Values here are starting points.
 **Origin:** Sean's question (2026-12-16) on how monopoly and oligopoly reach the public, then (2026-12-22) a review of the economic and resource levers for gaps.
 **Tags:** [V] verified (repo, prototype run or linked source) · [R] recalled · [D] design choice.
@@ -102,21 +102,26 @@ w_i   = max(W_i + Δ_i, 0.5·W_i) / Σ_j max(W_j + Δ_j, 0.5·W_j)
 
 - **Not driven in Core:** legislature, judiciary, media, clergy and regions. They move only through normalization and overrides. Secularization and media technology are Full.
 - **Party subordination.** (1 − λ_C·s̄_C) is §4.15's existing term. A disciplined ruling party keeps oligarchs weak while it is loyal.
-- **What stays de jure:** veto scopes, reform distance D and the constitution. A reform sets W and keeps Δ, so elites can hold on to power through a constitutional change. That is Acemoglu and Robinson's "captured democracy" [V].
+- **What stays de jure:** veto scopes, reform distance D and the constitution.
+- **What survives a regime change.** Reforms, negotiated exits and coups keep Δ. A successful **revolution** multiplies the oligarch and industry Δ by 0.25 [D]; it then regrows only if ownership concentrates again.
+  - *Kept:* Acemoglu and Robinson's "captured democracy" [V]. After the USSR, well over half of Russia's political elite came from the late-Soviet elite [V: *BJPolS* 1999], and the new property owners often did too [V: White & Kryshtanovskaya 2005]. The class persisted more than the people: only 15% of the 1993 business elite kept their position by 2001 [V: same].
+  - *Broken:* China's revolutions leveled the population in the short run, yet the pre-revolution elite's grandchildren earn 16% more today [V: Alesina et al.]. A cut that can regrow fits that better than a permanent zero.
+  - *Limit:* the Soviet preset starts with no oligarch weight, so nothing of theirs carries over in 1991. What carries over is the bureaucracy's weight. Oligarchs then appear through privatization and R12's insider capture.
+- **Capital flight.** `flight_propensity` (WS-04 §4.10) reads de facto w_oligarchs. Its +0.3 term applies today only during a reform's transition; extend it to the 12 months after a successful coup or revolution. Scale: Russian offshore wealth grew to about 75% of national income by 2015 [V: Novokmet, Piketty & Zucman]. Flight does not remove influence, because oligarch control counts offshore wealth (WS-04 §4.2).
 - **How governments evolve.** As w moves, the factions that gained clout find it easier to pass reforms that formalize it (§4.9's ln(ĉ/c) term). No new reform rule is needed.
 - **Loop check.** H does not read w, so there is no closed amplifying loop in Core. Lobbying that weakens enforcement is Full (P-04-R15).
 - **Display.** `gov.power_shift` (Info) fires when ½Σ|w − W| first passes 0.08, and names the nearest preset by weights ("a presidential republic that works like an oligarchic one").
 
 **Prototype [V: run].** The v0.8 governance prototype from PR #103 with the patch in §10.
 
-*US-like:* `presidential_republic`, 150 runs, seed 21, enforcement loosened in 1980, means over 2006–2020 (τ = 10 years in this run).
+*US-like:* `presidential_republic`, 150 runs, seed 21, enforcement loosened in 1980, means over 2006–2020.
 
 | | Hold | Drift only | Drift + anger (§4) |
 |---|---|---|---|
-| Oligarchs' weight | 0.050 | 0.095 | 0.095 |
-| Clout of owner factions (Landowners, Industrialists, Financiers) | 38.8% | 42.3% | 42.3% |
-| Their share of the governing coalition | 39.1% | 41.9% (SE 0.3) | 42.2% (SE 1.3) |
-| Unrest R | 0.017 | 0.018 | 0.025 (SE 0.001) |
+| Oligarchs' weight | 0.050 | 0.100 | 0.100 |
+| Clout of owner factions (Landowners, Industrialists, Financiers) | 38.7% | 42.8% | 42.3% |
+| Unrest R | 0.0175 | 0.0176 | 0.0185 (change SE 0.0002) |
+| Elections lost per run, 1981–2020, vs. hold | — | −0.01 (SE 0.02) | +0.23 (SE 0.04) |
 
 *Russia-like:* arithmetic on a scripted path (state ownership 0.80 → 0.35 over 1992–97, 0.55 by 2010; weak competition enforcement; regime `single_party` → `semi_presidential` 1991 → `hegemonic_party` 2003), not a full simulation.
 
@@ -153,22 +158,31 @@ External check: V-Dem's `v2pepwrses` (power distributed by socioeconomic positio
 **Acceptance (new GOV rows).**
 - All k = 0 reproduces v0.8 plus accepted proposals exactly; Σ w_i = 1 within 1e-12.
 - W_oligarchs = 0 with Q rising gives w_oligarchs > 0.
-- Veto scopes and D are unchanged by Δ. After a reform, W is the target's and Δ is continuous.
+- Veto scopes and D are unchanged by Δ. After a reform or coup, W is the target's and Δ is continuous; after a revolution the oligarch and industry Δ are 0.25 of their value before it.
+- `flight_propensity` gains 0.3 for exactly 12 months after a successful coup or revolution.
 - λ_C = 0.8 with s̄_C = 0.8 scales the oligarch driver by 0.36.
 - GOV-057 bands hold for every preset that passes them at Δ = 0, with Δ at the stress values.
 
 ## 4. P-04-R20 → WS-04 §4.4: visible profits (Core)
 
-U_f gains a labeled `profiteering` term for factions that lose on net from `monopoly_markup`:
+U_f gains a labeled `profiteering` term for the factions that pay the most relative to their income:
 
-profit_f = −k_P·α_med·max(0, excess markup profit / GDP)/0.01, k_P = 0.01 [D]
+profit_f = −k_P·ω_f·α_med·max(0, excess markup profit / GDP)/0.01, k_P = 0.01 [D]
 
+- **Who (Sean, 2026-12-22).** ω_f is a content field: 1 for Urban Masses, Rural Masses, Dependents and Organized Labor, 0 for everyone else. Industrialists and Financiers gain from the markup and never carry it.
 - It reuses P-04-R11's shape: a free press makes it visible, censorship hides it. Unlike R11, it also applies inside the coalition, because these profits go to owners, not to the coalition.
 - Unrest follows through A_f with no new channel.
-- **Effect [V: run]:** at 2.5% of GDP, unrest rises from 0.017 to 0.024 and the stability index falls by 0.03.
+- **Effect [V: run]**, at 2.5% of GDP and with weight drift on:
+
+| Who is angry | Approval, those factions | Unrest R (hold: 0.0175) | Elections lost per run |
+|---|---|---|---|
+| The four lower groups (adopted) | about −0.07 | 0.0185 | +0.23 |
+| Every faction that loses | about −0.05 to −0.09 | 0.0246 | +0.39 |
+
+- **Aiming it lower makes it milder.** Unrest rises 6% instead of 40%, and the cost shows up mainly in elections. If WS-04 wants more unrest, raise k_P rather than widen the list.
 - **Relation to OQ-G14.** Approval there ignores the level of inequality (option (a), Sean 2026-12-01). This term is a narrow exception for monopoly profits, not for inequality in general.
 
-**Acceptance:** zero at start, under a censored press, or when markup is below its start value; formula within 1e-12; appears in the approval breakdown.
+**Acceptance:** zero at start, under a censored press, for ω_f = 0, or when markup is below its start value; formula within 1e-12; appears in the approval breakdown.
 
 ## 5. P-03-R17 → WS-03 §3.5, §3.6: subsidies (Core)
 
@@ -258,7 +272,7 @@ Competition policy passes the `law` veto scope like other `SetRegulation` kinds.
 - **With the AI and macro paths (M5 rest, M6):** P-03-R19, R20 and P-06-R8, R9.
 
 **Limits of the runs.**
-- The economy and governance results come from separate runs. In US-like runs the concentration path was scripted into governance, not fed back.
+- The economy and governance results come from separate runs. In US-like runs the concentration path was scripted into governance, not fed back. The revolution cut and post-coup flight term (§3) were not run.
 - Industry, security, bureaucracy and executive drivers were tested only as imposed shifts, not from their formulas.
 - The owner share uses three factions; competition's TFP cost and openness term were not run.
 
@@ -267,19 +281,89 @@ Competition policy passes the `law` veto scope like other `SetRegulation` kinds.
 cap += T * eq / (wt @ eq);  yd -= (T + dwl) * cons / (wt @ cons);  invest_mod = -0.5 * mpk_gross * dmu / (1 + mu)
 # governance (gov.power): de facto weights
 W = np.maximum(W + delta, 0.5 * W);  W = W / W.sum(1, keepdims=True)
-# governance (gov.terms): visible profits, non-owner factions
-expo -= 0.01 * alpha_media * (profit_share / 0.01) * ~owner
+# governance (gov.terms): visible profits, the four lower groups
+expo -= 0.01 * alpha_media * (profit_share / 0.01) * lower_four
 ```
 
-## 11. Decisions for Sean (#527)
+## 11. Decisions (#527)
 
-Merging approves the proposal with these defaults:
+Approved by Sean 2026-12-22:
 1. **OQ-G14 exception** (§4): approval may respond to monopoly profits, though not to inequality in general.
-2. **Δ survives reforms and coups** (§3), so elites can outlast a constitution.
-3. **Anger also applies inside the coalition** (§4).
+2. **Δ survives reforms and coups** (§3). The revolution cut and the post-coup flight term answer his follow-up; merging confirms them.
+3. **Anger also applies inside the coalition** (§4), for the four lower groups only.
 4. **Aid and arms grants share one relations cap** (§8).
 
-## 12. Sources
+## 12. Deflation and stagflation: P-04-R22/R23, P-03-R22 to R24
+
+From a separate research chat (Sean, 2026-12-22). Everything here was rerun for this proposal unless marked. No spec or code is changed by this PR.
+
+### 12.1 The sign bug: P-04-R22 (governance adapter), P-03-R22 (economy prototype)
+
+WS-03 §2.4 defines `inflation_loss` = π·(bonds − mortgages)/income with no floor. Two places floor π at 0, so deflation never hurts debtors or helps creditors [V: main, and PR #103's and PT-0.1's branches]:
+- **P-04-R22:** `prototypes/governance/econ_m2a.py`, `pi = np.maximum(…, 0.0)` and the matching docstring line.
+- **P-03-R22:** `prototypes/economy/distribution.py`, `econ_outcomes`, `max(float(st["pi_true"][r]), 0.0)`.
+
+The specs are right; only the prototypes change. Remove both floors and add a negative-π case to GOV-037: at π = −2%, a net debtor key loses and a net creditor key gains by the formula within 1e-12.
+
+**Effect of the fix [V: run], coupled `presidential_republic`, 24 runs × 50 years, seed 11:**
+
+| | Archetype A | Archetype C |
+|---|---|---|
+| Mean absolute approval change in deflation months | 0.04 | 0.06 |
+| Largest average gain by faction | Landowners +0.11, Industrialists +0.08 | under 0.01 |
+| Mean unrest, elections lost | unchanged | unchanged |
+
+- **Loss cap.** `m2a_loss_cap` (0.9 of income) works with negative π: debtors' losses stay under it. It is one-sided, so creditors' gains have no cap (up to 0.39 of income in A). That is acceptable at the deflation rates seen, once §12.2 is fixed.
+- **Rerun after the fix:** the coupled S2 and S5 batches and G-33. The numbers in §2 and §3 do not use this path.
+
+**P-04-R23 (question):** sound money is −κ_π·max(0, π − π̄), so Financiers do not react to deflation. **Recommendation: keep it.** They are net creditors, so after R22 their gain already arrives through `inflation_loss`; a second term would count it twice. WS-04 confirms and says so in §4.4.
+
+### 12.2 P-03-R23: too much deflation where the central bank is weak (Core calibration)
+
+Share of years with mean true π < 0, no player orders [V: rerun]:
+
+| Run | This rerun | Research chat |
+|---|---|---|
+| A, 200 runs × 105 years, seed 0 | 6.9% | 6.9% |
+| B, same | 12.3% | 12.3% |
+| C with the panel, same | 39.0% | 39% |
+| PT-0.1 (`1e35c5a`) S-A and S-C, seeds 0–19 | 8.6% | 8.8% |
+| PT-0.1 S-B, seeds 0–19 | 2.5% | 2.0% |
+
+In C, 164 of 200 runs have a deflation spell of 10+ years and 53 have 30+ (the chat reported 144 and 40; its definition was not given). 63% of C's deflation months sit at the zero rate floor.
+
+**The rate floor is a symptom, not the main cause [V: runs, C without the panel unless noted].**
+
+| Change | Deflation years |
+|---|---|
+| None | 39.0% |
+| Rate floor lowered to −10% | 35.4% |
+| Government eases when π is below target | 37.4% |
+| CBI 0.3 → 0.8 | 10.5% |
+| *Archetype A* with CBI 0.8 → 0.3 | 6.9% → 29.4% |
+| Expectations memory π̄ not allowed below 0 | 18.0% |
+| Negative π halved (a stand-in for wage rigidity) | 18.6% |
+| Both of the last two | 15.4% |
+
+With a weak central bank, expectations are mostly last year's inflation (§3.4: A = CBI·C_m ≈ 0.2), and the default government rate tracks π, so nothing pulls inflation back. It wanders both ways: C also spends 8.5% of years above 10%.
+
+- **First fix to try:** floor the expectations memory π̄ at 0 [D]. It halves C's deflation and leaves hyperinflation alone (S06 still reaches it in 100% of runs, median 1.25 years). It is not enough alone, so WS-03 combines it with a stronger pull toward target at low CBI.
+- **New §6.1 limits [D], every archetype:** deflation in ≤ 10% of years; a spell of 5+ years in ≤ 10% of runs; 10+ years in ≤ 1%. A passes today (6.9%, 3%, 0%). B fails (12.3%, 30%, 1.5%) and C fails.
+- **Anchor:** across 38 economies in 1870–2013, countries were in deflation about 18% of years, mostly before World War II. Only four *persistent* deflations came after it: Japan twice, China and Hong Kong [V: Borio et al.]. Their test is a price level below its peak for 5 years, close to but not the same as a spell.
+
+### 12.3 P-03-R24: a deflation band and a stagflation test (Core, thin)
+
+- **Band `eco.deflation`** (Warning): enter at 12-month π < −0.5%, exit at > 0.5% [D]. Same rules as §3.8: no equation changes.
+- **Downward wage rigidity:** not in Core yet. Retest after R23; the stand-in above suggests it matters.
+
+**Stagflation is not missing, but it is untested.** Inflation and output come from different equations, so they can move in opposite directions.
+- **It works when pushed [V: run].** Archetype A, all other shocks off, a cost push of 1 pp a month for two years (decaying as in §3.4): inflation +5 to +6 pp, output −2.1% after two years and −3.1% after three, unemployment +0.9 pp.
+- **It almost never happens by itself.** In 200 runs of A, no year has inflation above 6% with falling output. In C, 38% of runs have at least one.
+- **Why:** the economy-alone batch leaves out commodity prices. The 1973-style path is WS-08c's outages and import prices (WS-08c §4.7, §4.14), which no prototype has coupled yet.
+- **Test S24, in M2(d) with WS-08c live:** a 1973-size oil shock on an importing archetype A gives 12-month π ≥ 6% and negative real growth within the same 24 months in ≥ 50% of 200 runs, and in < 5% without the shock [D].
+- No separate stagflation band: `eco.inflation_high` and `eco.negative_growth` already fire together.
+
+## 13. Sources
 
 - De Loecker, Eeckhout & Unger 2020, *QJE* 135(2): https://bse.eu/node/8940
 - IMF, *World Economic Outlook*, April 2019, ch. 2: https://www.imf.org/en/blogs/articles/2019/04/03/blog-weo-ch2-how-to-keep-corporate-power-in-check
@@ -292,3 +376,8 @@ Merging approves the proposal with these defaults:
 - Amiti, Redding & Weinstein 2019, *JEP* 33(4): https://www.aeaweb.org/doi/10.1257/jep.33.4.187
 - Fajgelbaum, Goldberg, Kennedy & Khandelwal 2020, *QJE* 135(1): https://www.nber.org/papers/w25638
 - Galiani, Knack, Xu & Zou 2017, *Journal of Economic Growth* 22(1): https://www.nber.org/papers/w22164
+- "New Top Elites for Old in Russian Politics", *British Journal of Political Science* (1999): https://doi.org/10.1017/s0007123499000149
+- White & Kryshtanovskaya 2005, *Communist and Post-Communist Studies* 38(3): https://eprints.gla.ac.uk/25798
+- Alesina, Seror, Yang, You & Zeng 2020, NBER w27053: https://www.nber.org/papers/w27053
+- Novokmet, Piketty & Zucman 2018, *Journal of Economic Inequality* 16: https://cepr.org/article/inequality-and-property-russia-1905-2016
+- Borio, Erdem, Filardo & Hofmann 2015, *BIS Quarterly Review*, March: https://www.bis.org/publ/qtrpdf/r_qt1503e.htm ; summary https://cepr.org/voxeu/columns/should-we-be-spooked-deflation-look-historical-record
