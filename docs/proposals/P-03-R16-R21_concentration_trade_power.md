@@ -1,6 +1,6 @@
 # Proposals P-03-R16 to R24, P-04-R19 to R23, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4: market concentration, subsidies, trade, aid, de facto power and deflation
 
-**Status:** P-03-R16–R21, P-04-R19–R21, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4 approved by Sean 2026-12-22, with two changes he asked for: anger falls on the lower groups (§4), and the persistence rule was checked against history (§3). P-03-R22–R24 and P-04-R22/R23 (deflation, §12) are proposed. Issuer: WS-01 (letter R, continuing after P-03-R15, P-04-R18, P-06-R7, P-09-R6, P-10-R3). Targets: the owners of WS-03, 04, 06, 08c, 09 and 10, at their next revision. POAM #520–#529 (block 520–529).
+**Status:** P-03-R16–R21, P-04-R19–R21, P-06-R8/R9, P-08c-R1, P-09-R7 and P-10-R4 approved by Sean 2026-12-22, with two changes he asked for: anger falls on the lower groups (§4), and the persistence rule was checked against history (§3). P-03-R22–R24 and P-04-R22/R23 (deflation, §12) are proposed. Issuer: WS-01 (letter R, continuing after P-03-R15, P-04-R18, P-06-R7, P-09-R6, P-10-R3). Targets: the owners of WS-03, 04, 06, 08c, 09 and 10, at their next revision. POAM #530–#539 (block 530–539).
 **Constants:** WS-03 sets every final economic constant and WS-04 every political one, as in #105 and #106. Values here are starting points.
 **Origin:** Sean's question (2026-12-16) on how monopoly and oligopoly reach the public, then (2026-12-22) a review of the economic and resource levers for gaps.
 **Tags:** [V] verified (repo, prototype run or linked source) · [R] recalled · [D] design choice.
@@ -153,7 +153,7 @@ Ownership alone does not bring the oligarchs back down after 2003. Party subordi
 | VT-2 Russia | `single_party`, reform to `semi_presidential` with fast sales at high K, then `hegemonic_party` and partial renationalization | w_oligarchs ≈ 0 before the sales, peaks within 12 years, then falls by at least half |
 | VT-3 control | Same as VT-1 with enforcement held | w_oligarchs within ±0.01 of its start |
 
-External check: V-Dem's `v2pepwrses` (power distributed by socioeconomic position), 1955–2020, compared by sign and rank. V-Dem reports a move toward less equal access to power by socioeconomic position in the United States [V: V-Dem 2018]. The series themselves still have to be pulled (#523).
+External check: V-Dem's `v2pepwrses` (power distributed by socioeconomic position), 1955–2020, compared by sign and rank. V-Dem reports a move toward less equal access to power by socioeconomic position in the United States [V: V-Dem 2018]. The series themselves still have to be pulled (#533).
 
 **Acceptance (new GOV rows).**
 - All k = 0 reproduces v0.8 plus accepted proposals exactly; Σ w_i = 1 within 1e-12.
@@ -285,7 +285,7 @@ W = np.maximum(W + delta, 0.5 * W);  W = W / W.sum(1, keepdims=True)
 expo -= 0.01 * alpha_media * (profit_share / 0.01) * lower_four
 ```
 
-## 11. Decisions (#527)
+## 11. Decisions (#537)
 
 Approved by Sean 2026-12-22:
 1. **OQ-G14 exception** (§4): approval may respond to monopoly profits, though not to inequality in general.
