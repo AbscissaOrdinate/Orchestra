@@ -433,6 +433,18 @@ From the WS-08c owner revision v0.3 (`docs/specs/WS-08c-resources.md` §8.3; rea
 | P-11-K1 | WS-08c | WS-11 §4.11.1, FRC-100 | Warhead cost reads `strategic_self_sufficiency` for the warhead's tag; warhead-production spend published as tagged spend; FRC-100 acceptance unchanged | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
 | P-CON-K1 | WS-08c | ConOps §3, §6 resources rows | Text: add strategic inputs with import dependence and stockpiles, and supply outages, to the resources rows | proposed | `docs/specs/WS-08c-resources.md` §8.3 (v0.3) | #451 |
 
+## WS-01 voter-behavior proposals (2026-12-21)
+
+From the governance gap review (`docs/proposals/P-04-R16-R18_voter_behavior.md` §2; IDs #510–#513). Two Core mechanics, one Full package, two small Core rows for WS-03 and WS-09.
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-04-R16 | WS-01 | WS-04 §4.2, §4.5, §6.3, §6.4 | Turnout by income bin in the `Votes` basis; `voting_access` law (restricted / open / compulsory), where `restricted` suppresses listed economic keys, not all of the poor; `Territorial` counts only the enfranchised who vote | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-04-R17 | WS-01 | WS-04 §4.4 | Economic news: material term mixes own and national income growth by `news_weight` λ_f; a censored press hides shortfalls; drift, gates and D_perf keep true income | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-04-R18 | WS-01 | WS-04 annex (Full) | Full: dissent share per bloc, migration law, `CallElection`, emergency decree; one package with OQ-G13 and the Sovereignty axis | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #510 |
+| P-03-R15 | WS-01 | WS-03 §3.9 (text) | Name net migration's "policy" input: content constant per archetype in Core, WS-04 law in Full | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #511 |
+| P-09-R6 | WS-01 | WS-09 S-GOV-2, S-GOV-3 | Show turnout, the voting-access law, and the two news terms in the approval breakdown | accepted (Sean, 2026-12-21) | `docs/proposals/P-04-R16-R18_voter_behavior.md` | #512 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)
