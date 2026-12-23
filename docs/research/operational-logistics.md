@@ -67,6 +67,8 @@ An ally or co-belligerent can be pledged up to half of a polity's lift, also in 
 ### 4.6 Unit scale
 1 SP = 5,000 people × 50 kg/day × 30 days = **7,500 t/month** [D]. Check: the Berlin Airlift's 2.3 million short tons over 15 months is 18.5 SP/month on average, and its record day held for a month would be 47 SP [V: computed; tonnage from the [Smithsonian](https://airandspace.si.edu/stories/editorial/supplying-city-air-berlin-airlift)]. So the largest airlift of its time is worth about 19 brigades' upkeep, against 200 SP on one sea lane. Airfield handling should make about 20 SP a top-level figure.
 
+The same scale checks beaches and sealift (v0.2, after review). Omaha averaged 13,500 tons a day in the last week of June 1944 and Utah 7,000 [V: [National WWII Museum](https://www.nationalww2museum.org/war/articles/over-shore-logistics-d-day)], about 54 and 28 SP/month, so a bare beach of 5 SP is right only without landing craft: lighterage adds up to 50 SP/month and draws on the sealift pool. The pool rests on national-flag merchant tonnage, not on trade: the US has 190 U.S.-flag oceangoing merchant ships [V: [MARAD](https://www.maritime.dot.gov/data-reports/us-flag-fleet-current)] against very large seaborne trade.
+
 ## 5. Evidence and limits [V: `prototypes/logistics/`]
 
 **Modes (L0).** One island, demand 30 SP/month, sealift for 33 SP and airlift for 10 SP:
@@ -93,13 +95,13 @@ An ally or co-belligerent can be pledged up to half of a polity's lift, also in 
 |---|---|
 | L1 Island blockade | 3 months of stock hold y at 1.0; then 0.50, 0.25, 0.12; back above 0.9 four months after reopening |
 | L2 Overland offensive | An attacker that heeds the forecast takes regions in months 0, 1 and 7, with a 5-month pause for trucks, and never falls below y 0.83. One that ignores it takes them in months 0–2 and only drops to 0.67: too light a penalty until combat is coupled |
-| L3 Port capture | 3 brigades sustained over a beach, 41 through a level-3 port, 12 when it is bombed |
+| L3 Port capture | 3 brigades sustained over a bare beach, 38 over a beach with full lighterage (50 SP/month, about Omaha in late June 1944), 41 through a level-3 port, 12 when it is bombed |
 | L5 Deployment | Six brigades close in 8, 3 or 1 months as sealift grows from 8 to 24 SP. Units ashore are protected by the claim order, not tested |
 | L6 Fuel cut-off | A 6-month stockpile delays the collapse by 7 months (fuel index stubbed) |
 | L9 Allied lift | Ally at y 0.50; 0.88 with a 25% pledge at no cost to the donor; 1.00 with 50%, and the donor drops to 0.75. Chained pledges settle the same in any order |
 
 **Limits:**
-- **Truck reach (L8).** Halving or adding half to it flips L2. A supply lag of 3 months misses L1's timing, and halving the military fuel share fails L6. Ten of the 17 constants have no effect in these cases, including the scarcity price, the least acceptable yield and every mode weight, so their values are **untested**, not robust. `truck_reach` is measured at tempo 1: 500 km is 312 km on the attack. A 2021 estimate had the Russian army short of trucks [more than 90 miles (145 km) beyond supply dumps](https://warontherocks.com/2021/11/feeding-the-bear-a-closer-look-at-russian-army-logistics/) [V, excerpt]; some Allied units in 1944 were [300 miles from their dumps](https://warfarehistorynetwork.com/red-ball-express-the-legendary-lifeline/), badly short of fuel [V, excerpt]. The first figure is about 230 km at tempo 1; such an army takes one region in L2 and stops.
+- **Truck reach (L8).** Halving or adding half to it flips L2. A supply lag of 3 months misses L1's timing, and halving the military fuel share fails L6. Eleven of the 19 constants have no effect in these cases, including the scarcity price, the least acceptable yield and every mode weight, so their values are **untested**, not robust. `truck_reach` is measured at tempo 1: 500 km is 312 km on the attack. A 2021 estimate had the Russian army short of trucks [more than 90 miles (145 km) beyond supply dumps](https://warontherocks.com/2021/11/feeding-the-bear-a-closer-look-at-russian-army-logistics/) [V, excerpt]; some Allied units in 1944 were [300 miles from their dumps](https://warfarehistorynetwork.com/red-ball-express-the-legendary-lifeline/), badly short of fuel [V, excerpt]. The first figure is about 230 km at tempo 1; such an army takes one region in L2 and stops.
 - **Speed (L7).** In Rust (scratch code, not committed; same totals as Python) one allocation takes 0.33 ms at 120 SP and 0.67 ms at 360 SP on the session machine, so 2.6 ms for FRC-141's 8 polities. That misses the 2 ms target, before stock passes and network building, which weren't timed.
 - Combat, transit time within the month and stock losses are left out. Port, airfield and movement values are [D].
 
@@ -125,7 +127,7 @@ Filed 2026-12-23 in `docs/proposals/P-11-R4-R6_operational_logistics.md`: P-CON-
 
 | ID | Question | Decision |
 |---|---|---|
-| OQ-LG1 | Does requisitioning merchant ships cost trade? | Core: the pool is a fixed share of trade, at no cost. Full: a requisition slider that lowers trade |
+| OQ-LG1 | Does requisitioning merchant ships cost trade? | Core: the pool is a fixed share of national-flag merchant tonnage (not of trade), at no cost. Full: a requisition slider that lowers trade |
 | OQ-LG2 | May allies share lift and bases? | Yes (Sean): bases through `Access`, lift through `PledgeLift` (§4.5a). Giving supplies is Full |
 | OQ-LG3 | Do macro polities run the flow? | No. They keep the reduced form; force-promoted ones run it |
 | OQ-LG4 | Open: what truck reach per doctrine, given 600 km regions? | Start at 300–500 km with a player-set halt condition; WS-11 owner calibrates before the Rust port |

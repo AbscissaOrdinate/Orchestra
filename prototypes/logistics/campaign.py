@@ -15,6 +15,8 @@ RAIL_MONTHS = 6         # months to rebuild rail in a captured region
 SUPPLY_TAU = 2.0        # months, WS-11 §4.9
 MOVE_SP = 2.5           # one-off tonnage of a heavy brigade
 FUEL_MILITARY = 0.3     # forces run short only when national fuel supply falls below this share of need
+LOTS_MAX = 50.0         # SP/month of over-the-shore handling lighterage can add at one region (Omaha, late June 1944: about 54)
+LOTS_POOL_KM = 1000.0   # sealift (SP km/month) tied up per SP/month of lighterage committed
 
 
 @dataclass
@@ -39,6 +41,7 @@ class Base:
     stock_target: float = 0.0   # SP
     damage: float = 0.0
     rank: int = 0
+    lots: float = 0.0           # SP/month of lighterage committed here (landing ships, craft, causeways)
 
 
 @dataclass
@@ -133,13 +136,13 @@ def network(world):
     port = {i: PORT_CAP[0] for i, r in enumerate(world.regions) if r["land"]}
     airfield = {}
     for b in world.bases:
-        port[b.region] = max(port[b.region], PORT_CAP[b.port] * (1 - b.damage))
+        port[b.region] = max(port[b.region], PORT_CAP[b.port] * (1 - b.damage)) + min(b.lots, LOTS_MAX)
         if b.airfield:
             airfield[b.region] = max(airfield.get(b.region, 0.0), AIRFIELD_CAP[b.airfield] * (1 - b.damage))
     truck_share = {r: max(0.0, 1 - months / RAIL_MONTHS) for r, months in world.held.items()}
     trucks = flow.TRUCK_REACH_KM * sum(f.brigades for f in world.forces if f.region in world.held)
     return flow.build_network(world.regions, world.edges, flow.Setup(
-        port=port, airfield=airfield, sea_pool=world.sealift, air_pool=world.airlift, truck_pool=trucks,
+        port=port, airfield=airfield, sea_pool=max(0.0, world.sealift - LOTS_POOL_KM * sum(b.lots for b in world.bases)), air_pool=world.airlift, truck_pool=trucks,
         loss=world.loss, truck_share=truck_share, closed=world.closed))
 
 
