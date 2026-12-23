@@ -286,6 +286,10 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 543 | WS-01: answer P-CON-R14 (ConOps §3 text) | WS-01 | ☐ |
 | 544 | WS-11 owner answers P-11-R4 (flow), R5 (pledged lift), R6 (campaign fields); set truck reach with #541 first | WS-11 owner | ☐ |
 | 545 | Owners answer P-03-R25 (WS-03), P-06-R10 (WS-06), P-07-R2 (WS-07), P-08c-R2 (WS-08c), P-09-R8 (WS-09), P-10-R5 (WS-10), after #544 | owners | ☐ |
+| 550 | Sean: approve or amend P-05-R11–R13, P-11-R7, P-03-R26, P-09-R9, P-10-R6 and the two defaults (`docs/proposals/P-05-R11-R13_production_capacity.md` §8) | Sean | ☐ |
+| 551 | WS-05 owner answers P-05-R11 (tooled capacity), R12 (yard share, RND-072 to Core) and R13 (lead times: the ship formula gives a 100,000 t carrier 436 months); M2(b) tunes the lead times and idle upkeep | WS-05 owner | ☐ |
+| 552 | WS-11 owner answers P-11-R7 (`site_capacity`), with or after #551; can ride with #544 | WS-11 owner | ☐ |
+| 553 | Owners answer P-03-R26 (WS-03, text), P-09-R9 (WS-09) and P-10-R6 (WS-10), after #551 | owners | ☐ |
 
 ## Pending decisions (Sean)
 
@@ -300,6 +304,7 @@ Approved 2026-11-30 (D-13): WS-05 v0.4.2, WS-06 v0.2, WS-08a v0.4, WS-08b v0.5, 
 
 | Date | Change |
 |---|---|
+| 2026-12-23 | WS-01 production capacity (branch `ws01/production-capacity`, IDs 550–559, stacked on PR #113): seven proposals in `docs/proposals/P-05-R11-R13_production_capacity.md` and the check `prototypes/rnd/capacity.py` (C1–C6). Found: WS-05's ship lead-time formula gives a 100,000 t carrier 436 months, and `SetRate` has no per-line limit. No spec changed. New #550–#553 |
 | 2026-12-23 | WS-01 operational logistics (branch `ws01/operational-logistics`, IDs 540–549): note `docs/research/operational-logistics.md` v0.2, prototype `prototypes/logistics/` (flow, campaign loop, L0–L9) and ten proposals in `docs/proposals/P-11-R4-R6_operational_logistics.md`. Found in WS-11 §4.9: the 0.9 interdiction cap leaves 20 SP on a sea lane, so a blockade can never starve a normal garrison; cut-off bases supply forever. No spec changed. New #540–#545 |
 | 2026-12-22 | M4g (#501, #497, #135, #78 disk half, #83; branch `m4g/runtime-contract`): notifications and kinds, delegation with stub policies and `advise`, `advance` with interrupts, `TickReport` and `validate_orders`, kept observations, polity death, run end, `Recorder` and note stream, official GDP and `DipView` in `PolityView`, calendar from content (`test_1980`), UI-only content outside the hash, player tier fixed. One format bump 2 → 3 and one fixture (`save_v3.bin`, stub-free layout). Sean approved the seven plan recommendations on 2026-12-22. New CI checks: `arc_004_no_allow.sh`, `arc_054_no_literal_year.sh`, `arc_062_fixture_plain_build.sh`. New #520 (WS-02 text), #521 (replay of wrongly stamped orders: found and fixed here, WS-02 §3.7 edited with Sean's approval), #522 (WS-06 notes). Local checks ran on stable 1.97 (pinned 1.100.1 not downloadable in the sandbox); CI on the pin is the final check. **Sean: rerun `cargo test -p sim-core --test arc_m4e` on Windows** |
 | 2026-12-22 | WS-02 v1.7 approved by Sean (#496, PR #108) with two edits: `SetTier` for the player's polity is rejected (§3.8, ARC-082) and §3.10 states the M4f `new_world_hash` signature. #501 gains the matching code and the `OrderKind` index fix |
