@@ -127,7 +127,7 @@ def l8():
     """Which scenario results flip, and which constants do nothing here, when one moves by half?"""
     knobs = [(flow, n) for n in ("SCARCITY", "TRUCK_REACH_KM", "MIN_YIELD")]
     knobs += [(campaign, n) for n in ("RAIL_MONTHS", "PORT_CAP", "SUPPLY_TAU", "MOVE_SP", "FUEL_MILITARY",
-                                         "LOTS_MAX", "LOTS_POOL_KM")]
+                                         "LOTS_MAX", "LOTS_POOL_KM", "FUEL_SHARE")]
     knobs += [(table, m) for table in (flow.MODE_WEIGHT, flow.EDGE_CAP) for m in table]
     cases = (l1, l2, l3, l5, l6, l9)
     usual, flips, inert = [c() for c in cases], [], []

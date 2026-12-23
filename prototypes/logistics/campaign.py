@@ -1,5 +1,8 @@
 """Monthly campaign loop on top of flow.py: base stocks, railheads, movement, fuel and pledged lift.
 
+Fuel is its own commodity: a force needs FUEL_SHARE of its supply as fuel and the rest as sustainment,
+and its supply y is the lower of the two ratios.
+
 One polity per World. Every constant is [D]. Scenarios are in cases.py.
 """
 import copy
@@ -9,12 +12,16 @@ import numpy as np
 
 import flow
 
+SUSTAIN, FUEL = flow.COMMODITIES.index("sustainment"), flow.COMMODITIES.index("fuel")
+CLASSES = [SUSTAIN, FUEL]    # what a force consumes each month
 PORT_CAP = (5.0, 10.0, 25.0, 60.0, 120.0, 200.0)     # SP/month by port level; level 0 is an open beach
 AIRFIELD_CAP = (0.0, 2.0, 5.0, 10.0, 15.0, 20.0)     # level 5 is about the Berlin Airlift's average
 RAIL_MONTHS = 6         # months to rebuild rail in a captured region
 SUPPLY_TAU = 2.0        # months, WS-11 §4.9
 MOVE_SP = 2.5           # one-off tonnage of a heavy brigade
 FUEL_MILITARY = 0.3     # forces run short only when national fuel supply falls below this share of need
+FUEL_SHARE = 0.5        # fuel share of a force's supply tonnage (a Marine landing force plans 46%)
+SLICES = 4              # each class is claimed in this many alternating slices, so a shortfall hits both evenly
 LOTS_MAX = 50.0         # SP/month of over-the-shore handling lighterage can add at one region (Omaha, late June 1944: about 54)
 LOTS_POOL_KM = 1000.0   # sealift (SP km/month) tied up per SP/month of lighterage committed
 
@@ -37,11 +44,14 @@ class Base:
     region: int
     port: int = 0
     airfield: int = 0
-    stock: float = 0.0          # SP
-    stock_target: float = 0.0   # SP
+    stock: float = 0.0          # SP, split into sustainment and fuel by FUEL_SHARE
+    stock_target: float = 0.0   # SP, split the same way
     damage: float = 0.0
     rank: int = 0
     lots: float = 0.0           # SP/month of lighterage committed here (landing ships, craft, causeways)
+
+    def __post_init__(self):
+        self.stock, self.stock_target = split(self.stock), split(self.stock_target)
 
 
 @dataclass
@@ -62,43 +72,58 @@ class World:
 
 def step(world):
     """Advance one month. Order of claims: needs and moves by theater, then stocks cover gaps, then stocks refill."""
-    net = network(world)
-    home = np.zeros((net["n"], 3))
+    net, n = network(world), len(world.forces)
+    needs = np.array([split(f.need) for f in world.forces]).reshape(n, len(flow.COMMODITIES))
+    home = np.zeros((net["n"], len(flow.COMMODITIES)))
     for region, amount in world.home.items():
         home[region] = amount
-    wants = [(2 * f.rank, 0, f.region, f.need) for f in world.forces]
+    ratio = min(1.0, world.fuel / FUEL_MILITARY)   # forces have first call on national fuel
+    if ratio < 1.0 and world.home:
+        gaps = sum(max(0.0, b.stock_target[FUEL] - b.stock[FUEL]) for b in world.bases)
+        home[list(world.home), FUEL] = ratio * (needs[:, FUEL].sum() + gaps) / len(world.home)
+    slots = [(i, c) for _ in range(SLICES) for i in range(n) for c in range(len(CLASSES))]
+    wants = [(2 * world.forces[i].rank, CLASSES[c], world.forces[i].region, needs[i, CLASSES[c]] / SLICES) for i, c in slots]
     wants += [(2 * rank + 1, 2, region, amount) for rank, region, amount in world.moves]
     first = flow.allocate(net, home, wants)
     flow.check(net, home, wants, first)
     got = first["met"].copy()
+    claims = len(slots)
 
     stock = np.zeros_like(home)
     for b in world.bases:
-        stock[b.region, 0] += b.stock
-    n = len(world.forces)
-    gaps = [(2 * f.rank, 0, f.region, f.need - got[i]) for i, f in enumerate(world.forces)]
+        stock[b.region] += b.stock
+    gaps = [(rank, k, region, need - met) for (rank, k, region, need), met in zip(wants[:claims], got)]
     rest = net | dict(capacity=first["left"])
     second = flow.allocate(rest, stock, gaps)
     flow.check(rest, stock, gaps, second)
-    got[:n] += second["met"]
+    got[:claims] += second["met"]
     for b in world.bases:       # bases that share a region are drawn down in proportion
-        if b.stock > 0:
-            b.stock *= second["supply"][b.region, 0] / stock[b.region, 0]
+        held = stock[b.region] > 0
+        b.stock[held] *= second["supply"][b.region, held] / stock[b.region, held]
 
-    refill = [(b.rank, 0, b.region, max(0.0, b.stock_target - b.stock)) for b in world.bases]
+    refill = [(b.rank, k, b.region, max(0.0, b.stock_target[k] - b.stock[k])) for b in world.bases for k in CLASSES]
     rest = net | dict(capacity=second["left"])
     third = flow.allocate(rest, first["supply"], refill)
     flow.check(rest, first["supply"], refill, third)
-    for b, amount in zip(world.bases, third["met"]):
-        b.stock += amount
+    for (_, k, _, _), b, amount in zip(refill, [b for b in world.bases for _ in CLASSES], third["met"]):
+        b.stock[k] += amount
 
+    by_class = np.zeros((n, len(CLASSES)))     # rows: forces; columns: sustainment, fuel
+    for (i, c), amount in zip(slots, got):
+        by_class[i, c] += amount
     for i, f in enumerate(world.forces):
-        f.supply += (supplied(got[i], f.need, world.fuel) - f.supply) / SUPPLY_TAU
-    for m, amount in zip(world.moves, got[n:]):
+        f.supply += (supplied(by_class[i], needs[i, CLASSES]) - f.supply) / SUPPLY_TAU
+    for m, amount in zip(world.moves, got[claims:]):
         m[2] -= amount
     for region in world.held:
         world.held[region] += 1
-    return dict(got=got[:n], moved=got[n:], limit={q: first["limit"].get(q) for q in range(n) if got[q] < wants[q][3] - 1e-6})
+    short = {}      # per force, the resource that ran out; a later slice that finds no route defers to it
+    for q in range(claims):
+        if got[q] < wants[q][3] - 1e-6:
+            i, why = slots[q][0], first["limit"].get(q)
+            if short.get(i) in (None, "no open route"):
+                short[i] = why
+    return dict(got=by_class, moved=got[claims:], limit=short)
 
 
 def forecast(world, force, region):
@@ -112,9 +137,9 @@ def forecast(world, force, region):
     moved = trial.forces[index]
     moved.region = region
     for b in trial.bases:
-        b.stock = 0.0
+        b.stock[:] = 0.0
     result = step(trial)
-    return supplied(result["got"][index], moved.need, trial.fuel), result["limit"].get(index)
+    return supplied(result["got"][index], split(moved.need)[CLASSES]), result["limit"].get(index)
 
 
 def pledge_lift(worlds, pledges):
@@ -146,5 +171,13 @@ def network(world):
         loss=world.loss, truck_share=truck_share, closed=world.closed))
 
 
-def supplied(got, need, fuel):
-    return (got / need if need > 0 else 1.0) * min(1.0, fuel / FUEL_MILITARY)
+def supplied(got, need):
+    """y: the lower of the sustainment and fuel ratios, since a force short of either can't fight."""
+    return min(g / x if x > 0 else 1.0 for g, x in zip(got, need))
+
+
+def split(sp):
+    """SP into the flow's commodity columns: sustainment and fuel by FUEL_SHARE, nothing else."""
+    out = np.zeros(len(flow.COMMODITIES))
+    out[SUSTAIN], out[FUEL] = (1 - FUEL_SHARE) * sp, FUEL_SHARE * sp
+    return out
