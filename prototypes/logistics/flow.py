@@ -23,8 +23,8 @@ AIR_HOP_KM = 4000.0     # longest loaded leg of a transport squadron
 SCARCITY = 3e5          # km added per unit share of a nearly full resource
 RETRIES = 2             # passes that serve the short demands of a rank first
 MIN_YIELD = 0.5         # convoys don't sail if less than this share would arrive
-COMMODITIES = ("sustainment", "munitions", "movement")
-AIRLIFTABLE = (True, True, False)   # heavy units don't fly
+COMMODITIES = ("sustainment", "munitions", "movement", "fuel")
+AIRLIFTABLE = (True, True, False, True)   # heavy units don't fly
 SP_TONNES = 5000 * 0.050 * 30       # 5,000 people x 50 kg/day x 30 days
 
 
@@ -176,7 +176,7 @@ def allocate(net, supply, demands):
     Within a rank, commodities that can't fly go first. If a rank falls short, it is served again with its
     short demands first, and the better result stands."""
     state = net["capacity"].copy(), supply.copy()
-    out = dict(met=np.zeros(len(demands)), into={}, sent=np.zeros((len(net["tail"]), 3)), limit={})
+    out = dict(met=np.zeros(len(demands)), into={}, sent=np.zeros((len(net["tail"]), supply.shape[1])), limit={})
     for rank in sorted({d[0] for d in demands}):
         order = sorted((q for q, d in enumerate(demands) if d[0] == rank), key=lambda q: AIRLIFTABLE[demands[q][1]])
         wanted, best = sum(demands[q][3] for q in order), None
@@ -199,7 +199,7 @@ def serve(net, left, supply, demands, order):
     """One pass: each demand fills its cheapest open path, then the next, until met or nothing is open."""
     left, supply = left.copy(), supply.copy()
     met, into, limit = np.zeros(len(demands)), {}, {}
-    sent = np.zeros((len(net["tail"]), 3))
+    sent = np.zeros((len(net["tail"]), supply.shape[1]))
     for q in order:
         _, k, region, need = demands[q]
         while need > 1e-9:
@@ -269,7 +269,7 @@ def lexicographic_lp(net, supply, demands):
     """Exact generalized-flow optimum: maximize rank 1, then rank 2, and so on.
 
     It drops arcs below MIN_YIELD but not whole routes, so it is an upper bound for the priority flow."""
-    n, m, layers = net["n"], len(net["tail"]), 3
+    n, m, layers = net["n"], len(net["tail"]), supply.shape[1]
     first_supply, first_met = m * layers, m * layers + n * layers
     size = first_met + len(demands)
     tail, head, keep = (np.array(net[k]) for k in ("tail", "head", "keep"))
