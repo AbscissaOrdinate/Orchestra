@@ -299,7 +299,7 @@ fn arc_028a_all_auto_logs_only_delegation_and_replays() {
         assert!(report.gates.is_empty() && report.rejected.is_empty());
     }
     let save = hist.save();
-    assert_eq!(save.log.orders, orders);
+    assert_eq!(save.log.orders, orders.map(|o| (Tick(0), o)));
     assert_eq!(save.log.checkpoints.len(), 10);
     assert_eq!(replay(world, &save), Replay::Match);
 }

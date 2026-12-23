@@ -215,7 +215,11 @@ impl History {
     /// Player orders of every tick run so far, in tick order, with the checkpoints.
     pub fn input_log(&self) -> InputLog {
         InputLog {
-            orders: self.inputs.values().flatten().cloned().collect(),
+            orders: self
+                .inputs
+                .iter()
+                .flat_map(|(tick, orders)| orders.iter().map(|o| (*tick, o.clone())))
+                .collect(),
             checkpoints: self.checkpoints.clone(),
         }
     }

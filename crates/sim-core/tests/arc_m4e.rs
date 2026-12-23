@@ -364,7 +364,10 @@ fn arc_062_fixture_matches_current_types() {
         kind,
     };
     let log = InputLog {
-        orders: kinds.chain([stockpile]).map(order).collect(),
+        orders: kinds
+            .chain([stockpile])
+            .map(|k| (Tick(3), order(k)))
+            .collect(),
         checkpoints: vec![(Tick(12), [7; 32])],
     };
     let notes = vec![Note {
@@ -444,7 +447,7 @@ fn arc_062_history_writes_saves_to_disk() {
     let bytes = std::fs::read(dir.join("autosave_00000054.orch")).unwrap();
     let save = Save::from_bytes(&bytes, &content_hash()).unwrap();
     assert_eq!(save.header.tick, Tick(54));
-    assert!(save.log.orders.iter().all(|o| o.tick < Tick(54)));
+    assert!(save.log.orders.iter().all(|(t, _)| *t < Tick(54)));
     let mut world = save.world;
     for t in 54..60 {
         step(&mut world, &orders_at(t));
@@ -535,4 +538,45 @@ fn arc_062_unsupported_codec() {
         Save::from_bytes(&s.to_bytes(), &content_hash()),
         Err(SaveError::Codec(Codec::Lz4))
     );
+}
+
+/// ARC-063 (POAM #521): orders stamped for a later or an earlier tick than the one they are
+/// submitted in are rejected live, and replay rejects them in the same tick. A resumed session
+/// explains earlier ticks as the straight run does.
+#[test]
+fn arc_063_wrongly_stamped_orders_replay() {
+    let config = HistoryConfig {
+        ring: 1,
+        ..HistoryConfig::default()
+    };
+    let mut hist = History::new(start(7), config).unwrap().with_checkpoints(1);
+    let stamped = |tick, value| Order {
+        polity: PolityId(0),
+        tick: Tick(tick),
+        kind: OrderKind::StubSet { value },
+    };
+    let future = (Tick(2), stamped(5, 1.0));
+    let past = (Tick(8), stamped(1, 0.5));
+    for t in 0..12 {
+        let due = [&future, &past].into_iter().filter(|(at, _)| at.0 == t);
+        let orders: Vec<Order> = due.map(|(_, o)| o.clone()).collect();
+        hist.step(&orders).unwrap();
+        let rejected = |e: &Event| matches!(e.kind, EventKind::OrderRejected { .. });
+        let count = hist.current().events.iter().filter(|e| rejected(e)).count();
+        assert_eq!(count, orders.len(), "tick {t}");
+    }
+    let save = Save::from_bytes(&hist.save().to_bytes(), &content_hash()).unwrap();
+    assert_eq!(save.log.orders, [future, past]);
+    assert_eq!(replay(start(7), &save), Replay::Match);
+
+    let resumed = History::resume(save, start(7), config).unwrap();
+    for key in list_vars(hist.current()) {
+        for t in [1, 2, 5, 6, 8] {
+            assert_eq!(
+                explain_at(&resumed, &key, Tick(t)),
+                explain_at(&hist, &key, Tick(t)),
+                "{key:?} at {t}"
+            );
+        }
+    }
 }

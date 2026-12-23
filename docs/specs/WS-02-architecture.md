@@ -1,5 +1,5 @@
 # WS-02 — Architecture & Data Model
-Status: **Approved v1.7** (Sean, 2026-12-22, #496; PR #108, with two edits he asked for: player-tier rule, §3.10 signature) · Approved v1.6 (2026-12-07, Sean, #280; PR #91) · v1.5 2026-11-30; v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-12-22
+Status: **Approved v1.7** (Sean, 2026-12-22, #496; PR #108, with two edits he asked for: player-tier rule, §3.10 signature; §3.7 `InputLog` edit approved the same day, #521, PR #111) · Approved v1.6 (2026-12-07, Sean, #280; PR #91) · v1.5 2026-11-30; v1.4 2026-11-29; v1.3, v1.2, v1.1 2026-11-27, v1.0 2026-11-25) · Parent: ConOps §2, §5 (P-11, P-12), §7, SYS-002, SYS-003, SYS-004, SYS-006, SYS-007, SYS-008, SYS-009, SYS-011, SYS-012 · Last updated: 2026-12-22
 Tiering: Core 61 SHALL · Full 2 SHOULD · annex: none (v1.7: one new Core row, ARC-073; kind index 107 kinds, 103 Core · 4 Full)
 
 Tags: **[V]** verified (source or measurement given) · **[R]** recalled, not checked · **[D]** design choice.
@@ -516,19 +516,20 @@ Save file = postcard( SaveHeader { magic: *b"ORCH", format: u32, sim_core: Strin
                                    platform: String /* std::env::consts::{OS, ARCH} */,
                                    codec: Codec /* v1.5, P-02-R2 */ } )
           ‖ codec( postcard( World,
-                             InputLog { orders: Vec<Order>, checkpoints: Vec<(Tick, [u8; 32])> },
+                             InputLog { orders: Vec<(Tick, Order)> /* tick submitted in, #521 */,
+                                        checkpoints: Vec<(Tick, [u8; 32])> },
                              Recorder /* v1.6, P-02-U3: not hashed; replay rebuilds it */,
                              NoteLog /* v1.7, P-02-R7: Vec<Note>; not hashed; replay neither rebuilds nor uses it */ ) )
 pub enum Codec { None, Lz4 }    // Lz4 = lz4_flex block format, size prepended (ARC-064, Full)
 state_hash(world) = blake3(postcard(world))   // always the uncompressed bytes
 ```
 
-- **One format bump for v1.5, v1.6 and v1.7 (POAM #135, #501).** The serialized additions not yet built (v1.5: `WorldHeader.start`, `delegation`, `SaveHeader.codec`, `World.notifications`, `Polity.alive` if absent; v1.6: `WorldHeader.end`, `World.observations`, the `Recorder` section; v1.7: the `NoteLog` section) land in one code increment that bumps `SAVE_FORMAT_VERSION` once (2 → 3) and regenerates the fixture once. The `SetStockpileTarget` variant (an `OrderKind` entry in the `InputLog`) rides the same bump; the v1.7 kinds are strings and change no serialized type.
+- **One format bump for v1.5, v1.6 and v1.7 (POAM #135, #501).** The serialized additions not yet built (v1.5: `WorldHeader.start`, `delegation`, `SaveHeader.codec`, `World.notifications`, `Polity.alive` if absent; v1.6: `WorldHeader.end`, `World.observations`, the `Recorder` section; v1.7: the `NoteLog` section) land in one code increment that bumps `SAVE_FORMAT_VERSION` once (2 → 3) and regenerates the fixture once. The `SetStockpileTarget` variant (an `OrderKind` entry in the `InputLog`) rides the same bump, and so does the submitted tick in `InputLog.orders` (#521); the v1.7 kinds are strings and change no serialized type.
 - `SAVE_FORMAT_VERSION` must be bumped whenever any serialized type changes. A committed fixture (`tests/fixtures/save_v{N}.bin`) of a tiny fixed world catches unbumped changes. The fixture is written with `Codec::None`, so it stays byte-comparable.
 - **Compression (v1.5, P-02-R2; Full).** Disk saves SHOULD be written with `Codec::Lz4`; the header stays uncompressed, so magic, format and content-hash checks run before any decompression. The hash and replay never see compressed bytes, so determinism is untouched. Until ARC-064 is built every save is `Codec::None`; the `codec` field is Core shape now so that compression needs no format change later.
 - Load rejects a format or content-hash mismatch with a clear error. No migration in the MVP.
 - Replay = initial save (or seed + scenario) + input log. The log optionally carries state-hash checkpoints every *k* ticks, so replay reports the first diverging tick.
-- **Conventions (as built, M4e/M4d, #102, #116).** A save's `World` is the state at `header.tick`, and its `InputLog` holds every player order since scenario start. A checkpoint `(n, h)` is the `state_hash` of the world with `header.tick = n`, for every positive multiple *n* of *k*. `replay` also checks the saved `World` as a final checkpoint. `Save::start_world(content)` regenerates the scenario-start world from the save's seed and `header.player` (WLD-005), and `replay` starts there; `player` is inside the state hash because it fixes the start tiers.
+- **Conventions (as built, M4e/M4d, #102, #116).** A save's `World` is the state at `header.tick`, and its `InputLog` holds every player order since scenario start, each with the tick it was submitted in. That tick can differ from `Order.tick`: D1 rejects such an order, and `replay`, `explain_at` and a resumed session feed it to the same tick again, so the rejection and its hashed `OrderRejected` event are reproduced (#521). A checkpoint `(n, h)` is the `state_hash` of the world with `header.tick = n`, for every positive multiple *n* of *k*. `replay` also checks the saved `World` as a final checkpoint. `Save::start_world(content)` regenerates the scenario-start world from the save's seed and `header.player` (WLD-005), and `replay` starts there; `player` is inside the state hash because it fixes the start tiers.
 - Loading a save made on another platform is allowed. Its state is valid, but continued play may diverge from what the original platform would produce (OQ-A1), so `replay` reports checkpoint mismatches as a platform difference, not corruption, when `platform` differs.
 - Every `f64` in the state must be finite after each stage (checked in debug/test builds). That catches runaway feedback early (ConOps R-2) and keeps NaN payloads out of the hash.
 

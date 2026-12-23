@@ -56,7 +56,7 @@ struct RunArgs {
     /// The player's polity (content ID); default none, so every polity is AI.
     #[arg(long)]
     player: Option<String>,
-    /// Input log (postcard `InputLog`): player orders keyed by their tick.
+    /// Input log (postcard `InputLog`): player orders with the tick each is submitted in.
     #[arg(long)]
     inputs: Option<PathBuf>,
     /// Write the final state as a save (with the input log and checkpoints).

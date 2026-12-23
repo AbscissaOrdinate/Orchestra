@@ -53,11 +53,13 @@ impl SaveHeader {
     }
 }
 
-/// Player orders since scenario start (AI orders are recomputed on replay), plus optional state
-/// hashes. A checkpoint `(n, h)` is `state_hash` of the world with `header.tick = n`.
+/// Player orders since scenario start (AI orders are recomputed on replay), each with the tick it
+/// was submitted in, plus optional state hashes. That tick is not always `Order.tick`: D1 rejects
+/// an order stamped for another tick, and replay must reject it in the same tick (#521). A
+/// checkpoint `(n, h)` is `state_hash` of the world with `header.tick = n`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct InputLog {
-    pub orders: Vec<Order>,
+    pub orders: Vec<(Tick, Order)>,
     pub checkpoints: Vec<(Tick, Hash)>,
 }
 
@@ -216,11 +218,11 @@ impl InputLog {
         postcard::from_bytes(bytes).map_err(|e| SaveError::Decode(e.to_string()))
     }
 
-    /// Orders grouped by the tick they are for.
+    /// Orders grouped by the tick they were submitted in; within a tick, log order is kept.
     pub fn orders_by_tick(&self) -> BTreeMap<Tick, Vec<Order>> {
         let mut by_tick: BTreeMap<Tick, Vec<Order>> = BTreeMap::new();
-        for o in &self.orders {
-            by_tick.entry(o.tick).or_default().push(o.clone());
+        for (tick, order) in &self.orders {
+            by_tick.entry(*tick).or_default().push(order.clone());
         }
         by_tick
     }
