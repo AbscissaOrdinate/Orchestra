@@ -480,10 +480,10 @@ From the economic and resource lever review (IDs #530–#539). Eight Core mechan
 | P-11-R5 | WS-01 | WS-11 §3.3 | `PledgeLift { partner, share }`: allies and co-belligerents share up to half of their lift pools, also in peace | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
 | P-11-R6 | WS-01 | WS-11 §4.7.1 | Campaign fields on the JTF: objective, theater rank, halt condition; supply forecast in the `Deploy` preview | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
 | P-03-R25 | WS-01 | WS-03 §3.10 | Publish national-flag merchant tonnage for the sealift pool (seaborne trade volume as the macro fallback) | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-06-R10 | WS-01 | WS-06 §4.1.2, §4.2, §4.9.4 | Sea-access factor in a_ij; AI use and relations effects of `PledgeLift` | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-06-R10 | WS-01 | WS-06 §4.1.2, §4.2, §4.9.4 | Sea-access factor in a_ij; AI use and relations effects of `PledgeLift`; AI use of `CommitLighterage` | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 | P-07-R2 | WS-01 | WS-07 §4.2.3 | Text: Blockade by air units over land interdicts land arcs; transports in transit can't be hit (losses in flight Full); subgrid and bands unchanged | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 | P-08c-R2 | WS-01 | WS-08c §4.7, §4.13, `strategic.ron` | Strategic tag `fuel` on `res.hydrocarbons` with a demand driver (WS-11 O&S spend, `units_per_gdp_base`); WS-11 scales supply by its self-sufficiency | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift and the supply forecast | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift, committed lighterage and the supply forecast | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 | P-10-R5 | WS-01 | WS-10 §7 | Nightly fixtures L1–L3 and a war-length check with logistics on and off | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 
 ## WS-01 production capacity proposals (2026-12-23)
