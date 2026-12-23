@@ -12,6 +12,7 @@ HOME, ISLAND = AT["honshu_south"], AT["formosa"]
 SEAS = [AT[s] for s in ("east_china_sea", "philippine_sea", "south_china_sea", "sea_of_japan")]
 NOT_FRIENDLY = frozenset(AT[r] for r in ("luzon_north", "south_china", "korean_peninsula"))
 SEA_KM = 1915.0     # home port to the island over two Coast edges
+TIGHT_SEALIFT = 60.0  # SP/month of sealift in L3's second run, where lighterage competes with supply for ships
 
 
 def main():
@@ -57,9 +58,13 @@ def l3():
     held = {name: largest_force(port, damage, lots) for name, port, damage, lots in
             (("beach", 0, 0.0, 0.0), ("beach with lighterage", 0, 0.0, campaign.LOTS_MAX),
              ("port", 3, 0.0, 0.0), ("bombed port", 3, 0.7, 0.0))}
+    tight = {name: largest_force(port, 0.0, lots, sealift=TIGHT_SEALIFT * SEA_KM) for name, port, lots in
+             (("beach with lighterage", 0, campaign.LOTS_MAX), ("port", 3, 0.0))}
     passed = (held["port"] >= 2 * held["beach"] and held["bombed port"] <= 0.5 * held["port"]
-              and held["beach with lighterage"] >= 5 * held["beach"])
-    return passed, [", ".join(f"{k} {v} brigades" for k, v in held.items())]
+              and held["beach with lighterage"] >= 5 * held["beach"]
+              and tight["beach with lighterage"] < tight["port"])
+    return passed, [", ".join(f"{k} {v} brigades" for k, v in held.items()),
+                    f"sealift for {TIGHT_SEALIFT:.0f} SP: " + ", ".join(f"{k} {v} brigades" for k, v in tight.items())]
 
 
 def l5():
@@ -173,10 +178,10 @@ def offensive(halt_below):
     return dict(entered=entered, waited=waited, limits=limits, lowest=lowest)
 
 
-def largest_force(port, damage, lots=0.0):
+def largest_force(port, damage, lots=0.0, sealift=1e9):
     held = 0
     while held < 200:
-        world = island_world(held + 1, stock=0, port=port, damage=damage, tempo=1.6, lots=lots)
+        world = island_world(held + 1, stock=0, port=port, damage=damage, tempo=1.6, lots=lots, sealift=sealift)
         for _ in range(8):
             step(world)
         if world.forces[0].supply < 0.9:

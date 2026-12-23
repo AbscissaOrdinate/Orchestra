@@ -15,9 +15,9 @@ Confirm that the model below is "abstract supply capacity along region edges" (B
 | Resource | Capacity [D] |
 |---|---|
 | Edge | today's `c_kind` × `terrain_factor`. The Coast bonus of +20 per naval-base level goes, because port handling replaces it. The prototype leaves terrain out |
-| Port, per region | 5, 10, 25, 60, 120, 200 SP/month for levels 0–5 (0 is an open beach) × (1 − damage), **plus lighterage** committed there, at most 50 SP/month per region. Each SP/month of lighterage ties up 1,000 SP·km of the sealift pool. Anchor: in the last week of June 1944 Omaha averaged 13,500 tons a day and Utah 7,000, about 54 and 28 SP/month [V: [National WWII Museum](https://www.nationalww2museum.org/war/articles/over-shore-logistics-d-day)] |
+| Port, per region | 5, 10, 25, 60, 120, 200 SP/month for levels 0–5 (0 is an open beach) × (1 − damage), **plus lighterage** committed there, at most 50 SP/month per region (`CommitLighterage` clamps at 50). Each SP/month of lighterage ties up 1,000 SP·km of the sealift pool. Anchor: in the last week of June 1944 Omaha averaged 13,500 tons a day and Utah 7,000, about 54 and 28 SP/month [V: [National WWII Museum](https://www.nationalww2museum.org/war/articles/over-shore-logistics-d-day)] |
 | Airfield, per region | 0, 2, 5, 10, 15, 20 SP/month × (1 − damage) |
-| Sealift pool (SP·km) | content coefficient × national-flag merchant tonnage (P-03-R25) + the cargo capacity of military sealift ships. Not seaborne trade: most trade moves in foreign hulls, and the US has only 190 U.S.-flag oceangoing merchant ships of 1,000 GT or more [V: [MARAD, Aug 2026](https://www.maritime.dot.gov/data-reports/us-flag-fleet-current)]. Seaborne trade is the fallback only for macro polities |
+| Sealift pool (SP·km) | content coefficient × national-flag merchant tonnage (P-03-R25) + the cargo capacity of military sealift ships (a WS-11 hull content field; add one if the hull template lacks it). Not seaborne trade: most trade moves in foreign hulls, and the US has only 190 U.S.-flag oceangoing merchant ships of 1,000 GT or more [V: [MARAD, Aug 2026](https://www.maritime.dot.gov/data-reports/us-flag-fleet-current)]. Seaborne trade is the fallback only for force-promoted polities, which run the flow without a detailed economy (OQ-LG3) |
 | Airlift pool (SP·km) | Σ Transport squadrons: aircraft × s × r × `payload` × monthly km |
 | Truck pool (SP·km) | `truck_reach` × brigades in captured regions. `truck_reach` is the distance of full supply at tempo 1; divide by tempo for others (500 km is 312 km at Attack) |
 
@@ -40,6 +40,7 @@ Confirm that the model below is "abstract supply capacity along region edges" (B
 | Bases SHALL hold stocks refilled only from home | L1; a base with no route home gains nothing | Core |
 | Movement SHALL use the same capacity as supply | L5: a smaller sealift pool lengthens deployment; with a pool below the needs of units ashore, nothing moves | Core |
 | Captured regions SHALL be supplied by truck until rail is rebuilt | L2: the offensive waits, names trucks, and resumes as rail advances | Core |
+| Lighterage SHALL add beach handling and draw on the sealift pool | L3: full lighterage sustains at least 5× a bare beach with ample sealift (38 vs 3 brigades); with sealift for 60 SP it sustains fewer than a level-3 port (23 vs 41) | Core |
 
 ## 3. P-11-R5 → WS-11 §3.3: pledged lift between allies (Core, thin; Sean's request)
 
@@ -59,7 +60,7 @@ Confirm that the model below is "abstract supply capacity along region edges" (B
 Objective region, theater rank, halt condition (forecast y below x). The `Deploy` preview shows forecast supply at the objective and the limiting resource: one extra allocation with the force placed there. The forecast can't foresee losses. Its accuracy is untested: with no surprises it is exact by construction.
 
 ## 5. P-06-R10 → WS-06 §4.2, §4.9.4, §4.1.2 (Core)
-(a) Sea-access factor in a_ij: min(..., sea_i, sea_j), where sea_i is the best share of cargo that survives from i's ports to open ocean, published by WS-11, one tick old. Landlocked or land-connected pairs use the better of land and sea. It multiplies a_ij **after** the `TradePreference` floor of 0.9; otherwise a trade treaty would cancel a blockade. So: a_ij = (today's value, floor included) × sea access. (b) AI use of `PledgeLift`: when an ally's forces are short of lift and the AI's own aren't. (c) Relations: a pledge gives the partner the grant-aid impulse, and the partner's enemies a negative one.
+(a) Sea-access factor in a_ij: min(..., sea_i, sea_j), where sea_i is the best share of cargo that survives from i's ports to open ocean, published by WS-11, one tick old. Landlocked or land-connected pairs use the better of land and sea. It multiplies a_ij **after** the `TradePreference` floor of 0.9; otherwise a trade treaty would cancel a blockade. So: a_ij = (today's value, floor included) × sea access. (b) AI use of `PledgeLift`: when an ally's forces are short of lift and the AI's own aren't. (c) Relations: a pledge gives the partner the grant-aid impulse, and the partner's enemies a negative one. (d) AI use of `CommitLighterage`: full lighterage where it lands or sustains forces in a region with no port of level ≥ 2, released when a port there reaches level 2.
 
 ## 6. P-07-R2 → WS-07 §4.2.3 (text, Core)
 An air unit in Blockade over a land region interdicts its land arcs (WS-11) and initiates nothing against ground units. Defenders already react to Blockade. Hostile Patrol or Defend air units set the air loss share. Transports in Transit are in no cell and can't be hit; losing them in flight is Full. **The subgrid and altitude bands don't change.**
@@ -69,7 +70,7 @@ Add the strategic tag `fuel` on `res.hydrocarbons`, which gives it access-weight
 
 ## 8. Smaller rows
 - **P-03-R25 → WS-03 §3.10:** publish national-flag merchant tonnage for the sealift pool: a start value per polity from setting content, grown by transport-sector investment and cut by sea losses (Full: by ships sunk). Also publish seaborne trade volume (exports + imports, RC) as the fallback for macro polities. Requisition that costs trade is Full.
-- **P-09-R8 → WS-09:** Forces screens show theater ranks, y with its limiting resource, stock in months, pledged lift, and forecast supply in the `Deploy` box.
+- **P-09-R8 → WS-09:** Forces screens show theater ranks, y with its limiting resource, stock in months, pledged lift, committed lighterage, and forecast supply in the `Deploy` box.
 - **P-10-R5 → WS-10:** nightly plan gains L1–L3 as fixtures, and a check that wars don't last longer with logistics on than off by more than WS-06's war bands allow.
 
 ## 9. Known issues for the WS-11 owner

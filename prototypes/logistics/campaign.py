@@ -142,7 +142,7 @@ def network(world):
     truck_share = {r: max(0.0, 1 - months / RAIL_MONTHS) for r, months in world.held.items()}
     trucks = flow.TRUCK_REACH_KM * sum(f.brigades for f in world.forces if f.region in world.held)
     return flow.build_network(world.regions, world.edges, flow.Setup(
-        port=port, airfield=airfield, sea_pool=max(0.0, world.sealift - LOTS_POOL_KM * sum(b.lots for b in world.bases)), air_pool=world.airlift, truck_pool=trucks,
+        port=port, airfield=airfield, sea_pool=max(0.0, world.sealift - LOTS_POOL_KM * sum(min(b.lots, LOTS_MAX) for b in world.bases)), air_pool=world.airlift, truck_pool=trucks,
         loss=world.loss, truck_share=truck_share, closed=world.closed))
 
 
