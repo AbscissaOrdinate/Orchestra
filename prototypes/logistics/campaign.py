@@ -1,7 +1,7 @@
 """Monthly campaign loop on top of flow.py: base stocks, railheads, movement, fuel and pledged lift.
 
 Fuel is its own commodity: a force needs FUEL_SHARE of its supply as fuel and the rest as sustainment,
-and its supply y is the lower of the two ratios.
+and its supply y is the lower of the two ratios. A force short on shared capacity gets both at the same share.
 
 One polity per World. Every constant is [D]. Scenarios are in cases.py.
 """
@@ -21,7 +21,6 @@ SUPPLY_TAU = 2.0        # months, WS-11 §4.9
 MOVE_SP = 2.5           # one-off tonnage of a heavy brigade
 FUEL_MILITARY = 0.3     # forces run short only when national fuel supply falls below this share of need
 FUEL_SHARE = 0.5        # fuel share of a force's supply tonnage (a Marine landing force plans 46%)
-SLICES = 4              # each class is claimed in this many alternating slices, so a shortfall hits both evenly
 LOTS_MAX = 50.0         # SP/month of over-the-shore handling lighterage can add at one region (Omaha, late June 1944: about 54)
 LOTS_POOL_KM = 1000.0   # sealift (SP km/month) tied up per SP/month of lighterage committed
 
@@ -78,16 +77,33 @@ def step(world):
     for region, amount in world.home.items():
         home[region] = amount
     ratio = min(1.0, world.fuel / FUEL_MILITARY)   # forces have first call on national fuel
-    if ratio < 1.0 and world.home:
+    regions, extra = list(world.home), np.zeros(0)
+    if ratio < 1.0 and regions:   # below the threshold, forces get ratio x their fuel need; refills get ratio x their gaps
         gaps = sum(max(0.0, b.stock_target[FUEL] - b.stock[FUEL]) for b in world.bases)
-        home[list(world.home), FUEL] = ratio * (needs[:, FUEL].sum() + gaps) / len(world.home)
-    slots = [(i, c) for _ in range(SLICES) for i in range(n) for c in range(len(CLASSES))]
-    wants = [(2 * world.forces[i].rank, CLASSES[c], world.forces[i].region, needs[i, CLASSES[c]] / SLICES) for i, c in slots]
-    wants += [(2 * rank + 1, 2, region, amount) for rank, region, amount in world.moves]
-    first = flow.allocate(net, home, wants)
-    flow.check(net, home, wants, first)
-    got = first["met"].copy()
+        before = home[regions, FUEL].copy()
+        home[regions, FUEL] = np.minimum(before, ratio * needs[:, FUEL].sum() / len(regions))
+        extra = np.minimum(ratio * gaps / len(regions), before - home[regions, FUEL])
+    slots = [(i, c) for i in range(n) for c in range(len(CLASSES))]
+    wants = [(2 * world.forces[i].rank, CLASSES[c], world.forces[i].region, needs[i, CLASSES[c]]) for i, c in slots]
+    moves = [(2 * rank + 1, 2, region, amount) for rank, region, amount in world.moves]
     claims = len(slots)
+    first = flow.allocate(net, home, wants + moves)
+    flow.check(net, home, wants + moves, first)
+    limits, met = first["limit"], first["met"].copy()
+    sourced = [limits.get(q) == "stock" for q in range(claims)]     # short because its source ran dry, not transport
+    shares = np.ones(n)
+    for i in range(n):
+        free = [q for q in (2 * i, 2 * i + 1) if not sourced[q]]
+        if free:
+            shares[i] = met[free].sum() / max(sum(wants[q][3] for q in free), 1e-12)
+    if any(not sourced[q] and abs(met[q] - wants[q][3] * shares[slots[q][0]]) > 1e-6 for q in range(claims)):
+        # one class went first and took the shared capacity: claim both at the force's overall share instead,
+        # leaving a class that its own source limits at what it got
+        even = [(rank, k, region, met[q] if sourced[q] else need * shares[slots[q][0]])
+                for q, (rank, k, region, need) in enumerate(wants)]
+        first = flow.allocate(net, home, even + moves)
+        flow.check(net, home, even + moves, first)
+    got = first["met"].copy()
 
     stock = np.zeros_like(home)
     for b in world.bases:
@@ -102,9 +118,11 @@ def step(world):
         b.stock[held] *= second["supply"][b.region, held] / stock[b.region, held]
 
     refill = [(b.rank, k, b.region, max(0.0, b.stock_target[k] - b.stock[k])) for b in world.bases for k in CLASSES]
-    rest = net | dict(capacity=second["left"])
-    third = flow.allocate(rest, first["supply"], refill)
-    flow.check(rest, first["supply"], refill, third)
+    rest, source = net | dict(capacity=second["left"]), first["supply"].copy()
+    if extra.size:
+        source[regions, FUEL] += extra
+    third = flow.allocate(rest, source, refill)
+    flow.check(rest, source, refill, third)
     for (_, k, _, _), b, amount in zip(refill, [b for b in world.bases for _ in CLASSES], third["met"]):
         b.stock[k] += amount
 
@@ -117,10 +135,12 @@ def step(world):
         m[2] -= amount
     for region in world.held:
         world.held[region] += 1
-    short = {}      # per force, the resource that ran out; a later slice that finds no route defers to it
+    short = {}      # per force, the resource that ran out in the first claim
     for q in range(claims):
-        if got[q] < wants[q][3] - 1e-6:
-            i, why = slots[q][0], first["limit"].get(q)
+        if got[q] < wants[q][3] - 1e-6 and q in limits:
+            i, why = slots[q][0], limits[q]
+            if why == "stock" and wants[q][1] == FUEL and ratio < 1.0:
+                why = "national fuel"
             if short.get(i) in (None, "no open route"):
                 short[i] = why
     return dict(got=by_class, moved=got[claims:], limit=short)

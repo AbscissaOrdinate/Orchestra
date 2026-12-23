@@ -31,7 +31,7 @@ prototypes/logistics/
 | L5 | **Deployment vs. sustainment.** Move 6 brigades overseas while supplying 6 there | A larger sealift pool shortens deployment | ☑ |
 | L6 | **Fuel cut-off.** An oil importer is blockaded, with and without a 6-month stockpile | Stockpile delays the loss of y by 5–7 months | ☑ (fuel index stubbed) |
 | L7 | **Cost.** FRC-141's wartime bench, 8 polities | Extrapolated R5b flow ≤ 2 ms total | **✗** main pass alone 2.6 ms in Rust; stock passes and network building not timed |
-| L8 | **Sensitivity.** 20 constants ± 50% | No L1–L6 or L9 outcome flips on one constant | **✗** truck reach flips L2 both ways; supply lag × 1.5 flips L1; military fuel share × 0.5 flips L6; port capacities × 0.5 flip L3; fuel share × 0.5 flips L2. 6 constants have no effect in these cases |
+| L8 | **Sensitivity.** 20 constants ± 50% | No L1–L6 or L9 outcome flips on one constant | **✗** truck reach flips L2 both ways; supply lag × 1.5 flips L1 and L6; military fuel share × 0.5 flips L6; port capacities × 0.5 and lighterage sealift cost × 0.5 flip L3. 7 constants have no effect in these cases |
 | L9 | **Allied lift.** A partner pledges 0, 25 or 50% of its lift | The ally's y rises with the pledge; 25% costs a donor with spare lift nothing, 50% costs it something; total lift conserved; pledge order doesn't matter | ☑ |
 
 ## 4. Left to do

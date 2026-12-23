@@ -96,7 +96,26 @@ def l6():
                 break
         broke[months_stored] = month
     delay = broke[6] - broke[0]
-    return 5 <= delay <= 7, [f"y below 0.5 in month {broke[0]} without a stockpile, {broke[6]} with; delay {delay} months"]
+    need_s, need_f = 4 * (1 - campaign.FUEL_SHARE), 4 * campaign.FUEL_SHARE
+    cap = need_f * 0.1 / campaign.FUEL_MILITARY + 1e-6
+    # only fuel runs short: sustainment arrives in full while y falls
+    world = island_world(brigades=4, stock=0)
+    world.fuel = 0.1
+    got = step(world)["got"][0]
+    fuel_only = got[0] >= need_s - 1e-6 and got[1] <= cap
+    # a base waiting to refill can't pull more fuel to the force than the national cap allows
+    world = island_world(brigades=4, stock=12)
+    world.fuel, world.bases[0].stock[:] = 0.1, 0.0
+    got, expected = step(world)["got"][0], forecast(world, world.forces[0], ISLAND)[0]
+    capped = got[1] <= cap and expected <= 0.1 / campaign.FUEL_MILITARY + 1e-6
+    # the other way round: fuel in full, sustainment short
+    world = island_world(brigades=4, stock=0)
+    world.home = {HOME: [need_s / 2, 200.0, 200.0, 200.0]}
+    got = step(world)["got"][0]
+    sustain_only = got[0] <= need_s / 2 + 1e-6 and got[1] >= need_f - 1e-6
+    passed = 5 <= delay <= 7 and broke[0] <= 3 and fuel_only and capped and sustain_only
+    return passed, [f"y below 0.5 in month {broke[0]} without a stockpile, {broke[6]} with; delay {delay} months",
+                    f"fuel short alone {fuel_only}; cap holds with a base refilling {capped}; sustainment short alone {sustain_only}"]
 
 
 def l9():
