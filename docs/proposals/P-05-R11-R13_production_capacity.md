@@ -28,6 +28,8 @@ WS-05 §4.7.2 delivers r·φ, where φ is WS-03's defense-sector fill rate. Tota
 output per month = min(rate, tooled capacity) × yard share × fill
 ```
 
+The yard share applies only to surface and subsurface hulls, which must be built at a Shipyard (P-05d). For every other line (aircraft, ground vehicles, munitions, launch vehicles and spacecraft) the yard share is 1: those lines are limited by their own tooled capacity and by WS-03 sector fill. `Plant` sites carry no capacity of their own.
+
 ## 3. P-05-R11 → WS-05 §3.2, §3.3, §3.10, §4.7.2, §4.8.2: tooled capacity (Core)
 
 **State.** `ProductionLine` gains `capacity: Tracked` (units/month), `tooling: Vec<Tranche { size, months_left }>` and `builder: ContractorId`.
@@ -54,7 +56,7 @@ output per month = min(rate, tooled capacity) × yard share × fill
 | Proposed row (WS-05 assigns IDs) | Acceptance | Tier |
 |---|---|---|
 | Line output SHALL be min(rate, capacity) × yard share × fill, naming the binding limit | Rate 30, capacity 10, share 1, fill 0.5 → 5; binding limit `Tooling`. With one limit binding at a time, each of the four is named correctly | Core |
-| Capacity SHALL arrive by tranche after L / (fill × √c) | C1–C3: 24, 48, 34 and 20 months; tranche spend = 6·c1·size (1e-9) | Core |
+| Capacity SHALL arrive by tranche after L / (fill × √c) | C2–C3: 24, 48, 34 and 20 months; tranche spend = 6·c1·size (1e-9) | Core |
 | Re-ordering SHALL NOT beat the delay | C4: ordering 300 and cutting to 30 at month 6 gives no unit above 10 a month before month 24 | Core |
 | Idle capacity SHALL cost upkeep | Capacity 30, rate 10, c1 = 1: 0.3 a month (1e-12) | Core |
 
@@ -88,7 +90,7 @@ Example [V: C5]: two lines of 8,000 t hulls at 0.1 a month (35 months each in th
 | Frigate, 3,000 t | 48 | 53 (32) | none checked |
 | Destroyer, 9,000 t | 72 | 59 (36) | 5–6 years in the 2000s; 9–10 now [V: CBO] |
 | SSBN, 20,800 t | 119 | 67 (40) | submarines 5–6 years in the 2000s [V: CBO] |
-| Forrestal, 82,000 t | 364 | 88 (53) | laid down July 1952, commissioned October 1955: about 39 months in the dock [V: [Wikipedia](https://en.wikipedia.org/wiki/Forrestal-class_aircraft_carrier)]. 1955 yards were faster than the formula; an era factor is left to M2(b) |
+| Forrestal, 82,000 t | 364 | 88 (53) | ordered July 1951, laid down July 1952, launched December 1954, commissioned October 1955: 51 months order to commissioning, 29 keel to launch [V: [Wikipedia](https://en.wikipedia.org/wiki/USS_Forrestal)]. The ratio (0.57) supports the 0.6 dock share; the totals show 1955 yards building faster than the formula, so an era factor is left to M2(b) |
 | Carrier, 100,000 t | 436 | 92 (55) | Nimitz 7–8 years, Ford 10–11 [V: CBO] |
 
 **Munitions: 12 → 24 months** [D]. U.S. 155 mm output rose from 14,000 a month in early 2022 to 36,000 as of March 2026, by the inspector general's count, and DoD's goal of 100,000 a month by October 2025 was missed [V: DOWIG-2026-095; [Defense News](https://www.defensenews.com/news/your-military/2026/07/14/manufacturing-woes-hamper-us-155-mm-ammo-production/)]: a 2.6-fold rise in about four years. Javelin's ramp began in 2023 and targets 3,960 a year by late 2026 [V: Lockheed Martin]. 24 months at full fill, and longer with a strained base, fits both better than 18. All anchors are modern. 1955 yards and plants may have been faster, so M2(b) should test both constants.
@@ -117,6 +119,6 @@ Firms overloaded by too many programs, second sources, competence lost on cold l
 
 - CBO, *Challenges Facing the Navy's and Coast Guard's Shipbuilding Programs* (2026): https://www.cbo.gov/publication/62375
 - Defense News, 155 mm production and the inspector general report (2026-07-14): https://www.defensenews.com/news/your-military/2026/07/14/manufacturing-woes-hamper-us-155-mm-ammo-production/
-- Wikipedia, Forrestal-class aircraft carrier (keel and commissioning dates): https://en.wikipedia.org/wiki/Forrestal-class_aircraft_carrier
+- Wikipedia, USS Forrestal (order, keel, launch and commissioning dates): https://en.wikipedia.org/wiki/USS_Forrestal
 - DoW Inspector General, DOWIG-2026-095: https://www.oversight.gov/sites/default/files/documents/reports/2026-07/DOWIG-2026-095%20155-mm_Redacted_Secure.pdf
 - Lockheed Martin, Javelin contract release (2024-08-29): https://news.lockheedmartin.com/2024-8-29-us-army-awards-the-javelin-joint-venture-contract

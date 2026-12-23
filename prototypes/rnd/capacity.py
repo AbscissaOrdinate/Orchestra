@@ -18,17 +18,21 @@ def main():
     cold, bill, _ = run(36, 10, {0: (30, None)}, MUNITIONS_LEAD)
     warm = run(36, 30, {0: (30, None)}, MUNITIONS_LEAD)[0]
     print(f"C2 units in 36 months: cold {sum(cold):.0f}, warm {sum(warm):.0f}; cold reaches 30 in month {cold.index(30)}")
+    assert (sum(cold), sum(warm), cold.index(30)) == (600, 1080, 24)
     print(f"C2 tooling for +20: {TOOL * 20:.0f} first-unit costs; idle upkeep {IDLE * TOOL * 20 * 12:.1f} a year")
     close(sum(bill), TOOL * 100 * 20)
     # C3: the industrial base (fill rate) and the firm (competence) set the ramp
-    for name, fill, comp in (("base full, phi 0.5", 0.5, 1), ("weak firm, c 0.5", 1, 0.5), ("strong firm, c 1.5", 1, 1.5)):
-        print(f"C3 {name}: tooled after {run(60, 10, {0: (30, None)}, MUNITIONS_LEAD, fill, comp)[2]} months (reference {MUNITIONS_LEAD})")
+    for name, fill, comp, months in (("base full, phi 0.5", 0.5, 1, 48), ("weak firm, c 0.5", 1, 0.5, 34), ("strong firm, c 1.5", 1, 1.5, 20)):
+        done = run(60, 10, {0: (30, None)}, MUNITIONS_LEAD, fill, comp)[2]
+        print(f"C3 {name}: tooled after {done} months (reference {MUNITIONS_LEAD})")
+        assert done == months
     # C4: re-ordering a huge target and then cutting it can't beat the delay
     trick = run(36, 10, {0: (300, None), 6: (30, 30)}, MUNITIONS_LEAD)[0]
     assert trick[:MUNITIONS_LEAD] == [10] * MUNITIONS_LEAD
     # C5: two 0.1/month lines of 8,000 t hulls share a level-2 yard
     lines = [(0.1, 8000)] * 2
     share = yard_share(lines, YARD[1])
+    assert math.isclose(share, 0.713, abs_tol=1e-3)
     print(f"C5 lead {ship_lead(8000):.1f} months ({BUILD_SHARE * ship_lead(8000):.1f} in the dock), load {load(lines):,.0f} t, share {share:.3f}, {sum(r for r, _ in lines) * share * 12:.2f} ships a year")
     close(load([(r * share, m) for r, m in lines]), YARD[1])
     print(f"C5 one line {load(lines[:1]):,.0f} t, share {yard_share(lines[:1], YARD[1]):.3f}; both at level 3: {yard_share(lines, YARD[2]):.3f}; level 2 at 50% damage: {yard_share(lines, YARD[1] / 2):.3f}")
