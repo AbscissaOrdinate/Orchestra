@@ -52,10 +52,13 @@ def l2():
 
 
 def l3():
-    """Largest attacking force that can be held at y >= 0.9 on the island: beach, level-3 port, bombed port."""
-    held = {name: largest_force(port, damage) for name, port, damage in
-            (("beach", 0, 0.0), ("port", 3, 0.0), ("bombed port", 3, 0.7))}
-    passed = held["port"] >= 2 * held["beach"] and held["bombed port"] <= 0.5 * held["port"]
+    """Largest attacking force that can be held at y >= 0.9 on the island: bare beach, beach with full lighterage,
+    level-3 port, bombed port."""
+    held = {name: largest_force(port, damage, lots) for name, port, damage, lots in
+            (("beach", 0, 0.0, 0.0), ("beach with lighterage", 0, 0.0, campaign.LOTS_MAX),
+             ("port", 3, 0.0, 0.0), ("bombed port", 3, 0.7, 0.0))}
+    passed = (held["port"] >= 2 * held["beach"] and held["bombed port"] <= 0.5 * held["port"]
+              and held["beach with lighterage"] >= 5 * held["beach"])
     return passed, [", ".join(f"{k} {v} brigades" for k, v in held.items())]
 
 
@@ -118,7 +121,8 @@ def l9():
 def l8():
     """Which scenario results flip, and which constants do nothing here, when one moves by half?"""
     knobs = [(flow, n) for n in ("SCARCITY", "TRUCK_REACH_KM", "MIN_YIELD")]
-    knobs += [(campaign, n) for n in ("RAIL_MONTHS", "PORT_CAP", "SUPPLY_TAU", "MOVE_SP", "FUEL_MILITARY")]
+    knobs += [(campaign, n) for n in ("RAIL_MONTHS", "PORT_CAP", "SUPPLY_TAU", "MOVE_SP", "FUEL_MILITARY",
+                                         "LOTS_MAX", "LOTS_POOL_KM")]
     knobs += [(table, m) for table in (flow.MODE_WEIGHT, flow.EDGE_CAP) for m in table]
     cases = (l1, l2, l3, l5, l6, l9)
     usual, flips, inert = [c() for c in cases], [], []
@@ -143,9 +147,10 @@ def l8():
 
 # --- helpers ---------------------------------------------------------------------------------
 
-def island_world(brigades, stock, port=3, damage=0.0, tempo=1.0, sealift=1e9):
+def island_world(brigades, stock, port=3, damage=0.0, tempo=1.0, sealift=1e9, lots=0.0):
     return World(REGIONS, EDGES, home={HOME: 200.0}, forces=[Force(ISLAND, brigades, tempo)], closed=NOT_FRIENDLY,
-                 bases=[Base(ISLAND, port=port, stock=stock, stock_target=stock, damage=damage), Base(HOME, port=5)],
+                 bases=[Base(ISLAND, port=port, stock=stock, stock_target=stock, damage=damage, lots=lots),
+                        Base(HOME, port=5)],
                  sealift=sealift)
 
 
@@ -168,10 +173,10 @@ def offensive(halt_below):
     return dict(entered=entered, waited=waited, limits=limits, lowest=lowest)
 
 
-def largest_force(port, damage):
+def largest_force(port, damage, lots=0.0):
     held = 0
     while held < 200:
-        world = island_world(held + 1, stock=0, port=port, damage=damage, tempo=1.6)
+        world = island_world(held + 1, stock=0, port=port, damage=damage, tempo=1.6, lots=lots)
         for _ in range(8):
             step(world)
         if world.forces[0].supply < 0.9:

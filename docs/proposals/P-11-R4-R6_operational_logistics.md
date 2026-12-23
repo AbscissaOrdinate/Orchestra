@@ -15,9 +15,9 @@ Confirm that the model below is "abstract supply capacity along region edges" (B
 | Resource | Capacity [D] |
 |---|---|
 | Edge | today's `c_kind` × `terrain_factor`. The Coast bonus of +20 per naval-base level goes, because port handling replaces it. The prototype leaves terrain out |
-| Port, per region | 5, 10, 25, 60, 120, 200 SP/month for levels 0–5 (0 is an open beach) × (1 − damage) |
+| Port, per region | 5, 10, 25, 60, 120, 200 SP/month for levels 0–5 (0 is an open beach) × (1 − damage), **plus lighterage** committed there, at most 50 SP/month per region. Each SP/month of lighterage ties up 1,000 SP·km of the sealift pool. Anchor: in the last week of June 1944 Omaha averaged 13,500 tons a day and Utah 7,000, about 54 and 28 SP/month [V: [National WWII Museum](https://www.nationalww2museum.org/war/articles/over-shore-logistics-d-day)] |
 | Airfield, per region | 0, 2, 5, 10, 15, 20 SP/month × (1 − damage) |
-| Sealift pool (SP·km) | content coefficient × seaborne trade (P-03-R25) |
+| Sealift pool (SP·km) | content coefficient × national-flag merchant tonnage (P-03-R25) + the cargo capacity of military sealift ships. Not seaborne trade: most trade moves in foreign hulls, and the US has only 190 U.S.-flag oceangoing merchant ships of 1,000 GT or more [V: [MARAD, Aug 2026](https://www.maritime.dot.gov/data-reports/us-flag-fleet-current)]. Seaborne trade is the fallback only for macro polities |
 | Airlift pool (SP·km) | Σ Transport squadrons: aircraft × s × r × `payload` × monthly km |
 | Truck pool (SP·km) | `truck_reach` × brigades in captured regions. `truck_reach` is the distance of full supply at tempo 1; divide by tempo for others (500 km is 312 km at Attack) |
 
@@ -31,7 +31,7 @@ Confirm that the model below is "abstract supply capacity along region edges" (B
 
 **Explainability.** Each shortfall names the resource that ran out ("trucks", "port of …").
 
-**Orders.** `SetTheaterRank { jtf, rank }`, `SetStockTarget { base, months }`.
+**Orders.** `SetTheaterRank { jtf, rank }`, `SetStockTarget { base, months }`, `CommitLighterage { region, sp }` (until changed; the AI commits it where it lands forces with no port).
 
 | Proposed row | Acceptance | Tier |
 |---|---|---|
@@ -68,7 +68,7 @@ An air unit in Blockade over a land region interdicts its land arcs (WS-11) and 
 Add the strategic tag `fuel` on `res.hydrocarbons`, which gives it access-weighted imports, a stockpile and a self-sufficiency index. **It needs a demand driver.** §4.13 computes demand from tagged WS-05/WS-11 spend and fielded tagged techs, and sets the index to 1 when demand is 0, so a bare tag would make a blockade do nothing. Proposed: (1) WS-11 publishes its O&S spend as tagged `fuel` spend; (2) one new `strategic.ron` field, `units_per_gdp_base`, for civilian demand that doesn't depend on a tech. Also to settle: `gdp_demand_share` below 1 so demand isn't counted twice; WLD-075's "2 strategic tags" becomes 3; recheck M2(d) and S11. WS-11 scales y by min(1, ss_fuel / 0.3): forces have first call on fuel [D]. Prototype L6, with the index stubbed: a 6-month stockpile delays the collapse by 7 months.
 
 ## 8. Smaller rows
-- **P-03-R25 → WS-03 §3.10:** publish seaborne trade volume (exports + imports, RC) for the sealift pool. Requisition that costs trade is Full.
+- **P-03-R25 → WS-03 §3.10:** publish national-flag merchant tonnage for the sealift pool: a start value per polity from setting content, grown by transport-sector investment and cut by sea losses (Full: by ships sunk). Also publish seaborne trade volume (exports + imports, RC) as the fallback for macro polities. Requisition that costs trade is Full.
 - **P-09-R8 → WS-09:** Forces screens show theater ranks, y with its limiting resource, stock in months, pledged lift, and forecast supply in the `Deploy` box.
 - **P-10-R5 → WS-10:** nightly plan gains L1–L3 as fixtures, and a check that wars don't last longer with logistics on than off by more than WS-06's war bands allow.
 
