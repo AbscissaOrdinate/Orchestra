@@ -15,8 +15,8 @@ Tags: **[V]** checked against the linked source, the repo or a run of `flow.py`;
 - WS-06 covers the strategic level of war (aims, bargaining, termination) and WS-07 the battle. The thin part is between them: moving forces to a theater and keeping them supplied there.
 - **Model [D]:** each month, each polity's supply, munitions and unit movement flow over one multimodal network of land routes, shipping and airlift. A demand can be met by several arcs, routes and modes at once.
 - **Solver [D]:** a deterministic priority flow, not a MILP or LP. The player ranks theaters; there is no manual routing. The LP stays offline as the yardstick.
-- **Evidence [V: prototype]:** at a realistic load the flow matches the LP optimum at the 10th percentile for all three ranks. Blockade, offensive, port, deployment, fuel and allied-lift scenarios behave as intended (§5).
-- **Main open issue:** how far trucks reach decides overland wars, and regions are coarse (§5).
+- **Evidence [V: prototype]:** at a realistic load the flow matches the LP optimum at the 10th percentile for all three ranks. The six campaign scenarios behave as intended, with weak spots listed in §5.
+- **Main open issue:** how far trucks reach decides overland wars, regions are coarse, and overreach costs too little without combat (§5).
 - **Other specs:** no change to the subgrid or the altitude bands. WS-08c needs one addition, fuel as a strategic tag (§6).
 
 ## 2. Sources
@@ -92,15 +92,15 @@ An ally or co-belligerent can be pledged up to half of a polity's lift, also in 
 | Case | Result |
 |---|---|
 | L1 Island blockade | 3 months of stock hold y at 1.0; then 0.50, 0.25, 0.12; back above 0.9 four months after reopening |
-| L2 Overland offensive | Takes regions in months 0, 1 and 7, with a 5-month pause for trucks. An unforeseen 10% raid makes the forecast 10% wrong; without surprises the forecast is exact by construction, which proves nothing |
+| L2 Overland offensive | An attacker that heeds the forecast takes regions in months 0, 1 and 7, with a 5-month pause for trucks, and never falls below y 0.83. One that ignores it takes them in months 0–2 and only drops to 0.67: too light a penalty until combat is coupled |
 | L3 Port capture | 3 brigades sustained over a beach, 41 through a level-3 port, 12 when it is bombed |
-| L5 Deployment | Six brigades close in 8, 3 or 1 months as sealift grows from 8 to 24 SP; units ashore stay supplied |
-| L6 Fuel cut-off | A 6-month stockpile delays the collapse by 7 months |
-| L9 Allied lift | Ally at y 0.50; 0.88 with a 25% pledge at no cost to the donor; 1.00 with 50%, and the donor drops to 0.75 |
+| L5 Deployment | Six brigades close in 8, 3 or 1 months as sealift grows from 8 to 24 SP. Units ashore are protected by the claim order, not tested |
+| L6 Fuel cut-off | A 6-month stockpile delays the collapse by 7 months (fuel index stubbed) |
+| L9 Allied lift | Ally at y 0.50; 0.88 with a 25% pledge at no cost to the donor; 1.00 with 50%, and the donor drops to 0.75. Chained pledges settle the same in any order |
 
 **Limits:**
-- **Truck reach (L8).** Halving or adding half to it flips L2; no other model constant does. (A supply lag of 3 months instead of 2 also misses L1's timing.) A 2021 estimate had the Russian army short of trucks [more than 90 miles (145 km) beyond supply dumps](https://warontherocks.com/2021/11/feeding-the-bear-a-closer-look-at-russian-army-logistics/) [V, excerpt]; some Allied units in 1944 were [300 miles from their dumps](https://warfarehistorynetwork.com/red-ball-express-the-legendary-lifeline/), badly short of fuel [V, excerpt]. With regions 600 km across, a 150 km army can't enter one at y ≥ 0.6.
-- **Speed (L7).** In Rust (scratch code, not committed; same totals as Python) one allocation takes 0.33 ms at 120 SP and 0.67 ms at 360 SP on the session machine, so 2.0 ms for six polities. Stock passes and network building weren't timed.
+- **Truck reach (L8).** Halving or adding half to it flips L2. A supply lag of 3 months misses L1's timing, and halving the military fuel share fails L6. Ten of the 17 constants have no effect in these cases, including the scarcity price, the least acceptable yield and every mode weight, so their values are **untested**, not robust. `truck_reach` is measured at tempo 1: 500 km is 312 km on the attack. A 2021 estimate had the Russian army short of trucks [more than 90 miles (145 km) beyond supply dumps](https://warontherocks.com/2021/11/feeding-the-bear-a-closer-look-at-russian-army-logistics/) [V, excerpt]; some Allied units in 1944 were [300 miles from their dumps](https://warfarehistorynetwork.com/red-ball-express-the-legendary-lifeline/), badly short of fuel [V, excerpt]. The first figure is about 230 km at tempo 1; such an army takes one region in L2 and stops.
+- **Speed (L7).** In Rust (scratch code, not committed; same totals as Python) one allocation takes 0.33 ms at 120 SP and 0.67 ms at 360 SP on the session machine, so 2.6 ms for FRC-141's 8 polities. That misses the 2 ms target, before stock passes and network building, which weren't timed.
 - Combat, transit time within the month and stock losses are left out. Port, airfield and movement values are [D].
 
 ## 6. What other specs need
@@ -109,7 +109,7 @@ An ally or co-belligerent can be pledged up to half of a polity's lift, also in 
 - WS-07 needs a text row (P-07-R2) saying what Blockade means for an air unit over land. The posture is already legal for air (WS-11 §4.7.3), and defenders already react to it.
 - Transport aircraft in transit are in no cell, so WS-07 can't shoot them down. For the MVP, hostile air cover costs cargo and destroys no transports. Losses in flight would be Full.
 
-**WS-08c: one addition, fuel.** Today every polity draws hydrocarbons from the world pool and "the world pool ignores access" (WS-08c §4.7), so a blockaded or embargoed importer never runs short. WS-08c's strategic-tag mechanism already has access-weighted imports, stockpiles and a self-sufficiency index. Approved in principle by Sean: add the tag `fuel` on `res.hydrocarbons` and let WS-11 scale sustainment supply by that index. To settle with the WS-08c owner: `gdp_demand_share` must drop below 1 so demand isn't counted twice, and WLD-075's count of two tags becomes three. Other kinds need nothing.
+**WS-08c: one addition, fuel.** Today every polity draws hydrocarbons from the world pool and "the world pool ignores access" (WS-08c §4.7), so a blockaded or embargoed importer never runs short. WS-08c's strategic-tag mechanism already has access-weighted imports, stockpiles and a self-sufficiency index. Approved in principle by Sean, though it needs a demand driver as well as the tag (P-08c-R2): add the tag `fuel` on `res.hydrocarbons` and let WS-11 scale sustainment supply by that index. To settle with the WS-08c owner: `gdp_demand_share` must drop below 1 so demand isn't counted twice, and WLD-075's count of two tags becomes three. Other kinds need nothing.
 
 **WS-06:** a sea-access factor in a_ij, published by WS-11. WS-03 trade and WS-08c strategic imports both read a_ij, so they inherit the blockade without changes of their own.
 

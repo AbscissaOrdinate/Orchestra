@@ -66,6 +66,7 @@ def step(world):
     wants = [(2 * f.rank, 0, f.region, f.need) for f in world.forces]
     wants += [(2 * rank + 1, 2, region, amount) for rank, region, amount in world.moves]
     first = flow.allocate(net, home, wants)
+    flow.check(net, home, wants, first)
     got = first["met"].copy()
 
     stock = np.zeros_like(home)
@@ -73,13 +74,18 @@ def step(world):
         stock[b.region, 0] += b.stock
     n = len(world.forces)
     gaps = [(2 * f.rank, 0, f.region, f.need - got[i]) for i, f in enumerate(world.forces)]
-    second = flow.allocate(net | dict(capacity=first["left"]), stock, gaps)
+    rest = net | dict(capacity=first["left"])
+    second = flow.allocate(rest, stock, gaps)
+    flow.check(rest, stock, gaps, second)
     got[:n] += second["met"]
-    for b in world.bases:
-        b.stock = second["supply"][b.region, 0]
+    for b in world.bases:       # bases that share a region are drawn down in proportion
+        if b.stock > 0:
+            b.stock *= second["supply"][b.region, 0] / stock[b.region, 0]
 
     refill = [(b.rank, 0, b.region, max(0.0, b.stock_target - b.stock)) for b in world.bases]
-    third = flow.allocate(net | dict(capacity=second["left"]), first["supply"], refill)
+    rest = net | dict(capacity=second["left"])
+    third = flow.allocate(rest, first["supply"], refill)
+    flow.check(rest, first["supply"], refill, third)
     for b, amount in zip(world.bases, third["met"]):
         b.stock += amount
 
@@ -96,26 +102,28 @@ def forecast(world, force, region):
     """Supply a force would settle at in `region`, from one flow with today's map, without its stocks.
 
     Shown before an attack order. It can't foresee losses or rebuilt rail."""
+    index = next(i for i, f in enumerate(world.forces) if f is force)
     trial = copy.deepcopy(world)
     if region not in trial.held and region not in trial.home:
         trial.held[region] = 0
-    moved = trial.forces[world.forces.index(force)]
+    moved = trial.forces[index]
     moved.region = region
     for b in trial.bases:
         b.stock = 0.0
-    index = trial.forces.index(moved)
     result = step(trial)
     return supplied(result["got"][index], moved.need, trial.fuel), result["limit"].get(index)
 
 
-def pledge_lift(donor, partner, share):
-    """Move a share of both lift pools from donor to partner for this month. Returns both pools to restore later."""
-    before = (donor.sealift, donor.airlift, partner.sealift, partner.airlift)
+def pledge_lift(worlds, pledges):
+    """Settle all pledges (donor, partner, share) at once from start-of-month pools, so their order can't matter."""
     for pool in ("sealift", "airlift"):
-        given = share * getattr(donor, pool)
-        setattr(donor, pool, getattr(donor, pool) - given)
-        setattr(partner, pool, getattr(partner, pool) + given)
-    return before
+        before = [getattr(w, pool) for w in worlds]
+        after = list(before)
+        for donor, partner, share in pledges:
+            after[donor] -= share * before[donor]
+            after[partner] += share * before[donor]
+        for w, amount in zip(worlds, after):
+            setattr(w, pool, amount)
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -125,9 +133,9 @@ def network(world):
     port = {i: PORT_CAP[0] for i, r in enumerate(world.regions) if r["land"]}
     airfield = {}
     for b in world.bases:
-        port[b.region] = max(PORT_CAP[0], PORT_CAP[b.port] * (1 - b.damage))
+        port[b.region] = max(port[b.region], PORT_CAP[b.port] * (1 - b.damage))
         if b.airfield:
-            airfield[b.region] = AIRFIELD_CAP[b.airfield] * (1 - b.damage)
+            airfield[b.region] = max(airfield.get(b.region, 0.0), AIRFIELD_CAP[b.airfield] * (1 - b.damage))
     truck_share = {r: max(0.0, 1 - months / RAIL_MONTHS) for r, months in world.held.items()}
     trucks = flow.TRUCK_REACH_KM * sum(f.brigades for f in world.forces if f.region in world.held)
     return flow.build_network(world.regions, world.edges, flow.Setup(

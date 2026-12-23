@@ -41,16 +41,14 @@ def l1():
 
 
 def l2():
-    """Ten brigades attack along three regions; they advance when forecast supply is at least 0.6.
-
-    The forecast is then tested against a surprise: air interdiction takes 10% of supplies entering each region."""
-    calm, raided = offensive(0.0), offensive(0.1)
-    stalls = calm["waited"] > 0 and calm["limits"] == {"trucks"}
-    reaches = len(calm["entered"]) == 3
-    slower = raided["entered"][-1] >= calm["entered"][-1] if len(raided["entered"]) == 3 else True
-    return stalls and reaches and slower and raided["error"] <= 0.15, [
-        f"{name}: enters regions in months {run['entered']}, waits {run['waited']} months for {', '.join(run['limits'])};"
-        f" forecast error {run['error']:.0%}" for name, run in (("undisturbed", calm), ("raided", raided))]
+    """Ten brigades attack along three regions. One run advances only when forecast supply is at least 0.6;
+    the other ignores the forecast and advances every month. Only the first is judged: the second is reported to show
+    what overreach costs, which is little until combat is coupled in."""
+    careful, reckless = offensive(0.6), offensive(0.0)
+    passed = len(careful["entered"]) == 3 and careful["waited"] > 0 and careful["limits"] == {"trucks"}
+    return passed, [f"{name}: enters regions in months {run['entered']}, waits {run['waited']}"
+                    f" ({', '.join(run['limits']) or 'none'}); lowest y {run['lowest']:.2f}"
+                    for name, run in (("heeds forecast", careful), ("ignores it", reckless))]
 
 
 def l3():
@@ -62,19 +60,19 @@ def l3():
 
 
 def l5():
-    """Move 6 heavy brigades to a theater that already sustains 6, for three sizes of sealift pool."""
-    closure, floor = {}, {}
+    """Move 6 heavy brigades to a theater that already sustains 6, for three sizes of sealift pool.
+
+    Supply of the units ashore is protected by the claim order, so only the closure time is a test."""
+    closure = {}
     for sp in (8, 12, 24):
         world = island_world(brigades=6, stock=0, sealift=sp * SEA_KM)
         world.moves = [[0, ISLAND, 6 * campaign.MOVE_SP]]
-        months, lowest = 0, 1.0
+        months = 0
         while world.moves[0][2] > 1e-6 and months < 36:
             step(world)
-            months, lowest = months + 1, min(lowest, world.forces[0].supply)
-        closure[sp], floor[sp] = months, lowest
-    passed = closure[8] > closure[12] > closure[24] and min(floor.values()) >= 0.9
-    return passed, [f"sealift for {sp} SP: closed in {closure[sp]} months, lowest y of the first 6 {floor[sp]:.2f}"
-                    for sp in closure]
+            months += 1
+        closure[sp] = months
+    return closure[8] > closure[12] > closure[24], [f"sealift for {sp} SP: closed in {closure[sp]} months" for sp in closure]
 
 
 def l6():
@@ -99,34 +97,48 @@ def l9():
     for share in (0.0, 0.25, 0.5):
         ally = island_world(brigades=8, stock=0, sealift=4 * SEA_KM)
         partner = island_world(brigades=8, stock=0, sealift=12 * SEA_KM)
-        total = ally.sealift + partner.sealift
-        pledge_lift(partner, ally, share)
-        assert abs(ally.sealift + partner.sealift - total) < 1e-6
+        pledge_lift([partner, ally], [(0, 1, share)])
         for _ in range(12):
             step(ally)
             step(partner)
         ally_supply.append(ally.forces[0].supply)
         partner_supply.append(partner.forces[0].supply)
         lines.append(f"pledge {share:.0%}: ally y {ally_supply[-1]:.2f}, partner's own y {partner_supply[-1]:.2f}")
-    passed = ally_supply[0] < ally_supply[1] < ally_supply[2] and partner_supply[1] > 0.95 > partner_supply[2]
+    chain, pools = [(0, 1, 0.5), (1, 2, 0.5), (2, 0, 0.25)], []
+    for order in (chain, chain[::-1]):
+        trio = [island_world(1, 0, sealift=x) for x in (100.0, 40.0, 10.0)]
+        pledge_lift(trio, order)
+        pools.append([w.sealift for w in trio])
+    lines.append(f"chained pledges give pools {pools[0]} in either order")
+    settled = pools[0] == pools[1] and abs(sum(pools[0]) - 150.0) < 1e-9
+    passed = settled and ally_supply[0] < ally_supply[1] < ally_supply[2] and partner_supply[1] > 0.95 > partner_supply[2]
     return passed, lines
 
 
 def l8():
-    """Does any L1-L3 result flip when one constant moves by half?"""
-    knobs = [(flow, "SCARCITY"), (flow, "TRUCK_REACH_KM"), (flow, "MIN_YIELD"), (campaign, "RAIL_MONTHS"),
-             (campaign, "PORT_CAP"), (campaign, "SUPPLY_TAU")]
-    knobs += [(flow.MODE_WEIGHT, m) for m in ("Land", "SeaLane", "Air")]
-    flips = []
+    """Which scenario results flip, and which constants do nothing here, when one moves by half?"""
+    knobs = [(flow, n) for n in ("SCARCITY", "TRUCK_REACH_KM", "MIN_YIELD")]
+    knobs += [(campaign, n) for n in ("RAIL_MONTHS", "PORT_CAP", "SUPPLY_TAU", "MOVE_SP", "FUEL_MILITARY")]
+    knobs += [(table, m) for table in (flow.MODE_WEIGHT, flow.EDGE_CAP) for m in table]
+    cases = (l1, l2, l3, l5, l6, l9)
+    usual, flips, inert = [c() for c in cases], [], []
     for owner, name in knobs:
         table = isinstance(owner, dict)
         value = owner[name] if table else getattr(owner, name)
+        label = f"{'weight' if owner is flow.MODE_WEIGHT else 'cap'} {name}" if table else name
+        same = True
         for factor in (0.5, 1.5):
             changed = tuple(x * factor for x in value) if isinstance(value, tuple) else value * factor
             owner.__setitem__(name, changed) if table else setattr(owner, name, changed)
-            flips += [f"{name} x{factor}: {c.__name__.upper()}" for c in (l1, l2, l3) if not c()[0]]
+            results = [c() for c in cases]
+            same &= results == usual
+            flips += [f"{label} x{factor}: {c.__name__.upper()}" for c, (ok, _) in zip(cases, results) if not ok]
         owner.__setitem__(name, value) if table else setattr(owner, name, value)
-    print(f"L8 sensitivity: {2 * len(knobs)} one-at-a-time changes; flips: {', '.join(flips) or 'none'}")
+        if same:
+            inert.append(label)
+    print(f"L8 sensitivity, {2 * len(knobs)} one-at-a-time changes: {'FAIL' if flips else 'PASS'}")
+    print(f"  flips: {', '.join(flips) or 'none'}")
+    print(f"  no effect in these cases, so untested: {', '.join(inert) or 'none'}")
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -137,25 +149,23 @@ def island_world(brigades, stock, port=3, damage=0.0, tempo=1.0, sealift=1e9):
                  sealift=sealift)
 
 
-def offensive(raid_loss):
+def offensive(halt_below):
     route = [AT[r] for r in ("vistula", "upper_dnieper", "oka_volga", "volga_urals")]
     world = World(REGIONS, EDGES, home={route[0]: 200.0}, forces=[Force(route[0], 10, tempo=1.6)], bases=[])
-    force, entered, limits, error, waited = world.forces[0], [], set(), 0.0, 0
+    force, entered, limits, waited, lowest = world.forces[0], [], set(), 0, 1.0
     for month in range(36):
         if len(entered) < 3:
             goal = route[len(entered) + 1]
             expected, why = forecast(world, force, goal)
-            if expected >= 0.6:
+            if expected >= halt_below:
                 entered.append(month)
                 force.region, world.held[goal] = goal, 0
-                world.loss[goal, "land"] = raid_loss
-                got = step(world)["got"][0] / force.need
-                error = max(error, abs(got - expected) / expected)
-                continue
-            waited += 1
-            limits.add(why)
+            else:
+                waited += 1
+                limits.add(why)
         step(world)
-    return dict(entered=entered, waited=waited, limits=limits, error=error)
+        lowest = min(lowest, force.supply)
+    return dict(entered=entered, waited=waited, limits=limits, lowest=lowest)
 
 
 def largest_force(port, damage):

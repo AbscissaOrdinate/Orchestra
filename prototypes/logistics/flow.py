@@ -18,7 +18,7 @@ from scipy.sparse import coo_matrix, vstack
 MAP = Path(__file__).resolve().parents[2] / "content/maps/earth"
 EDGE_CAP = {"Land": 100.0, "Strait": 40.0, "Coast": 60.0, "SeaLane": 200.0}  # SP/month, WS-11 §4.9
 MODE_WEIGHT = {"Land": 1.0, "Strait": 1.0, "Coast": 0.3, "SeaLane": 0.3, "Air": 3.0}  # cost per km
-TRUCK_REACH_KM = 500.0  # a force's own trucks carry its full supply this far beyond the railhead
+TRUCK_REACH_KM = 500.0  # full supply this far past the railhead at tempo 1; divide by tempo (312 km attacking)
 AIR_HOP_KM = 4000.0     # longest loaded leg of a transport squadron
 SCARCITY = 3e5          # km added per unit share of a nearly full resource
 RETRIES = 2             # passes that serve the short demands of a rank first
@@ -58,6 +58,7 @@ def island_case(regions, edges):
     sea = [at[f"region.{s}"] for s in ("east_china_sea", "philippine_sea", "south_china_sea")]
     unfriendly = frozenset(at[f"region.{s}"] for s in ("luzon_north", "south_china"))
     print("L0  demand 30 SP/month; sealift for 33 SP, airlift for 10 SP at this distance")
+    arrivals = []
     leg = 2 * 1000.0   # home port to island by sea, km (about two Coast edges)
     for lost in (0.0, 0.2, 0.4, 0.6):
         setup = Setup(port={island: 60, home: 200}, airfield={island: 20, home: 20}, sea_pool=33 * leg,
@@ -67,9 +68,12 @@ def island_case(regions, edges):
         supply = np.zeros((len(regions), 3))
         supply[home] = 100.0
         flow = allocate(net, supply, [(0, 0, island, 30.0)])
-        by = {m: sum(x for (q, a), x in flow["into"].items() if net["mode"][a] == m) for m in ("Coast", "Air")}
-        print(f"  {lost:.0%} lost at sea: {flow['met'][0]:5.1f} arrive, {by['Coast']:5.1f} by sea, {by['Air']:5.1f} by air;"
+        check(net, supply, [(0, 0, island, 30.0)], flow)
+        arrivals.append((by_mode(net, flow, "Coast"), by_mode(net, flow, "Air")))
+        print(f"  {lost:.0%} lost at sea: {flow['met'][0]:5.1f} arrive, {arrivals[-1][0]:5.1f} by sea, {arrivals[-1][1]:5.1f} by air;"
               f" limit: {flow['limit'].get(0, '-')}")
+    passed = min(arrivals[2]) > 0 and arrivals[3][0] == 0 < arrivals[3][1]
+    print(f"L0 {'PASS' if passed else 'FAIL'}")
 
 
 def gap_batch(regions, edges, seeds, load):
@@ -92,6 +96,8 @@ def gap_batch(regions, edges, seeds, load):
     for i, name in enumerate(("rank 1", "rank 2", "rank 3", "total")):
         s = shares[:, i]
         print(f"  {name}: median {np.median(s):.3f}  10th percentile {np.percentile(s, 10):.3f}  worst {s.min():.3f}")
+    tenth = np.percentile(shares, 10, axis=0)
+    print(f"L4 {'PASS' if (tenth[:3] >= (0.95, 0.9, 0.7)).all() and shares[:, 0].min() >= 0.9 else 'FAIL'}")
     print("  median ms (Python): " + ", ".join(f"{k} {np.median(v) * 1e3:.0f}" for k, v in seconds.items()))
 
 
@@ -290,6 +296,10 @@ def lexicographic_lp(net, supply, demands):
 
 
 # --- helpers ---------------------------------------------------------------------------------
+
+def by_mode(net, flow, mode):
+    return sum(x for (_, a), x in flow["into"].items() if net["mode"][a] == mode)
+
 
 def check(net, supply, demands, flow):
     """Conservation (with losses) and every shared capacity hold."""
