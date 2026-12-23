@@ -471,6 +471,21 @@ From the economic and resource lever review (IDs #530–#539). Eight Core mechan
 | P-04-R22 | WS-01 | WS-04 (prototype), GOV-037 | Remove the π ≥ 0 floor in `prototypes/governance/econ_m2a.py`; negative-π case in GOV-037 | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
 | P-04-R23 | WS-01 | WS-04 §4.4 | Question: sound money ignores deflation. Recommended: keep, creditors already gain through `inflation_loss` | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
 
+## WS-01 operational logistics proposals (2026-12-23)
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-CON-R14 | WS-01 | WS-01 ConOps §3 | Text: confirm the multimodal monthly flow is within "abstract supply capacity along region edges" | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #543 |
+| P-11-R4 | WS-01 | WS-11 §3.3, §4.7.2, §4.8.3, §4.9 | Multimodal supply and movement flow by theater rank: pooled sealift, airlift and trucks, port and airfield handling, base stocks refilled from home, interdiction as cargo lost; replaces FRC-080 and FRC-081 | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-11-R5 | WS-01 | WS-11 §3.3 | `PledgeLift { partner, share }`: allies and co-belligerents share up to half of their lift pools, also in peace | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-11-R6 | WS-01 | WS-11 §4.7.1 | Campaign fields on the JTF: objective, theater rank, halt condition; supply forecast in the `Deploy` preview | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-03-R25 | WS-01 | WS-03 §3.10 | Publish seaborne trade volume for the sealift pool | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-06-R10 | WS-01 | WS-06 §4.1.2, §4.2, §4.9.4 | Sea-access factor in a_ij; AI use and relations effects of `PledgeLift` | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-07-R2 | WS-01 | WS-07 §4.2.3 | Text: Blockade by air units over land interdicts land arcs; transports in transit can't be hit (losses in flight Full); subgrid and bands unchanged | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-08c-R2 | WS-01 | WS-08c §4.7, §4.13, `strategic.ron` | Strategic tag `fuel` on `res.hydrocarbons`; WS-11 scales supply by its self-sufficiency | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift and the supply forecast | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-10-R5 | WS-01 | WS-10 §7 | Nightly fixtures L1–L3 and a war-length check with logistics on and off | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)

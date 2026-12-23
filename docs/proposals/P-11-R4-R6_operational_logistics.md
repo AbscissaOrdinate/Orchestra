@@ -1,0 +1,80 @@
+# Proposals P-11-R4 to R6, P-CON-R14, P-03-R25, P-06-R10, P-07-R2, P-08c-R2, P-09-R8 and P-10-R5: operational logistics
+
+**Status:** proposed 2026-12-23. Sean approved the note's recommendations and defaults the same day, and asked for lift sharing between allies (P-11-R5). Issuer: WS-01 (letter R). Targets: the owners named below; no spec is edited here.
+**Basis:** `docs/research/operational-logistics.md` v0.2 (sources, gaps G-1 to G-6, results) and `prototypes/logistics/`.
+**Constants:** starting points from the prototype. The target owners set final values.
+**Tags:** [V] verified (repo or prototype run) · [R] recalled · [D] design choice.
+
+## 1. P-CON-R14 → WS-01 ConOps §3 (text)
+Confirm that the model below is "abstract supply capacity along region edges" (Basing row, Core): regional nodes, monthly flows, pooled lift, no routing orders, no convoys or trucks as entities. "Detailed logistics network" stays Out.
+
+## 2. P-11-R4 → WS-11 §3.3, §4.7.2, §4.8.3, §4.9: multimodal flow (Core)
+
+**Network.** Regions are nodes. Arcs are the map's edges plus air arcs derived each tick between a polity's usable airfields within loaded range (no new `EdgeKind`, WLD-042 holds). Each arc draws on shared resources:
+
+| Resource | Capacity [D] |
+|---|---|
+| Edge | today's `c_kind` |
+| Port, per region | 5, 10, 25, 60, 120, 200 SP/month for levels 0–5 (0 is an open beach) × (1 − damage) |
+| Airfield, per region | 0, 2, 5, 10, 15, 20 SP/month × (1 − damage) |
+| Sealift pool (SP·km) | content coefficient × seaborne trade (P-03-R25) |
+| Airlift pool (SP·km) | Σ Transport squadrons: aircraft × s × r × `payload` × monthly km |
+| Truck pool (SP·km) | `truck_reach` × brigades in captured regions |
+
+**Railheads.** A captured region's land legs run by truck until rail is rebuilt over 6 months. A leg counts the mean truck share of its two ends. This is what makes an offensive culminate, and it replaces the `exp(−km/1,500)` decay. `truck_reach` belongs to the service doctrine (§9 issue 1).
+
+**Interdiction is cargo lost, not capacity.** Today's rule caps interdiction at 0.9 of a 200-SP lane, so 20 SP always gets through: enough for 20 defending brigades [V: computed]. A blockade can therefore never starve a normal garrison. New rule: entering a contested region or zone loses a share of the cargo, by mode (sea, air, land), = min(0.9, strength / 10). A route that would deliver less than half of what it ships isn't used [D].
+
+**Claims on the network, in order, by theater rank:** unit needs, then unit movement; then base stocks cover what units still lack; then stocks refill from home. Only home regions and bases connected to them receive supply; forward bases hold a stock with a target in months.
+
+**Allocation.** Each demand fills its cheapest open path, then the next, so several routes and modes serve it together. Path cost = km × mode weight + λ·Σ(use ÷ capacity left), per SP that arrives. Within a rank, commodities that can't fly go first. A rank that falls short is served again with its short demands first, at most twice, and the better result stands. No RNG; ties by ID.
+
+**Explainability.** Each shortfall names the resource that ran out ("trucks", "port of …").
+
+**Orders.** `SetTheaterRank { jtf, rank }`, `SetStockTarget { base, months }`.
+
+| Proposed row | Acceptance | Tier |
+|---|---|---|
+| Supply SHALL be allocated over the multimodal network by theater rank (replaces FRC-080) | `flow.py` L0 table reproduced to 0.1 SP; conservation with losses and every capacity hold | Core |
+| Interdiction SHALL remove cargo in transit by mode (replaces FRC-081) | L1: garrison holds while its stock lasts, is below y = 0.5 within 3 months after, back to 0.9 within 4 of reopening | Core |
+| Bases SHALL hold stocks refilled only from home | L1; a base with no route home gains nothing | Core |
+| Movement SHALL use the same capacity as supply | L5: a smaller sealift pool lengthens deployment and leaves y of the units ashore ≥ 0.9 | Core |
+| Captured regions SHALL be supplied by truck until rail is rebuilt | L2: the offensive waits, names trucks, and resumes as rail advances | Core |
+
+## 3. P-11-R5 → WS-11 §3.3: pledged lift between allies (Core, thin; Sean's request)
+
+`PledgeLift { partner, share }`, share ≤ 0.5 of both the sealift and airlift pools, until changed. Legal toward an alliance partner or a co-belligerent. It works in peace, so a polity can support an ally's war without joining it.
+
+- The share leaves the donor's pools before either side allocates, and joins the partner's. The total is conserved, and the result doesn't depend on which polity is processed first.
+- The partner's own ports, airfields and access still apply. The donor's trucks and squadrons stay under its command.
+- Prototype L9: a 25% pledge lifts a struggling ally from y 0.50 to 0.88 at no cost to a donor with spare lift; at 50% the ally reaches 1.00 and the donor's own force falls to 0.75.
+
+**Rejected [D]:** one merged coalition network. It needs one ranking across several players and AIs, ties polities' calculations together within the tick, and hides who paid. **Full:** giving supplies as well as lift. In Core, `Access` already lets a partner draw on host bases.
+
+| Proposed row | Acceptance | Tier |
+|---|---|---|
+| Allies SHALL be able to pledge a share of lift | Pools sum to the same total within 1e-9; the L9 ordering holds; swapping polity order changes nothing | Core |
+
+## 4. P-11-R6 → WS-11 §4.7.1: campaign fields on the JTF (Core)
+Objective region, theater rank, halt condition (forecast y below x). The `Deploy` preview shows forecast supply at the objective and the limiting resource: one extra allocation with the force placed there. The forecast can't foresee losses. In L2 an unforeseen 10% raid produced a 10% error.
+
+## 5. P-06-R10 → WS-06 §4.2, §4.9.4, §4.1.2 (Core)
+(a) Sea-access factor in a_ij: min(..., sea_i, sea_j), where sea_i is the best share of cargo that survives from i's ports to open ocean, published by WS-11, one tick old. Landlocked or land-connected pairs use the better of land and sea. (b) AI use of `PledgeLift`: when an ally's forces are short of lift and the AI's own aren't. (c) Relations: a pledge gives the partner the grant-aid impulse, and the partner's enemies a negative one.
+
+## 6. P-07-R2 → WS-07 §4.2.3 (text, Core)
+An air unit in Blockade over a land region interdicts its land arcs (WS-11) and initiates nothing against ground units. Defenders already react to Blockade. Hostile Patrol or Defend air units set the air loss share. Transports in Transit are in no cell and can't be hit; losing them in flight is Full. **The subgrid and altitude bands don't change.**
+
+## 7. P-08c-R2 → WS-08c §4.7, §4.13, `strategic.ron` (Core; approved in principle by Sean 2026-12-23)
+Add the strategic tag `fuel` on `res.hydrocarbons`, which gives it access-weighted imports, a stockpile and a self-sufficiency index with no new mechanism. To settle: `gdp_demand_share` below 1 so demand isn't counted twice; WLD-075's "2 strategic tags" becomes 3; recheck M2(d) and S11. WS-11 scales y by min(1, ss_fuel / 0.3): forces have first call on fuel [D]. Prototype L6: a 6-month stockpile delays the collapse by 7 months.
+
+## 8. Smaller rows
+- **P-03-R25 → WS-03 §3.10:** publish seaborne trade volume (exports + imports, RC) for the sealift pool. Requisition that costs trade is Full.
+- **P-09-R8 → WS-09:** Forces screens show theater ranks, y with its limiting resource, stock in months, pledged lift, and forecast supply in the `Deploy` box.
+- **P-10-R5 → WS-10:** nightly plan gains L1–L3 as fixtures, and a check that wars don't last longer with logistics on than off by more than WS-06's war bands allow.
+
+## 9. Known issues for the WS-11 owner
+
+1. **`truck_reach` decides overland wars, and it is coarse.** Regions are about 600 km across. In L2 at reach 500 km an attacker takes three regions with one 5-month pause; at 400 km it stops after two, at 300 km after one, and at 150 km (a rail-dependent army) it never starts with a halt condition of 0.6. Start at 300–500 by doctrine, let the player set the halt condition, and calibrate before the Rust port.
+2. **The lowest rank loses out in overload.** At about three times a realistic load, rank 3 gets 0.55 of the LP optimum at the 10th percentile. Ranks 1 and 2 hold. Accepted here: it is the theater the player ranked last.
+3. **Cost.** In Rust one allocation takes 0.33 ms (median, 45 demands), so 2.0 ms for six wartime polities. Stock and refill passes and building the network come on top and weren't timed. FRC-141 allows 5 ms for all of R5b and R6b.
+4. **y above 1** no longer arises, since demands stop at need. WS-07's bonus of up to 5% above y = 1 goes unused unless the owner lets units overstock.
