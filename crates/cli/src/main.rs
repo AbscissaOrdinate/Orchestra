@@ -4,8 +4,7 @@ mod batch;
 
 use clap::{Args, Parser, Subcommand};
 use sim_core::{
-    Content, History, HistoryConfig, InputLog, PolityId, Save, SaveHeader, Tick, hash_hex,
-    state_hash, worldgen_for,
+    Content, History, HistoryConfig, InputLog, PolityId, Tick, hash_hex, state_hash, worldgen_for,
 };
 use std::path::{Path, PathBuf};
 
@@ -57,7 +56,7 @@ struct RunArgs {
     /// The player's polity (content ID); default none, so every polity is AI.
     #[arg(long)]
     player: Option<String>,
-    /// Input log (postcard `InputLog`): player orders keyed by their tick.
+    /// Input log (postcard `InputLog`): player orders with the tick each is submitted in.
     #[arg(long)]
     inputs: Option<PathBuf>,
     /// Write the final state as a save (with the input log and checkpoints).
@@ -130,17 +129,14 @@ fn run(a: RunArgs) -> Result<(), String> {
     };
     for _ in 0..a.ticks {
         let tick: Tick = history.current().header.tick;
-        history.step(orders.get(&tick).map_or(&[][..], Vec::as_slice));
+        // The CLI chooses its own length, past the scenario's end if asked (§3.3).
+        history.step_unbounded(orders.get(&tick).map_or(&[][..], Vec::as_slice));
     }
     let world = history.current();
     println!("{}", hash_hex(&state_hash(world)));
     if let Some(path) = &a.save {
-        let save = Save {
-            header: SaveHeader::new(world),
-            world: world.clone(),
-            log: history.input_log(),
-        };
-        std::fs::write(path, save.to_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+        std::fs::write(path, history.save().to_bytes())
+            .map_err(|e| format!("{}: {e}", path.display()))?;
     }
     Ok(())
 }

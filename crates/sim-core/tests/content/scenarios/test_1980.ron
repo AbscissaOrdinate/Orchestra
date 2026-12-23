@@ -1,0 +1,3 @@
+// Test content.
+// The same test setting with a later start (WS-02 §6, ARC-054): the calendar comes from content only.
+Scenario(id: "test_1980", map: "earth", setting: "test", start: (1980, 1), end: (1985, 12), overrides: [])

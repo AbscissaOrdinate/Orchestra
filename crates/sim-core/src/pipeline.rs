@@ -1,13 +1,17 @@
 //! Tick pipeline (WS-02 §3.3, ADR-0005): fixed ordered stages; within a stage every subsystem
 //! reads the stage-start `&World` and returns new blocks, which are committed at stage end.
 use crate::belief::{BeliefBlock, Observation};
-use crate::explain::{Breakdown, VarKey};
+use crate::delegation::{Delegation, Subsystem, SubsystemSet};
+use crate::explain::{Breakdown, Tracked, VarKey};
 use crate::ids::{PolityId, Tick};
+use crate::notify::Notification;
 use crate::rng::{RngFactory, StreamKey};
-use crate::state::{Event, EventKind, Order, OrderKind, Polity, Tier, World};
+use crate::state::{Aggregates, Event, EventKind, Order, OrderKind, Tier, World};
+use crate::subsystems::dip::DipView;
+use crate::subsystems::econ::EconView;
+use crate::subsystems::gov::{Gate, GatePreview};
 use crate::subsystems::{
-    EconBlock, ForceBlock, GovBlock, RndBlock, ai, combat, econ, force, gov, resources, rnd, space,
-    tier,
+    ForceBlock, GovBlock, RndBlock, ai, combat, econ, force, gov, resources, rnd, space, tier,
 };
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
@@ -54,6 +58,7 @@ pub struct TickCtx<'a> {
     rng: RngFactory,
     pub events: &'a mut Vec<Event>,
     pub observations: &'a mut Vec<Observation>,
+    pub notifications: &'a mut Vec<Notification>,
     /// `Some` only during an explain replay (§3.5).
     capture: Option<&'a BTreeSet<VarKey>>,
     captured: Vec<(VarKey, Breakdown)>,
@@ -73,18 +78,54 @@ impl TickCtx<'_> {
     }
 }
 
+/// What the player's tick did (ARC-110). Empty when `header.player` is `None`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TickReport {
-    /// The tick that just ran.
+    /// The tick that ran.
     pub tick: Tick,
+    /// Orders D2 emitted for the player's `Auto` subsystems, with their R1 gate.
+    pub delegated: Vec<(Order, Gate)>,
+    /// The player's own (D1) orders that reached R1, with their gate.
+    pub gates: Vec<(Order, Gate)>,
+    /// The player polity's orders rejected this tick, from the `OrderRejected` events.
+    pub rejected: Vec<(Order, Rejection)>,
+}
+
+/// The `OrderRejected` event's reason.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rejection {
+    pub reason: Cow<'static, str>,
+}
+
+/// Another polity's public figures (§3.8). `gdp` is the official figure.
+pub struct PublicAggregates<'a> {
+    pub gdp: &'a Tracked,
+    pub population: &'a Tracked,
+    pub gov_debt: &'a Tracked,
+    pub treasury: &'a Tracked,
+}
+
+/// The viewer's own aggregates (§3.8): every field, except that `gdp` is the official figure and
+/// the true one is absent.
+pub struct OwnAggregates<'a> {
+    pub gdp: &'a Tracked,
+    pub population: &'a Tracked,
+    pub military_power: &'a Tracked,
+    pub orbital_assets: &'a Tracked,
+    pub gov_debt: &'a Tracked,
+    pub treasury: &'a Tracked,
 }
 
 /// What D2 decide code sees (ARC-012): its own polity, blocks and beliefs, plus public
-/// information (every polity's identity, tier and aggregates; the map and Sol graph).
-/// There is no accessor for `Truth` or another polity's detail blocks.
+/// information (every polity's tier, life and public aggregates; the map and Sol graph).
+/// There is no accessor for `Truth`, another polity's detail blocks or private aggregates, true
+/// GDP, or the kept observations.
 ///
 /// ```
-/// fn own(v: &sim_core::PolityView) -> f64 { v.polity().agg.gdp.get() + v.polities().len() as f64 }
+/// use sim_core::*;
+/// fn sees(v: &PolityView, p: PolityId) -> f64 {
+///     v.own().gdp.get() + v.own().military_power.get() + v.other(p).gdp.get()
+/// }
 /// ```
 /// ```compile_fail
 /// fn peek(v: &sim_core::PolityView) { let _ = v.truth(); }
@@ -98,6 +139,21 @@ pub struct TickReport {
 /// ```compile_fail
 /// fn peek(v: &sim_core::PolityView) { let _ = v.econ_of(sim_core::PolityId(1)); }
 /// ```
+/// ```compile_fail
+/// fn peek(v: &sim_core::PolityView, p: sim_core::PolityId) { let _ = v.other(p).military_power; }
+/// ```
+/// ```compile_fail
+/// fn peek(v: &sim_core::PolityView, p: sim_core::PolityId) { let _ = v.other(p).orbital_assets; }
+/// ```
+/// ```compile_fail
+/// fn peek(v: &sim_core::PolityView) { let _ = v.own().agg.gdp; }
+/// ```
+/// ```compile_fail
+/// fn peek(v: &sim_core::PolityView) { let _ = v.polity().agg.gdp; }
+/// ```
+/// ```compile_fail
+/// fn peek(v: &sim_core::PolityView) { let _ = v.observations(); }
+/// ```
 #[derive(Clone, Copy)]
 pub struct PolityView<'a> {
     world: &'a World,
@@ -108,15 +164,49 @@ impl<'a> PolityView<'a> {
     pub fn new(world: &'a World, id: PolityId) -> Self {
         Self { world, id }
     }
+    pub fn id(&self) -> PolityId {
+        self.id
+    }
     pub fn tick(&self) -> Tick {
         self.world.header.tick
     }
-    pub fn polity(&self) -> &'a Polity {
-        &self.world.polities[self.id.index()]
+    pub fn tier(&self) -> Tier {
+        self.tier_of(self.id)
     }
-    /// Public: identity, tier and aggregates of every polity.
-    pub fn polities(&self) -> &'a [Polity] {
-        &self.world.polities
+    pub fn own(&self) -> OwnAggregates<'a> {
+        let a = self.agg(self.id);
+        OwnAggregates {
+            gdp: &a.gdp_official,
+            population: &a.population,
+            military_power: &a.military_power,
+            orbital_assets: &a.orbital_assets,
+            gov_debt: &a.gov_debt,
+            treasury: &a.treasury,
+        }
+    }
+    pub fn other(&self, p: PolityId) -> PublicAggregates<'a> {
+        let a = self.agg(p);
+        PublicAggregates {
+            gdp: &a.gdp_official,
+            population: &a.population,
+            gov_debt: &a.gov_debt,
+            treasury: &a.treasury,
+        }
+    }
+    fn agg(&self, p: PolityId) -> &'a Aggregates {
+        &self.world.polities[p.index()].agg
+    }
+    /// Public: every polity ID is below this.
+    pub fn polity_count(&self) -> usize {
+        self.world.polities.len()
+    }
+    /// Public.
+    pub fn alive(&self, p: PolityId) -> bool {
+        self.world.polities[p.index()].alive
+    }
+    /// Public.
+    pub fn tier_of(&self, p: PolityId) -> Tier {
+        self.world.polities[p.index()].tier
     }
     pub fn map(&self) -> &'a crate::graph::Graph<crate::state::Region, crate::state::RegionEdge> {
         &self.world.map
@@ -127,8 +217,9 @@ impl<'a> PolityView<'a> {
     pub fn beliefs(&self) -> &'a BeliefBlock {
         &self.world.beliefs()[self.id.index()]
     }
-    pub fn econ(&self) -> &'a EconBlock {
-        &self.world.econ[self.id.index()]
+    /// Official statistics only (P-02-E1).
+    pub fn econ(&self) -> EconView<'a> {
+        EconView::new(self.agg(self.id))
     }
     pub fn gov(&self) -> &'a GovBlock {
         &self.world.gov[self.id.index()]
@@ -139,11 +230,61 @@ impl<'a> PolityView<'a> {
     pub fn force(&self) -> &'a ForceBlock {
         &self.world.force[self.id.index()]
     }
+    /// Without other polities' covert rows (P-02-D5).
+    pub fn dip(&self) -> DipView<'a> {
+        DipView::new(self.world, self.id)
+    }
+    /// This polity's `"dip"` stream for `purpose` at this tick (WS-06 §4.12), from a factory of
+    /// its own: a view has no `TickCtx`, and `advise` runs outside any tick. Crate-only, because
+    /// it is keyed by the world seed.
+    pub(crate) fn ai_rng(&self, purpose: u32) -> ChaCha8Rng {
+        RngFactory::new(self.world.header.seed, self.tick()).stream(StreamKey {
+            tag: "dip",
+            entity: u64::from(self.id.0),
+            purpose,
+        })
+    }
     /// Test stub knobs (the stub AI reads its scripted orders here).
     #[cfg(any(test, feature = "stubs"))]
     pub(crate) fn knobs(&self) -> &'a crate::stubs::Knobs {
         &self.world.stub.knobs
     }
+}
+
+/// The orders `subsystem`'s AI policy proposes for the player now (Advisor mode, ARC-028). A pure
+/// query on the committed world; empty if there is no living player polity.
+pub fn advise(world: &World, subsystem: Subsystem) -> Vec<Order> {
+    living_player(world).map_or_else(Vec::new, |p| {
+        ai::advise(&PolityView::new(world, p), subsystem)
+    })
+}
+
+/// Previews a draft tray against the committed state its orders will meet (ARC-110): D1's checks
+/// per order, then the gate of those that pass, in log order. Pure. Any order whose polity isn't
+/// `header.player` is `"not player"`, also when there is no player.
+pub fn validate_orders(world: &World, orders: &[Order]) -> Vec<Result<GatePreview, Rejection>> {
+    let checked: Vec<Option<Cow<'static, str>>> = orders
+        .iter()
+        .map(|o| {
+            check_order(world, o, false).or_else(|| {
+                (world.header.player != Some(o.polity)).then_some(Cow::Borrowed(NOT_PLAYER))
+            })
+        })
+        .collect();
+    let passed: Vec<Order> = orders
+        .iter()
+        .zip(&checked)
+        .filter(|(_, reason)| reason.is_none())
+        .map(|(o, _)| o.clone())
+        .collect();
+    let mut previews = gov::gate_preview(world, &passed).into_iter();
+    checked
+        .into_iter()
+        .map(|reason| match reason {
+            Some(reason) => Err(Rejection { reason }),
+            None => Ok(previews.next().expect("one preview per passed order")),
+        })
+        .collect()
 }
 
 /// Runs D1..I2 on `world` with this tick's player `orders`, then increments the tick.
@@ -177,12 +318,23 @@ fn run_tick(
     let tick = world.header.tick;
     let mut events = Vec::new();
     let mut observations = Vec::new();
+    let mut notifications = Vec::new();
+    let player = world.header.player;
+    let mut ai_orders = Vec::new();
     let mut queue = Vec::new();
+    let mut from_player = 0; // `queue[..from_player]` came from D1, the rest from D2
+    let mut report = TickReport {
+        tick,
+        delegated: Vec::new(),
+        gates: Vec::new(),
+        rejected: Vec::new(),
+    };
     let mut ctx = TickCtx {
         tick,
         rng: RngFactory::new(world.header.seed, tick),
         events: &mut events,
         observations: &mut observations,
+        notifications: &mut notifications,
         capture,
         captured: Vec::new(),
     };
@@ -190,20 +342,42 @@ fn run_tick(
         #[cfg(any(test, feature = "stubs"))]
         let traced = crate::stubs::trace(world, &mut ctx, stage);
         match stage {
-            Stage::D1Orders => queue = validate(world, &mut ctx, orders, false),
+            Stage::D1Orders => {
+                queue = validate(world, &mut ctx, orders, false);
+                from_player = queue.len();
+            }
             Stage::D2AiDecide => {
-                let ai_orders: Vec<Order> = world
-                    .polities
+                let calls = decide_calls(world);
+                ai_orders = calls
                     .iter()
-                    .filter(|p| p.alive)
-                    .flat_map(|p| ai::decide(PolityView::new(world, p.id)))
+                    .flat_map(|&(p, set)| ai::decide(&PolityView::new(world, p), set))
                     .collect();
                 queue.extend(validate(world, &mut ctx, &ai_orders, true));
+                #[cfg(any(test, feature = "stubs"))]
+                if let Some(seen) = &mut world.stub.knobs.decide_calls {
+                    seen.extend(calls);
+                }
             }
             Stage::R1ApplyOrders => {
-                for order in &queue {
-                    apply_order(world, order);
+                // The gates every owner uses in R1, on the stage-start state. A blocked order has
+                // no effect in this or any later stage.
+                let gates = gov::gate_orders(world, &queue);
+                let mut allowed = Vec::with_capacity(queue.len());
+                for (i, (order, gate)) in queue.drain(..).zip(gates).enumerate() {
+                    if let Gate::Allowed { .. } = gate {
+                        apply_order(world, &order);
+                        allowed.push(order.clone());
+                    }
+                    if player == Some(order.polity) {
+                        let list = if i < from_player {
+                            &mut report.gates
+                        } else {
+                            &mut report.delegated
+                        };
+                        list.push((order, gate));
+                    }
                 }
+                queue = allowed;
             }
             Stage::R2Exogenous => {
                 let resources = resources::exogenous(world, &mut ctx);
@@ -253,23 +427,46 @@ fn run_tick(
                 world.force = force;
             }
             Stage::I1Observe => world.observe(&mut ctx),
-            Stage::I2Report => world.events = std::mem::take(ctx.events),
+            Stage::I2Report => {
+                #[cfg(any(debug_assertions, test, feature = "stubs"))]
+                crate::notify::assert_registered(ctx.notifications);
+                world.events = std::mem::take(ctx.events);
+                world.notifications = std::mem::take(ctx.notifications);
+            }
         }
         #[cfg(any(test, feature = "stubs"))]
         traced.commit(world);
         #[cfg(any(debug_assertions, test, feature = "stubs"))]
         crate::finite::check_world(world, stage);
         if last == Some(stage) {
-            return (TickReport { tick }, Vec::new());
+            return (report, Vec::new());
         }
     }
+    report.rejected = rejected(world, orders, &ai_orders);
     world.header.tick = Tick(tick.0 + 1);
     let captured = std::mem::take(&mut ctx.captured);
-    (TickReport { tick }, captured)
+    (report, captured)
+}
+
+/// The player polity's orders behind this tick's `OrderRejected` events, in event order.
+fn rejected(world: &World, orders: &[Order], ai_orders: &[Order]) -> Vec<(Order, Rejection)> {
+    let find = |e: &Event| match &e.kind {
+        EventKind::OrderRejected {
+            polity,
+            index,
+            ai,
+            reason,
+        } if world.header.player == Some(*polity) => {
+            let list = if *ai { ai_orders } else { orders };
+            let reason = reason.clone();
+            Some((list.get(*index as usize)?.clone(), Rejection { reason }))
+        }
+        _ => None,
+    };
+    world.events.iter().filter_map(find).collect()
 }
 
 /// The tier a `SetTier` order asks for.
-#[cfg_attr(not(any(test, feature = "stubs")), allow(unreachable_patterns))]
 fn requested_tier(kind: &OrderKind) -> Option<Tier> {
     match *kind {
         OrderKind::SetTier { tier } => Some(tier),
@@ -292,20 +489,39 @@ fn stage_r3(world: &mut World, ctx: &mut TickCtx) {
     }
 }
 
-/// D1 (player orders) and D2 (AI orders): an order is valid if its polity exists and is alive, it is for this tick, and its owning
-/// subsystem accepts its values. Invalid orders become `OrderRejected` events, never panics.
+const NOT_PLAYER: &str = "not player";
+
+fn living_player(world: &World) -> Option<PolityId> {
+    let p = world.header.player?;
+    world.polities[p.index()].alive.then_some(p)
+}
+
+/// D2's `ai::decide` calls (§3.3): `ALL` for every alive AI polity; for the player its `Auto` set
+/// if any subsystem isn't `Manual`, else no call.
+fn decide_calls(world: &World) -> Vec<(PolityId, SubsystemSet)> {
+    let modes = &world.header.delegation;
+    let auto: SubsystemSet = Subsystem::ALL
+        .into_iter()
+        .filter(|s| modes[s.index()] == Delegation::Auto)
+        .collect();
+    let any_delegated = modes.iter().any(|m| *m != Delegation::Manual);
+    let set = |p: PolityId| {
+        if world.header.player == Some(p) {
+            any_delegated.then_some(auto)
+        } else {
+            Some(SubsystemSet::ALL)
+        }
+    };
+    let alive = world.polities.iter().filter(|p| p.alive);
+    alive.filter_map(|p| Some((p.id, set(p.id)?))).collect()
+}
+
+/// D1 (player orders) and D2 (AI orders): keeps the valid orders. Invalid ones become
+/// `OrderRejected` events, never panics.
 fn validate(world: &World, ctx: &mut TickCtx, orders: &[Order], ai: bool) -> Vec<Order> {
     let mut valid = Vec::new();
     for (index, order) in orders.iter().enumerate() {
-        let reason = match world.polities.get(order.polity.index()) {
-            None => Some(Cow::Borrowed("unknown polity")),
-            Some(p) if !p.alive => Some(Cow::Borrowed("polity is dead")),
-            Some(_) if order.tick != world.header.tick => {
-                Some(Cow::Borrowed("order is not for this tick"))
-            }
-            Some(_) => validate_kind(&order.kind),
-        };
-        match reason {
+        match check_order(world, order, ai) {
             None => valid.push(order.clone()),
             Some(reason) => ctx.events.push(Event {
                 tick: ctx.tick,
@@ -321,25 +537,58 @@ fn validate(world: &World, ctx: &mut TickCtx, orders: &[Order], ai: bool) -> Vec
     valid
 }
 
+/// Why `order` is invalid, if it is: its polity must exist and be alive, it must be for this
+/// tick, a player order must be the player's (with no player, D1 takes scripted orders for any
+/// polity) and not for an `Auto` subsystem, and its values must be in range.
+fn check_order(world: &World, order: &Order, ai: bool) -> Option<Cow<'static, str>> {
+    let header = &world.header;
+    let is_player = header.player == Some(order.polity);
+    let mode = |s: Subsystem| header.delegation[s.index()];
+    let reason = match world.polities.get(order.polity.index()) {
+        None => "unknown polity",
+        Some(p) if !p.alive => "polity is dead",
+        Some(_) if order.tick != header.tick => "order is not for this tick",
+        Some(_) if !ai && header.player.is_some() && !is_player => NOT_PLAYER,
+        Some(_)
+            if !ai && is_player && order.kind.subsystem().map(mode) == Some(Delegation::Auto) =>
+        {
+            "delegated"
+        }
+        Some(_) => match order.kind {
+            // Only the player delegates, never an AI policy acting for it.
+            OrderKind::SetDelegation { .. } if ai || !is_player => NOT_PLAYER,
+            OrderKind::SetTier { .. } if is_player => "player tier is fixed",
+            _ => return validate_kind(&order.kind),
+        },
+    };
+    Some(Cow::Borrowed(reason))
+}
+
 /// Routes to the owning subsystem's value check; each WS adds its own variants with their checks.
 fn validate_kind(kind: &OrderKind) -> Option<Cow<'static, str>> {
     match *kind {
+        OrderKind::SetTier { .. } | OrderKind::SetDelegation { .. } => None,
+        OrderKind::SetStockpileTarget { months, .. } => (!(months.is_finite() && months >= 0.0))
+            .then_some(Cow::Borrowed("months must be finite and at least 0")),
         #[cfg(any(test, feature = "stubs"))]
-        OrderKind::StubSet { value } => crate::stubs::validate(value),
-        OrderKind::SetTier { .. } => None,
+        OrderKind::StubSet { value } | OrderKind::StubPolicy { value, .. } => {
+            crate::stubs::validate(value)
+        }
     }
 }
 
-/// R1: routes a validated order to the owning subsystem's `apply_order`.
-#[cfg_attr(
-    not(any(test, feature = "stubs")),
-    allow(unused_variables, clippy::needless_pass_by_ref_mut)
-)]
+/// R1: routes a validated, allowed order to the owning subsystem's `apply_order`.
 fn apply_order(world: &mut World, order: &Order) {
     match order.kind {
+        OrderKind::SetDelegation { subsystem, mode } => {
+            world.header.delegation[subsystem.index()] = mode;
+        }
+        // R7 executes tier switches, so R1 changes nothing (ARC-082). WS-08c's increment adds the
+        // effect of its orders.
+        OrderKind::SetTier { .. } | OrderKind::SetStockpileTarget { .. } => {}
         #[cfg(any(test, feature = "stubs"))]
-        OrderKind::StubSet { value } => crate::stubs::apply(world, order.polity, value),
-        // R7 executes tier switches, so R1 changes nothing (ARC-082).
-        OrderKind::SetTier { .. } => {}
+        OrderKind::StubSet { value } | OrderKind::StubPolicy { value, .. } => {
+            crate::stubs::apply(world, order.polity, value);
+        }
     }
 }

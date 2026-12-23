@@ -10,12 +10,8 @@ fn content_root() -> PathBuf {
 /// Scenario ID is read from the content, not written here (ARC-010 grep).
 fn start(seed: u64) -> World {
     let root = content_root();
-    let scenario = std::fs::read_dir(root.join("scenarios"))
-        .unwrap()
-        .next()
-        .unwrap()
-        .unwrap()
-        .path();
+    let files = std::fs::read_dir(root.join("scenarios")).unwrap();
+    let scenario = files.map(|e| e.unwrap().path()).min().unwrap();
     let id = scenario.file_stem().unwrap().to_str().unwrap();
     worldgen(&Content::load(&root, id).unwrap(), seed).unwrap()
 }
@@ -51,17 +47,13 @@ fn run_history(seed: u64, ticks: u32) -> History {
         .unwrap()
         .with_checkpoints(12);
     for t in 0..ticks {
-        h.step(&orders_at(t));
+        h.step(&orders_at(t)).unwrap();
     }
     h
 }
 
 fn save_of(h: &History) -> Save {
-    Save {
-        header: SaveHeader::new(h.current()),
-        world: h.current().clone(),
-        log: h.input_log(),
-    }
+    h.save()
 }
 
 /// The test content's hash (`world.header.content_hash`, ARC-053), which loads must match.
@@ -113,12 +105,7 @@ fn arc_061_save_load_continue_equals_straight_run() {
 // ── ARC-062 ─────────────────────────────────────────────────────────────────
 
 fn tick0_save() -> Save {
-    let world = start(7);
-    Save {
-        header: SaveHeader::new(&world),
-        world,
-        log: InputLog::default(),
-    }
+    run_history(7, 0).save()
 }
 
 #[test]
@@ -199,30 +186,207 @@ fn arc_062_other_platform_loads() {
     assert_eq!(state_hash(&loaded.world), state_hash(&s.world));
 }
 
-/// ARC-062 fixture: a tiny fixed world (tick-0 worldgen of the test setting: uniform draws only,
-/// no transcendental functions, so identical on every platform) with a small input log. Fails if
-/// a serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with `ORCHESTRA_BLESS=1`
-/// to write the fixture for a new version. Built with the `stubs` layout (POAM #47; the self
-/// dev-dependency turns it on for every test build), so it is skipped under `lazy-inline`, which
-/// changes the `World` layout too (POAM #83).
+/// A tick-1 world and `Recorder` for the fixture, holding a value of every serialized type, so
+/// that a change to any of them changes the bytes. Hand-filled on tick-0 worldgen: no tick runs,
+/// so no transcendental function is called.
+#[cfg(not(feature = "lazy-inline"))]
+fn filled(tick0: &World) -> (World, Recorder) {
+    let (alder, birch) = (PolityId(0), PolityId(1));
+    let scales = [Scale::Linear, Scale::Log, Scale::Logit];
+    let mut world = tick0.with_only_beliefs(&scales.map(|s| Belief::normal(s, 0.5, 2.0)));
+    let regimes = [
+        OrbitRegime::Surface,
+        OrbitRegime::Low,
+        OrbitRegime::Medium,
+        OrbitRegime::Synchronous,
+        OrbitRegime::High,
+        OrbitRegime::Lagrange,
+        OrbitRegime::Transit,
+    ];
+    let nodes = &mut world.sol.graph.nodes;
+    nodes.extend(regimes.map(|regime| SolNode {
+        content_id: "node".into(),
+        body: BodyId(0),
+        regime,
+    }));
+    world.sol.graph.rebuild();
+    world.header.tick = Tick(1);
+    world.header.player = Some(birch);
+    world.header.delegation[..3].copy_from_slice(&[
+        Delegation::Manual,
+        Delegation::Advisor,
+        Delegation::Auto,
+    ]);
+    let key = |owner| VarKey {
+        owner,
+        block: "block".into(),
+        field: "field".into(),
+    };
+    let breakdown = |value| {
+        Breakdown::sum(vec![Term {
+            label: "term".into(),
+            value,
+            link: Some(key(Owner::World)),
+        }])
+    };
+    let agg = &mut world.polities[0].agg;
+    let vars = [
+        &mut agg.gdp,
+        &mut agg.population,
+        &mut agg.military_power,
+        &mut agg.orbital_assets,
+        &mut agg.gdp_official,
+        &mut agg.gov_debt,
+        &mut agg.treasury,
+    ];
+    for (i, var) in vars.into_iter().enumerate() {
+        var.set(breakdown(i as f64 + 0.5));
+    }
+    world.force[0].units.push(sim_core::subsystems::StubUnit {
+        id: UnitId(3),
+        strength: Lazy::init(breakdown(0.75)),
+    });
+    let change = ControlChange {
+        region: RegionId(2),
+        from: alder,
+        to: birch,
+    };
+    let record = |id, cell| EngagementRecord {
+        id: EngagementId(id),
+        war: WarId(4),
+        cell,
+        control: vec![change],
+        polity: alder,
+        unit: UnitId(3),
+        destroyed: true,
+    };
+    world.engagements = vec![
+        record(0, Cell::Region(RegionId(2))),
+        record(1, Cell::Node(NodeId(1))),
+    ];
+    world.control.controller[2] = Some(birch);
+    world.events = [
+        EventKind::OrderRejected {
+            polity: birch,
+            index: 5,
+            ai: true,
+            reason: "reason".into(),
+        },
+        EventKind::UnitRemoved {
+            polity: alder,
+            unit: UnitId(3),
+            engagement: 6,
+        },
+        EventKind::RegionControlChanged {
+            region: RegionId(2),
+            from: alder,
+            to: birch,
+            engagement: EngagementId(7),
+        },
+    ]
+    .map(|kind| Event {
+        tick: Tick(0),
+        kind,
+    })
+    .into();
+    let owners = [
+        Owner::World,
+        Owner::Polity(birch),
+        Owner::Region(RegionId(2)),
+        Owner::Body(BodyId(3)),
+        Owner::Unit(UnitId(4)),
+        Owner::Deposit(DepositId(5)),
+        Owner::Facility(FacilityId(6)),
+        Owner::Node(NodeId(7)),
+    ];
+    let severities = [Severity::Info, Severity::Warning, Severity::Critical];
+    let audiences = [Audience::Public, Audience::Polity(birch)];
+    let notify = |(i, subject): (usize, Owner)| Notification {
+        kind: "kind".into(),
+        severity: severities[i % 3],
+        audience: audiences[i % 2],
+        tick: Tick(9),
+        source: "source".into(),
+        link: Some(key(subject.clone())),
+        subject,
+    };
+    world.notifications = owners.into_iter().enumerate().map(notify).collect();
+    world.observations = vec![Observation {
+        polity: birch,
+        subject: SubjectIdx(2),
+        value: 1.5,
+        noise_sigma: 0.25,
+        source: "source".into(),
+    }];
+    // `Recorder`'s fields are private; its bytes are (keys, values, log).
+    let keys = vec![key(Owner::Polity(birch)), key(Owner::World)];
+    let parts = (keys, vec![Some(2.5), None], &world.notifications);
+    let recorder = postcard::from_bytes(&postcard::to_stdvec(&parts).unwrap()).unwrap();
+    (world, recorder)
+}
+
+/// ARC-062 fixture: a tiny fixed world (tick-0 worldgen of the test setting, which draws only
+/// uniforms, then hand-filled by `filled`), so it is identical on every platform. Fails if a
+/// serialized type changed without bumping `SAVE_FORMAT_VERSION`. Run with `ORCHESTRA_BLESS=1` to
+/// write the fixture for a new version.
+///
+/// The fixture has the layout of a build without `stubs` (POAM #47). Every test build turns
+/// `stubs` on, so the test compares `World::plain_bytes`. `save_v3.hash` is the state hash of the
+/// unfilled tick-0 world, which `ci/arc_062_fixture_plain_build.sh` compares with the real,
+/// stub-free binary. Skipped under `lazy-inline`, which changes the `World` layout too (#83).
 #[cfg(not(feature = "lazy-inline"))]
 #[test]
 fn arc_062_fixture_matches_current_types() {
-    let world = start(7);
+    let tick0 = start(7);
+    let hash = blake3::hash(&tick0.with_only_beliefs(&[]).plain_bytes());
+    let hash = format!("{}\n", hash.to_hex());
+    let (world, recorder) = filled(&tick0);
     let header = SaveHeader {
         sim_core: "fixture".into(),
         platform: "fixture".into(),
         ..SaveHeader::new(&world)
     };
+    assert_eq!(header.codec, Codec::None);
+    let modes = [Delegation::Manual, Delegation::Advisor, Delegation::Auto];
+    let delegate = |s: Subsystem| OrderKind::SetDelegation {
+        subsystem: s,
+        mode: modes[s.index() % 3],
+    };
+    let stockpile = OrderKind::SetStockpileTarget {
+        tag: TagIdx(1),
+        months: 6.5,
+    };
+    let tiers = [Tier::High, Tier::Macro].map(|tier| OrderKind::SetTier { tier });
+    let kinds = tiers.into_iter().chain(Subsystem::ALL.map(delegate));
+    let order = |kind| Order {
+        polity: PolityId(1),
+        tick: Tick(0),
+        kind,
+    };
     let log = InputLog {
-        orders: orders_at(7),
+        orders: kinds
+            .chain([stockpile])
+            .map(|k| (Tick(3), order(k)))
+            .collect(),
         checkpoints: vec![(Tick(12), [7; 32])],
     };
-    let bytes = save_bytes(&header, &world, &log);
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(format!("tests/fixtures/save_v{SAVE_FORMAT_VERSION}.bin"));
+    let notes = vec![Note {
+        tick: Tick(1),
+        text: "fixture note".into(),
+    }];
+
+    // A stub-free save: the parts in order, with the world in its stub-free form.
+    let head = postcard::to_stdvec(&header).unwrap();
+    let plain = world.plain_bytes();
+    let tail = postcard::to_stdvec(&(&log, &recorder, &notes)).unwrap();
+    let bytes = [&head[..], &plain, &tail].concat();
+
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let path = fixtures.join(format!("save_v{SAVE_FORMAT_VERSION}.bin"));
+    let hash_path = path.with_extension("hash");
     if std::env::var_os("ORCHESTRA_BLESS").is_some() {
         std::fs::write(&path, &bytes).unwrap();
+        std::fs::write(&hash_path, &hash).unwrap();
     }
     let fixture = std::fs::read(&path).unwrap_or_else(|e| {
         panic!(
@@ -234,8 +398,16 @@ fn arc_062_fixture_matches_current_types() {
         fixture == bytes,
         "serialized types changed: bump SAVE_FORMAT_VERSION and re-run with ORCHESTRA_BLESS=1"
     );
-    let loaded = Save::from_bytes(&fixture, &content_hash()).unwrap();
+    let committed = std::fs::read_to_string(&hash_path).unwrap();
+    assert_eq!(committed.trim(), hash.trim());
+
+    // It loads once the stub block this build expects is put back.
+    let stub = postcard::to_stdvec(&world.stub).unwrap();
+    let split = head.len() + plain.len();
+    let with_stub = [&fixture[..split], &stub, &fixture[split..]].concat();
+    let loaded = Save::from_bytes(&with_stub, &content_hash()).unwrap();
     assert_eq!((loaded.world, loaded.log), (world, log));
+    assert_eq!((loaded.recorder, loaded.notes), (recorder, notes));
 }
 
 /// POAM #78: with a save directory, autosaves (newest 3) and user saves are files in the ARC-062
@@ -253,7 +425,7 @@ fn arc_062_history_writes_saves_to_disk() {
         if t == 20 {
             h.user_save();
         }
-        h.step(&orders_at(t));
+        h.step(&orders_at(t)).unwrap();
     }
     h.user_save();
     assert!(h.io_errors().is_empty(), "{:?}", h.io_errors());
@@ -275,7 +447,7 @@ fn arc_062_history_writes_saves_to_disk() {
     let bytes = std::fs::read(dir.join("autosave_00000054.orch")).unwrap();
     let save = Save::from_bytes(&bytes, &content_hash()).unwrap();
     assert_eq!(save.header.tick, Tick(54));
-    assert!(save.log.orders.iter().all(|o| o.tick < Tick(54)));
+    assert!(save.log.orders.iter().all(|(t, _)| *t < Tick(54)));
     let mut world = save.world;
     for t in 54..60 {
         step(&mut world, &orders_at(t));
@@ -337,17 +509,66 @@ fn arc_063_tampered_final_state_detected() {
     );
 }
 
-/// The committed v1 fixture (zero content hash, no player) is rejected by this build with a
-/// version error, not decoded (ARC-062; format 2 added the real content hash and the player).
+/// The committed fixtures of older formats are rejected with a version error, not decoded
+/// (ARC-062; there is no migration).
 #[test]
-fn arc_062_v1_fixture_rejected() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/save_v1.bin");
-    let bytes = std::fs::read(path).unwrap();
+fn arc_062_old_format_fixtures_rejected() {
+    for found in 1..SAVE_FORMAT_VERSION {
+        let path = format!("tests/fixtures/save_v{found}.bin");
+        let bytes = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap();
+        let expected = SAVE_FORMAT_VERSION;
+        let error = SaveError::FormatVersion { found, expected };
+        assert_eq!(
+            Save::from_bytes(&bytes, &content_hash()),
+            Err(error.clone())
+        );
+        assert_eq!(
+            error.to_string(),
+            format!("save format {found}, this build reads format {expected}")
+        );
+    }
+}
+
+/// A save written with the reserved codec gives its own error until ARC-064 is built.
+#[test]
+fn arc_062_unsupported_codec() {
+    let mut s = tick0_save();
+    s.header.codec = Codec::Lz4;
     assert_eq!(
-        Save::from_bytes(&bytes, &content_hash()),
-        Err(SaveError::FormatVersion {
-            found: 1,
-            expected: SAVE_FORMAT_VERSION
-        })
+        Save::from_bytes(&s.to_bytes(), &content_hash()),
+        Err(SaveError::Codec(Codec::Lz4))
     );
+}
+
+/// ARC-063 (POAM #521): orders stamped for a later or an earlier tick than the one they are
+/// submitted in are rejected live, and replay rejects them in the same tick. A resumed session
+/// keeps each order at its submitted tick.
+#[test]
+fn arc_063_wrongly_stamped_orders_replay() {
+    let config = HistoryConfig {
+        ring: 1,
+        ..HistoryConfig::default()
+    };
+    let mut hist = History::new(start(7), config).unwrap().with_checkpoints(1);
+    let stamped = |tick, value| Order {
+        polity: PolityId(0),
+        tick: Tick(tick),
+        kind: OrderKind::StubSet { value },
+    };
+    let future = (Tick(2), stamped(5, 1.0));
+    let past = (Tick(8), stamped(1, 0.5));
+    for t in 0..12 {
+        let due = [&future, &past].into_iter().filter(|(at, _)| at.0 == t);
+        let orders: Vec<Order> = due.map(|(_, o)| o.clone()).collect();
+        hist.step(&orders).unwrap();
+        let rejected = |e: &Event| matches!(e.kind, EventKind::OrderRejected { .. });
+        let count = hist.current().events.iter().filter(|e| rejected(e)).count();
+        assert_eq!(count, orders.len(), "tick {t}");
+    }
+    let save = Save::from_bytes(&hist.save().to_bytes(), &content_hash()).unwrap();
+    assert_eq!(save.log.orders, [future, past]);
+    assert_eq!(replay(start(7), &save), Replay::Match);
+
+    let resumed = History::resume(save, start(7), config).unwrap();
+    assert_eq!(resumed.input_log(), hist.input_log());
 }

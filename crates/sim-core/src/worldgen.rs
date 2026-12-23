@@ -8,7 +8,7 @@ use crate::ids::{BodyId, PolityId, Tick};
 use crate::rng::{WorldgenKey, WorldgenRng};
 use crate::state::{
     Aggregates, Body, Polity, Region, RegionEdge, Sol, SolNode, Tier, Transfer, Truth, World,
-    WorldHeader,
+    WorldHeader, YearMonth,
 };
 use crate::subsystems::{econ, force, holds_range, resources, rnd};
 use rand::RngExt;
@@ -74,7 +74,10 @@ pub fn worldgen_for(
         scenario: content.scenario.id.clone(),
         content_hash: content.hash,
         tick: Tick(0),
+        start: year_month(content.scenario.start),
+        end: year_month(content.scenario.end),
         player,
+        delegation: Default::default(),
         subject_ranges: ranges,
     };
     let truth = Truth {
@@ -109,6 +112,14 @@ fn tech_truth(content: &Content, rng: &mut WorldgenRng) -> Vec<[f64; 3]> {
             })
         })
         .collect()
+}
+
+/// A scenario date; `validate` has checked that the month is 1..=12.
+fn year_month((year, month): (i32, u32)) -> YearMonth {
+    YearMonth {
+        year,
+        month: month as u8,
+    }
 }
 
 /// Fixed order (§3.2): WS-03 structural, WS-05 tech, WS-05 repeatable, WS-08b deposits, WS-11
@@ -251,12 +262,8 @@ mod tests {
     fn arc_016b_macro_stores_no_tech_slice() {
         // The scenario ID is read from the content, not written here (ARC-010 grep).
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/content");
-        let scenario = std::fs::read_dir(root.join("scenarios"))
-            .unwrap()
-            .next()
-            .unwrap()
-            .unwrap()
-            .path();
+        let files = std::fs::read_dir(root.join("scenarios")).unwrap();
+        let scenario = files.map(|e| e.unwrap().path()).min().unwrap();
         let id = scenario.file_stem().unwrap().to_str().unwrap();
         let world = worldgen(&Content::load(&root, id).unwrap(), 1).unwrap();
         let ranges = &world.header.subject_ranges;

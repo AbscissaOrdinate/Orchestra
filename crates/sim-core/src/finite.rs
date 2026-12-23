@@ -22,6 +22,7 @@ pub(crate) fn check_world(world: &World, stage: Stage) {
     check(stage, "engagements", &world.engagements);
     check(stage, "beliefs", world.beliefs());
     check(stage, "events", &world.events);
+    check(stage, "observations", &world.observations);
     #[cfg(any(test, feature = "stubs"))]
     check(stage, "stub", &world.stub);
 }

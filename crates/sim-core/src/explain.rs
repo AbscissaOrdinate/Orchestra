@@ -234,6 +234,9 @@ impl Explain for Aggregates {
             ("population", &self.population),
             ("military_power", &self.military_power),
             ("orbital_assets", &self.orbital_assets),
+            ("gdp_official", &self.gdp_official),
+            ("gov_debt", &self.gov_debt),
+            ("treasury", &self.treasury),
         ]
     }
     fn lazy_keys(&self) -> Vec<VarKey> {
@@ -297,6 +300,17 @@ fn tracked<'w>(world: &'w World, key: &VarKey) -> Option<&'w Tracked> {
         "stub" if key.field == "x" => world.stub.x.get(id.index()),
         _ => None,
     }
+}
+
+/// The committed value of `key` in `world`: `Tracked::get` or `Lazy::get`; `None` if the variable
+/// doesn't exist.
+pub fn value(world: &World, key: &VarKey) -> Option<f64> {
+    tracked(world, key).map(Tracked::get).or_else(|| {
+        let mut units = world.force.iter().flat_map(|b| &b.units);
+        units
+            .find(|u| u.strength_key() == *key)
+            .map(|u| u.strength.get())
+    })
 }
 
 /// Current-tick breakdown of a `Tracked` variable (`None` for `Lazy` or unknown keys).

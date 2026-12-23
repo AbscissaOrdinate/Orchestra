@@ -9,7 +9,7 @@ fn content_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/content")
 }
 
-/// The one scenario in the test content, read from disk, not written here (ARC-010 grep).
+/// The first scenario in the test content, read from disk, not written here (ARC-010 grep).
 fn scenario_id() -> String {
     let dir = content_root().join("scenarios");
     let mut ids: Vec<String> = std::fs::read_dir(dir)
@@ -380,13 +380,9 @@ fn arc_056_ai_high_override() {
         .unwrap()
         .with_checkpoints(4);
     for _ in 0..12 {
-        history.step(&[]);
+        history.step(&[]).unwrap();
     }
-    let save = Save {
-        header: SaveHeader::new(history.current()),
-        world: history.current().clone(),
-        log: history.input_log(),
-    };
+    let save = history.save();
     assert!(!save.log.checkpoints.is_empty());
     assert_eq!(
         replay(worldgen(&overridden, 5).unwrap(), &save),

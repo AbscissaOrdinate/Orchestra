@@ -4,15 +4,20 @@
 //! strength. The knobs drive the ARC-014/020–024 and ARC-032 tests.
 use crate::belief::BeliefsWriter;
 use crate::belief::{Belief, Observation, Scale, SubjectRange};
+use crate::delegation::{Subsystem, SubsystemSet};
 use crate::explain::{Breakdown, Owner, Term, Tracked, VarKey};
 use crate::ids::{EngagementId, PolityId, RegionId, SubjectIdx, Tick, UnitId, WarId};
+use crate::notify::{Audience, Notification, Severity};
 use crate::pipeline::{PolityView, STAGES, Stage, TickCtx};
 use crate::rng::StreamKey;
 use crate::state::{
     Cell, ControlChange, EngagementRecord, Event, EventKind, Order, OrderKind, Polity, World,
 };
 use crate::subsystems::ForceBlock;
+use crate::subsystems::dip::DipState;
+use crate::subsystems::gov::{BlockReason, Gate};
 use rand::RngExt;
+use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 
@@ -34,7 +39,7 @@ pub struct StubBlock {
     pub knobs: Knobs,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Knobs {
     /// The trace stub writes NaN in this stage (ARC-023).
     pub nan_stage: Option<Stage>,
@@ -59,6 +64,29 @@ pub struct Knobs {
     pub rogue: Option<(PolityId, SubjectIdx)>,
     /// ARC-083: WS-07's contact list, the macro polities that should hold force detail.
     pub contacts: Vec<PolityId>,
+    /// ARC-017: pushed in R3 of the given tick, in this order.
+    pub observe_at: Option<(Tick, Vec<Observation>)>,
+    /// The stub WS-06 state (ARC-012, ARC-084); its `absorbed` list applies at `absorb_at`.
+    pub dip: Option<DipState>,
+    pub absorb_at: Option<Tick>,
+    /// Emitted in R6 of its own `tick` (ARC-027, ARC-029).
+    pub notify: Vec<Notification>,
+    /// Every subsystem's stub policy emits one `StubPolicy` order per call (ARC-028).
+    pub policies: bool,
+    /// The stub policies draw their value instead of using a constant (ARC-028(d)).
+    pub policies_draw: bool,
+    /// The stub gate blocks orders whose value is odd (ARC-110).
+    pub gate_odd: bool,
+    /// `Some`: collects D2's `ai::decide` calls, in order (ARC-028(e)).
+    pub decide_calls: Option<Vec<(PolityId, SubsystemSet)>>,
+    /// The stub AI of `.0` emits this order for polity `.1` every tick (ARC-082, ARC-084).
+    pub ai_order_for: Option<(PolityId, PolityId, OrderKind)>,
+}
+
+impl Knobs {
+    pub(crate) fn absorb_now(&self, tick: Tick) -> bool {
+        self.absorb_at == Some(tick)
+    }
 }
 
 impl StubBlock {
@@ -95,6 +123,25 @@ pub(crate) fn trace(world: &World, ctx: &mut TickCtx, stage: Stage) -> Traced {
     if let (Stage::R3Production, Some(o)) = (stage, &k.observe) {
         ctx.observations.push(o.clone());
     }
+    if let (Stage::R3Production, Some((tick, list))) = (stage, &k.observe_at)
+        && *tick == ctx.tick
+    {
+        ctx.observations.extend(list.iter().cloned());
+    }
+    // §7: one notification of a stub kind per stage.
+    ctx.notifications.push(Notification {
+        kind: Cow::Borrowed("stub.stage"),
+        severity: Severity::Info,
+        subject: Owner::World,
+        audience: Audience::Public,
+        tick: ctx.tick,
+        source: Cow::Borrowed("stub.trace"),
+        link: Some(trace_key(PolityId(0))),
+    });
+    if stage == Stage::R6External {
+        let due = k.notify.iter().filter(|n| n.tick == ctx.tick);
+        ctx.notifications.extend(due.cloned());
+    }
     let purpose = STAGES.iter().position(|&s| s == stage).unwrap() as u32;
     let x = world
         .stub
@@ -102,6 +149,9 @@ pub(crate) fn trace(world: &World, ctx: &mut TickCtx, stage: Stage) -> Traced {
         .iter()
         .enumerate()
         .map(|(i, prev)| {
+            if !world.polities[i].alive {
+                return prev.clone();
+            }
             let step = if k.nan_stage == Some(stage) {
                 f64::NAN
             } else {
@@ -152,15 +202,51 @@ pub(crate) fn rebind(world: &World, beliefs: &mut BeliefsWriter) {
     }
 }
 
-/// Stub AI (D2): emits the `ai_order` knob's order for its polity.
-pub(crate) fn ai_orders(view: PolityView) -> Vec<Order> {
-    match view.knobs().ai_order {
-        Some((polity, value)) if polity == view.polity().id => vec![Order {
+/// Stub AI (D2): the `ai_order` and `ai_order_for` knobs' orders, if they name this polity.
+pub(crate) fn scripted_ai_order(view: &PolityView) -> Vec<Order> {
+    let k = view.knobs();
+    let own = k
+        .ai_order
+        .map(|(p, value)| (p, p, OrderKind::StubSet { value }));
+    let other = k.ai_order_for.clone();
+    [own, other]
+        .into_iter()
+        .flatten()
+        .filter(|(by, ..)| *by == view.id())
+        .map(|(_, polity, kind)| Order {
             polity,
             tick: view.tick(),
-            kind: OrderKind::StubSet { value },
-        }],
-        _ => Vec::new(),
+            kind,
+        })
+        .collect()
+}
+
+/// The stub `AiPolicy` of every subsystem (ARC-028): one order, with a constant or a drawn value.
+pub(crate) fn policy(s: Subsystem, view: &PolityView, rng: &mut ChaCha8Rng) -> Vec<OrderKind> {
+    let k = view.knobs();
+    let kind = |value| OrderKind::StubPolicy {
+        subsystem: s,
+        value,
+    };
+    match (k.policies, k.policies_draw) {
+        (false, _) => Vec::new(),
+        (true, false) => vec![kind(0.5)],
+        (true, true) => vec![kind(rng.random::<f64>())],
+    }
+}
+
+/// The stub WS-04 gate (ARC-110).
+pub(crate) fn gate(world: &World, order: &Order) -> Gate {
+    let odd = |v: f64| v.rem_euclid(2.0) == 1.0;
+    match order.kind {
+        OrderKind::StubSet { value } | OrderKind::StubPolicy { value, .. }
+            if world.stub.knobs.gate_odd && odd(value) =>
+        {
+            Gate::Blocked {
+                reason: BlockReason::NoPoliticalCapital,
+            }
+        }
+        _ => Gate::Allowed { pc_cost: 0.0 },
     }
 }
 
@@ -293,5 +379,16 @@ pub(crate) fn agg_walk(polities: &mut [Polity], ctx: &mut TickCtx) {
             };
             var.set(Breakdown::stock(var.get(), vec![flow]));
         }
+        // Official GDP overstates the true figure by 20% (ARC-012).
+        let gdp = p.agg.gdp.get();
+        let term = |label, value| Term {
+            label: Cow::Borrowed(label),
+            value,
+            link: None,
+        };
+        p.agg.gdp_official.set(Breakdown::sum(vec![
+            term("gdp", gdp),
+            term("statistical bias", 0.2 * gdp),
+        ]));
     }
 }
