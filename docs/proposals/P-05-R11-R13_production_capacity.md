@@ -49,33 +49,33 @@ output per month = min(rate, tooled capacity) × yard share × fill
 
 **Explainability.** Pure `line_output(view, line)` returns rate, capacity, yard share, fill, output, and which one binds.
 
-**What it teaches** [V: C2, C3]. A munitions line tooled for 10 a month is ordered up to 30. Bought cold, the increase arrives after 18 months: 720 units in three years against 1,080 for a line that already had the capacity. That insurance costs 120 first-unit costs plus 3.6 a year. Half-filled industry doubles the wait to 36 months. A weak firm (c = 0.5) takes 26 and a strong one (1.5) takes 15.
+**What it teaches** [V: C2, C3]. A munitions line tooled for 10 a month is ordered up to 30. Bought cold, the increase arrives after 24 months: 600 units in three years against 1,080 for a line that already had the capacity. That insurance costs 120 first-unit costs plus 3.6 a year. Half-filled industry doubles the wait to 48 months. A weak firm (c = 0.5) takes 34 and a strong one (1.5) takes 20.
 
 | Proposed row (WS-05 assigns IDs) | Acceptance | Tier |
 |---|---|---|
 | Line output SHALL be min(rate, capacity) × yard share × fill, naming the binding limit | Rate 30, capacity 10, share 1, fill 0.5 → 5; binding limit `Tooling`. With one limit binding at a time, each of the four is named correctly | Core |
-| Capacity SHALL arrive by tranche after L / (fill × √c) | C1–C3: 18, 36, 26 and 15 months; tranche spend = 6·c1·size (1e-9) | Core |
-| Re-ordering SHALL NOT beat the delay | C4: ordering 300 and cutting to 30 at month 6 gives no unit above 10 a month before month 18 | Core |
+| Capacity SHALL arrive by tranche after L / (fill × √c) | C1–C3: 24, 48, 34 and 20 months; tranche spend = 6·c1·size (1e-9) | Core |
+| Re-ordering SHALL NOT beat the delay | C4: ordering 300 and cutting to 30 at month 6 gives no unit above 10 a month before month 24 | Core |
 | Idle capacity SHALL cost upkeep | Capacity 30, rate 10, c1 = 1: 0.3 a month (1e-12) | Core |
 
 RND-067 changes in text only: "start + lead time" holds at c = 1 and fill = 1. `apuc` and `pauc` (§4.7.5) take tooling at the capacity target instead of the rate.
 
 ## 4. P-05-R12 → WS-05 §4.7.2, annex §I, RND-072 (Full → Core, reworded): shipyard share
 
-Tonnes on the ways at yard b:
+Tonnes in the building dock at yard b, where b_build = 0.6 · L is the part of the lead time a hull spends there; the rest is long-lead material and design work, which occupy no dock [D]:
 
 ```
-load_b  = Σ over its lines of min(rate, capacity) × L × hull tonnes      (refit lots × χ)
+load_b  = Σ over its lines of min(rate, capacity) × b_build × hull tonnes      (refit lots × χ)
 share_b = min(1, site_capacity(b) / load_b)
 ```
 
 Every line at the yard is scaled by the same share. This **replaces** the annex's rule (reject the order, halt the newest line first). It needs no rejection, no halt order and no new state; bomb damage slows a yard gradually; and the player sees "yard at 230%" rather than a refused order. `HaltReason::Yard` goes.
 
-Example [V: C5]: two lines of 8,000 t hulls at 0.1 a month load a level-2 yard (40,000 t) with 93,466 t. The share is 0.43, or about one ship a year instead of 2.4. Level 3 clears it. One line alone still loads the yard past full (share 0.86).
+Example [V: C5]: two lines of 8,000 t hulls at 0.1 a month (35 months each in the dock) load a level-2 yard (40,000 t) with 56,080 t. The share is 0.71, or about 1.7 ships a year instead of 2.4. Level 3 clears it, and one line alone fits (28,040 t).
 
 | Proposed row | Acceptance | Tier |
 |---|---|---|
-| RND-072: ship lines at one yard SHALL share its tonnage pro rata | C5: share 0.428 (1e-3), 1.000 at level 3, 0.214 at level 2 with 50% damage; scaled load equals the yard's capacity (1e-9) | Core |
+| RND-072: ship lines at one yard SHALL share its tonnage pro rata | C5: share 0.713 (1e-3), 1.000 at level 3, 0.357 at level 2 with 50% damage; scaled load equals the yard's capacity (1e-9) | Core |
 
 ## 5. P-05-R13 → WS-05 §4.7.1 lead-time table (Core content; needed by R12)
 
@@ -83,19 +83,20 @@ Example [V: C5]: two lines of 8,000 t hulls at 0.1 a month load a level-2 yard (
 
 **Proposed:** L = 45 + 0.15·√tonnes [D] [V: C6].
 
-| Ship | Today | Proposed | Anchor |
+| Ship | Today | Proposed (in the dock) | Anchor |
 |---|---|---|---|
-| Frigate, 3,000 t | 48 | 53 | none checked |
-| Destroyer, 9,000 t | 72 | 59 | 5–6 years in the 2000s; 9–10 now [V: CBO] |
-| SSBN, 20,800 t | 119 | 67 | submarines 5–6 years in the 2000s [V: CBO] |
-| Carrier, 100,000 t | 436 | 92 | Nimitz 7–8 years, Ford 10–11 [V: CBO] |
+| Frigate, 3,000 t | 48 | 53 (32) | none checked |
+| Destroyer, 9,000 t | 72 | 59 (36) | 5–6 years in the 2000s; 9–10 now [V: CBO] |
+| SSBN, 20,800 t | 119 | 67 (40) | submarines 5–6 years in the 2000s [V: CBO] |
+| Forrestal, 82,000 t | 364 | 88 (53) | laid down July 1952, commissioned October 1955: about 39 months in the dock [V: [Wikipedia](https://en.wikipedia.org/wiki/Forrestal-class_aircraft_carrier)]. 1955 yards were faster than the formula; an era factor is left to M2(b) |
+| Carrier, 100,000 t | 436 | 92 (55) | Nimitz 7–8 years, Ford 10–11 [V: CBO] |
 
-**Munitions: 12 → 18 months** [D]. U.S. 155 mm output went from 14,000 a month in early 2022 to about 40,000 by late 2024 [V: Breaking Defense], though the inspector general counts 36,000 as of March 2026 [V]. Javelin's ramp began in 2023 and targets 3,960 a year by late 2026 [V: Lockheed Martin]. Both took over two years; 18 months at full fill leaves the rest to a strained base. All anchors are modern. 1955 yards and plants may have been faster, so M2(b) should test both constants.
+**Munitions: 12 → 24 months** [D]. U.S. 155 mm output rose from 14,000 a month in early 2022 to 36,000 as of March 2026, by the inspector general's count, and DoD's goal of 100,000 a month by October 2025 was missed [V: DOWIG-2026-095; [Defense News](https://www.defensenews.com/news/your-military/2026/07/14/manufacturing-woes-hamper-us-155-mm-ammo-production/)]: a 2.6-fold rise in about four years. Javelin's ramp began in 2023 and targets 3,960 a year by late 2026 [V: Lockheed Martin]. 24 months at full fill, and longer with a strained base, fits both better than 18. All anchors are modern. 1955 yards and plants may have been faster, so M2(b) should test both constants.
 
 ## 6. Companions
 
 - **P-11-R7 → WS-11 §3.6, §4.10.1, annex §F (Core).** `site_capacity(world, base)` returns the §4.10.1 Shipyard tonnage for the base's level × (1 − damage), and 0 while inactive, instead of +∞. Second-hand age stays Full. Acceptance: levels 1–5 return 10k, 40k, 120k, 300k, 600k; damage 0.5 halves them; an inactive base returns 0.
-- **P-03-R26 → WS-03 §3.1, §3.6 (text).** Tooling and idle upkeep are part of WS-05's `defense_procurement` demand and of defense-sector demand (ECO-015), so a surge competes with deliveries for the same industry. Launch vehicles and spacecraft use `space_program` and the space sector in the same way. No new equation.
+- **P-03-R26 → WS-03 §3.1, §3.6 (text).** Tooling and idle upkeep are part of WS-05's `defense_procurement` demand and of defense-sector demand (ECO-015), so a surge competes with deliveries for the same industry. Launch vehicles and spacecraft use `space_program` and the space sector in the same way. No new equation. Link for the WS-03 and WS-04 review of P-03-R8: defense follows the industry regulation group there, so industry regulation drag lowers defense-sector fill and therefore slows tooling tranches.
 - **P-09-R9 → WS-09 S-FRC-2.** Per line: rate against capacity, the binding limit, the next tranche's arrival month, and the builder. Per yard: load against capacity. The order form previews tooling cost and arrival.
 - **P-10-R6 → WS-10 §7.** Nightly fixtures C1–C5, and one batch check: polities that hold spare munitions capacity before a war deliver more in its first 12 months than those that don't.
 
@@ -115,6 +116,7 @@ Firms overloaded by too many programs, second sources, competence lost on cold l
 ## 9. Sources
 
 - CBO, *Challenges Facing the Navy's and Coast Guard's Shipbuilding Programs* (2026): https://www.cbo.gov/publication/62375
-- Breaking Defense, 155 mm production (October 2025): https://breakingdefense.com/2025/10/army-hitting-stride-with-155mm-production-but-key-general-worries-over-whats-needed-next/
+- Defense News, 155 mm production and the inspector general report (2026-07-14): https://www.defensenews.com/news/your-military/2026/07/14/manufacturing-woes-hamper-us-155-mm-ammo-production/
+- Wikipedia, Forrestal-class aircraft carrier (keel and commissioning dates): https://en.wikipedia.org/wiki/Forrestal-class_aircraft_carrier
 - DoW Inspector General, DOWIG-2026-095: https://www.oversight.gov/sites/default/files/documents/reports/2026-07/DOWIG-2026-095%20155-mm_Redacted_Secure.pdf
 - Lockheed Martin, Javelin contract release (2024-08-29): https://news.lockheedmartin.com/2024-8-29-us-army-awards-the-javelin-joint-venture-contract
