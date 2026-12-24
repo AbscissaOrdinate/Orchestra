@@ -1,5 +1,7 @@
 # Expanded DATE World — Canon, 1945–1955 back-history and 1955 start
-Status: Draft v0.4 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-12-24
+Status: Draft v0.5 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-12-24
+
+**v0.5 (2026-12-24, WS-08a v0.7):** Core playable polities are Atlantica and Donovia (§4.1, D-20); crewed-spaceflight hooks HK-28–31 (§6, D-19); G2 polity sets listed by ID (§6, P-08a-V1).
 
 **v0.4 (2026-12-24, POAM #28, #710):** first ODIN check (OQ-C1, in part): F-8's source now lists the roles confirmed against ODIN captures; no fact, polity or hook changed. Four divergences wait on Sean (POAM #715).
 
@@ -87,7 +89,7 @@ Hesperia and Lorande still hold large empires, but both are exhausted and facing
 
 ### 4.1 Roster (55)
 
-The high-fidelity candidates are marked ★. The default AI high-fidelity list, in priority order, is Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia, Hinode and Lorande; the first five that are not the player start at high fidelity, so a default game has six (WS-08a WLD-005, D13, ConOps D-17a). Tests and smoke runs use the first three. Every polity is a playable nation-state. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
+The high-fidelity candidates are marked ★. The default AI high-fidelity list, in priority order, is Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia, Hinode and Lorande; the first five that are not the player start at high fidelity, so a default game has six (WS-08a WLD-005, D13, ConOps D-17a). Tests and smoke runs use the first three. The player chooses Atlantica or Donovia (WS-08a WLD-008, D-20); the other ★ candidates are the first to add in Full, and every nation-state can be made playable by data. "DATE present" is where DATE's near-present describes each polity; it is not a forced outcome.
 
 | ID | 1955 name | 1955 state | DATE present / trajectory | Prov |
 |---|---|---|---|---|
@@ -200,7 +202,12 @@ DATE's geography is mapped onto real Earth with these deliberate choices [D]:
 
 Hooks are **documentation and calibration targets, not runtime events** (ConOps D-3; WS-08a P-08a-R2). No hook fires in the MVP: each outcome has to emerge from the model (revolution, war, peace terms, R&D), and a later Full event framework may read them. The windows are soft.
 
-The **G2** column marks hooks that WS-10 can use as gate-G2 calibration targets (SYS-010): **band** = an aggregate over polities that a G2 band can bound (decolonization timing, nuclear club size, first satellite); **freq** = a single event whose frequency within its window, across seeds, WS-10 reports as a diagnostic, not a pass/fail band; **—** = documentation only. The band rows feed three aggregates: decolonization timing (HK-05, HK-10, HK-21, HK-25), the nuclear club (HK-08, HK-22, HK-26) and the first satellite (HK-06). WS-10 sets the band widths (P-10-W1).
+The **G2** column marks hooks that WS-10 can use as gate-G2 calibration targets (SYS-010): **band** = an aggregate over polities that a G2 band can bound (decolonization timing, nuclear club size, first satellite); **freq** = a single event whose frequency within its window, across seeds, WS-10 reports as a diagnostic, not a pass/fail band; **—** = documentation only. The band rows feed three aggregates: decolonization timing (HK-05, HK-10, HK-21, HK-25), the nuclear club (HK-08, HK-22, HK-26) and the first satellite (HK-06). HK-28 and HK-29 are also `band` hooks for the crewed firsts (D-19). WS-10 v0.1 §4.5 sets the band widths (P-10-W1).
+
+**G2 polity sets** (P-08a-V1):
+
+- Decolonization set D, 15 polities: the latent colonial polities `polity.temasir`, `polity.serendra`, `polity.akwapa`, `polity.kordana`, `polity.mwenela`, `polity.tamazra`, `polity.outremer`, `polity.kasaira`; and the subjects of HK-05, HK-10, HK-21 and HK-25: `polity.patani_baru`, `polity.amari`, `polity.kujenga`, `polity.ziwa`, `polity.puller_islands`, `polity.belesia`, `polity.fanu_rai`. Gabal (HK-11, `freq`) and the four Donovian republics (HK-15, `freq`) are not in D.
+- Nuclear start set: `polity.atlantica`, `polity.donovia`, `polity.hesperia` (WLD-024).
 
 | ID | Window | Hook | Effect if it fires | Prov (basis) | G2 |
 |---|---|---|---|---|---|
@@ -231,6 +238,10 @@ The **G2** column marks hooks that WS-10 can use as gate-G2 calibration targets 
 | HK-25 | 1974–2005 | Fanu Rai becomes independent and develops its offshore oil and gas | Subject relation ends | [ORIG] (F-8) | band |
 | HK-26 | 1958–1962 | Lorande tests a fission device and seeks its own deterrent | Nuclear status; Compact friction | [ORIG] | band |
 | HK-27 | 1968–1975 | Daryastan's eastern wing secedes | Bengal changes owner (needs runtime polity creation, so post-MVP) | [ORIG] | — |
+| HK-28 | 1959–1966 | First crewed orbital flight | World-first legitimacy impulse (WS-04) | [ORIG] | band |
+| HK-29 | 1965–1985 | First crewed landing on another body | World-first legitimacy impulse | [ORIG] | band |
+| HK-30 | 1968–1980 | First occupied space station | World-first legitimacy impulse | [ORIG] | freq |
+| HK-31 | 1990–2060 | First occupied base on another body; may not occur | World-first legitimacy impulse | [ORIG] | freq |
 
 ## 7. Naming and lore conventions
 

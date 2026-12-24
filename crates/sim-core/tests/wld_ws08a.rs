@@ -48,6 +48,28 @@ fn wld_001_default_scenario_loads() {
     assert_eq!((c.scenario.start, c.scenario.end), ((1955, 1), (2060, 12)));
 }
 
+/// WLD-001: `date_1955_ai3` is `date_1955` with `AiHigh(3)` (ARC-056).
+#[test]
+fn wld_001_ai3_scenario() {
+    let c = load(&content(), "date_1955_ai3").expect("date_1955_ai3 loads");
+    let base = real();
+    assert_eq!(c.ai_high(), 3);
+    assert_eq!(
+        (
+            &c.scenario.map,
+            &c.scenario.setting,
+            c.scenario.start,
+            c.scenario.end
+        ),
+        (
+            &base.scenario.map,
+            &base.scenario.setting,
+            base.scenario.start,
+            base.scenario.end
+        )
+    );
+}
+
 #[test]
 fn wld_002_roster_size_and_date_coverage() {
     let c = real();

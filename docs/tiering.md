@@ -10,13 +10,13 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-05 | 119 | 108 | 11 | approved v0.8 (2026-12-07, #336; RND-137/138 added at Sean's direction, #339) |
 | WS-06 | 82 | 76 | 6 | approved v0.4 (2026-12-04) |
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
-| WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
+| WS-08a | 48 | 46 | 2 | draft v0.7 (2026-12-24; v0.6 approved 2026-12-07) |
 | WS-08b | 36 | 29 | 7 | approved v0.8 (Sean 2026-12-10, #254; v0.7 2026-12-07) |
 | WS-08c | 27 | 27 | 0 | approved v0.4 (Sean 2026-12-10, P-08c-S1 via PR #100; v0.3 #453) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
-| **Total** | **849** | **786** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (approved 2026-12-10). WS-02 v1.7 +1 Core (ARC-073, 2026-12-15). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| **Total** | **851** | **787** | **64** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (approved 2026-12-10). WS-02 v1.7 +1 Core (ARC-073, 2026-12-15). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 **Expected Core growth from D-19/D-20 (WS-01 #350, 2026-12-09; estimates [D], exact counts come with each revision, recount in #359):** WS-05 0–1 (two hulls join the Core content tranche, 26 → 28; RND rows reworded); WS-08b +3 to +5 (crewed missions, habitat occupancy, `CrewedMilestone`, crew loss, two `spc.*` kinds); WS-08a +1 Core (`Setting.playable`), +1 Full (every nation-state playable, split from WLD-005); WS-04 0–1; WS-06 0–1; WS-09 0–1; WS-10 +1 to +2 (VV-051 Full → Core, crewed-flight band); WS-02 0 (registration); WS-11 0. Total about +6 to +12 Core, +1 Full. ConOps SYS rows: 12, unchanged (SYS-001 reworded).
 
@@ -612,7 +612,7 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 
 ## WS-08a
 
-47 rows listed, 46 active. **Confirmed v0.6** (2026-12-07): 45 Core, 1 Full. New Core: WLD-018 (`Polity.flag`), WLD-019 (`Polity.color`), WLD-027 (display geometry), WLD-050 (display adjacency, Diplomacy look, Sean OQ-W7); new Full: WLD-028 (`offices.ron`, P-08a-U1(c)); WLD-004, 005 reworded for D-17a (`ai_high` 5, eight-entry `default_high`); WLD-035 limited to `.ron` files. v0.5: all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
+49 rows listed, 48 active. **v0.7 draft** (2026-12-24): 46 Core, 2 Full. New Core: WLD-008 (`Setting.playable`, D-20); new Full: WLD-009 (every nation-state playable, split from WLD-005); WLD-001, 005 reworded. **Confirmed v0.6** (2026-12-07): 45 Core, 1 Full. New Core: WLD-018 (`Polity.flag`), WLD-019 (`Polity.color`), WLD-027 (display geometry), WLD-050 (display adjacency, Diplomacy look, Sean OQ-W7); new Full: WLD-028 (`offices.ron`, P-08a-U1(c)); WLD-004, 005 reworded for D-17a (`ai_high` 5, eight-entry `default_high`); WLD-035 limited to `.ron` files. v0.5: all Core; WLD-038 merged into WLD-002/WLD-048 (ID retired); WLD-026 added (latent colonial polities, Core).
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -620,7 +620,9 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 | WLD-002 | 5. Requirements | The roster has 40–50 polities and includes all 29 DATE OE polities under their DATE names with prove | Core | Range 40–55 (v0.5); absorbs WLD-038's DATE spelling |
 | WLD-003 | 5. Requirements | Each polity is one file, `polities/<stem>.ron`, with `id = "polity.<stem>"` and every §3.3 field. | Core |  |
 | WLD-004 | 5. Requirements | Exactly the nine user-chosen polities are high-fidelity candidates. `default_high` is Atlantica, Don | Core | Priority order; `ai_high` 5, eight-entry `default_high` (D-17a, P-08a-R3, v0.6) |
-| WLD-005 | 5. Requirements | Every nation-state is playable. The player's chosen polity starts at High tier; the AI High set is ` | Core | Six High polities by default, tests at `ai_high` 3 (v0.6) |
+| WLD-005 | 5. Requirements | The player's polity starts at High tier; the AI High set is the first `ai_high` entries of `default_high` that aren't the player. | Core | "Every nation-state playable" moved to WLD-009 (v0.7) |
+| WLD-008 | 5. Requirements | `Setting.playable` lists the polities the player may choose; worldgen rejects any other. | Core | New in v0.7 (P-08a-R4, D-20) |
+| WLD-009 | 5. Requirements | Every nation-state is playable, by data. | Full | New in v0.7 (D-20) |
 | WLD-006 | 5. Requirements | No polity `name` or `short_name` contains the name of a real sovereign state as a whole word or phra | Core |  |
 | WLD-007 | 5. Requirements | Each polity's capital is a land region it owns, and each polity owns at least one region. | Core |  |
 | WLD-018 | 5. Requirements | `Polity.flag` is optional; when set, `asset` names an existing `.svg` or `.png` under `settings/<s>/flags/` and `source`, `distribution` are non-empty. | Core | New in v0.6 (P-08a-U1(b)) |
