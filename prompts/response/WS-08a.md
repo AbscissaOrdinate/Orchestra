@@ -24,7 +24,8 @@ Rows:
 3. P-08a-V1: confirm the polity IDs of G2's decolonization set (8 latent colonies plus HK-05/10/21/25
    subjects) and nuclear start set (Atlantica, Donovia, Hesperia); WS-10 sets the widths. Confirm
    or correct in §6.
-Also close open POAM #283 (= P-08a-A1).
+POAM, do the extra tasks in each: #283 #323 #355; #92 waits on M2(f) (#71).
+Already applied, leave for close-out: #59 #108 #144.
 
 Reads:
 - P-08a-R4: prompts/WS-01-reform.md §6.2 D-19, D-20; canon docs/setting/date/canon.md §4.1, §6;

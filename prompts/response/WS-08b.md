@@ -32,7 +32,8 @@ Rows:
    fissile, critical, pgm); no formula change. Accept.
 3. P-08b-V1 (text): state the launch event's fields: {polity, site, vehicle: Option<DesignId>,
    payload: Spacecraft(UnitId) | Cargo, ok}. Accept.
-Also answer outbound status in §8 and mark P-CON-S1 applied (POAM #295).
+Also answer outbound status in §8 and mark P-CON-S1 applied.
+POAM, do the extra tasks in each: #451 #323 #295 #355. Already applied: #33 #43 #51 #98 #108.
 
 Reads:
 - P-08b-R2: prompts/WS-01-reform.md §6.2 D-19; spec §3.2, §3.4, §3.6, §4.9.2, §4.9.4, §6, §8.

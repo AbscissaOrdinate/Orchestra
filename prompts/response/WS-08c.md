@@ -21,8 +21,8 @@ Rows:
 4. P-08c-S3: distance-aware 50% detection diameter D50 per class and observatory tier in
    surveys.ron (flux ∝ D²/(r²Δ²)), calibrated so Chiron (1977) and Chariklo (1997) aren't found
    much earlier at tier 1 [D]. Accept.
-Also handle open POAM #257 (= S2), #258 (= S3), and check #201 (cap.offshore from a 1947 tech lets
-the North Sea be found from 1956; propose a change only if survey cost and odds give a bad date).
+POAM, do the extra tasks in each: #532 #545 #257 #258 #355 #201 (cap.offshore from a 1947 tech
+lets the North Sea be found from 1956; change only if survey cost and odds give a bad date).
 
 Reads:
 - P-08c-R1: docs/proposals/P-03-R16-R21_concentration_trade_power.md §6.

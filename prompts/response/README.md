@@ -2,9 +2,9 @@
 
 Written by WS-01 from `docs/proposals.md`, `docs/poam.md` and `docs/playtest-roadmap.md` at main `57a6acb`. It replaces `crewed-playable.md` and the other 2026-12 prompts, now in `prompts/archive/response-2026-12/` (specs that cite `prompts/response/WS-NN.md` mean those files). Every session follows `prompts/project-setup.md` §5 (R0–R9). One prompt and one revision per spec.
 
-**State.** 97 ledger rows are open: WS-03 27, WS-04 13, WS-05 10, WS-06 9, WS-09 9, WS-11 9, WS-08c 4, WS-10 4, WS-08a 3, WS-08b 3, ConOps 3, WS-07 2, WS-02 1. This PR marks 15 of them accepted (logistics, approved by Sean 2026-12-23 in #540; P-03-R22–R24 and P-04-R22/R23, by the merge of PR #112). 15 rows stay proposed until the two decisions in §2. Count rows with `\|` unescaped: `sed 's/\\|/¦/g' docs/proposals.md | awk …` (§6 step 1).
+**State.** 97 ledger rows are open: WS-03 27, WS-04 13, WS-05 10, WS-06 9, WS-09 9, WS-11 9, WS-08c 4, WS-10 4, WS-08a 3, WS-08b 3, ConOps 3, WS-07 2, WS-02 1. This PR marks 24 of them accepted: logistics (Sean, 2026-12-23, #540), P-03-R22–R24 and P-04-R22/R23 (merge of PR #112), and the nine public-ownership rows (Sean, 2026-12-15, #484: P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5; R12 as amended by P-03-R18, R13 with `public_filing` moved to Full). Accepted rows stay open until an owner applies them; 15 rows stay proposed until the two decisions in §2. The counts for WS-03, WS-04 and WS-09 are minimums: the #467 re-triage may file rows. Count rows with `\|` unescaped: `sed 's/\\|/¦/g' docs/proposals.md | awk …` (§6 step 1).
 
-**Reading a row.** The ledger summary is only a summary. Each prompt's `Reads` lines name the file and sections behind every inbound row. Where file and row differ, the file governs, except for later amendments and Sean's recorded decisions.
+**Reading a row.** The ledger summary is only a summary. Each prompt's `POAM` line lists its owner rows, whose extra tasks the session does. Its `Reads` lines name the file and sections behind every inbound row. Where file and row differ, the file governs, except for later amendments and Sean's recorded decisions.
 
 ## 1. Execution order
 
@@ -15,25 +15,25 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 | 1a | `WS-08a.md` | Sonnet @ medium | `ws08a/v0.7` | — | 3 |
 | 1a | `WS-08b.md` | Opus @ high | `ws08b/v0.9` | — | 3 |
 | 1a | `WS-08c.md` | Sonnet @ high | `ws08c/v0.5` | — | 4 |
-| 1b | `WS-05.md` | Opus @ high | `ws05/v0.9` | #550 decided | 10 |
-| 1c | `WS-03.md` | Opus @ high | `ws03/v0.10` | #472 decided, #467, 1a, 1b merged | 27 |
-| 1c | `WS-04.md` | Opus @ high | `ws04/v0.9` | #472, #467, WS-03 merged | 13 |
+| 1b | `WS-05.md` | Opus @ high | `ws05/v0.9` | #550 answered | 10 |
+| 1c | `WS-03.md` | Opus @ high | `ws03/v0.10` | #472 and #550 answered, #467, 1a, 1b merged | ≥ 27 |
+| 1c | `WS-04.md` | Opus @ high | `ws04/v0.9` | #472 answered, #467, WS-03 merged | ≥ 13 |
 | 1d | `WS-11.md` | Opus @ high | `ws11/v0.7` | WS-05 merged, #541 truck reach | 9 |
 | 1d | `WS-06.md` | Opus @ high | `ws06/v0.5` | WS-03, WS-11 merged | 9 |
 | 1d | `WS-07.md` | Sonnet @ medium | `ws07/v1.3` | WS-11 merged | 2 |
 | 2 | `WS-02.md` | Sonnet @ high | `ws02/v1.7.1` | wave 1 merged | 1 + new kinds |
 | 2 | `WS-01.md` (ConOps) | Sonnet @ medium | `ws01/conops-v0.10` | wave 1 merged | 3 |
-| 2 | `WS-09.md` | Sonnet @ high | `ws09/v0.4` | wave 1 merged | 9 |
+| 2 | `WS-09.md` | Sonnet @ high | `ws09/v0.4` | wave 1 merged | ≥ 9 |
 | 3 | `WS-10.md` | Opus @ high | `ws10/vv-v0.2` | wave 2 merged | 4 |
 | then | `WS-10.md` §B readiness sweep (#197 part B), close-out #359 | Sonnet @ medium | none | wave 3 merged | — |
 
 **Dependency check of the order.** It holds as given. Two notes: (a) #545 says the six logistics companions wait for #544 (WS-11), but WS-08c (1a) and WS-03 (1c) can apply theirs first, because the Sean-approved proposal fixes the interface; (b) #541 (truck reach, fixtures L7/L8 fail) is a Claude Code prototype session to run before 1d. If it isn't done, WS-11 starts `truck_reach` at 300–500 km by doctrine (proposal §9).
 
-**Sean's actions that gate steps:** play PT-0.1 (#466) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102); decide #472 and #550 (§2). PRs #101–#103 are open drafts, none merged.
+**Sean's actions that gate steps:** play PT-0.1 (#466) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102); answer #472 and #550 (§2). PRs #101–#103 are open drafts, none merged.
 
 ## 2. Decision packet
 
-A blank answer means the recommendation. Write it in the last column.
+**#472 and #550 need an explicit answer. A blank is not approval**, which overrides the blank-means-recommendation rule in `project-setup.md` §5 R2. Write the answer in the last column.
 
 | # | Question | Recommendation | Answer |
 |---|---|---|---|
@@ -41,10 +41,10 @@ A blank answer means the recommendation. Write it in the last column.
 | #550 | Approve P-05-R11–R13, P-11-R7, P-03-R26, P-09-R9, P-10-R6 (production capacity)? | **Approve, both defaults** (warm 1955 lines; pro-rata yard) | |
 
 **#472.** Why not reject: the approved P-03-R11 reads R8's `reg_g`/`r0_g`, and R12, R13 and R16 read R6's `enforcement_rel`, so rejecting R6 or R8 breaks approved rows and blocks WS-03. Amendments:
-1. **R8.** Keep `r0` = the start value, and drop the claim that "industry externality grows by itself, so a good 1960 setting goes stale by 1985". It doesn't follow from `X = Σ c_X·max(0, r0 − reg)·Y_g/Y`, which is zero whenever `reg ≥ r0`. Zero on day one keeps the regression safe; the drift marker fires only below `r0`.
-2. **R7.** A 1955 top rate above 80% from 15× the mean wage reaches far below the statute. The 91% bracket began at $200,000 for a single filer ([Tax Foundation](https://files.taxfoundation.org/legacy/docs/fed_individual_rate_history_nominal.pdf)), about 61× the SSA 1955 average wage of $3,301.44 ([SSA](https://www.ssa.gov/oact/cola/AWI.html)). Treat thresholds as content WS-03 fits; the top one may move up.
+1. **R8.** Keep `r0` = the start value. Keep the claim that industry externality grows by itself, so a good 1960 setting goes stale by 1985, **limited to `reg_g < r0_g`**: `X = Σ c_X·max(0, r0_g − reg_g)·Y_g/Y` grows with the industry share only below `r0_g`, and is zero at or above it. The drift marker follows the same limit.
+2. **R7.** The proposal's top rate above 80% starts at 15× the mean wage, below the statute. For a single filer in 1955 the 81% rate began at $70,000 (≈ 21× the SSA average wage of $3,301.44) and the 91% rate at $200,000 (≈ 61×) ([Tax Foundation](https://files.taxfoundation.org/legacy/docs/fed_individual_rate_history_nominal.pdf), [SSA](https://www.ssa.gov/oact/cola/AWI.html)). Suggest a top threshold of about 21× for a rate just above 80%; WS-03 fits it.
 
-Overlap, not a decision: P-09-R4's ownership group is superseded by the approved P-09-R5. R9 (Minimum wealth tax) lands after PT-1.
+Overlap, not a decision: the approved P-09-R5 extends P-09-R4's Ownership group; price controls stay. R9 (Minimum wealth tax) lands after PT-1.
 
 **#550.** R13 fixes a real defect (a 100,000 t carrier takes 436 months; 92 with R13, rerun of `prototypes/rnd/capacity.py`). Cost: about 5 WS-05 Core rows plus P-11-R7. To trim, take R13 alone and defer R11/R12 until after PT-1. Even so the formula is slower than USS Forrestal (88 months against 51); the era factor is left to M2(b). Rejecting also drops P-11-R7, P-03-R26, P-09-R9 and P-10-R6.
 
