@@ -8,7 +8,7 @@ use sim_core::{
     list_vars, snapshot_size, step_observed, worldgen_for,
 };
 use std::borrow::Cow;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::hint::black_box;
 use std::path::PathBuf;
 
@@ -57,13 +57,25 @@ pub fn bench(a: BenchArgs) -> Result<(), String> {
         history.step_unbounded(&[]);
     }
 
-    // Each tick runs twice from the same world: once by itself for the clone, `step` and stage
-    // times, then through `History`, as in play.
-    let (mut history_ms, mut step_ms, mut clone_ms) = (Vec::new(), Vec::new(), Vec::new());
-    let mut stage_ms = vec![Vec::new(); STAGES.len()];
+    // The gated time gets its own pass: `History::step` alone, as in play. Another step of the
+    // same world just before it would warm the caches and the allocator.
+    let mut history_ms = Vec::new();
     for _ in 0..a.ticks {
         let t = now();
-        let mut next = World::clone(history.current());
+        history.step_unbounded(&[]);
+        history_ms.push(ms_since(t));
+    }
+    // Then the parts of a tick, on as many further ticks, holding as many snapshots as `History`
+    // does: freeing each world at once would hand the next clone warm memory.
+    let (mut step_ms, mut clone_ms, mut drop_ms) = (Vec::new(), Vec::new(), Vec::new());
+    let mut stage_ms = vec![Vec::new(); STAGES.len()];
+    let mut ring = VecDeque::from(vec![
+        history.current().clone();
+        usize::from(config.ring) + 1
+    ]);
+    for _ in 0..a.ticks {
+        let t = now();
+        let mut next = ring[ring.len() - 1].clone();
         clone_ms.push(ms_since(t));
         let mut marks = Vec::with_capacity(STAGES.len() + 1);
         let t = now();
@@ -73,10 +85,10 @@ pub fn bench(a: BenchArgs) -> Result<(), String> {
         for (stage, pair) in stage_ms.iter_mut().zip(marks.windows(2)) {
             stage.push((pair[1] - pair[0]).as_secs_f64() * 1e3);
         }
-        drop(next);
+        ring.push_back(next);
         let t = now();
-        history.step_unbounded(&[]);
-        history_ms.push(ms_since(t));
+        drop(ring.pop_front());
+        drop_ms.push(ms_since(t));
     }
 
     let world = history.current();
@@ -91,6 +103,7 @@ pub fn bench(a: BenchArgs) -> Result<(), String> {
     let tick_ms = row("History::step", &mut history_ms);
     row("step", &mut step_ms);
     row("World clone", &mut clone_ms);
+    row("Oldest dropped", &mut drop_ms);
     for (stage, times) in STAGES.iter().zip(&mut stage_ms) {
         row(&format!("  {stage:?}"), times);
     }

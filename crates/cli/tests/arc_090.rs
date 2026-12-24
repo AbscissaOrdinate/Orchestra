@@ -22,7 +22,7 @@ fn arc_090_bench_reports_all_figures() {
         &[&TEST[..], &["--player", "polity.alder"]].concat(),
     );
     assert!(out.contains("3 ticks after 13 warm-up ticks"), "{out}");
-    for label in ["History::step", "step", "World clone"] {
+    for label in ["History::step", "step", "World clone", "Oldest dropped"] {
         let [median, p95] = figures(&out, label)[..] else {
             panic!("{label}: expected a median and a p95 in:\n{out}")
         };
