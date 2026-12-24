@@ -7,7 +7,7 @@ use crate::state::{Aggregates, World};
 use crate::subsystems::ForceBlock;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Owner {
@@ -279,6 +279,8 @@ pub fn list_vars(world: &World) -> Vec<VarKey> {
         keys.push(crate::stubs::trace_key(p.id));
     }
     keys.extend(world.force.iter().flat_map(Explain::lazy_keys));
+    #[cfg(feature = "bench")]
+    keys.extend(crate::synthetic::keys(world));
     keys
 }
 
@@ -298,6 +300,9 @@ fn tracked<'w>(world: &'w World, key: &VarKey) -> Option<&'w Tracked> {
             .map(|(_, t)| t),
         #[cfg(any(test, feature = "stubs"))]
         "stub" if key.field == "x" => world.stub.x.get(id.index()),
+        #[cfg(feature = "bench")]
+        _ => crate::synthetic::tracked(world, key),
+        #[cfg(not(feature = "bench"))]
         _ => None,
     }
 }
@@ -305,6 +310,10 @@ fn tracked<'w>(world: &'w World, key: &VarKey) -> Option<&'w Tracked> {
 /// The committed value of `key` in `world`: `Tracked::get` or `Lazy::get`; `None` if the variable
 /// doesn't exist.
 pub fn value(world: &World, key: &VarKey) -> Option<f64> {
+    #[cfg(feature = "bench")]
+    if let Some(var) = crate::synthetic::lazy(world, key) {
+        return Some(var.get());
+    }
     tracked(world, key).map(Tracked::get).or_else(|| {
         let mut units = world.force.iter().flat_map(|b| &b.units);
         units
@@ -341,18 +350,16 @@ pub fn explain_many(
     {
         return Ok(found);
     }
-    let (after, mut captured) = hist.replay(tick, keys)?;
+    let (after, captured) = hist.replay(tick, keys)?;
+    // A variable set twice in the tick keeps its last breakdown, the one behind its value.
+    let mut captured: BTreeMap<VarKey, Breakdown> = captured.into_iter().collect();
     keys.iter()
         .map(|k| {
             let b = match explain(&after, k) {
                 Some(b) => b.clone(),
-                None => {
-                    let i = captured
-                        .iter()
-                        .position(|(c, _)| c == k)
-                        .ok_or_else(|| ExplainError::UnknownVar(k.clone()))?;
-                    captured.swap_remove(i).1
-                }
+                None => captured
+                    .remove(k)
+                    .ok_or_else(|| ExplainError::UnknownVar(k.clone()))?,
             };
             Ok((k.clone(), b))
         })

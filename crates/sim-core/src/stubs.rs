@@ -34,6 +34,10 @@ pub struct StubBlock {
     pub set: Vec<f64>,
     /// ARC-014: the observed subject's belief mean as each stage started.
     pub seen: Vec<(Stage, Option<f64>)>,
+    /// The ARC-090 bench load. Only in `bench` builds, so the layout of every other build is
+    /// unchanged.
+    #[cfg(feature = "bench")]
+    pub load: crate::synthetic::Load,
     /// Test inputs, not simulation state: not serialized, so not hashed or finiteness-checked.
     #[serde(skip)]
     pub knobs: Knobs,
@@ -81,6 +85,13 @@ pub struct Knobs {
     pub decide_calls: Option<Vec<(PolityId, SubsystemSet)>>,
     /// The stub AI of `.0` emits this order for polity `.1` every tick (ARC-082, ARC-084).
     pub ai_order_for: Option<(PolityId, PolityId, OrderKind)>,
+    /// The unit walk sets these units' strength a second time in the same tick (ARC-044).
+    pub set_twice: Vec<UnitId>,
+    /// ARC-090: observations pushed per tick, and engagement records per tick between `contacts`.
+    #[cfg(feature = "bench")]
+    pub observations: usize,
+    #[cfg(feature = "bench")]
+    pub engagements: usize,
 }
 
 impl Knobs {
@@ -105,12 +116,18 @@ impl StubBlock {
 pub(crate) struct Traced {
     x: Vec<Tracked>,
     seen: Option<(Stage, Option<f64>)>,
+    #[cfg(feature = "bench")]
+    load: Option<crate::synthetic::Change>,
 }
 
 impl Traced {
     pub(crate) fn commit(self, world: &mut World) {
         world.stub.x = self.x;
         world.stub.seen.extend(self.seen);
+        #[cfg(feature = "bench")]
+        if let Some(change) = self.load {
+            change.commit(&mut world.stub.load);
+        }
     }
 }
 
@@ -178,13 +195,20 @@ pub(crate) fn trace(world: &World, ctx: &mut TickCtx, stage: Stage) -> Traced {
         let belief = world.beliefs()[o.polity.index()].get(o.subject);
         (stage, belief.map(|b| b.mean()))
     });
-    Traced { x, seen }
+    Traced {
+        x,
+        seen,
+        #[cfg(feature = "bench")]
+        load: crate::synthetic::walk(world, ctx, stage),
+    }
 }
 
 /// Start prior for every subject of a range: N(0, 1) on the WS-03 range so ARC-014 can observe
-/// a known subject; every other subject starts unknown.
+/// a known subject; every other subject starts unknown. A `bench` build knows every subject of
+/// every range the polity holds (ARC-090).
 pub(crate) fn initial_prior(range: &SubjectRange) -> Option<Belief> {
-    (range.owner == crate::subsystems::econ::RANGE
+    (cfg!(feature = "bench")
+        || range.owner == crate::subsystems::econ::RANGE
         || range.owner == crate::subsystems::rnd::REPEATABLE_RANGE)
         .then(|| Belief::normal(Scale::Linear, 0.0, 1.0))
 }
@@ -291,6 +315,8 @@ pub(crate) fn combat(world: &World) -> Vec<EngagementRecord> {
             vec![change],
         ));
     }
+    #[cfg(feature = "bench")]
+    records.extend(crate::synthetic::engagements(world));
     records
 }
 
@@ -351,6 +377,15 @@ pub(crate) fn unit_walk(world: &World, ctx: &mut TickCtx) -> Vec<ForceBlock> {
         ];
         let var = unit.strength_key();
         unit.strength.set(&var, Breakdown::stock(s, flows), ctx);
+        if world.stub.knobs.set_twice.contains(&unit.id) {
+            let again = Term {
+                label: Cow::Borrowed("second set"),
+                value: -0.01,
+                link: None,
+            };
+            let b = Breakdown::stock(unit.strength.get(), vec![again]);
+            unit.strength.set(&var, b, ctx);
+        }
     }
     force
 }
@@ -362,6 +397,10 @@ pub(crate) fn agg_walk(polities: &mut [Polity], ctx: &mut TickCtx) {
         for (purpose, (label, var)) in [
             ("stub growth", &mut p.agg.gdp),
             ("stub growth", &mut p.agg.population),
+            #[cfg(feature = "bench")]
+            ("stub growth", &mut p.agg.gov_debt),
+            #[cfg(feature = "bench")]
+            ("stub growth", &mut p.agg.treasury),
         ]
         .into_iter()
         .enumerate()

@@ -22,11 +22,23 @@ pub const TAGS: &[(&str, &str)] = &[
 ];
 
 /// Test-only stub subsystem tags (registered under the `stubs` feature, §3.4).
-#[cfg(any(test, feature = "stubs"))]
-const STUB_TAGS: &[&str] = &["stub.trace", "stub.burn", "stub.unit", "stub.agg"];
+#[cfg(all(
+    any(test, feature = "stubs"),
+    any(debug_assertions, not(feature = "bench"))
+))]
+const STUB_TAGS: &[&str] = &[
+    "stub.trace",
+    "stub.burn",
+    "stub.unit",
+    "stub.agg",
+    "stub.load",
+];
 
 /// Debug and test builds: panics on a tag that is not in `TAGS` (ARC-035).
-#[cfg(any(debug_assertions, test, feature = "stubs"))]
+#[cfg(any(
+    debug_assertions,
+    all(any(test, feature = "stubs"), not(feature = "bench"))
+))]
 fn assert_registered(tag: &str) {
     #[cfg(any(test, feature = "stubs"))]
     let stub = STUB_TAGS.contains(&tag);
@@ -51,7 +63,10 @@ pub struct StreamKey<'a> {
 pub struct RngFactory {
     seed: u64,
     tick: Tick,
-    #[cfg(any(debug_assertions, test, feature = "stubs"))]
+    #[cfg(any(
+        debug_assertions,
+        all(any(test, feature = "stubs"), not(feature = "bench"))
+    ))]
     issued: std::collections::BTreeSet<(String, u64, u32)>,
 }
 
@@ -60,14 +75,20 @@ impl RngFactory {
         Self {
             seed,
             tick,
-            #[cfg(any(debug_assertions, test, feature = "stubs"))]
+            #[cfg(any(
+                debug_assertions,
+                all(any(test, feature = "stubs"), not(feature = "bench"))
+            ))]
             issued: Default::default(),
         }
     }
 
     /// One fresh ChaCha8Rng per (world seed, tag, entity, tick, purpose).
     pub fn stream(&mut self, key: StreamKey) -> ChaCha8Rng {
-        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        #[cfg(any(
+            debug_assertions,
+            all(any(test, feature = "stubs"), not(feature = "bench"))
+        ))]
         {
             assert_registered(key.tag);
             assert!(
@@ -101,7 +122,10 @@ pub struct WorldgenKey<'a> {
 #[derive(Clone, Debug)]
 pub struct WorldgenRng {
     seed: u64,
-    #[cfg(any(debug_assertions, test, feature = "stubs"))]
+    #[cfg(any(
+        debug_assertions,
+        all(any(test, feature = "stubs"), not(feature = "bench"))
+    ))]
     issued: std::collections::BTreeSet<(String, String, u32)>,
 }
 
@@ -109,13 +133,19 @@ impl WorldgenRng {
     pub fn new(seed: u64) -> Self {
         Self {
             seed,
-            #[cfg(any(debug_assertions, test, feature = "stubs"))]
+            #[cfg(any(
+                debug_assertions,
+                all(any(test, feature = "stubs"), not(feature = "bench"))
+            ))]
             issued: Default::default(),
         }
     }
 
     pub fn stream(&mut self, key: WorldgenKey) -> ChaCha8Rng {
-        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        #[cfg(any(
+            debug_assertions,
+            all(any(test, feature = "stubs"), not(feature = "bench"))
+        ))]
         {
             assert_registered(key.tag);
             assert!(

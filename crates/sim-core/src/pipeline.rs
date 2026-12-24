@@ -289,14 +289,24 @@ pub fn validate_orders(world: &World, orders: &[Order]) -> Vec<Result<GatePrevie
 
 /// Runs D1..I2 on `world` with this tick's player `orders`, then increments the tick.
 pub fn step(world: &mut World, orders: &[Order]) -> TickReport {
-    run_tick(world, orders, None, None).0
+    run_tick(world, orders, None, None, &mut |_| {}).0
+}
+
+/// `step`, calling `on_stage` as each stage starts, so that `orchestra bench` can time the stages
+/// with its own clock (ARC-091). The callback gets no state, so it can't change the result.
+pub fn step_observed(
+    world: &mut World,
+    orders: &[Order],
+    on_stage: &mut dyn FnMut(Stage),
+) -> TickReport {
+    run_tick(world, orders, None, None, on_stage).0
 }
 
 /// Test-only (ARC-082): runs the stages up to and including `last` of this tick, then stops with
 /// the tick not yet advanced, so a test can see the state after any stage.
 #[cfg(any(test, feature = "stubs"))]
 pub fn step_through(world: &mut World, orders: &[Order], last: Stage) {
-    run_tick(world, orders, None, Some(last));
+    run_tick(world, orders, None, Some(last), &mut |_| {});
 }
 
 /// `step`, also returning the breakdown of every `Lazy` variable in `keys` set this tick (the
@@ -306,7 +316,7 @@ pub fn step_capture(
     orders: &[Order],
     keys: &BTreeSet<VarKey>,
 ) -> Vec<(VarKey, Breakdown)> {
-    run_tick(world, orders, Some(keys), None).1
+    run_tick(world, orders, Some(keys), None, &mut |_| {}).1
 }
 
 fn run_tick(
@@ -314,6 +324,7 @@ fn run_tick(
     orders: &[Order],
     capture: Option<&BTreeSet<VarKey>>,
     last: Option<Stage>,
+    on_stage: &mut dyn FnMut(Stage),
 ) -> (TickReport, Vec<(VarKey, Breakdown)>) {
     let tick = world.header.tick;
     let mut events = Vec::new();
@@ -339,6 +350,7 @@ fn run_tick(
         captured: Vec::new(),
     };
     for stage in STAGES {
+        on_stage(stage);
         #[cfg(any(test, feature = "stubs"))]
         let traced = crate::stubs::trace(world, &mut ctx, stage);
         match stage {
@@ -428,7 +440,10 @@ fn run_tick(
             }
             Stage::I1Observe => world.observe(&mut ctx),
             Stage::I2Report => {
-                #[cfg(any(debug_assertions, test, feature = "stubs"))]
+                #[cfg(any(
+                    debug_assertions,
+                    all(any(test, feature = "stubs"), not(feature = "bench"))
+                ))]
                 crate::notify::assert_registered(ctx.notifications);
                 world.events = std::mem::take(ctx.events);
                 world.notifications = std::mem::take(ctx.notifications);
@@ -436,7 +451,10 @@ fn run_tick(
         }
         #[cfg(any(test, feature = "stubs"))]
         traced.commit(world);
-        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        #[cfg(any(
+            debug_assertions,
+            all(any(test, feature = "stubs"), not(feature = "bench"))
+        ))]
         crate::finite::check_world(world, stage);
         if last == Some(stage) {
             return (report, Vec::new());

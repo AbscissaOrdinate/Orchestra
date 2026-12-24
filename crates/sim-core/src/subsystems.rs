@@ -751,6 +751,8 @@ pub mod tier {
         }
         #[cfg(any(test, feature = "stubs"))]
         crate::stubs::agg_walk(&mut polities, ctx);
+        #[cfg(feature = "bench")]
+        crate::synthetic::macro_force_walk(&mut polities, &force);
         #[cfg(not(any(test, feature = "stubs")))]
         let _ = ctx;
         for p in polities.iter_mut().filter(|p| dying(p.id)) {

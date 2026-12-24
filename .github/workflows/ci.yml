@@ -49,6 +49,16 @@ jobs:
           cargo clippy --locked -p sim-core --all-targets --features lazy-inline -- -D warnings
           cargo test --locked -p sim-core --features lazy-inline --test arc_044
 
+      - name: ARC-090 and ARC-091 with the bench load (feature bench, release only)
+        run: |
+          cargo clippy --locked --release -p sim-core -p orchestra-cli --all-targets --features bench -- -D warnings
+          cargo test --locked --release -p sim-core -p orchestra-cli --features bench arc_09
+      - name: ARC-090 bench, peace (CI threshold 10 ms, 16 MB) and war (16 MB, time not gated)
+        run: |
+          bench() { cargo run --locked --release -q -p orchestra-cli --features bench -- bench --ticks 120 "$@"; }
+          bench --synthetic peace --max-ms 10 --max-mb 16
+          bench --synthetic war --max-mb 16
+
   app:
     name: Tauri stub builds (ARC-100)
     runs-on: ubuntu-latest

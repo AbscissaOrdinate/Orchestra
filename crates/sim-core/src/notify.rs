@@ -109,7 +109,10 @@ pub fn always_on(world: &World, n: &Notification) -> bool {
 
 /// Debug and test builds: panics on an unregistered kind (ARC-027). I2 checks the whole sink, so
 /// no emitter can bypass it.
-#[cfg(any(debug_assertions, test, feature = "stubs"))]
+#[cfg(any(
+    debug_assertions,
+    all(any(test, feature = "stubs"), not(feature = "bench"))
+))]
 pub(crate) fn assert_registered(notifications: &[Notification]) {
     for n in notifications {
         assert!(

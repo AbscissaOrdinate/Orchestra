@@ -8,7 +8,10 @@ pub mod belief;
 pub mod content;
 pub mod delegation;
 pub mod explain;
-#[cfg(any(debug_assertions, test, feature = "stubs"))]
+#[cfg(any(
+    debug_assertions,
+    all(any(test, feature = "stubs"), not(feature = "bench"))
+))]
 mod finite;
 pub mod graph;
 pub mod history;
@@ -22,6 +25,8 @@ pub mod state;
 #[cfg(any(test, feature = "stubs"))]
 pub mod stubs;
 pub mod subsystems;
+#[cfg(feature = "bench")]
+pub mod synthetic;
 pub mod worldgen;
 
 pub use belief::{Belief, BeliefBlock, BeliefError, Component, Observation, Scale, SubjectRange};
@@ -42,13 +47,13 @@ pub use notify::{Audience, KINDS, KindDef, Notification, Severity};
 pub use pipeline::step_through;
 pub use pipeline::{
     OwnAggregates, PolityView, PublicAggregates, Rejection, STAGES, Stage, TickCtx, TickReport,
-    advise, step, step_capture, validate_orders,
+    advise, step, step_capture, step_observed, validate_orders,
 };
 pub use record::{MAX_NOTE, Note, NoteError, Recorder};
 pub use rng::{RngFactory, StreamKey, TAGS, WorldgenKey, WorldgenRng};
 pub use save::{
     Codec, Hash, InputLog, Replay, SAVE_FORMAT_VERSION, SAVE_MAGIC, Save, SaveError, SaveHeader,
-    current_platform, hash_hex, rebuild_recorder, replay, save_bytes, state_hash,
+    current_platform, hash_hex, rebuild_recorder, replay, save_bytes, snapshot_size, state_hash,
 };
 pub use state::*;
 pub use subsystems::dip::DipView;
