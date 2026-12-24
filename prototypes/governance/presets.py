@@ -73,25 +73,42 @@ EXE, LEG, JUD, BUR, SEC, MED, IND, OLI, CLG, REG = range(NI)
 RURAL_OVERWEIGHT = 1.0   # Territorial rule: agriculture-sector keys count (1 + γ) in the regions basis (malapportionment) [D]
 VB, VL, VR = 1, 2, 4   # veto scope bits: budget, law, reform
 
-# ---- Factions (§6.2)
+# ---- Factions (§6.2; v0.8: 15 economic interest blocs, P-04-R2). Index = content ID (tie-breaks use it).
 FACTIONS = ["Landowners", "Rural Masses", "Industrialists", "Organized Labor", "Professionals", "Technocrats",
-            "Traditionalists", "State Apparatus", "Military", "Navy", "Aerospace", "Disarmament"]
+            "Traditionalists", "State Apparatus", "Military", "Navy", "Aerospace", "Disarmament",
+            "Dependents", "Urban Masses", "Financiers"]
 NF = len(FACTIONS)
-LAND, RURAL, INDU, LABOR, PROF, TECH, TRAD, STATE, ARMY, NAVY, AERO, DISARM = range(NF)
+LAND, RURAL, INDU, LABOR, PROF, TECH, TRAD, STATE, ARMY, NAVY, AERO, DISARM, DEP, URB, FIN = range(NF)
 MILITARY = [ARMY, NAVY, AERO]
 COERCIVE = [STATE, ARMY, NAVY, AERO]
-IDEAL0 = np.zeros((NF, NA)); SALIENT = np.zeros((NF, NA), bool)
-for f, sal in {
-    LAND: {WEL: -0.6, KNO: -0.5, OPP: 0.3}, RURAL: {WEL: 0.5, ECO: 0.4, KNO: -0.3},
-    INDU: {ECO: -0.6, WEL: -0.5, GOV: 0.2}, LABOR: {WEL: 0.7, ECO: 0.5, OPP: -0.4},
-    PROF: {OPP: -0.6, GOV: 0.5, ECO: -0.3}, TECH: {KNO: 0.7, SPA: 0.6, GOV: 0.3},
-    TRAD: {KNO: -0.7, OPP: 0.3, WEL: 0.2}, STATE: {GOV: -0.5, OPP: 0.6, ECO: 0.4},
-    ARMY: {MIL: 0.7, OPP: 0.3, NUC: 0.2}, NAVY: {MIL: 0.6, NUC: 0.3},
-    AERO: {MIL: 0.5, SPA: 0.5, NUC: 0.5}, DISARM: {NUC: -0.8, MIL: -0.4},
-}.items():
-    for a, v in sal.items():
-        IDEAL0[f, a] = v; SALIENT[f, a] = True
-MOBIL = np.array([0.6, 1.0, 0.4, 1.2, 0.9, 0.6, 0.8, 0.3, 0.3, 0.3, 0.3, 1.0])   # μ_f
+# salient axes: {axis: (ideal, salience s)}. v0.6 axes keep s = 1; an axis added in v0.8 to an existing faction has
+# s = 0.5 (§6.2); the three new blocs carry the proposal's saliences.
+SAL_TABLE = {
+    LAND: {WEL: (-0.6, 1), KNO: (-0.5, 1), OPP: (0.3, 1), GOV: (-0.3, 0.5)},
+    RURAL: {WEL: (0.5, 1), ECO: (0.4, 1), KNO: (-0.3, 1), SPA: (-0.4, 0.5)},
+    INDU: {ECO: (-0.6, 1), WEL: (-0.5, 1), GOV: (0.2, 1), MIL: (0.3, 0.5)},
+    LABOR: {WEL: (0.7, 1), ECO: (0.5, 1), OPP: (-0.4, 1), MIL: (-0.2, 0.5)},
+    PROF: {OPP: (-0.6, 1), GOV: (0.5, 1), ECO: (-0.3, 1), KNO: (0.4, 0.5)},
+    TECH: {KNO: (0.7, 1), SPA: (0.6, 1), GOV: (0.3, 1), ECO: (0.2, 0.5)},
+    TRAD: {KNO: (-0.7, 1), OPP: (0.3, 1), WEL: (0.2, 1), MIL: (0.2, 0.5)},
+    STATE: {OPP: (0.6, 1), GOV: (-0.2, 1), ECO: (0.4, 1), MIL: (0.2, 0.5)},    # Government −0.5 → −0.2 (v0.8, §4.2)
+    ARMY: {MIL: (0.7, 1), OPP: (0.3, 1), NUC: (0.2, 1), GOV: (-0.2, 0.5)},
+    NAVY: {MIL: (0.6, 1), NUC: (0.3, 1)},
+    AERO: {MIL: (0.5, 1), SPA: (0.5, 1), NUC: (0.5, 1)},
+    DISARM: {NUC: (-0.8, 1), MIL: (-0.4, 1), WEL: (0.3, 0.5), OPP: (-0.3, 0.5)},
+    DEP: {WEL: (0.8, 3), ECO: (0.3, 1), GOV: (0.2, 1)},
+    URB: {ECO: (0.5, 3), WEL: (0.6, 2), GOV: (0.3, 1), OPP: (-0.3, 1)},
+    FIN: {ECO: (-0.6, 3), WEL: (-0.4, 2), GOV: (0.4, 2)},
+}
+IDEAL0 = np.zeros((NF, NA)); SAL = np.zeros((NF, NA))
+for f, row in SAL_TABLE.items():
+    for a, (v, s_) in row.items():
+        IDEAL0[f, a] = v; SAL[f, a] = s_
+SALIENT = SAL > 0
+OMEGA = np.full(NF, 0.09)                # Ω_f (§4.4, v0.8 default for every faction)
+MAT_SCALE = np.ones(NF); MAT_SCALE[FIN] = 0.5           # `mat_scale` (§4.4, GOV-019)
+SOUND_MONEY = np.zeros(NF, bool); SOUND_MONEY[FIN] = True
+MOBIL = np.array([0.6, 1.0, 0.4, 1.2, 0.9, 0.6, 0.8, 0.3, 0.3, 0.3, 0.3, 1.0, 0.4, 1.1, 0.4])   # μ_f
 EXT_SHARE = 0.3    # OQ-G11 fallback
 # public employment split (WS-11 stub): military share of public payroll and service split
 MIL_SHARE, SERVICE = 0.35, {ARMY: 0.6, NAVY: 0.2, AERO: 0.2}
@@ -99,7 +116,6 @@ INTSEC_SHARE = 0.10   # internal security share of public payroll (State Apparat
 COERCION_W = {ARMY: 1.0, NAVY: 0.3, AERO: 0.5, STATE: 1.2}
 INTSEC_W = np.array([0.3, 0.8, 1.2])   # internal-security coercion by law: civilian police / gendarmerie / secret police (G-8)
 DISARM_START = 36     # first nuclear test in the stub world: 1958
-
 
 def affinity():
     """a_fk (F, K) from the §6.2 selectors."""
@@ -113,12 +129,23 @@ def affinity():
     a[LABOR] = w & np.isin(s, [1, 3]) & (KB >= 5) & (KB <= 15)
     a[PROF] = w & (s == 2) & (KB >= 12)
     a[TECH] = 0.6 * (w & np.isin(s, [3, 4]) & (KB >= 8)) + 0.4 * (w & (s == 2) & (KB >= 15))
-    a[TRAD] = 0.5 * ((w | c) & (s == 0)) + 0.25 * ((w | c) & (s > 0) & (KB <= 12)) + 0.4 * (tr & (KB <= 12))
+    a[TRAD] = 0.5 * ((w | c) & (s == 0)) + 0.25 * ((w | c) & (s > 0) & (KB <= 12))   # v0.8: Transfer term → Dependents
     a[STATE] = pu * (1 - MIL_SHARE)
     for f, sh in SERVICE.items():
         a[f] = pu * MIL_SHARE * sh
     a[DISARM] = 0.3 * (w & (s == 2) & (KB >= 8) & (KB <= 18))
+    a[DEP] = tr                                                                       # v0.8 (P-04-R2)
+    a[URB] = 1.0 * (w & (s == 2) & (KB <= 11)) + 0.5 * (w & np.isin(s, [1, 3]) & (KB <= 4)) + 0.5 * (c & (s == 2) & (KB <= 8))
+    a[FIN] = c & (s == 2) & (KB >= 14)
     return a
+
+
+def validate_factions(sal):
+    """GOV-016: every faction has 2–8 salient axes, each with s > 0 (s = 0 means not salient; negative is invalid)."""
+    sal = np.asarray(sal, float)
+    n = (sal > 0).sum(1)
+    if (sal < 0).any() or (n < 2).any() or (n > 8).any():
+        raise ValueError("each faction needs 2–8 salient axes with s > 0")
 
 
 AFF = affinity()
@@ -136,7 +163,8 @@ AUTO_X = dict(press=2, assembly=2, intsec_law=2, civmil=1, judicial=0, fairness=
 
 
 def preset(name, franchise, rho, W, vetoes, succession, legit, cbi, x, coup="military_junta",
-           theta=0.5, theta_r=0.6, decree=False, tau_veto=0.005, early=True, fatigue=False, extrication=None, discipline=0.0):
+           theta=0.5, theta_r=0.6, decree=False, tau_veto=0.005, early=True, fatigue=False, extrication=None, discipline=0.0,
+           iota=0.0):
     """vetoes: {inst: (bits, lam)}; succession: ('elected', period, phi) | ('hereditary',) | ('appointed', mu, wm).
     fatigue: officer-corps factionalization term in the coup logit (v0.5 G-13); extrication: negotiated-exit target."""
     W = np.array(list(W) + [0.0] * (NI - len(W)), float)   # regions weight 0 unless a federal overlay adds it
@@ -148,7 +176,7 @@ def preset(name, franchise, rho, W, vetoes, succession, legit, cbi, x, coup="mil
     return dict(name=name, franchise=franchise, rho=rho, W=W, veto=vb, lam=lam, tau=np.full(NI, tau_veto),
                 succ=succession, legit=np.array(legit, float), cbi=cbi, x=np.array([xx[n] for n in INAMES], float),
                 coup=coup, theta=theta, theta_r=theta_r, decree=decree, early=early, fatigue=fatigue,
-                extrication=extrication, discipline=discipline)
+                extrication=extrication, discipline=discipline, iota=iota)
 
 
 def federal(p, w=0.15, lam=0.5):
@@ -191,6 +219,12 @@ PRESETS = [
     preset("semi_presidential", ("universal",), 0.5, [.25, .25, .10, .10, .05, .10, .10, .05, 0],
            {LEG: (VB | VL, 0.6), JUD: (VR | VL, 0.0)}, ("elected", 60, 1.0), [.5, .3, .1, .1], 0.7, DEMO_X, early=False),
 ]
+# Career judiciary ι per preset (§6.1, v0.8 P-04-R8) [D, R]
+IOTA = dict(presidential_republic=0.2, constitutional_monarchy=0.4, absolute_monarchy=0.5, theocracy=0.5,
+            parliamentary_republic=0.7, semi_presidential=0.7, military_junta=0.7, personalist=0.7,
+            oligarchic_republic=0.7, hegemonic_party=0.7, single_party=0.9, colonial_administration=0.9)
+for p_ in PRESETS:
+    p_["iota"] = IOTA[p_["name"]]
 PIDX = {p["name"]: i for i, p in enumerate(PRESETS)}
 HIGH_FI = [n for n in PIDX if n != "colonial_administration"]   # colonial runs macro only (§4.12)
 DEMOCRACIES = ["parliamentary_republic", "presidential_republic", "constitutional_monarchy", "semi_presidential"]
@@ -198,7 +232,13 @@ DEMOCRACIES = ["parliamentary_republic", "presidential_republic", "constitutiona
 REV_CONST = {LAND: "oligarchic_republic", RURAL: "single_party", INDU: "oligarchic_republic",
              LABOR: "single_party", PROF: "parliamentary_republic", TECH: "parliamentary_republic",
              TRAD: "theocracy", STATE: "single_party", ARMY: "military_junta", NAVY: "military_junta",
-             AERO: "military_junta", DISARM: "parliamentary_republic"}
+             AERO: "military_junta", DISARM: "parliamentary_republic",
+             DEP: "parliamentary_republic", URB: "single_party", FIN: "oligarchic_republic"}   # v0.8 blocs [D]
+# Institution budget lines B_i (§4.15): bureaucracy and judiciary → administration and enforcement; security →
+# defense + internal security; no line for the others (κ_B term 0)
+INST_LINES = {BUR: ["admin"], JUD: ["admin"], SEC: ["defense", "int_security"]}
+# Laws that set base autonomy (§4.15): instrument → institution
+ALPHA_LAWS = {"judicial": JUD, "civmil": SEC, "press": MED}
 COUP_CONST = {STATE: "single_party"}   # others default to the preset's coup constitution
 
 

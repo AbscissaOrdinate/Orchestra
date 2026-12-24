@@ -1,18 +1,26 @@
 // content/maps/sol/bodies.ron — Solar System template bodies and their nodes (WS-08b §3.1, WLD-050/051).
 // Real physical data only; no polity IDs (ARC-052). Hypothetical bodies are generated at worldgen from gen_rules.ron.
+// Draft v0.4 (WS-08b v0.8): Chiron and Chariklo added as canonical late-discovered bodies (G-1a); Psyche source trail corrected.
 // Sources (WS-08b §8):
 //   [JPL-AP]  JPL SSD, Approximate Positions of the Planets, Table 1 (1800–2050): a, I, L, L-rate (deg/century)
 //   [JPL-PP]  JPL SSD, Planetary Physical Parameters: equatorial radius, mass (GM = mass × G, CODATA 2018)
 //   [JPL-SP]  JPL SSD, Planetary Satellite Physical Parameters: GM, mean radius (and planet GM table)
 //   [JPL-SE]  JPL SSD, Planetary Satellite Mean Elements: a, i
 //   [NSSDC-A] NASA NSSDC Asteroid Fact Sheet: a, i, mass, dimensions;  [IMCCE] Psyche a, i;  [PDS-E] Eros elements, mass
-//   [SILT]    Siltala & Granvik 2021, ApJL 909 L14 (arXiv:2103.01707): Psyche mass and bulk density 3.88 ± 0.25 g/cm3
-//   [SHEP21]  Shepard et al. 2021, PSJ 2, 125: Psyche shape 278 × 238 × 171 km, D_eff 222 km
+//   [SILT]    Siltala & Granvik 2021, ApJL 909 L14 (arXiv:2103.01707): Psyche GM 1.482 ± 0.052 km3/s2 (1.117 ± 0.039e-11 Msun), bulk density 3.88 ± 0.25 g/cm3
+//   [FARN24]  Farnocchia et al. 2024, AJ 168, 21, via JPL SBDB (2026-12-10): Psyche GM 1.601 ± 0.017 km3/s2, bulk density 4.172 ± 0.145 g/cm3
+//   [SHEP21]  Shepard et al. 2021, PSJ 2, 125 (arXiv:2110.03635): Psyche shape 278 × 238 × 171 km, D_eff 222 (−1/+4) km
+//   [ELK20]   Elkins-Tanton et al. 2020, JGR Planets 125, e2019JE006296: Psyche density 3.4–4.1 g/cm3 → 30–60 vol% metal
+//   [SBDB]    JPL Small-Body Database API (ssd-api.jpl.nasa.gov/sbdb.api, 2026-12-10): osculating a, i at epoch JD 2461200.5 (2026-06-09); discovery records
+//   [TISC]    Tiscareno & Malhotra 2003, AJ 126, 3122 (arXiv:astro-ph/0211076): Chiron discovered 1977 (Kowal 1989)
+//   [BRAGA23] Braga-Ribas et al. 2023 (arXiv:2308.10042): Chiron mass 4.8 ± 2.3e18 kg, volume-equivalent radius 98 ± 17 km (2018–19 occultations)
+//   [LELL17]  Lellouch et al. 2017, A&A 608, A45, Table 2 (ALMA, spherical NEATM): Chiron 210 km, Chariklo 241, 2002 GZ32 237, Bienor 199
+//   [LEIVA17] Leiva et al. 2017, AJ 154, 159 (arXiv:1708.08934): Chariklo sphere R 129 ± 3 km; Maclaurin model density 970 (+300/−180) kg/m3
 //   [R] recalled/secondary, not checked against a primary source;  [D] design choice
 // Units: gm km^3/s^2; radius_km, alt_km km; a: Au(..) heliocentric or Km(..) planetocentric; angles deg.
 // mean_lon: Some((L0 at J2000, rate deg/century)); None = phase sampled at worldgen (WS-08b §4.1 G-2).
 // Every body here is canonical: present in every world with these values. discovered: Some(year) after the scenario start
-// means the body exists but starts unknown, like a generated body (WS-08b §4.1 G-5); default None = known.
+// (Charon 1978, Chiron 1977, Chariklo 1997) means the body exists but starts unknown, like a generated body (WS-08b §4.1 G-5); default None = known.
 // Node alt_km is altitude above radius_km; High nodes are ellipses (alt_km = periapsis, apo_alt_km = apoapsis).
 [
     Body(id: "body.sun", name: "Sun", parent: None, class: Star, gm: 1.32712440018e11, radius_km: 695700.0,   // [R] IAU/DE GM_sun
@@ -71,9 +79,10 @@
          orbit: Some(Orbit(a: Au(2.362), inc_deg: 7.14, mean_lon: None)),                                              // [NSSDC-A]
          composition: Stony, atmosphere: Airless,
          nodes: [Node(regime: Surface), Node(regime: Low, alt_km: 200.0, hub: true)]),
-    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.528, radius_km: 111.0,   // [V: SILT] mass (2.29 ± 0.14)e19 kg; [V: SHEP21] D_eff 222 km
+    // Psyche gm 1.601 ± 0.017 [V: FARN24, JPL SBDB] (v0.8, Sean 2026-12-10; was 1.528, which traced to no source). SILT gives 1.482 ± 0.052.
+    Body(id: "body.psyche", name: "Psyche", parent: Some("body.sun"), class: Asteroid, gm: 1.601, radius_km: 111.0,   // gm [V: FARN24]; implied density 4.19 g/cm3 vs. JPL 4.17; radius = D_eff 222 km / 2 [V: SHEP21]
          orbit: Some(Orbit(a: Au(2.9235), inc_deg: 3.1, mean_lon: None)),                                              // [IMCCE]
-         composition: Metallic, atmosphere: Airless,                                                                    // M-type; ρ ≈ 3.9 g/cm3 [V: SILT] → 30–60 vol% metal [V: Elkins-Tanton et al. 2020, JGR Planets]
+         composition: Metallic, atmosphere: Airless,                                                                    // M-type; ρ 3.88 ± 0.25 [V: SILT] (4.17 ± 0.15 [V: FARN24]) → 30–60 vol% metal [V: ELK20]
          nodes: [Node(regime: Surface, hub: true)]),
     Body(id: "body.eros", name: "Eros", parent: Some("body.sun"), class: Asteroid, gm: 0.000446, radius_km: 8.4,      // [PDS-E] mass 6.687e15 kg; D 16.8 km [R]
          orbit: Some(Orbit(a: Au(1.4579), inc_deg: 10.828, mean_lon: None)),                                           // [PDS-E]
@@ -139,6 +148,18 @@
     Body(id: "body.triton", name: "Triton", parent: Some("body.neptune"), class: Moon, gm: 1428.49546, radius_km: 1352.60,
          orbit: Some(Orbit(a: Km(354800.0), inc_deg: 157.3, mean_lon: None)), composition: Icy, atmosphere: Airless,   // retrograde: plane ignored [D]
          nodes: [Node(regime: Surface), Node(regime: Low, alt_km: 100.0, hub: true)]),
+
+    // ── Centaurs (canonical, discovered late; v0.8, P-08b-K2 d). Heliocentric, no moons, one Surface hub like any small body. ──
+    // a, i: osculating at epoch JD 2461200.5 [V: SBDB]; centaur orbits are chaotic, so these are a representative state, not a 1955 ephemeris [D].
+    // Composition Icy: water ice and CO/CO2 activity on Chiron, water ice on Chariklo's surface and rings [R]; densities near 1 g/cm3 [V: BRAGA23, LEIVA17].
+    Body(id: "body.chiron", name: "Chiron", parent: Some("body.sun"), class: Asteroid, gm: 0.320, radius_km: 105.0,   // gm = G × 4.8e18 kg [V: BRAGA23, ±48%]; r = D 210 km / 2 [V: LELL17] (occultation R_vol 98 ± 17 [V: BRAGA23])
+         orbit: Some(Orbit(a: Au(13.684), inc_deg: 6.931, mean_lon: None)), discovered: Some(1977),                   // a, i [V: SBDB] (e 0.380 ignored, G-6); discovered 1977 [V: TISC]
+         composition: Icy, atmosphere: Airless,
+         nodes: [Node(regime: Surface, hub: true)]),
+    Body(id: "body.chariklo", name: "Chariklo", parent: Some("body.sun"), class: Asteroid, gm: 0.530, radius_km: 125.0,   // no mass measured: gm = G × 4/3 π r³ × 970 kg/m3 [D: density from LEIVA17 Maclaurin model]; r ≈ volume-equivalent of LEIVA17's ellipsoid (sphere R 129 ± 3) [R]
+         orbit: Some(Orbit(a: Au(15.734), inc_deg: 23.432, mean_lon: None)), discovered: Some(1997),                  // a, i [V: SBDB] (e 0.171 ignored, G-6); discovered 1997-02-15, Spacewatch, Kitt Peak [V: SBDB]
+         composition: Icy, atmosphere: Airless,
+         nodes: [Node(regime: Surface, hub: true)]),
 
     // ── Pluto system (canonical; no edge within the 240-month cap until gravity assists exist, so isolated in the MVP) ──
     Body(id: "body.pluto", name: "Pluto", parent: Some("body.sun"), class: DwarfPlanet, gm: 869.3, radius_km: 1188.3,   // [JPL-PP] mass 13024.6e18 kg

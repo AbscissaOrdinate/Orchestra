@@ -304,7 +304,7 @@ fn arc_053_hash_follows_content_not_comments() {
 #[test]
 fn wld_050_sol_content_validates() {
     let c = real();
-    assert_eq!(c.bodies.len(), 32);
+    assert_eq!(c.bodies.len(), 34);
     let dir = fixture(&real_root(), "wld_050");
     edit(
         &dir,
@@ -369,9 +369,15 @@ fn wld_051_template_values_and_sources() {
     // G-1a: the canonical minor bodies.
     for id in [
         "ceres", "pallas", "juno", "vesta", "hygiea", "psyche", "eros", "pluto", "charon",
+        "chiron", "chariklo",
     ] {
         body(&format!("body.{id}"));
     }
+    assert_eq!(c.bodies.len(), 34);
+    assert_eq!(a("body.chiron").a.value(), 13.684);
+    assert_eq!(a("body.chariklo").a.value(), 15.734);
+    assert_eq!(body("body.chiron").discovered, Some(1977));
+    assert_eq!(body("body.chariklo").discovered, Some(1997));
     // Source tags: every Body entry cites `[TAG]` in a trailing comment on its own lines, or the
     // nearest comment-only line above it does (group headers such as "Moons of the giant
     // planets: … [JPL-SP]"), since the file header defines the tags.
@@ -573,8 +579,8 @@ fn wld_076_resource_tag_grammar() {
 fn wld_079_belief_subjects_within_budget() {
     let c = real();
     assert_eq!(c.earth_deposits, 82);
-    assert_eq!(c.off_earth_deposits, 30);
-    assert!(c.earth_deposits + c.off_earth_deposits <= 152);
+    assert_eq!(c.off_earth_deposits, 32);
+    assert!(c.earth_deposits + c.off_earth_deposits <= 182);
     let world = worldgen(&c, 1).unwrap();
     let r = world
         .header
@@ -582,8 +588,8 @@ fn wld_079_belief_subjects_within_budget() {
         .iter()
         .find(|r| r.owner == "wld.deposits")
         .unwrap();
-    assert_eq!(r.len, 82 + 2 * 30);
-    assert!(r.len <= 222);
+    assert_eq!(r.len, 82 + 2 * 32);
+    assert!(r.len <= 282);
 }
 
 // ── ARC-034 / ARC-035 (WorldgenRng and the tag registry) ────────────────────
