@@ -44,7 +44,7 @@ const UNIT_VARS: [&str; 7] = [
     "readiness",
     "experience",
     "supply",
-    "fuel",
+    "fuel_state",
     "munitions",
     "manpower",
     "wear",

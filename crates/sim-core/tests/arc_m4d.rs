@@ -464,7 +464,7 @@ fn wld_060_regime_enum_and_node_ids() {
 
 // ── WLD-075 ─────────────────────────────────────────────────────────────────
 
-/// WLD-075 (WS-08c v0.3): six kinds, each with at least one mechanic, and two strategic tags each carried
+/// WLD-075 (WS-08c v0.5): six kinds, each with at least one mechanic, and three strategic tags each carried
 /// by one kind. Each fixture is rejected with exactly one error: no mechanic, an unknown strategic tag, a
 /// tag carried by two kinds, and a reserved `industrial` source set. The grep half is
 /// `ci/arc_010_no_hardcoded_ids.sh` (kind IDs and strategic tags).
@@ -473,7 +473,7 @@ fn wld_075_taxonomy_six_kinds_and_strategic_tags() {
     let c = real();
     assert_eq!(c.kinds.len(), 6);
     assert!(c.kinds.iter().all(|k| !k.mechanics.is_empty()));
-    assert_eq!(c.strategic.len(), 2);
+    assert_eq!(c.strategic.len(), 3);
     let feeds = c
         .kinds
         .iter()
@@ -518,6 +518,128 @@ fn wld_075_taxonomy_six_kinds_and_strategic_tags() {
         let errs = errors(&dir);
         assert_eq!(errs.len(), 1, "{name}: {errs:#?}");
         assert!(errs[0].contains(needle), "{name}: {errs:?}");
+    }
+}
+
+/// WLD-075, WLD-120 (WS-08c v0.5, P-08c-R2): a tag with civilian base demand sits on a kind whose
+/// `gdp_demand_share` is below 1, so demand isn't counted twice.
+#[test]
+fn wld_075_civilian_base_demand_needs_share_below_one() {
+    let c = real();
+    let based: Vec<_> = c
+        .strategic
+        .iter()
+        .filter(|f| f.units_per_gdp_base > 0.0)
+        .collect();
+    assert_eq!(based.len(), 1);
+    let kind = c
+        .kinds
+        .iter()
+        .find(|k| {
+            k.mechanics.iter().any(|m| {
+                matches!(m, sim_core::content::space::Mechanic::StrategicFeed { tag } if *tag == based[0].tag)
+            })
+        })
+        .unwrap();
+    assert!(kind.gdp_demand_share < 1.0);
+    let dir = fixture(&real_root(), "wld_075_base");
+    let line = format!("gdp_demand_share: {:?}", kind.gdp_demand_share);
+    let path = dir.join("core/resources/kinds.ron");
+    let text = fs::read_to_string(&path).unwrap();
+    let at = text.find(&format!("\"{}\"", kind.id)).unwrap();
+    let tail = text[at..].replacen(&line, "gdp_demand_share: 1.0", 1);
+    fs::write(&path, format!("{}{tail}", &text[..at])).unwrap();
+    let errs = errors(&dir);
+    assert_eq!(errs.len(), 1, "{errs:#?}");
+    assert!(errs[0].contains("civilian base demand"), "{errs:?}");
+}
+
+// ── WLD-078, WLD-057, WLD-091 (WS-08c v0.5) ──
+
+/// WLD-078 (P-08c-S2): each composition rule at a real body's diameter is within 10× of that body's
+/// `by_body` median. Rocky bodies are left out: their `by_body` medians are crustal deposits of a
+/// planet-sized body, not a share of its volume.
+#[test]
+fn wld_078_composition_rules_match_real_bodies() {
+    let c = real();
+    let deposits = &c.body_deposits;
+    let mut checked = 0;
+    for (id, kind, real_rule) in &deposits.by_body {
+        let body = c.bodies.iter().find(|b| &b.id == id).unwrap();
+        if body.composition == sim_core::content::space::Composition::Rocky {
+            continue;
+        }
+        for (_, _, rule) in deposits
+            .by_composition
+            .iter()
+            .filter(|(comp, k, _)| *comp == body.composition && k == kind)
+        {
+            let ratio =
+                rule.median * deposits.reserve_scale(2.0 * body.radius_km) / real_rule.median;
+            assert!((0.1..=10.0).contains(&ratio), "{id} {kind}: {ratio}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 20, "only {checked} bodies checked");
+    // Volume below the knee, linear above it.
+    let knee = deposits.composition_knee_km;
+    assert_eq!(deposits.reserve_scale(knee / 2.0), (knee / 2.0).powi(3));
+    assert_eq!(deposits.reserve_scale(10.0 * knee), 10.0 * knee.powi(3));
+}
+
+/// WLD-057 (P-08c-S3): with one tier-1 telescopic survey a year, each template body discovered after
+/// the start is found over 10 years early in at most 1 world in 4; detection falls with distance and
+/// rises with size and tier.
+#[test]
+fn wld_057_telescopic_detection_distance() {
+    let c = real();
+    let d = c.surveys.iter().find_map(|s| s.detection.as_ref()).unwrap();
+    let start = 1955;
+    let mut late = 0;
+    for b in &c.bodies {
+        let (Some(found), Some(orbit)) = (b.discovered, &b.orbit) else {
+            continue;
+        };
+        // Charon rides on Pluto's distance; only Sun-orbiters are timed here.
+        let sim_core::content::space::SemiMajor::Au(a_au) = orbit.a else {
+            continue;
+        };
+        let surveys = found - 10 - start;
+        if surveys <= 0 {
+            continue;
+        }
+        let p = d.p_discover(1, 2.0 * b.radius_km, b.composition, None, a_au);
+        let early = 1.0 - (1.0 - p).powi(surveys);
+        assert!(early <= 0.25, "{}: {early}", b.id);
+        late += 1;
+    }
+    assert!(late >= 2, "Chiron and Chariklo must be checked");
+    let comp = sim_core::content::space::Composition::Icy;
+    let p = |tier, d_km, r| d.p_discover(tier, d_km, comp, None, r);
+    assert!(p(1, 50.0, 2.7) > p(1, 50.0, 5.2) && p(1, 50.0, 5.2) > p(1, 50.0, 15.0));
+    assert!(p(1, 100.0, 5.2) > p(1, 50.0, 5.2) && p(2, 50.0, 5.2) > p(1, 50.0, 5.2));
+}
+
+/// WLD-091 (POAM #201): the North Sea tags wait for the later offshore capability, not the 1947 one.
+#[test]
+fn wld_091_north_sea_needs_the_later_offshore_capability() {
+    let c = real();
+    let need = |id: &str| {
+        c.size_classes
+            .qualifiers
+            .iter()
+            .find(|q| q.id == id)
+            .and_then(|q| q.requires.clone())
+    };
+    assert_ne!(need("harsh"), need("offshore"));
+    assert_eq!(need("harsh"), need("arctic"));
+    let text = fs::read_to_string(real_root().join("maps/earth/resources.ron")).unwrap();
+    for region in ["region.british_isles", "region.scandes"] {
+        let line = text.lines().find(|l| l.contains(region)).unwrap();
+        assert!(
+            line.contains(".harsh.") && !line.contains(".offshore."),
+            "{line}"
+        );
     }
 }
 

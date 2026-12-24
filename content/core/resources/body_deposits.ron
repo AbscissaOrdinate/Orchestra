@@ -48,6 +48,6 @@ BodyDeposits(
         (Icy,          "res.volatiles", Rule(p_exists: 1.00, median: 2.0,  sigma_ln: 0.5, cost_ratio: 2.0)),
         (Rocky,        "res.metals",    Rule(p_exists: 0.30, median: 0.3,  sigma_ln: 1.0, cost_ratio: 4.0)),   // vulcanoids
     ],
-    composition_scale: "diameter_km^3",   // generated-body medians are multiplied by D^3 (km): reserve scales with volume
+    composition_knee_km: 1.5,   // generated-body medians × D · min(D, 1.5)² (km): volume up to 1.5 km, linear above (§4.4, P-08c-S2) [D]
     max_candidates: 100,
 )

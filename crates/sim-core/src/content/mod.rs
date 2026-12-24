@@ -246,6 +246,7 @@ impl Content {
                 bodies: &self.bodies,
                 earth: &earth,
                 strategic: &self.strategic,
+                gen_rules: self.gen_rules.as_ref(),
             },
             errs,
         );

@@ -242,6 +242,8 @@ pub struct StrategicFeed {
     pub units_per_rc: f64,
     /// Kind units per RC bn of GDP (annual rate) per fielded tagged tech.
     pub units_per_gdp: f64,
+    /// Kind units per month per RC bn of GDP (annual rate): civilian demand that needs no tech (§4.13).
+    pub units_per_gdp_base: f64,
     pub stock_max_months: u32,
     pub industrial: Option<IndustrialSource>,
 }
@@ -331,8 +333,16 @@ pub struct Rule {
 pub struct BodyDeposits {
     pub by_body: Vec<(String, String, Rule)>,
     pub by_composition: Vec<(Composition, String, Rule)>,
-    pub composition_scale: String,
+    /// D_c (§4.4): generated reserves grow with volume up to this diameter, linearly above it.
+    pub composition_knee_km: f64,
     pub max_candidates: u32,
+}
+
+impl BodyDeposits {
+    /// Multiplier on a `by_composition` median for a body of this diameter: D · min(D, D_c)².
+    pub fn reserve_scale(&self, diameter_km: f64) -> f64 {
+        diameter_km * diameter_km.min(self.composition_knee_km).powi(2)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -354,7 +364,52 @@ pub struct Survey {
     pub sigma_size: f64,
     pub sigma_cost: Option<f64>,
     pub p_discover: f64,
+    /// Telescopic size threshold (§4.8); required for `Sky` surveys, `None` for the rest.
+    pub detection: Option<Detection>,
     pub note: String,
+}
+
+/// Distance-aware telescopic detection (WS-08c §4.8). Reflected flux ∝ D² / (r² Δ²), so the diameter found
+/// half as easily grows with r·Δ.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Detection {
+    /// D50 by observatory tier (first = tier 1), for a body at `ref_au` with every factor 1.
+    pub d50_km: Vec<f64>,
+    pub ref_au: f64,
+    /// Floor on the observer distance Δ = |r − 1|, for bodies near 1 AU.
+    pub min_delta_au: f64,
+    /// D50 multiplier by composition (albedo); unlisted = 1.
+    pub composition: Vec<(Composition, f64)>,
+    /// D50 multiplier by generation class (glare, targeted searches); unlisted = 1.
+    pub by_class: Vec<(String, f64)>,
+}
+
+impl Detection {
+    /// Chance that one annual survey at `tier` (from 1) finds the body. `r_au` is its heliocentric
+    /// semimajor axis (the parent's for a moon); `class` is its generation class, if generated.
+    pub fn p_discover(
+        &self,
+        tier: usize,
+        diameter_km: f64,
+        composition: Composition,
+        class: Option<&str>,
+        r_au: f64,
+    ) -> f64 {
+        let tier = tier.clamp(1, self.d50_km.len());
+        let albedo = self.composition.iter().find(|(c, _)| *c == composition);
+        let search = self
+            .by_class
+            .iter()
+            .find(|(c, _)| Some(c.as_str()) == class);
+        let range =
+            r_au * (r_au - 1.0).abs().max(self.min_delta_au) / (self.ref_au * (self.ref_au - 1.0));
+        let d50 = self.d50_km[tier - 1]
+            * albedo.map_or(1.0, |a| a.1)
+            * search.map_or(1.0, |s| s.1)
+            * range;
+        1.0 - (-(diameter_km / d50).powi(2)).exp()
+    }
 }
 
 // ─────────────────────────────── core/space ───────────────────────────────
@@ -587,6 +642,7 @@ pub struct ResourceFiles<'a> {
     /// `(region, land?, tags)` from `maps/<map>/resources.ron`.
     pub earth: &'a [(String, bool, Vec<String>)],
     pub strategic: &'a [StrategicFeed],
+    pub gen_rules: Option<&'a GenRules>,
 }
 
 pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
@@ -696,6 +752,9 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
         }
         check_rule(&f, kind, rule, errs);
     }
+    if !r.body_deposits.by_composition.is_empty() && !pos(r.body_deposits.composition_knee_km) {
+        errs.push("core/resources/body_deposits.ron: composition_knee_km must be > 0".into());
+    }
     for (comp, kind, rule) in &r.body_deposits.by_composition {
         check_rule(
             &format!("core/resources/body_deposits.ron: {comp:?}/{kind}"),
@@ -711,6 +770,30 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
         }
         if !(0.0..=1.0).contains(&s.p_discover) {
             errs.push(format!("{f}: p_discover outside [0, 1]"));
+        }
+        if s.detection.is_some() != (s.target == SurveyTarget::Sky) {
+            errs.push(format!("{f}: detection is required for Sky surveys only"));
+        }
+        if let Some(d) = &s.detection {
+            if d.d50_km.is_empty()
+                || !d.d50_km.iter().all(|x| pos(*x))
+                || !pos(d.ref_au - 1.0)
+                || !pos(d.min_delta_au)
+                || !d.composition.iter().all(|(_, x)| pos(*x))
+                || !d.by_class.iter().all(|(_, x)| pos(*x))
+            {
+                errs.push(format!(
+                    "{f}: detection needs d50_km, factors and min_delta_au > 0 and ref_au > 1"
+                ));
+            }
+            for (class, _) in &d.by_class {
+                if !r
+                    .gen_rules
+                    .is_some_and(|g| g.classes.iter().any(|c| &c.id == class))
+                {
+                    errs.push(format!("{f}: unknown generation class {class}"));
+                }
+            }
         }
     }
     // Space files (§6 cross-checks from schema.py).
@@ -791,7 +874,11 @@ fn validate_strategic(kinds: &[ResourceKind], strategic: &[StrategicFeed], errs:
                 f.tag
             ));
         }
-        if f.k_cost < 0.0 || f.units_per_rc < 0.0 || f.units_per_gdp < 0.0 {
+        if f.k_cost < 0.0
+            || f.units_per_rc < 0.0
+            || f.units_per_gdp < 0.0
+            || f.units_per_gdp_base < 0.0
+        {
             errs.push(format!("{file}: {}: k_cost and units must be ≥ 0", f.tag));
         }
     }
@@ -804,6 +891,15 @@ fn validate_strategic(kinds: &[ResourceKind], strategic: &[StrategicFeed], errs:
             if !tags.contains(tag.as_str()) {
                 errs.push(format!(
                     "core/resources/kinds.ron: {}: unknown strategic tag {tag} (WLD-075)",
+                    k.id
+                ));
+            } else if k.gdp_demand_share >= 1.0
+                && strategic
+                    .iter()
+                    .any(|f| f.tag == *tag && f.units_per_gdp_base > 0.0)
+            {
+                errs.push(format!(
+                    "core/resources/kinds.ron: {}: tag {tag} has civilian base demand, so gdp_demand_share must be < 1 (WLD-075)",
                     k.id
                 ));
             } else if let Some(other) = carried.insert(tag, &k.id) {

@@ -4,6 +4,6 @@ BodyDeposits(
         ("body.rock", "res.metals", Rule(p_exists: 0.5, median: 20.0, sigma_ln: 1.0, cost_ratio: 3.0)),
     ],
     by_composition: [],
-    composition_scale: "diameter_km^3",
+    composition_knee_km: 1.5,
     max_candidates: 1,
 )

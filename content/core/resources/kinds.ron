@@ -10,7 +10,7 @@
 // Values are [D] calibration starting points unless tagged; the M2(d) prototype tunes them (prototypes/ws08b-sol/README.md).
 [
     ResourceKind(id: "res.hydrocarbons", name: "Hydrocarbons", unit: "Gboe",           // billion barrels of oil equivalent
-        mechanics: [Rent, CommodityFactor], on_earth: true, off_earth: false,
+        mechanics: [Rent, CommodityFactor, StrategicFeed(tag: "fuel")], on_earth: true, off_earth: false,
         price_ref: 1.9,            // [R] ≈ US$1.9/bbl posted Gulf crude, mid-1950s
         cost_ref: 0.6,             // unit cost at difficulty 1.0 (onshore, conventional) [D]
         fg_loading: 1.0,           // η: d ln p / d f_g
@@ -18,7 +18,7 @@
         intensity_decline: 0.010,  // per-year fall in demand per unit of world GDP; demand otherwise scales with world GDP (§4.5) [D]
         extraction_rate: 0.02,     // max annual production / remaining ultimate reserve; ≈ 7 Gboe/yr from the known 1955 tags vs ≈ 5.6 real [R]
         dev_months: 36, capex_months: 24, t_per_unit: None,    // development lag; capex = capex_months × full monthly output value at price_ref
-        gdp_demand_share: 1.0, outage: Some(OutageRule(hazard: 0.002, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),
+        gdp_demand_share: 0.2, outage: Some(OutageRule(hazard: 0.002, cut_alpha: 2.0, cut_beta: 3.0, len_median: 3.0, len_sigma: 0.8))),
     ResourceKind(id: "res.metals", name: "Metals", unit: "Mt-eq",                    // million tonnes of copper-equivalent value
         mechanics: [Rent, CommodityFactor], on_earth: true, off_earth: true,
         price_ref: 0.95,           // [R] copper ≈ US$0.43/lb in 1955

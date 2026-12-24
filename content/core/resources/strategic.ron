@@ -1,12 +1,18 @@
 // content/core/resources/strategic.ron — strategic tags (WS-08c §4.13, WLD-075, WLD-120). One kind carries each tag
 // (kinds.ron `StrategicFeed(tag: ..)`). Demand per polity and month, kind units:
-//   units_per_rc × tagged program spend (WS-05 + WS-11, real RC bn)  +  units_per_gdp × GDP (real RC bn, annual rate) × fielded tagged techs.
+//   units_per_rc × tagged program spend (WS-05 + WS-11, real RC bn)  +  units_per_gdp × GDP (real RC bn, annual rate) × fielded tagged techs
+//   + units_per_gdp_base × GDP × intensity decline × price elasticity of the carrying kind (civilian demand that needs no tech).
 // k_cost: WS-05/WS-11 cost multiplier 1 + k_cost × (1 − self-sufficiency). stock_max_months: SetStockpileTarget ceiling.
 // industrial: reserved for industrial sources (S3, Full); must be None in Core content.
 // Demand coefficients are order-of-magnitude placeholders for the M2(d) calibration (WS-08c §7.2 item 11) [D].
 [
     StrategicFeed(tag: "fissile",  name: "Fissile material",  k_cost: 1.0, units_per_rc: 5.0, units_per_gdp: 3.0e-4,
-                  stock_max_months: 60, industrial: None),
+                  units_per_gdp_base: 0.0, stock_max_months: 60, industrial: None),
     StrategicFeed(tag: "critical", name: "Rare earths",       k_cost: 0.5, units_per_rc: 1.0, units_per_gdp: 3.0e-4,
-                  stock_max_months: 60, industrial: None),
+                  units_per_gdp_base: 0.0, stock_max_months: 60, industrial: None),
+    // Fuel (P-08c-R2): Gboe. No tech or warhead carries it, so k_cost is 0: its effect is WS-11's cap on forces' fuel.
+    // units_per_rc: WS-11 publishes O&S spend as tagged fuel spend; fuel ≈ 2-3 % of it at ≈ 2.5 RC bn/Gboe refined [D].
+    // units_per_gdp_base: ≈ 0.55 of 1955 world capacity (≈ 0.47 Gboe/month) at a world GDP of ≈ 1,300 RC bn [R]; M2(d) tunes it.
+    StrategicFeed(tag: "fuel",     name: "Fuel",              k_cost: 0.0, units_per_rc: 0.01, units_per_gdp: 0.0,
+                  units_per_gdp_base: 2.0e-4, stock_max_months: 12, industrial: None),
 ]
