@@ -501,6 +501,13 @@ Issued by WS-01 (letter R), on top of the operational logistics rows (PR #113).
 | P-09-R9 | WS-01 | WS-09 S-FRC-2 | Show capacity, binding limit, next tranche, builder and yard load; preview tooling cost and arrival | accepted (Sean, 2026-12-24, #550) | `docs/proposals/P-05-R11-R13_production_capacity.md` | #553 |
 | P-10-R6 | WS-01 | WS-10 §7 | Nightly fixtures C1–C5 and a batch check on spare munitions capacity | accepted (Sean, 2026-12-24, #550) | `docs/proposals/P-05-R11-R13_production_capacity.md` | #553 |
 
+## WS-01 read-only HTML views (2026-12-24)
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-09-R10 | WS-01 | WS-09 §3.3, §4.1, §4.3; roadmap step 11 | PT-1 read-only HTML views of the console's screen set from a `PlayerSnapshot` subset: Tier A header and headline strip, S-TRS-1 with series, S-GOV-1, S-DSK-1, S-DSK-2 with gate previews, breakdown annex; Tier B S-TRS-2/3, S-GOV-3, S-RND-1/2, S-DSK-4; Tier C forces after M6-lite. No orders from the page | proposed | `docs/proposals/P-09-R10_html_views.md` | #711 |
+| P-02-R8 | WS-01 | WS-02 §3.1, §3.9, ARC-073 | `orchestra play --dash <dir>` writes a self-contained, self-refreshing `index.html` after each command that changes the view; the snapshot builder moves to a new crate `crates/view` (sim-core + serde) shared with the M7 app; ARC-073 (d) covers the page and (e) adds `orchestra-view` | proposed | `docs/proposals/P-09-R10_html_views.md` | #712 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)

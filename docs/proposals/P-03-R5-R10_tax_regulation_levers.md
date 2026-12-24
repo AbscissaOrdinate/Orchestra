@@ -1,6 +1,7 @@
 # Proposals P-03-R5 to P-03-R10, P-04-R13 and P-09-R4: revenue and regulation levers by coalition (corporate schedule and user cost, corruption-scaled avoidance, income brackets, per-sector regulation, minimum wealth tax, labor standards)
 
-**Status:** proposed (2026-12-14; R8 made per sector, R10 and P-09-R4 added 2026-12-15). Issuer: WS-01 (letter R, continuing after P-03-R4, P-04-R12 and P-09-R3). Targets: WS-03 owner (R5–R10), WS-04 owner (R13) and WS-09 owner (R4), at their next revision. POAM #470–#474 (block 470–479).
+**Status:** proposed (2026-12-14; R8 made per sector, R10 and P-09-R4 added 2026-12-15).
+**Decision (#472):** approved by Sean 2026-12-22, subject to a WS-03 and WS-04 review before applying; on 2026-12-24 he took both amendments in `prompts/response/README.md` §2: **R8**'s industry externality grows with the industry share only while `reg_g < r0_g` (zero at or above `r0_g`; the drift marker follows), and **R7**'s top bracket (a rate just above 80%) starts near 21× the mean wage, after the 1955 statute (WS-03 fits it). The sections below are unchanged; where they differ, this decision governs. Issuer: WS-01 (letter R, continuing after P-03-R4, P-04-R12 and P-09-R3). Targets: WS-03 owner (R5–R10), WS-04 owner (R13) and WS-09 owner (R4), at their next revision. POAM #470–#474 (block 470–479).
 **Constants:** WS-03 sets every final constant (Sean, 2026-12-15). Values here are placeholders and starting points for M2(a); the cited studies are the targets.
 **Origin:** PT-0.1 playtest discussion in the claude.ai Project (Sean, 2026-12-14). **Tags:** [V] verified (repo run or file:line), [R] recalled, [D] design choice. Every constant is a placeholder, tuned in M2(a).
 

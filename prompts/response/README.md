@@ -22,7 +22,7 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 | 1d | `WS-06.md` | Opus @ high | `ws06/v0.5` | WS-03, WS-11 merged | 9 |
 | 1d | `WS-07.md` | Sonnet @ medium | `ws07/v1.3` | WS-11 merged | 2 |
 | 2 | `WS-02.md` | Sonnet @ high | `ws02/v1.7.1` | wave 1 merged | 1 + new kinds |
-| 2 | `WS-01.md` (ConOps) | Sonnet @ medium | `ws01/conops-v0.10` | wave 1 merged | 3 |
+| 2 | `WS-01.md` (ConOps) | Sonnet @ medium | `ws01/conops-v0.11` | wave 1 merged | 3 |
 | 2 | `WS-09.md` | Sonnet @ high | `ws09/v0.4` | wave 1 merged | ≥ 9 |
 | 3 | `WS-10.md` | Opus @ high | `ws10/vv-v0.2` | wave 2 merged | 4 |
 | then | `WS-10.md` §B readiness sweep (#197 part B), close-out #359 | Sonnet @ medium | none | wave 3 merged | — |
