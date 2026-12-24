@@ -11,12 +11,12 @@ First-pass Core/Full tier list (WS-01 reform, 2026-11-30). Owners confirm in the
 | WS-06 | 82 | 76 | 6 | approved v0.4 (2026-12-04) |
 | WS-07 | 67 | 64 | 3 | approved v1.2 |
 | WS-08a | 46 | 45 | 1 | approved v0.6 (2026-12-07) |
-| WS-08b | 36 | 29 | 7 | approved v0.8 (Sean 2026-12-10, #254; v0.7 2026-12-07) |
+| WS-08b | 40 | 33 | 7 | draft v0.9 (2026-12-24, #570; v0.8 approved 2026-12-10, #254) |
 | WS-08c | 27 | 27 | 0 | approved v0.4 (Sean 2026-12-10, P-08c-S1 via PR #100; v0.3 #453) |
 | WS-11 | 82 | 77 | 5 | approved v0.6 (2026-12-04) |
 | WS-09 | 105 | 88 | 17 | approved v0.3 (Sean, 2026-12-08) (tiered by the owner; rows in the spec) |
 | WS-10 | 18 | 16 | 2 | approved v0.1 (Sean, 2026-12-09) (tiered by the owner; rows in the spec) |
-| **Total** | **849** | **786** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (approved 2026-12-10). WS-02 v1.7 +1 Core (ARC-073, 2026-12-15). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
+| **Total** | **853** | **790** | **63** | Re-run from the spec headers 2026-12-07 (ConOps v0.7, #134); WS-05 v0.7 landed on main (#330) and v0.8 approved (#336) 2026-12-07. WS-10 v0.1 added 2026-12-08. WS-08c v0.3 +5 Core (approved 2026-12-10). WS-02 v1.7 +1 Core (ARC-073, 2026-12-15). Rows exclude retired IDs (GOV-063, WLD-038, FRC-039) |
 
 **Expected Core growth from D-19/D-20 (WS-01 #350, 2026-12-09; estimates [D], exact counts come with each revision, recount in #359):** WS-05 0–1 (two hulls join the Core content tranche, 26 → 28; RND rows reworded); WS-08b +3 to +5 (crewed missions, habitat occupancy, `CrewedMilestone`, crew loss, two `spc.*` kinds); WS-08a +1 Core (`Setting.playable`), +1 Full (every nation-state playable, split from WLD-005); WS-04 0–1; WS-06 0–1; WS-09 0–1; WS-10 +1 to +2 (VV-051 Full → Core, crewed-flight band); WS-02 0 (registration); WS-11 0. Total about +6 to +12 Core, +1 Full. ConOps SYS rows: 12, unchanged (SYS-001 reworded).
 
@@ -666,7 +666,7 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 
 ## WS-08b
 
-36 rows. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1). v0.7 (2026-12-07): new WLD-108 (`spc.*` notifications, P-08b-U1) Core; tiering otherwise unchanged.
+40 rows. **v0.9 draft** (2026-12-24): new Core WLD-109–112 (crewed spaceflight, D-19); WLD-094, 098, 108 changed, tiers unchanged. Confirmed v0.6 (2026-11-30); the spec is the source of truth. WLD-057, WLD-058 and WLD-074–092 moved to WS-08c (P-08b-R1). v0.7 (2026-12-07): new WLD-108 (`spc.*` notifications, P-08b-U1) Core; tiering otherwise unchanged.
 
 | ID | Section | Requirement (first 100 chars) | Tier | Note |
 |---|---|---|---|---|
@@ -705,7 +705,11 @@ Approved v1.2 (WS-07 response session, Sean, 2026-12-07). 67 rows: Core 64 · Fu
 | WLD-104 | 5. Requirements | Debris follows §4.9.7. | Full | Debris |
 | WLD-105 | 5. Requirements | Hazards hit units and facilities, and debris kills feed debris. | Full | Debris hazards |
 | WLD-106 | 5. Requirements | The skyhook lift follows §4.9.1. | Full | Skyhook |
-| WLD-108 | 5. Requirements | The §3.6 `spc.*` notifications are raised through the WS-02 contract, edge-triggered where stated. | Core | New v0.7 (P-08b-U1); WLD-107 is WS-08c's |
+| WLD-108 | 5. Requirements | The §3.6 `spc.*` notifications are raised through the WS-02 contract, edge-triggered where stated. | Core | New v0.7 (P-08b-U1); WLD-107 is WS-08c's; eight kinds in v0.9 |
+| WLD-109 | 5. Requirements | Crewed missions use the ordinary `Launch` order, need a round-trip plan or a habitat at the destination, and come home. | Core | New v0.9 (D-19, P-08b-R2) |
+| WLD-110 | 5. Requirements | A habitat is occupied while a crewed spacecraft of its owner is docked; supply need counts the docked crew. | Core | New v0.9 (D-19) |
+| WLD-111 | 5. Requirements | `CrewedMilestone` is emitted once per polity and kind, with world-firsts marked. | Core | New v0.9 (D-19); G2 landing band reads it |
+| WLD-112 | 5. Requirements | Crew loss is reported for a lost crewed mission and for a crew that cannot return. | Core | New v0.9 (D-19) |
 
 ## WS-08c
 

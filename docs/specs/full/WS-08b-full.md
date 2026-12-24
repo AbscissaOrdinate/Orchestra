@@ -1,5 +1,5 @@
 # WS-08b — Full annex
-Status: Annex to WS-08b Draft v0.6 · Owner: WS-08b · Last updated: 2026-11-30
+Status: Annex to WS-08b Draft v0.9 · Owner: WS-08b · Last updated: 2026-12-24
 
 Full-tier behavior moved out of `docs/specs/WS-08b-space.md` (D-14). The main file keeps every requirement row (WLD-100–106 are Full, SHOULD), §1, §3 interfaces at full shape, and a pointer plus the Core default for each section here. Section numbers match the main file. Excluded from the Project sync; Claude Code sessions porting Full behavior read this file. Text is unchanged from v0.5 except where marked.
 
@@ -17,9 +17,13 @@ v0.6: the debris half-life clause of WLD-098(b) is merged into WLD-104 (D in Low
 
 **4.9.9 Facility strength, damage and repair (P-08-C1).** Each completed facility has strength s ∈ [0, 1] (`Tracked`; terms `repair`, `combat`, `debris`).
 - **`facility_view`.** Staying power S_f = `stay_s0`·(mass_full/`stay_m0_t`)^`stay_exp`: 2.0 standard hits at 10 t, rising by √2 per doubling of mass [D]. `mass_t` = mass_full·s; `signature` from params; `orbit_regime` = the node's regime; `target_class` = `facility`; no layers in the MVP. A facility under construction is not a target.
-- **Damage (R6b).** For each record in resolution order and each `FacilityResult`: s ← max(0, s − d_damage) (term `combat`). A record for a facility already destroyed this tick is ignored. WS-07's `FacilityResult.destroyed` is advisory: WS-08b decides destruction from s = 0. Hazard hits then apply s ← max(0, s − ds) (term `debris`). If s = 0 the facility is destroyed: it is removed from `facilities`, its stock and crew are lost (event; no population effect in the MVP [D]), an Extract facility releases its deposit (OQ-S3: destruction frees it; WS-08c clears `owner` from the next R2), and cargo missions bound for it end `Lost` on arrival.
-- **Partial damage.** Extract rate, Depot capacity and Habitat crew capacity scale with s; stock above the new capacity and crew above ⌊crew·s⌋ are lost (event). `Resupply` refill per tick is multiplied by s. `Sensor` works while the facility exists. Supply need keeps the full mass (§4.9.4).
+- **Damage (R6b).** For each record in resolution order and each `FacilityResult`: s ← max(0, s − d_damage) (term `combat`). A record for a facility already destroyed this tick is ignored. WS-07's `FacilityResult.destroyed` is advisory: WS-08b decides destruction from s = 0. Hazard hits then apply s ← max(0, s − ds) (term `debris`). If s = 0 the facility is destroyed: it is removed from `facilities`, its stock is lost (event), docked crew follows main §4.9.10 (v0.9), an Extract facility releases its deposit (OQ-S3: destruction frees it; WS-08c clears `owner` from the next R2), and cargo missions bound for it end `Lost` on arrival.
+- **Partial damage.** Extract rate, Depot capacity and Habitat crew capacity scale with s; stock above the new capacity is lost (event); docked crew above ⌊crew·s⌋ draws no supply (v0.9: facilities hold no crew). `Resupply` refill per tick is multiplied by s. `Sensor` works while the facility exists. Supply need keeps the full mass (§4.9.4).
 - **Repair (R6b, after damage and hazards).** For a facility that took no combat or debris damage in this R6b: s ← min(1, s + `repair_per_month`·supply_fraction) (term `repair`; 0.02 per month at full supply [D, provisional]).
 - **Debris from a destroyed facility** is the `(node, mass_t)` entry WS-07 puts in its record, with `mass_t` from `facility_view` at stage start. A facility damaged and then destroyed within one tick over-counts its debris by at most the damage already taken [D, accepted].
 
 v0.6: a destroyed extractor releases its deposit by leaving `space.facilities`; WS-08c clears the deposit's `owner` in the next R2 (single writer, WS-08c §4.6). WS-08b no longer writes `resources`.
+
+## 4.9.10 Crewed spaceflight: Full candidates (v0.9, D-19)
+
+No requirement rows yet. Candidates: crew rotation and tour length; return flights with a draw, transit time and window; life-support detail; self-sufficient bases; EVA; named crews; an astronaut class (WS-11); science and resource payoffs; prestige → affinity (WS-06); crewed spacecraft as combat targets. Also the OQ-S9 idea, a prestige impulse for the first visit to each kind of body: it needs a record per body class, a `CrewedKind`-like value for uncrewed visits, a WS-04 weight and a cap on the total.
