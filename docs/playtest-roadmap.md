@@ -85,6 +85,7 @@ PT-0 is cheap and early, and it tests the loops: are the fiscal and political di
     - **Commands:** `show <screen>`, order entry, `why <var>` (explain API, SYS-004), `advance [n | interrupt]`, `delegate`, `note`, `save`.
     - **Logging:** the Recorder (ARC-111) plus the `note` stream give the §1 evidence.
     - **Sign-off:** WS-09 signs off the text mapping as one P-09 row.
+11a. **Read-only HTML views** (proposed 2026-12-24 at Sean's request; P-09-R10, P-02-R8; POAM #711–#714). `orchestra play --dash <dir>` writes the console's screens as one self-refreshing HTML page beside the terminal, from the same own-and-public data, with no orders taken from the page. Tier A (headline strip, S-TRS-1 with series, S-GOV-1, S-DSK-1, S-DSK-2, breakdown annex) is the PT-1 target; Tier B adds S-TRS-2/3, S-GOV-3, S-RND-1/2, S-DSK-4. Reason: in PT-0, orders and state stayed in the terminal and were hard to read (`prototypes/playtest/FINDINGS.md` Q2). Applies only once WS-09 and WS-02 accept the rows.
 12. **Play** the three scripts again, plus one 1955–2000 long run with delegation allowed. Then survey and triage, as in steps 3–4.
 
 ### PT-2: UI playtest

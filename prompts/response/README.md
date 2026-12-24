@@ -22,14 +22,14 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 | 1d | `WS-06.md` | Opus @ high | `ws06/v0.5` | WS-03, WS-11 merged | 9 |
 | 1d | `WS-07.md` | Sonnet @ medium | `ws07/v1.3` | WS-11 merged | 2 |
 | 2 | `WS-02.md` | Sonnet @ high | `ws02/v1.7.1` | wave 1 merged | 1 + new kinds |
-| 2 | `WS-01.md` (ConOps) | Sonnet @ medium | `ws01/conops-v0.10` | wave 1 merged | 3 |
+| 2 | `WS-01.md` (ConOps) | Sonnet @ medium | `ws01/conops-v0.11` | wave 1 merged | 3 |
 | 2 | `WS-09.md` | Sonnet @ high | `ws09/v0.4` | wave 1 merged | ≥ 9 |
 | 3 | `WS-10.md` | Opus @ high | `ws10/vv-v0.2` | wave 2 merged | 4 |
 | then | `WS-10.md` §B readiness sweep (#197 part B), close-out #359 | Sonnet @ medium | none | wave 3 merged | — |
 
 **Dependency check of the order.** It holds as given. Two notes: (a) #545 says the six logistics companions wait for #544 (WS-11), but WS-08c (1a) and WS-03 (1c) can apply theirs first, because the Sean-approved proposal fixes the interface; (b) #541 (truck reach, fixtures L7/L8 fail) is a Claude Code prototype session to run before 1d. If it isn't done, WS-11 starts `truck_reach` at 300–500 km by doctrine (proposal §9).
 
-**Sean's actions that gate steps:** finish PT-0.1 (#466: S-A is played; commit its log, then S-B and S-C) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102). PRs #101–#103 are open drafts, none merged.
+**Sean's actions that gate steps:** finish PT-0.1 (#466: S-A is played and its log is committed, going to #102's branch in PR #118; then S-B and S-C) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102). PRs #101–#103 are open drafts, none merged.
 
 ## 2. Decision packet
 

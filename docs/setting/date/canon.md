@@ -1,5 +1,7 @@
 # Expanded DATE World — Canon, 1945–1955 back-history and 1955 start
-Status: Draft v0.3 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-12-07
+Status: Draft v0.4 · Parent: WS-08a (`docs/specs/WS-08a-setting-map.md`), ADR-0003 · Last updated: 2026-12-24
+
+**v0.4 (2026-12-24, POAM #28, #710):** first ODIN check (OQ-C1, in part): F-8's source now lists the roles confirmed against ODIN captures; no fact, polity or hook changed. Four divergences wait on Sean (POAM #715).
 
 **v0.3 (WS-08a v0.6, P-08a-R3, D-17a):** the default AI high-fidelity list is eight polities in priority order, and a default game has the player + 5 (§4.1); no other change.
 
@@ -32,9 +34,9 @@ An event hook (§6) is tagged [DATE] only if DATE itself gives its date (F-2, F-
 | F-5 | Belesia is a young democracy whose independence from colonial rule was turbulent | [V] DATE Indo-Pacific overview |
 | F-6 | Himaldesh is a nonaligned, nuclear-armed democracy; Bagansait is led by a military junta | [V] DATE overviews |
 | F-7 | Olvana is a communist would-be regional hegemon with the region's largest military, and has disputed territory with South Torbia | [V] DATE Olvana overview; DATE OPORD |
-| F-8 | Present-day roles of the other DATE polities (Atropia, Gorgas, Limaria, Pirtuni, Ariana, Nyumba, Kujenga, Amari, Ziwa, Fanu Rai, Volcani Tura) as listed in §4.1, and South Torbia's standing among the wealthiest economies | [V] Volcani Tura (DATE); the rest [R], from secondary summaries |
+| F-8 | Present-day roles of the other DATE polities (Atropia, Gorgas, Limaria, Pirtuni, Ariana, Nyumba, Kujenga, Amari, Ziwa, Fanu Rai, Volcani Tura) as listed in §4.1, and South Torbia's standing among the wealthiest economies | [V] Atropia, Gorgas, Limaria, Pirtuni, Ariana, Nyumba (failed state only) (ODIN, 2026-08-08 captures, below); [V] Volcani Tura (DATE); the rest [R], from secondary summaries |
 
-The DATE source is the Australian Army's DATE site (date.army.gov.au) and its published country studies and operation orders. The TRADOC ODIN knowledge base could not be reached when this was written (OQ-C1).
+The DATE source is the Australian Army's DATE site (date.army.gov.au) and its published country studies and operation orders. The TRADOC ODIN knowledge base could not be reached when this was written (OQ-C1). In December 2026 Sean saved 13 ODIN pages from Internet Archive captures of 2026-08-08, including [Eurasia Overview](https://web.archive.org/web/20260808041826/https://odin.t2com.army.mil/DATE/53cceeeeb9ae5c0c9a70f218360aa3d1), [Caucasus Events](https://web.archive.org/web/20260808042245/https://odin.t2com.army.mil/DATE/70a1365f807aba8ba12962f97306ef66), [Summary Ariana](https://web.archive.org/web/20260808042005/https://odin.t2com.army.mil/DATE/3931d37a272ed109b5ccbb41c1d61435), [Summary Pirtuni](https://web.archive.org/web/20260808042234/https://odin.t2com.army.mil/DATE/59b45669e7d64ae3c4d477ae9ed05792), [Summary Arnland](https://web.archive.org/web/20260808042217/https://odin.t2com.army.mil/DATE/0ca271ddbfcc17473ca6e133f5aefcd6), [Political Limaria](https://web.archive.org/web/20260808041615/https://odin.t2com.army.mil/DATE/0c02fd34dcd987ff3d66befb78f483dd) and [Economic Nyumba](https://web.archive.org/web/20260808041508/https://odin.t2com.army.mil/DATE/7441b4549492a76023a5d05aab119df3). They confirm the F-8 roles marked [V] above and Arnland's DATE role (§4.1), and contradict none; the other [R] facts are not covered (POAM #28). The pages carry no distribution statement, so no ODIN flag or map enters content (WLD-018).
 
 **Projection rule.** DATE describes a near-present world, which is treated as *one plausible 2020s outcome* of the game. In 1955 many DATE polities are not yet sovereign. They exist from tick 0 as **subjects**: constituent republics, colonies, protectorates, trust territories, a condominium or a commonwealth. Independence changes a relation and creates no new polity (WS-08a D2). The same holds for colonies that were directly held in the first draft: they start as **latent colonial polities**, subjects of their metropole (§4.2; D-5). DATE events dated after 1955 are **event hooks** (§6), not start state.
 
@@ -243,6 +245,6 @@ The **G2** column marks hooks that WS-10 can use as gate-G2 calibration targets 
 
 | ID | Question |
 |---|---|
-| OQ-C1 | Open: Sean to attach saved ODIN pages (Internet Archive), then verify the DATE facts tagged [R] (European footprints, Bothnia's analog, Gabal on Palawan, Khorathidin's footprint) against ODIN when it is reachable, and adjust §5. |
+| OQ-C1 | Partly answered 2026-12-24 (v0.4, POAM #28; divergences #715). Open: Sean to attach saved ODIN pages (Internet Archive), then verify the DATE facts tagged [R] (European footprints, Bothnia's analog, Gabal on Palawan, Khorathidin's footprint) against ODIN when it is reachable, and adjust §5. |
 | OQ-C2 | **Closed (accepted 2026-11-27):** keep the legacy OE names. Legacy OE names (Atlantica, Krasnovia, Centralia, Attica, Ellisia; Pineland as a region alias) come from Army training environments whose release status is less clearly documented than DATE's Distribution A [R]. Only names are used. Confirm this is acceptable, or swap them for originals by data edit. In the legacy material Atlantica was a Cold War adversary; its role here is reassigned. |
 | OQ-C3 | Mojavia and Parumphia are unused and held in reserve for splitting a composite later, such as Centralia. |

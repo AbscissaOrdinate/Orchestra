@@ -2,12 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Status | Baseline v0.9 (WS-01, 2026-12-15, #462: playtest order in §10, D1 decided by Sean 2026-12-10, #297). v0.8 (D-19, D-20) approved by Sean 2026-12-09 with WS-01's recommendations as defaults (POAM #354). v0.9 is a §10 text change only: no requirement, tier or scope changes |
+| Status | Baseline v0.10 (WS-01, 2026-12-24: §10 order brought to current state; text only). v0.9 (WS-01, 2026-12-15, #462: playtest order in §10, D1 decided by Sean 2026-12-10, #297). v0.8 (D-19, D-20) approved by Sean 2026-12-09 with WS-01's recommendations as defaults (POAM #354). v0.9 is a §10 text change only: no requirement, tier or scope changes |
 | Owner | Sean |
 | Workstream | WS-01 |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-24 |
 
 This is the top-level design document. Workstream specs (`docs/specs/`) derive from it and trace back to the `SYS-` requirements in §9. If a spec conflicts with this document, this document wins until it is formally revised (see `CLAUDE.md`).
+
+**v0.10 (2026-12-24, WS-01, branch `claude/project-thread-9a1sqw`, POAM #710):** §10 order brought to current state, at Sean's direction (2026-12-22): PT-0 played, PT-0.1 in test, M4f–M4h merged, the 2026-12-24 response cycle (`prompts/response/README.md`, #351) replaces the crewed wave plan; records the #472 lever approval (with the R7 and R8 amendments) and its WS-03/WS-04 review; names the proposed read-only HTML views for PT-1 (P-09-R10, P-02-R8). No requirement, tier or scope changes.
 
 **v0.9 (2026-12-15, WS-01, branch `ws01/m4-plan`, POAM #462, #490):** §10 records the playtest order from `docs/playtest-roadmap.md` §3 (Sean decided D1 on 2026-12-10, #297): PT-0/PT-1/PT-2 are inserted before M5-rest, G1 and M7. M4f–M4h do not wait on #351–#353. No other section changes.
 
@@ -211,10 +213,12 @@ All `SYS-` rows are Core.
 | WS-11 | Force design, manpower, basing, munitions, strategic forces | Design → prototype → code |
 | WS-12 | Nonstate actors and covert action (Full; no spec until after M8) | Design → code |
 
-**Order from here (v0.9, D1 decided by Sean 2026-12-10, #297; roadmap `docs/playtest-roadmap.md` §3):** response waves → PT-0 (the prototype playtest, in parallel with the WS-10 gates) → M4f/M4g/M4h → M2 freeze → M5-lite + M6-lite (player path) + the `orchestra play` console → **PT-1** → M5 rest (macro polities, AI) → G1 → M6 rest → G2 → M7 → **PT-2** → M8. WS-10 runs throughout; WS-12 starts after M8.
+**Order from here (v0.10, 2026-12-24; D1 decided by Sean 2026-12-10, #297; roadmap `docs/playtest-roadmap.md` §3):** PT-0 (played) → **PT-0.1** (S-A played; S-B and S-C next, #466; then re-triage #467), in parallel with M4f/M4g/M4h (merged; M4h closes on the reference-machine run, #524) and the 2026-12-24 response cycle (steps 1a–1d → wave 2 → wave 3) → M2 freeze → M5-lite + M6-lite (player path) + the `orchestra play` console (read-only HTML views proposed, P-09-R10, P-02-R8) → **PT-1** → M5 rest (macro polities, AI) → G1 → M6 rest → G2 → M7 → **PT-2** → M8. WS-10 runs throughout; WS-12 starts after M8.
 
-- **Response waves** are the D-19/D-20 ripple waves (`prompts/response/crewed-playable.md`, #351), WS-10 v0.2 (#352) and the WS-10 readiness sweep (#197 part B, #353).
-- **M4f–M4h do not wait on #351–#353.** They have no WS-02 dependency; the `spc.*` kinds register later in the A-letter wave (IDs 430–439) as a table addition. M4g and M4h use WS-02 v1.7 once Sean approves it (#495, #496).
+- **Response cycle** (#351): one prompt and one revision per spec for every open ledger row, in `prompts/response/README.md` (it replaces the D-19/D-20 crewed wave plan, now in `prompts/archive/response-2026-12/`). Step 1c (WS-03, WS-04) waits on the PT-0.1 re-triage (#467). Wave 3 is WS-10 v0.2 (#352), then the WS-10 readiness sweep (#197 part B).
+- **Where things stand (2026-12-24):** PT-0 has been played (S-A in part); PT-0.1's S-A has been played, with S-B and S-C to follow before the re-triage (#467). M4f, M4g and M4h are merged (WS-02 v1.7, approved 2026-12-22, #496).
+- **Tax and regulation levers:** P-03-R5–R10, P-04-R13 and P-09-R4 are approved by Sean (2026-12-22, with both amendments 2026-12-24, #472): R8's industry externality grows with the industry share only while `reg_g < r0_g`, and R7's top bracket (a rate just above 80%) starts near 21× the mean wage (1955 statute). They are applied only after a WS-03 and WS-04 review (step 1c).
+- **Read-only HTML views (proposed, P-09-R10, P-02-R8):** `orchestra play --dash <dir>` writes the PT-1 screens as a self-refreshing HTML page beside the console, from the same own-and-public data the console shows. They join PT-1 only once WS-09 and WS-02 accept the rows.
 - **Cost and risk (roadmap §3):** G1 moves later by the size of M6-lite. Single-polity play cannot show multi-polity loops; G1 and G2 still catch those.
 - **Milestones:** PT0, PT1 and PT2 are in the POAM milestone table with their exit criteria.
 
