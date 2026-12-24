@@ -587,6 +587,54 @@ fn wld_078_composition_rules_match_real_bodies() {
     assert_eq!(deposits.reserve_scale(10.0 * knee), 10.0 * knee.powi(3));
 }
 
+/// WLD-078: content whose candidate bound exceeds `max_candidates` fails with one error naming both.
+#[test]
+fn wld_078_candidate_bound_over_the_maximum_fails_to_load() {
+    let dir = fixture(&real_root(), "wld_078_bound");
+    edit(
+        &dir,
+        "core/resources/body_deposits.ron",
+        "max_candidates: 100",
+        "max_candidates: 99",
+    );
+    let errs = errors(&dir);
+    assert_eq!(errs.len(), 1, "{errs:#?}");
+    assert!(
+        errs[0].contains("bound 100 exceeds max_candidates 99"),
+        "{errs:?}"
+    );
+}
+
+/// WS-08c v0.5 loader checks: each bad value is its own error.
+#[test]
+fn wld_057_and_075_bad_detection_knee_and_base_values_fail_to_load() {
+    let dir = fixture(&real_root(), "wld_v05_bad_values");
+    for (file, from, to) in [
+        ("surveys.ron", "gen.vulcanoid", "gen.nothing"),
+        (
+            "body_deposits.ron",
+            "composition_knee_km: 1.5",
+            "composition_knee_km: 0.0",
+        ),
+        (
+            "strategic.ron",
+            "units_per_gdp_base: 2.0e-4",
+            "units_per_gdp_base: -1.0",
+        ),
+    ] {
+        edit(&dir, &format!("core/resources/{file}"), from, to);
+    }
+    let errs = errors(&dir);
+    for want in [
+        "unknown generation class",
+        "composition_knee_km",
+        "gen.nothing",
+    ] {
+        assert!(errs.iter().any(|e| e.contains(want)), "{want}: {errs:#?}");
+    }
+    assert_eq!(errs.len(), 3, "{errs:#?}");
+}
+
 /// WLD-057 (P-08c-S3): with one tier-1 telescopic survey a year, each template body discovered after
 /// the start is found over 10 years early in at most 1 world in 4; detection falls with distance and
 /// rises with size and tier.
@@ -614,6 +662,24 @@ fn wld_057_telescopic_detection_distance() {
         late += 1;
     }
     assert!(late >= 2, "Chiron and Chariklo must be checked");
+    // p = 1 − exp(−(D/D50)²), with composition, class and minimum-distance factors.
+    let factor = d
+        .composition
+        .iter()
+        .find(|(c, _)| *c == sim_core::content::space::Composition::Stony);
+    let class = &d.by_class[0];
+    let (r, diameter) = (1.1, 3.0);
+    assert!((r - 1.0f64).abs() < d.min_delta_au);
+    let d50 = d.d50_km[0] * factor.unwrap().1 * class.1 * r * d.min_delta_au
+        / (d.ref_au * (d.ref_au - 1.0));
+    let got = d.p_discover(
+        1,
+        diameter,
+        sim_core::content::space::Composition::Stony,
+        Some(&class.0),
+        r,
+    );
+    assert!((got - (1.0 - (-(diameter / d50).powi(2)).exp())).abs() < 1e-12);
     let comp = sim_core::content::space::Composition::Icy;
     let p = |tier, d_km, r| d.p_discover(tier, d_km, comp, None, r);
     assert!(p(1, 50.0, 2.7) > p(1, 50.0, 5.2) && p(1, 50.0, 5.2) > p(1, 50.0, 15.0));

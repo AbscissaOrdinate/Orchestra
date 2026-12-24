@@ -29,7 +29,7 @@ SizeClasses(
     dry_fraction: 0.001,
     // Location qualifiers: base difficulty multiplier and the WS-05 capability flag needed to discover or develop.
     qualifiers: [
-        Qualifier(id: "offshore", difficulty: 2.0, requires: Some("cap.offshore")),   // e.g. North Sea: found 1969, first oil 1975 [R]
+        Qualifier(id: "offshore", difficulty: 2.0, requires: Some("cap.offshore")),   // shelf fields in calmer water
         Qualifier(id: "arctic",   difficulty: 2.5, requires: Some("cap.arctic")),
         // Rough water far offshore (North Sea): waits for the second offshore generation (WS-08c §4.4, POAM #201).
         Qualifier(id: "harsh",    difficulty: 2.0, requires: Some("cap.arctic")),

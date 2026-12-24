@@ -4,7 +4,7 @@
 //            StrategicFeed { tag } (strategic self-sufficiency per strategic.ron tag, to WS-05/WS-11; WS-08c §4.13) ·
 //            Propellant (in-space ISRU, §4.9).
 // v0.3 (WS-08c): gdp_demand_share = share of 1955 capacity met by GDP-driven demand (the rest comes from tagged
-// programs and the industrial base, §4.5, §4.13); outage = per-deposit supply-outage rule (§4.14), None = no outages.
+// programs and the industrial base, §4.5, §4.13; a floor where the tag has a civilian base term); outage = per-deposit supply-outage rule (§4.14), None = no outages.
 // Names are what the player sees.
 // Prices are 1955 world prices in reference currency (RC = WS-03 world unit at 1955 PPP), billions per unit.
 // Values are [D] calibration starting points unless tagged; the M2(d) prototype tunes them (prototypes/ws08b-sol/README.md).

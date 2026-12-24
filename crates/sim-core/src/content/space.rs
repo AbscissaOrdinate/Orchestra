@@ -763,6 +763,23 @@ pub fn validate_resources(r: &ResourceFiles, errs: &mut Vec<String>) {
             errs,
         );
     }
+    let d = r.body_deposits;
+    let per_composition = d
+        .by_composition
+        .iter()
+        .map(|(c, ..)| d.by_composition.iter().filter(|x| x.0 == *c).count())
+        .max()
+        .unwrap_or(0);
+    let generated: usize = r
+        .gen_rules
+        .map_or(0, |g| g.classes.iter().map(|c| c.max as usize).sum());
+    let bound = d.by_body.len() + per_composition * generated;
+    if bound > d.max_candidates as usize {
+        errs.push(format!(
+            "core/resources/body_deposits.ron: candidate bound {bound} exceeds max_candidates {}",
+            d.max_candidates
+        ));
+    }
     for s in r.surveys {
         let f = format!("core/resources/surveys.ron: {}", s.id);
         if !pos(s.sigma_size) || s.sigma_cost.is_some_and(|c| !pos(c)) {

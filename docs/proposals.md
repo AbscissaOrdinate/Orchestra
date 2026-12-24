@@ -513,7 +513,7 @@ Issued by WS-01 (letter R), on top of the operational logistics rows (PR #113).
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
 | P-02-K3 | WS-08c | WS-02 §5, ARC-090 | Three strategic tags and a `v_res_full` `Tracked` per polity (`resources` snapshot ≈ 115 → 144 kB); FYI synthetic unit variable `fuel` renamed `fuel_state` | proposed | `docs/specs/WS-08c-resources.md` §8.5 (v0.5) | #580 |
-| P-05-K3 | WS-08c | WS-05 §6.3 flag table | Text: `cap.offshore` gates 7 offshore tags; `cap.arctic` also gates the 2 `harsh` (North Sea) tags | proposed | `docs/specs/WS-08c-resources.md` §8.5 (v0.5) | #581 |
+| P-05-K3 | WS-08c | WS-05 §6.3 flag table | Text: `cap.offshore` gates 7 offshore tags; `cap.arctic` also gates the 2 `harsh` (North Sea) tags (5 in all; the table says 3) | proposed | `docs/specs/WS-08c-resources.md` §8.5 (v0.5) | #581 |
 | P-11-K2 | WS-08c | WS-11 supply (with P-11-R5) | `units_per_rc` assumes all O&S spend is tagged; WS-11 content names the `fuel` tag (ARC-010); the min(1, ss_fuel / 0.3) cap is WS-11's | proposed | `docs/specs/WS-08c-resources.md` §8.5 (v0.5) | #582 |
 
 ## Conflicts

@@ -301,7 +301,7 @@ Dates are left TBD on purpose: at about 10 hours a week with AI-assisted coding,
 | 580 | WS-02 owner answers P-08c K3: P-02-K3 (third strategic tag and `v_res_full` memory; synthetic feed variables 2 → 3) | WS-02 owner | ☐ |
 | 581 | WS-05 owner answers P-05-K3 (text: offshore and arctic tag counts) | WS-05 owner | ☐ |
 | 582 | WS-11 owner answers P-11-K2 with P-11-R5 (what spend is tagged `fuel`; content names the tag; the forces cap) (with #544) | WS-11 owner | ☐ |
-| 583 | Sean: re-approve WS-08c **Draft v0.5** (Core rows changed: WLD-057, 074, 075, 078, 091, 120, 121, 122), incl. D_c = 1.5 km linear instead of the suggested area law, North Sea on `cap.arctic`, and `fuel` with s = 0.2 and a price-elastic civilian base | Sean | ☐ |
+| 583 | Sean: re-approve WS-08c **Draft v0.5** (Core rows changed: WLD-057, 074, 075, 078, 081, 091, 120, 121, 122), incl. D_c = 1.5 km linear instead of the suggested area law, North Sea on `cap.arctic`, and `fuel` with s = 0.2 and a price-elastic civilian base | Sean | ☐ |
 | 584 | M2(d), with #25: WS-08c §7.2 items 12 (fuel calibration, 1955 transient, S11 embargo variant) and 13 (North Sea discovery dates, incl. the AI's 10-year survey cadence) | WS-08c owner | ☐ |
 
 ## Pending decisions (Sean)
