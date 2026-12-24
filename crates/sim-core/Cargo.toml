@@ -31,6 +31,10 @@ unused_dependencies = "allow"
 stubs = []
 # Test-only (ARC-044): `Lazy` also stores every breakdown inline, to compare with the replay.
 lazy-inline = []
+# `orchestra bench --synthetic` (ARC-090): the stubs plus a Core-scale load in the stub block. A
+# release build with it is timed like a real release build, so it leaves out the debug and test
+# checks (ARC-023, 033, 035). Never turn it on for the other tests, the fixtures or ARC-060.
+bench = ["stubs"]
 
 [dev-dependencies]
 sim-core = { path = ".", features = ["stubs"] }

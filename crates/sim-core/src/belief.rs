@@ -293,7 +293,10 @@ impl<'a> BeliefsWriter<'a> {
     /// builds (ARC-025). WS-05's hook arrives in M5; until then only the test stub calls it.
     #[cfg_attr(not(any(test, feature = "stubs")), allow(dead_code))]
     pub(crate) fn set(&mut self, polity: PolityId, s: SubjectIdx, belief: Option<Belief>) {
-        #[cfg(any(debug_assertions, test, feature = "stubs"))]
+        #[cfg(any(
+            debug_assertions,
+            all(any(test, feature = "stubs"), not(feature = "bench"))
+        ))]
         if let Some(own) = &self.own {
             assert!(
                 own.iter().any(|&(lo, hi)| (lo..hi).contains(&s.0)),

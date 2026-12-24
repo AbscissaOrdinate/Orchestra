@@ -1,6 +1,7 @@
-//! `orchestra`: the headless CLI (WS-02 §3.9). `run`, `validate` and `batch` (M4f, ARC-070/071);
-//! `replay`, `export`, `explain` and `bench` follow in later increments.
+//! `orchestra`: the headless CLI (WS-02 §3.9). `run`, `validate` and `batch` (M4f, ARC-070/071) and
+//! `bench` (M4h, ARC-090/091); `replay`, `export` and `explain` follow in later increments.
 mod batch;
+mod bench;
 
 use clap::{Args, Parser, Subcommand};
 use sim_core::{
@@ -27,6 +28,8 @@ enum Command {
     Run(RunArgs),
     /// N independent runs summarized as JSON (identical for any thread count).
     Batch(batch::BatchArgs),
+    /// Time ticks and stages and measure a snapshot; fails only over a given limit.
+    Bench(bench::BenchArgs),
 }
 
 /// Where the content is and which scenario to load; shared by every command that loads content.
@@ -76,6 +79,7 @@ fn main() {
         Command::Validate(a) => validate(a),
         Command::Run(a) => run(a),
         Command::Batch(a) => batch::batch(a),
+        Command::Bench(a) => bench::bench(a),
     };
     if let Err(e) = result {
         eprintln!("error: {e}");
@@ -84,8 +88,8 @@ fn main() {
 }
 
 /// Loads and validates the scenario; every content error is in the message (ARC-051).
-pub fn load(a: &ContentArgs) -> Result<Content, String> {
-    Content::load(&a.content, &a.scenario).map_err(|e| e.to_string())
+pub fn load(content: &Path, scenario: &str) -> Result<Content, String> {
+    Content::load(content, scenario).map_err(|e| e.to_string())
 }
 
 /// The `PolityId` of content ID `id`, if given (`--player`).
@@ -99,7 +103,7 @@ pub fn player(content: &Content, id: Option<&str>) -> Result<Option<PolityId>, S
 }
 
 fn validate(a: ValidateArgs) -> Result<(), String> {
-    let content = load(&a.content)?;
+    let content = load(&a.content.content, &a.content.scenario)?;
     println!(
         "ok: {} ({} polities, content hash {})",
         a.content.scenario,
@@ -110,7 +114,7 @@ fn validate(a: ValidateArgs) -> Result<(), String> {
 }
 
 fn run(a: RunArgs) -> Result<(), String> {
-    let content = load(&a.content)?;
+    let content = load(&a.content.content, &a.content.scenario)?;
     let player = player(&content, a.player.as_deref())?;
     let world = worldgen_for(&content, a.seed, player).map_err(|e| e.to_string())?;
     let config = HistoryConfig {

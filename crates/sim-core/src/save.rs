@@ -120,6 +120,13 @@ pub fn state_hash(world: &World) -> Hash {
     *blake3::hash(&postcard::to_stdvec(world).expect("World serializes")).as_bytes()
 }
 
+/// Postcard bytes of `world` (one snapshot, WS-02 §5), and of its beliefs alone.
+pub fn snapshot_size(world: &World) -> (usize, usize) {
+    let all = postcard::to_stdvec(world).expect("World serializes");
+    let beliefs = postcard::to_stdvec(world.beliefs()).expect("beliefs serialize");
+    (all.len(), beliefs.len())
+}
+
 pub fn hash_hex(h: &Hash) -> String {
     blake3::Hash::from_bytes(*h).to_hex().to_string()
 }

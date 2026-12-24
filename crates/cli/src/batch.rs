@@ -44,7 +44,7 @@ pub fn batch(a: BatchArgs) -> Result<(), String> {
     if a.runs == 0 {
         return Err("--runs must be at least 1".into());
     }
-    let content = load(&a.content)?;
+    let content = load(&a.content.content, &a.content.scenario)?;
     let player = player(&content, a.player.as_deref())?;
     let at = sample_ticks(&a.at, a.ticks)?;
     let keys = a
@@ -188,9 +188,16 @@ fn run_all<F: Fn(usize) -> Sample + Sync>(
     done.into_iter().map(|(_, r)| r).collect()
 }
 
+/// The `q` quantile of ascending `values`, interpolated linearly between order statistics. Panics
+/// if empty.
+pub fn quantile(values: &[f64], q: f64) -> f64 {
+    let h = (values.len() - 1) as f64 * q;
+    let (lo, hi) = (h.floor() as usize, h.ceil() as usize);
+    values[lo] + (h - lo as f64) * (values[hi] - values[lo])
+}
+
 /// §3.9 statistics over the finite values of one (metric, tick); `failed` counts the runs that
-/// panicked or gave a non-finite value. `sd` is the sample deviation; percentiles interpolate
-/// linearly between order statistics.
+/// panicked or gave a non-finite value. `sd` is the sample deviation.
 fn summarize(mut values: Vec<f64>, failed: usize) -> Value {
     values.sort_by(f64::total_cmp);
     let n = values.len();
@@ -199,13 +206,7 @@ fn summarize(mut values: Vec<f64>, failed: usize) -> Value {
         let ss: f64 = values.iter().map(|v| (v - m) * (v - m)).sum();
         (ss / (n - 1) as f64).sqrt()
     });
-    let quantile = |q: f64| {
-        (n > 0).then(|| {
-            let h = (n - 1) as f64 * q;
-            let (lo, hi) = (h.floor() as usize, h.ceil() as usize);
-            values[lo] + (h - lo as f64) * (values[hi] - values[lo])
-        })
-    };
+    let quantile = |q: f64| (n > 0).then(|| quantile(&values, q));
     json!({
         "n": n,
         "failed": failed,
