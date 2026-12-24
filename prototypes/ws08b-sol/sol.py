@@ -138,6 +138,26 @@ def main(content):
         assert reachable(nodes, edges, "node.earth.low", f"node.{name}.surface"), f"{name} unreachable from LEO"
     print(f"  WLD-051 guard: Chiron and Chariklo reachable from LEO (time_weight {TIME_WEIGHT}, max_transfer_months {MAX_TRANSFER_MONTHS})")
 
+    print("\n== Crewed Moon landing and return, Δv beyond LEO (km/s; §4.9.2, WLD-094, WLD-109) ==")
+    f_tug = parse_ron((content / "core/space/params.ron").read_text())["logistics"]["f_tug"]
+    out = edges[("node.earth.low", "node.moon.low")][0] + edges[("node.moon.low", "node.moon.surface")][0]
+    tli = abs(vis_viva(mu, leo, (leo + 384400) / 2) - vis_viva(mu, leo, leo))      # the arrival burn at LEO that a heat shield replaces
+    home = (edges[("node.moon.surface", "node.moon.low")][0] + edges[("node.moon.low", "node.earth.low")][0] - tli + AERO_TRIM
+            + edges[("node.earth.low", "node.earth.surface")][0])
+    print(f"  out {out:.3f}, home {home:.3f} (Earth arrival {tli:.3f} -> trim {AERO_TRIM}), sum {out + home:.3f}")
+    for name, m, stock in [("Apollo LM (15.2 t, two-stage 4.69 km/s)", 15.2, 4.69),
+                           ("same masses, one stage at v_e 3.1", 15.2, 3.1 * math.log(15.2 / 4.28))]:
+        need = [m / (1 - f_tug) * math.exp(max(0.0, dv) / 3.1) for dv in (out - stock, out - max(0.0, stock - home))]
+        print(f"  {name}: own stock {stock:.2f}, without injection {'lands' if stock >= out else 'cannot land'}; "
+              f"payload_leo needed one-way {need[0]:.0f} t, round trip {need[1]:.0f} t")
+    for payload in (20, 60, 120):                                    # WLD-094 and WLD-109 fixture: 15 t, stock 3.0, v_e 3.1
+        inj = injection_dv(payload, 15.0, 3.1, f_tug)
+        left = 3.0 - max(0.0, out - inj)
+        print(f"  fixture payload_leo {payload:3d} t: injection {inj:.3f}, stock on the Moon {left:.3f} -> "
+              f"{'round trip' if left >= home else 'one-way only' if left >= 0 else 'infeasible'}")
+    print(f"  formula check, Saturn V to escape: {129.248 * (1 - f_tug) * math.exp(-(math.sqrt(2) - 1) * vis_viva(mu, leo, leo) / 4.1):.1f} t "
+          f"at v_e 4.1 vs. 45.35 t published")
+
 
 # ───────────────────────────── helpers ─────────────────────────────
 
@@ -250,6 +270,11 @@ def hohmann_vinf(mu, r1, r2):
 def oberth_dv(mu, rp, ra, v_inf):
     """Burn at periapsis rp between a hyperbola with v_inf and the bound orbit (rp, ra)."""
     return math.sqrt(v_inf ** 2 + 2 * mu / rp) - vis_viva(mu, rp, (rp + ra) / 2)
+
+
+def injection_dv(payload_leo, mass_t, v_e, f_tug):
+    """Δv the launch vehicle's spare LEO capacity gives a spacecraft: §4.9.3 solved for Δv (km/s)."""
+    return v_e * math.log(max(1.0, payload_leo * (1 - f_tug) / mass_t))
 
 
 def depart_dv(b, hub_node, v_inf):
