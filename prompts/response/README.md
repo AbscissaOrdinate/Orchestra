@@ -29,7 +29,7 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 
 **Dependency check of the order.** It holds as given. Two notes: (a) #545 says the six logistics companions wait for #544 (WS-11), but WS-08c (1a) and WS-03 (1c) can apply theirs first, because the Sean-approved proposal fixes the interface; (b) #541 (truck reach, fixtures L7/L8 fail) is a Claude Code prototype session to run before 1d. If it isn't done, WS-11 starts `truck_reach` at 300–500 km by doctrine (proposal §9).
 
-**Sean's actions that gate steps:** finish PT-0.1 (#466: S-A is played; commit its log, then S-B and S-C) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102). PRs #101–#103 are open drafts, none merged.
+**Sean's actions that gate steps:** finish PT-0.1 (#466: S-A is played and its log is committed, going to #102's branch in PR #118; then S-B and S-C) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102). PRs #101–#103 are open drafts, none merged.
 
 ## 2. Decision packet
 
