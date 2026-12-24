@@ -2,7 +2,7 @@
 
 Written by WS-01 from `docs/proposals.md`, `docs/poam.md` and `docs/playtest-roadmap.md` at main `57a6acb`. It replaces `crewed-playable.md` and the other 2026-12 prompts, now in `prompts/archive/response-2026-12/` (specs that cite `prompts/response/WS-NN.md` mean those files). Every session follows `prompts/project-setup.md` §5 (R0–R9). One prompt and one revision per spec.
 
-**State.** 97 ledger rows are open: WS-03 27, WS-04 13, WS-05 10, WS-06 9, WS-09 9, WS-11 9, WS-08c 4, WS-10 4, WS-08a 3, WS-08b 3, ConOps 3, WS-07 2, WS-02 1. This PR marks 24 of them accepted: logistics (Sean, 2026-12-23, #540), P-03-R22–R24 and P-04-R22/R23 (merge of PR #112), and the nine public-ownership rows (Sean, 2026-12-15, #484: P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5; R12 as amended by P-03-R18, R13 with `public_filing` moved to Full). Accepted rows stay open until an owner applies them; 15 rows stay proposed until the two decisions in §2. The counts for WS-03, WS-04 and WS-09 are minimums: the #467 re-triage may file rows. Count rows with `\|` unescaped: `sed 's/\\|/¦/g' docs/proposals.md | awk …` (§6 step 1).
+**State.** 97 ledger rows are open: WS-03 27, WS-04 13, WS-05 10, WS-06 9, WS-09 9, WS-11 9, WS-08c 4, WS-10 4, WS-08a 3, WS-08b 3, ConOps 3, WS-07 2, WS-02 1. This PR marks 39 of them accepted: the 15 rows of the #472 and #550 packets (Sean, 2026-12-24), logistics (Sean, 2026-12-23, #540), P-03-R22–R24 and P-04-R22/R23 (merge of PR #112), and the nine public-ownership rows (Sean, 2026-12-15, #484: P-03-R11–R14, P-04-R14/R15, P-05-R10, P-06-R7, P-09-R5; R12 as amended by P-03-R18, R13 with `public_filing` moved to Full). Accepted rows stay open until an owner applies them. The counts for WS-03, WS-04 and WS-09 are minimums: the #467 re-triage may file rows. Count rows with `\|` unescaped: `sed 's/\\|/¦/g' docs/proposals.md | awk …` (§6 step 1).
 
 **Reading a row.** The ledger summary is only a summary. Each prompt's `POAM` line lists its owner rows, whose extra tasks the session does. Its `Reads` lines name the file and sections behind every inbound row. Where file and row differ, the file governs, except for later amendments and Sean's recorded decisions.
 
@@ -15,9 +15,9 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 | 1a | `WS-08a.md` | Sonnet @ medium | `ws08a/v0.7` | — | 3 |
 | 1a | `WS-08b.md` | Opus @ high | `ws08b/v0.9` | — | 3 |
 | 1a | `WS-08c.md` | Sonnet @ high | `ws08c/v0.5` | — | 4 |
-| 1b | `WS-05.md` | Opus @ high | `ws05/v0.9` | #550 answered | 10 |
-| 1c | `WS-03.md` | Opus @ high | `ws03/v0.10` | #472 and #550 answered, #467, 1a, 1b merged | ≥ 27 |
-| 1c | `WS-04.md` | Opus @ high | `ws04/v0.9` | #472 answered, #467, WS-03 merged | ≥ 13 |
+| 1b | `WS-05.md` | Opus @ high | `ws05/v0.9` | — | 10 |
+| 1c | `WS-03.md` | Opus @ high | `ws03/v0.10` | #467, 1a, 1b merged | ≥ 27 |
+| 1c | `WS-04.md` | Opus @ high | `ws04/v0.9` | #467, WS-03 merged | ≥ 13 |
 | 1d | `WS-11.md` | Opus @ high | `ws11/v0.7` | WS-05 merged, #541 truck reach | 9 |
 | 1d | `WS-06.md` | Opus @ high | `ws06/v0.5` | WS-03, WS-11 merged | 9 |
 | 1d | `WS-07.md` | Sonnet @ medium | `ws07/v1.3` | WS-11 merged | 2 |
@@ -29,16 +29,16 @@ Sessions within a wave or step run in parallel unless "Needs first" says otherwi
 
 **Dependency check of the order.** It holds as given. Two notes: (a) #545 says the six logistics companions wait for #544 (WS-11), but WS-08c (1a) and WS-03 (1c) can apply theirs first, because the Sean-approved proposal fixes the interface; (b) #541 (truck reach, fixtures L7/L8 fail) is a Claude Code prototype session to run before 1d. If it isn't done, WS-11 starts `truck_reach` at 300–500 km by doctrine (proposal §9).
 
-**Sean's actions that gate steps:** play PT-0.1 (#466) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102); answer #472 and #550 (§2). PRs #101–#103 are open drafts, none merged.
+**Sean's actions that gate steps:** finish PT-0.1 (#466: S-A is played; commit its log, then S-B and S-C) so #467 can run before 1c (PT-0.1 is on branch `claude/epic-carson-0msnse`, PR #102). PRs #101–#103 are open drafts, none merged.
 
 ## 2. Decision packet
 
-**#472 and #550 need an explicit answer. A blank is not approval**, which overrides the blank-means-recommendation rule in `project-setup.md` §5 R2. Write the answer in the last column.
+Both answered by Sean on 2026-12-24, as recommended.
 
 | # | Question | Recommendation | Answer |
 |---|---|---|---|
-| #472 | Approve P-03-R5–R10, P-04-R13, P-09-R4 (tax and regulation levers)? | **Approve with two amendments** (below) | |
-| #550 | Approve P-05-R11–R13, P-11-R7, P-03-R26, P-09-R9, P-10-R6 (production capacity)? | **Approve, both defaults** (warm 1955 lines; pro-rata yard) | |
+| #472 | Approve P-03-R5–R10, P-04-R13, P-09-R4 (tax and regulation levers)? | **Approve with two amendments** (below) | Approved with both amendments |
+| #550 | Approve P-05-R11–R13, P-11-R7, P-03-R26, P-09-R9, P-10-R6 (production capacity)? | **Approve, both defaults** (warm 1955 lines; pro-rata yard) | Approved, both defaults |
 
 **#472.** Why not reject: the approved P-03-R11 reads R8's `reg_g`/`r0_g`, and R12, R13 and R16 read R6's `enforcement_rel`, so rejecting R6 or R8 breaks approved rows and blocks WS-03. Amendments:
 1. **R8.** Keep `r0` = the start value. Keep the claim that industry externality grows by itself, so a good 1960 setting goes stale by 1985, **limited to `reg_g < r0_g`**: `X = Σ c_X·max(0, r0_g − reg_g)·Y_g/Y` grows with the industry share only below `r0_g`, and is zero at or above it. The drift marker follows the same limit.
