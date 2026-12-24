@@ -95,5 +95,6 @@ Write the answer in the last column, or say "defaults" in one message. A blank c
 | WS-02 v1.7 | 495–499 | A |
 | M4f/M4g/M4h code | 500–509 | — |
 | WS-01 voter behavior (`P-04-R16-R18_voter_behavior.md`) | 510–519 | R |
+| WS-01 operational logistics (`docs/research/operational-logistics.md`) | 540–549 | R |
 
 Proposal IDs keep the existing pattern `P-<target>-<issuer letter><n>`, continuing after the issuer's highest number in the ledger (e.g. WS-06's next is `P-02-D5`).
