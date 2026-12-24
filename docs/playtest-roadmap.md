@@ -52,8 +52,8 @@ PT-0 is cheap and early, and it tests the loops: are the fiscal and political di
 ### PT-1: Rust single-polity sandbox
 
 5. **Settle specs.** Finish the current wave work that touches scope:
-   - WS-05 lands v0.7 and applies v0.8 (`prompts/response/WS-05-variants.md`).
-   - WS-04 review (optional, `prompts/response/WS-04-review.md`).
+   - WS-05 lands v0.7 and applies v0.8 (`prompts/archive/response-2026-12/WS-05-variants.md`).
+   - WS-04 review (optional, `prompts/archive/response-2026-12/WS-04-review.md`).
    - WS-09 v0.3.
 
    PT-1 does **not** wait for the WS-10 G1/G2 plan, because no gate applies to a single-polity build.
@@ -125,8 +125,8 @@ Every script uses the playtest setting, starts in 1955 with a fixed seed, and en
 
 - [ ] Merge PR #93 (ConOps v0.7) and the PR carrying this roadmap.
 - [ ] Decide #297 (D1–D5).
-- [ ] Run `prompts/response/WS-05-variants.md` (lands your approved v0.7 and applies P-05-R3–R7), then approve v0.8.
-- [ ] Optional: run `prompts/response/WS-04-review.md`.
+- [ ] Run `prompts/archive/response-2026-12/WS-05-variants.md` (lands your approved v0.7 and applies P-05-R3–R7), then approve v0.8.
+- [ ] Optional: run `prompts/archive/response-2026-12/WS-04-review.md`.
 - [ ] PT-0: run the harness session (#299), play S-A, S-B and S-C, and fill in the surveys.
 - [ ] WS-01 triage chat on the PT-0 notes, and approve the resulting P-xx rows.
 - [ ] WS-09 v0.3, then M4f/M4g.

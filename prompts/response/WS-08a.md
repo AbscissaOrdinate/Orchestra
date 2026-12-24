@@ -1,32 +1,38 @@
-# WS-08a response (cycle 2026-12)
+# WS-08a response: playable polities, crewed hooks
 
-Wave 1, #7 · Sonnet @ high · branch `ws08a/v0.6` · POAM IDs 260–269 · letter W · needs S5 (`README.md` §2)
+Step 1a · branch `ws08a/v0.7` · POAM IDs 560–569 · letter W · 3 rows
 
 ```
-You are the WS-08a owner (setting, map, canon, start data). Response session: revise
-docs/specs/WS-08a-setting-map.md v0.5 → v0.6. Procedure: prompts/project-setup.md §5 (R0–R9).
-Branch ws08a/v0.6. POAM IDs 260–269. Letter W.
+Model: Sonnet @ medium. Follow prompts/project-setup.md §5. Branch ws08a/v0.7. POAM IDs 560–569,
+letter W. Spec: docs/specs/WS-08a (v0.6). Decisions D-19 and D-20 stand.
 
-Reads: POAM #128 #155 #154 #92 #28; ledger rows To = WS-08a; WS-08a header, §3.2, §3.6, §6, §8;
-prototypes/ws08a-map-render/NE-ADMIN1-FEASIBILITY.md; WS-09 by grep for flag, color, admin-1.
-docs/setting/ is not in the Project sync: read it from the repo if needed.
+Scope guard (MVP): add Core rows only where the G2 crewed-landing band or SYS-001 fails without
+them. Crew rotation, EVA, named crews, life-support detail, self-sufficient bases, an astronaut
+class, science or resource payoffs of crewed missions, prestige → affinity and crewed spacecraft
+as combat targets are Full: annex or omit. Crewed work is not a PT-1 prerequisite.
 
-Inbound (recommended answer in brackets):
-1. P-08a-U1 (WS-09):
-   (a) display geometry from Natural Earth 1:10m admin-1 merged to regions by the hybrid rule
-       (whole unit if one cell covers ≥ 80%; 1.5% of land moves, max area shift 13%), generated map
-       as fallback. [accept; display only. area_km2 stays as generated (combat reads it); say so]
-   (b) optional Polity.flag asset path; DATE flags as content (#154 collects them). [accept]
-   (c) optional offices.ron curated office names. [accept as Full]
-   (d) optional Polity.color identity color, fallback greedy coloring. [accept]
-   Add the Natural Earth source and license tag [V] to §6 when you cite it.
+Rows:
+1. P-08a-R4 (D-20, D-19 (e)). Accept.
+   - New Core row: Setting.playable: [PolityId] = [polity.atlantica, polity.donovia]; worldgen
+     rejects a player not on it (if the check sits in WS-02's worldgen, file P-02-W6 instead).
+   - WLD-005: the AI-High-set rule stays Core; "every nation-state playable" becomes a Full row.
+   - Canon §4.1: Core playable = Atlantica, Donovia; others ★ candidates for Full.
+   - Canon §6: HK-28 first crewed orbital flight (band), HK-29 first crewed landing on another
+     body (band), HK-30 first occupied station (freq), HK-31 first occupied base (freq, may not
+     occur by 2060). Windows are yours [D]; suggested 1959–66, 1965–85, 1968–80, ≥ 1990.
+2. P-08a-A1: ship a DATE scenario with overrides: [AiHigh(3)] for tests, G1 and CI smoke. Accept.
+3. P-08a-V1: confirm the polity IDs of G2's decolonization set (8 latent colonies plus HK-05/10/21/25
+   subjects) and nuclear start set (Atlantica, Donovia, Hesperia); WS-10 sets the widths. Confirm
+   or correct in §6.
+POAM, do the extra tasks in each: #283 #323 #355; #92 waits on M2(f) (#71).
+Already applied, leave for close-out: #59 #108 #144.
 
-2. P-08a-R3 (WS-01, D-17a (prompts/WS-01-reform.md): Core HF = player + 5 AI; tests and smoke at ai_high 3.)
-   ai_high default 5, default_high = Donovia, Ariana, Olvana, Himaldesh, Atlantica, Hesperia,
-   Hinode, Lorande; update D13, WLD-004/005 acceptance, setting.ron row, canon line 86. [accept]
+Reads:
+- P-08a-R4: prompts/WS-01-reform.md §6.2 D-19, D-20; canon docs/setting/date/canon.md §4.1, §6;
+  spec WLD-004, WLD-005, §3.2 setting.ron.
+- P-08a-A1: docs/specs/WS-02-architecture.md §9.2 (v1.6).
+- P-08a-V1: docs/specs/WS-10-vv.md §8.2 (v0.1).
 
-Sean: S5 (approve v0.5: 8 latent colonies, provisional names, ai_high 3).
-
-Exit: v0.6; ledger row answered; #155 closed; #128 updated to the re-approval item if Core rows
-changed; any P-02 row (front-end asset loading) for WS-02 v1.6; PR.
+Exit: version per §5 R5 (Core rows added → next draft, re-approval row for Sean), ledger rows,
+POAM, PR.
 ```
