@@ -4,15 +4,22 @@
 // p_discover: chance that a covered deposit nobody knows of (belief None) is discovered by this survey.
 [
     Survey(id: "survey.geological", target: Region, requires: [], months: 12, cost: 0.02,
-           sigma_size: 0.8, sigma_cost: None, p_discover: 0.5, note: "aerial and seismic reconnaissance"),
+           sigma_size: 0.8, sigma_cost: None, p_discover: 0.5, detection: None, note: "aerial and seismic reconnaissance"),
     Survey(id: "survey.drilling", target: Deposit, requires: [], months: 12, cost: 0.10,
-           sigma_size: 0.3, sigma_cost: None, p_discover: 0.0, note: "appraisal wells or cores on a known prospect"),
+           sigma_size: 0.3, sigma_cost: None, p_discover: 0.0, detection: None, note: "appraisal wells or cores on a known prospect"),
     Survey(id: "survey.telescopic", target: Sky, requires: ["cap.observatory"], months: 12, cost: 0.01,
-           sigma_size: 1.5, sigma_cost: None, p_discover: 0.0, note: "finds hypothetical bodies (WS-08b §4.8); composition class only"),
+           sigma_size: 1.5, sigma_cost: None, p_discover: 0.0, note: "finds hypothetical bodies (WS-08b §4.8); composition class only",
+           // D50 (§4.8, P-08c-S3): p per year = 1 − exp(−(D/D50)²), D50 ∝ r·Δ. 55 km at 2.7 AU for tier 1 is set so
+           // Chiron (1977) and Chariklo (1997) are each found over 10 years early in under 1 world in 4 [D]; tiers 2 and 3
+           // gain 3 magnitudes each (D50 ÷ 4). Dark C-types need larger sizes; glare hides vulcanoids [D].
+           detection: Some(Detection(d50_km: [55.0, 14.0, 3.5], ref_au: 2.7, min_delta_au: 0.5,
+               composition: [(Stony, 0.85), (Carbonaceous, 1.5)],
+               by_class: [("gen.vulcanoid", 100.0), ("gen.irregular_jupiter", 0.25),
+                          ("gen.irregular_saturn", 0.25), ("gen.moonlet_mars", 3.0)]))),
     Survey(id: "survey.orbital", target: Body, requires: ["cap.orbital_spectrometry"], months: 6, cost: 0.0,
-           sigma_size: 0.9, sigma_cost: Some(0.8), p_discover: 0.8, note: "spacecraft at the body's hub node; cost is the mission"),
+           sigma_size: 0.9, sigma_cost: Some(0.8), p_discover: 0.8, detection: None, note: "spacecraft at the body's hub node; cost is the mission"),
     Survey(id: "survey.in_situ", target: Deposit, requires: ["cap.lander"], months: 3, cost: 0.0,
-           sigma_size: 0.4, sigma_cost: Some(0.3), p_discover: 0.0, note: "lander or rover at the Surface node"),
+           sigma_size: 0.4, sigma_cost: Some(0.3), p_discover: 0.0, detection: None, note: "lander or rover at the Surface node"),
     Survey(id: "survey.sample", target: Deposit, requires: [], months: 6, cost: 0.0,
-           sigma_size: 0.15, sigma_cost: Some(0.1), p_discover: 0.0, note: "outpost drilling or returned sample"),
+           sigma_size: 0.15, sigma_cost: Some(0.1), p_discover: 0.0, detection: None, note: "outpost drilling or returned sample"),
 ]
