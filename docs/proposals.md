@@ -2,7 +2,7 @@
 
 Proposal ledger. One row per proposal (P-xx) across specs, notes and prompts. Status: proposed / accepted / applied / rejected / superseded. Owners update their rows when they revise.
 
-Open rows by target: `awk -F'|' '$4 ~ /WS-NN/ && $6 ~ /^ *(proposed|accepted)/' docs/proposals.md`. The 2026-12 response cycle routes every open row to a session: `prompts/response/README.md`. New IDs: `P-<target>-<issuer letter><n>`, continuing the issuer's numbering (letters in `prompts/response/README.md` §3).
+Open rows by target: `awk -F'|' '$4 ~ /WS-NN/ && $6 ~ /^ *(proposed|accepted)/' docs/proposals.md`. The 2026-12-24 wave plan routes every open row to a session: `prompts/response/README.md` (earlier cycles: `prompts/archive/`). New IDs: `P-<target>-<issuer letter><n>`, continuing the issuer's numbering (letters in `prompts/response/README.md` §3).
 
 Rows are keyed by (ID, From): several issuers reuse the same ID for different proposals (see Conflicts, ID reuse). Summaries are paraphrased from the source row; status is the most advanced status the sources state.
 
@@ -401,7 +401,7 @@ Issued by WS-05 v0.8 (letter T) on applying P-05-R3–R7.
 
 ## WS-01 crewed space and playable set (2026-12-09, decision session #350)
 
-Decisions D-19 and D-20 (`prompts/WS-01-reform.md` §6.2). Wave plan and session prompts: `prompts/response/crewed-playable.md`.
+Decisions D-19 and D-20 (`prompts/WS-01-reform.md` §6.2). Wave plan and session prompts: `prompts/response/README.md` (the earlier `crewed-playable.md` is in `prompts/archive/response-2026-12/`).
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
@@ -466,26 +466,26 @@ From the economic and resource lever review (IDs #530–#539). Eight Core mechan
 | P-06-R9 | WS-01 | WS-06 §3.4, §4.1.2, §4.9.4 | `EconomicAid` order; relations impulse shared with grant arms; AI use | accepted (Sean, 2026-12-22) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` | #534 |
 | P-09-R7 | WS-01 | WS-09 S-TRS, S-GOV | Competition dial with H and markup; de jure and de facto weights side by side; subsidy editor; tariff incidence | accepted (Sean, 2026-12-22) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` | #535 |
 | P-10-R4 | WS-01 | WS-10 batch plan | Validation tests VT-1 (US), VT-2 (Russia), VT-3 (control) for weight drift, checked against V-Dem `v2pepwrses` | accepted (Sean, 2026-12-22) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` | #536 |
-| P-03-R22 | WS-01 | WS-03 (prototype) | Remove the π ≥ 0 floor in `prototypes/economy/distribution.py` `econ_outcomes` | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
-| P-03-R23 | WS-01 | WS-03 §3.4, §6.1 | Deflation too frequent where CBI is low (C 39% of years): anchor expectations; new limits on frequency and spell length | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
-| P-03-R24 | WS-01 | WS-03 §3.8, §6.2 | `eco.deflation` warning band; stagflation test S24 in M2(d); downward wage rigidity deferred until R23 | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
-| P-04-R22 | WS-01 | WS-04 (prototype), GOV-037 | Remove the π ≥ 0 floor in `prototypes/governance/econ_m2a.py`; negative-π case in GOV-037 | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
-| P-04-R23 | WS-01 | WS-04 §4.4 | Question: sound money ignores deflation. Recommended: keep, creditors already gain through `inflation_loss` | proposed | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
+| P-03-R22 | WS-01 | WS-03 (prototype) | Remove the π ≥ 0 floor in `prototypes/economy/distribution.py` `econ_outcomes` | accepted (Sean, merge of PR #112) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
+| P-03-R23 | WS-01 | WS-03 §3.4, §6.1 | Deflation too frequent where CBI is low (C 39% of years): anchor expectations; new limits on frequency and spell length | accepted (Sean, merge of PR #112) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
+| P-03-R24 | WS-01 | WS-03 §3.8, §6.2 | `eco.deflation` warning band; stagflation test S24 in M2(d); downward wage rigidity deferred until R23 | accepted (Sean, merge of PR #112) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #539 |
+| P-04-R22 | WS-01 | WS-04 (prototype), GOV-037 | Remove the π ≥ 0 floor in `prototypes/governance/econ_m2a.py`; negative-π case in GOV-037 | accepted (Sean, merge of PR #112) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
+| P-04-R23 | WS-01 | WS-04 §4.4 | Question: sound money ignores deflation. Recommended: keep, creditors already gain through `inflation_loss` | accepted (Sean, merge of PR #112) | `docs/proposals/P-03-R16-R21_concentration_trade_power.md` §12 | #538 |
 
 ## WS-01 operational logistics proposals (2026-12-23)
 
 | ID | From | To | Summary | Status | Source | POAM # |
 |---|---|---|---|---|---|---|
-| P-CON-R14 | WS-01 | WS-01 ConOps §3 | Text: confirm the multimodal monthly flow is within "abstract supply capacity along region edges" | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #543 |
-| P-11-R4 | WS-01 | WS-11 §3.3, §4.7.2, §4.8.3, §4.9 | Multimodal supply and movement flow by theater rank: fuel as its own commodity, pooled sealift, airlift and trucks, port and airfield handling with lighterage at beaches, base stocks refilled from home, interdiction as cargo lost; replaces FRC-080 and FRC-081 | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
-| P-11-R5 | WS-01 | WS-11 §3.3 | `PledgeLift { partner, share }`: allies and co-belligerents share up to half of their lift pools, also in peace | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
-| P-11-R6 | WS-01 | WS-11 §4.7.1 | Campaign fields on the JTF: objective, theater rank, halt condition; supply forecast in the `Deploy` preview | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
-| P-03-R25 | WS-01 | WS-03 §3.10 | Publish national-flag merchant tonnage for the sealift pool (seaborne trade volume as the macro fallback) | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-06-R10 | WS-01 | WS-06 §4.1.2, §4.2, §4.9.4 | Sea-access factor in a_ij; AI use and relations effects of `PledgeLift`; AI use of `CommitLighterage` | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-07-R2 | WS-01 | WS-07 §4.2.3 | Text: Blockade by air units over land interdicts land arcs; transports in transit can't be hit (losses in flight Full); subgrid and bands unchanged | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-08c-R2 | WS-01 | WS-08c §4.7, §4.13, `strategic.ron` | Strategic tag `fuel` on `res.hydrocarbons` with a demand driver (WS-11 O&S spend, `units_per_gdp_base`); WS-11 scales supply by its self-sufficiency | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift, committed lighterage and the supply forecast | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
-| P-10-R5 | WS-01 | WS-10 §7 | Nightly fixtures L1–L3 and a war-length check with logistics on and off | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-CON-R14 | WS-01 | WS-01 ConOps §3 | Text: confirm the multimodal monthly flow is within "abstract supply capacity along region edges" | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #543 |
+| P-11-R4 | WS-01 | WS-11 §3.3, §4.7.2, §4.8.3, §4.9 | Multimodal supply and movement flow by theater rank: fuel as its own commodity, pooled sealift, airlift and trucks, port and airfield handling with lighterage at beaches, base stocks refilled from home, interdiction as cargo lost; replaces FRC-080 and FRC-081 | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-11-R5 | WS-01 | WS-11 §3.3 | `PledgeLift { partner, share }`: allies and co-belligerents share up to half of their lift pools, also in peace | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-11-R6 | WS-01 | WS-11 §4.7.1 | Campaign fields on the JTF: objective, theater rank, halt condition; supply forecast in the `Deploy` preview | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #544 |
+| P-03-R25 | WS-01 | WS-03 §3.10 | Publish national-flag merchant tonnage for the sealift pool (seaborne trade volume as the macro fallback) | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-06-R10 | WS-01 | WS-06 §4.1.2, §4.2, §4.9.4 | Sea-access factor in a_ij; AI use and relations effects of `PledgeLift`; AI use of `CommitLighterage` | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-07-R2 | WS-01 | WS-07 §4.2.3 | Text: Blockade by air units over land interdicts land arcs; transports in transit can't be hit (losses in flight Full); subgrid and bands unchanged | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-08c-R2 | WS-01 | WS-08c §4.7, §4.13, `strategic.ron` | Strategic tag `fuel` on `res.hydrocarbons` with a demand driver (WS-11 O&S spend, `units_per_gdp_base`); WS-11 scales supply by its self-sufficiency | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift, committed lighterage and the supply forecast | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
+| P-10-R5 | WS-01 | WS-10 §7 | Nightly fixtures L1–L3 and a war-length check with logistics on and off | accepted (Sean, 2026-12-23, #540) | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 
 ## WS-01 production capacity proposals (2026-12-23)
 
