@@ -486,6 +486,20 @@ From the economic and resource lever review (IDs #530–#539). Eight Core mechan
 | P-09-R8 | WS-01 | WS-09 Forces screens | Show theater ranks, limiting resource, stock months, pledged lift, committed lighterage and the supply forecast | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 | P-10-R5 | WS-01 | WS-10 §7 | Nightly fixtures L1–L3 and a war-length check with logistics on and off | proposed | `docs/proposals/P-11-R4-R6_operational_logistics.md` | #545 |
 
+## WS-01 production capacity proposals (2026-12-23)
+
+Issued by WS-01 (letter R), on top of the operational logistics rows (PR #113).
+
+| ID | From | To | Summary | Status | Source | POAM # |
+|---|---|---|---|---|---|---|
+| P-05-R11 | WS-01 | WS-05 §3.2, §3.3, §3.10, §4.7.2, §4.8.2 | Tooled capacity per line: output = min(rate, capacity) × yard share × fill; tranches take the domain lead time ÷ (fill × √builder competence); idle upkeep; spare rate defined for exports | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #551 |
+| P-05-R12 | WS-01 | WS-05 §4.7.2, annex §I, RND-072 | Shipyard tonnage Full → Core as a pro-rata yard share, counting each hull's time in the dock (0.6 of lead time); replaces reject-and-halt | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #551 |
+| P-05-R13 | WS-01 | WS-05 §4.7.1 | Lead times: ships 45 + 0.15·√tonnes (today's formula gives a 100,000 t carrier 436 months); munitions 12 → 24 | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #551 |
+| P-11-R7 | WS-01 | WS-11 §3.6, §4.10.1, annex §F | `site_capacity` returns the Shipyard level's tonnage × (1 − damage), 0 while inactive, instead of +∞ | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #552 |
+| P-03-R26 | WS-01 | WS-03 §3.1, §3.6 | Text: tooling and idle upkeep count in procurement demand and defense-sector demand | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #553 |
+| P-09-R9 | WS-01 | WS-09 S-FRC-2 | Show capacity, binding limit, next tranche, builder and yard load; preview tooling cost and arrival | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #553 |
+| P-10-R6 | WS-01 | WS-10 §7 | Nightly fixtures C1–C5 and a batch check on spare munitions capacity | proposed | `docs/proposals/P-05-R11-R13_production_capacity.md` | #553 |
+
 ## Conflicts
 
 ### Different statuses for the same (ID, From)
